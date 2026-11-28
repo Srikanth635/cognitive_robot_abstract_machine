@@ -14,7 +14,6 @@ from llm_reasoner.resolver.exceptions import (
     NoCandidateReferents,
     ReferentSlotHasNoDomain,
 )
-from llm_reasoner.subagents import SubAgentName
 
 from .orchestrator_mimics import OrchestratorAnsweringAsScripted
 from .resolver_mimics import (
@@ -122,7 +121,6 @@ class TestRefusedQueries:
         with pytest.raises(OpenSlotsUnresolved) as raised:
             list(query.evaluate(backend=LanguageModelBackend()))
         assert raised.value.slot_paths == [slot.path for slot in open_slots(query)]
-        assert raised.value.subagent_names == list(SubAgentName)
 
     def test_a_slot_asking_for_an_individual_needs_something_to_choose_from(self):
         query = the(ActionWithBodyAndValueSlots)(source=..., angle=...)

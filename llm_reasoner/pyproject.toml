@@ -17,6 +17,10 @@ dependencies = [
     "typing_extensions",
     "krrood-core>=26.10.0",
     "krrood-eql>=26.10.0",
+    "semantic_digital_twin>=26.10.0",
+    "numpy",
+    "scipy",
+    "trimesh",
 ]
 license = "LGPL-3.0-only"
 
@@ -27,8 +31,31 @@ include = ["llm_reasoner*"]
 [tool.setuptools.dynamic]
 version = { attr = "llm_reasoner._version.__version__" }
 
+[tool.krrood.core-boundary]
+# Everything but the belief state: it is the adapter of the semantic digital twin, and the
+# only part that may load it at module level.
+core = [
+    "llm_reasoner._version",
+    "llm_reasoner.attribute_docstrings",
+    "llm_reasoner.clients",
+    "llm_reasoner.evidence",
+    "llm_reasoner.exceptions",
+    "llm_reasoner.orchestrator",
+    "llm_reasoner.prompt_structure",
+    "llm_reasoner.questions",
+    "llm_reasoner.resolver",
+    "llm_reasoner.subagents",
+    "llm_reasoner.world",
+]
+dependencies = [
+    "krrood-core",
+    "krrood-eql",
+    "typing-extensions",
+]
+
 [dependency-groups]
 workspace = [
     "krrood-core",
     "krrood-eql",
+    "semantic_digital_twin",
 ]

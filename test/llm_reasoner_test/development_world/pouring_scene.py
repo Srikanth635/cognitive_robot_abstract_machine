@@ -21,6 +21,7 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     PouringCup,
 )
 from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connections import FixedConnection
 from semantic_digital_twin.world_description.inertial_properties import Inertial
 from semantic_digital_twin.world_description.world_entity import Body
 
@@ -197,6 +198,12 @@ class PouringSceneSetup:
     The mass of the cup, in kilograms, which its mesh does not state.
     """
 
+    held_cup_height: float = -0.08
+    """
+    Where the origin of the held cup sits along the z axis of the gripper's tool frame, in
+    metres, as the pouring demo of the experiments mounts it.
+    """
+
     def build_scene(self, *, apartment: World) -> PouringScene:
         """
         :param apartment: The PR2 in the apartment, which is left unchanged.
@@ -226,6 +233,27 @@ class PouringSceneSetup:
             cup=self._annotation(world=world, kind=PouringCup, body=cup_body),
             bowl=self._annotation(world=world, kind=Bowl, body=bowl_body),
         )
+
+    def take_cup_into_right_gripper(self, *, scene: PouringScene) -> None:
+        """
+        Takes the cup of a scene from the counter into the robot's right gripper.
+
+        :param scene: The scene, whose world is changed.
+        """
+        tool_frame = scene.robot.right_arm.end_effector.tool_frame
+        with scene.world.modify_world():
+            scene.world.remove_connection(scene.cup.root.parent_connection)
+            scene.world.add_connection(
+                FixedConnection(
+                    parent=tool_frame,
+                    child=scene.cup.root,
+                    parent_T_connection_expression=(
+                        HomogeneousTransformationMatrix.from_xyz_rpy(
+                            reference_frame=tool_frame, z=self.held_cup_height
+                        )
+                    ),
+                )
+            )
 
     @staticmethod
     def _annotation(

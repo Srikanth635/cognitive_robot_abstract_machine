@@ -27,27 +27,40 @@ class LLMReasonerError(DataclassException, ABC):
 @dataclass(kw_only=True)
 class OpenSlotsUnresolved(LLMReasonerError):
     """
-    A query leaves slots open that no sub-agent of the orchestrator resolves.
+    A query leaves slots open for which the orchestrator's sub-agents find no single
+    value.
     """
 
-    slot_paths: list[str]
+    remaining_candidates: dict[str, list[str]]
     """
-    The access paths of the open slots.
+    The handles of the candidates left for each unresolved slot, by the slot's access
+    path; none for a slot no sub-agent found a candidate for.
     """
 
     subagent_names: list[SubAgentName]
     """
-    The sub-agents the orchestrator holds, none of which resolves the slots.
+    The sub-agents the orchestrator holds.
     """
 
+    @property
+    def slot_paths(self) -> list[str]:
+        """
+        The access paths of the unresolved slots.
+        """
+        return list(self.remaining_candidates)
+
     def error_message(self) -> str:
+        unresolved = "; ".join(
+            f"{path} ({', '.join(handles) if handles else 'no candidate found'})"
+            for path, handles in self.remaining_candidates.items()
+        )
         return (
-            f"no sub-agent resolves the open slots {', '.join(self.slot_paths)}; the "
+            f"no single value was found for the open slots: {unresolved}; the "
             f"orchestrator holds {', '.join(self.subagent_names)}"
         )
 
     def suggest_correction(self) -> str:
         return (
-            "give every slot a value in the query, or give the orchestrator a "
-            "sub-agent that resolves slots"
+            "give every unresolved slot a value in the query, or narrow its candidates "
+            "to one, until a sub-agent resolves such slots"
         )

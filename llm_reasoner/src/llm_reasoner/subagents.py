@@ -2,7 +2,8 @@
 The sub-agents an orchestrator asks: one per subsystem, each reasoning by a method of its
 own.
 
-.. note:: The sub-agents are empty: each is named and described, and answers nothing yet.
+.. note:: The sub-agents declared here are empty: each is named and described, and
+    answers nothing yet. The belief state's sub-agent is declared with its adapter.
 """
 
 from __future__ import annotations
@@ -73,18 +74,6 @@ class GeneralKnowledgeSubAgent(SubAgent):
     @classproperty
     def name(cls) -> SubAgentName:
         return SubAgentName.GENERAL_KNOWLEDGE
-
-
-@dataclass(kw_only=True)
-class BeliefStateSubAgent(SubAgent):
-    """
-    Reasons by lookups and algorithms on the believed world: which individuals exist
-    now, what they are and how they relate.
-    """
-
-    @classproperty
-    def name(cls) -> SubAgentName:
-        return SubAgentName.BELIEF_STATE
 
 
 @dataclass(kw_only=True)
