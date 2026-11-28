@@ -1,0 +1,248 @@
+"""
+The pouring scene: the PR2 in the apartment, with a cup and a bowl put on the counter
+beside the apartment's milk and cereal.
+"""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import PurePosixPath
+
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from semantic_digital_twin.adapters.mesh import STLParser
+from semantic_digital_twin.robots.pr2 import PR2
+from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from semantic_digital_twin.semantic_annotations.semantic_annotations import (
+    Bowl,
+    Cereal,
+    Milk,
+    PouringCup,
+)
+from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.inertial_properties import Inertial
+from semantic_digital_twin.world_description.world_entity import Body
+
+
+# %% names
+class ObjectMesh(StrEnum):
+    """
+    The meshes of the objects the scene puts on the counter.
+    """
+
+    CUP = "package://iai_objects/objects/jeroen_cup.stl"
+    """
+    The cup poured from.
+    """
+
+    BOWL = "package://iai_objects/objects/bowl.stl"
+    """
+    The bowl poured into.
+    """
+
+
+class ApartmentBodyName(StrEnum):
+    """
+    The bodies of the apartment the scene refers to by name.
+    """
+
+    COUNTER = "island_countertop"
+    """
+    The counter the scene's objects stand on.
+    """
+
+    MILK = "milk.stl"
+    """
+    The apartment's milk carton.
+    """
+
+    CEREAL = "breakfast_cereal.stl"
+    """
+    The apartment's cereal box.
+    """
+
+
+# %% objects on the counter
+@dataclass(frozen=True, kw_only=True)
+class CounterObject:
+    """
+    An object the scene puts on the apartment's counter.
+    """
+
+    mesh: ObjectMesh
+    """
+    The object's mesh, whose file name also names the object's body.
+    """
+
+    x: float
+    """
+    Where the mesh's origin stands along the world's x axis, in metres.
+    """
+
+    y: float
+    """
+    Where the mesh's origin stands along the world's y axis, in metres.
+    """
+
+    z: float
+    """
+    The height of the mesh's origin, in metres, at which the object rests on the counter.
+    """
+
+    @property
+    def body_name(self) -> str:
+        """
+        The name of the object's body, which is the file name of its mesh.
+        """
+        return PurePosixPath(self.mesh).name
+
+    def place_in(self, *, world: World) -> Body:
+        """
+        :return: The object's body, added to the world where it stands.
+        """
+        world.merge_world_at_pose(
+            STLParser(str(self.mesh)).create_world(),
+            HomogeneousTransformationMatrix.from_xyz_rpy(
+                self.x, self.y, self.z, reference_frame=world.root
+            ),
+        )
+        return world.get_body_by_name(self.body_name)
+
+
+# %% the built scene
+@dataclass(frozen=True, kw_only=True)
+class PouringScene:
+    """
+    A built pouring scene: its world, as a caller would give it to the package, and the
+    things in it the tests refer to.
+    """
+
+    world: World
+    """
+    The world holding the robot, the apartment and the objects.
+    """
+
+    robot: PR2
+    """
+    The robot standing at the counter.
+    """
+
+    counter: Body
+    """
+    The counter the objects stand on.
+    """
+
+    milk: Milk
+    """
+    The apartment's milk carton.
+    """
+
+    cereal: Cereal
+    """
+    The apartment's cereal box.
+    """
+
+    cup: PouringCup
+    """
+    The cup poured from.
+    """
+
+    bowl: Bowl
+    """
+    The bowl poured into.
+    """
+
+    @property
+    def objects(self) -> list[HasRootBody]:
+        """
+        The objects on the counter: the milk, the cereal, the cup and the bowl.
+        """
+        return [self.milk, self.cereal, self.cup, self.bowl]
+
+
+# %% building the scene
+@dataclass(frozen=True, kw_only=True)
+class PouringSceneSetup:
+    """
+    What the pouring scene adds to the PR2 in the apartment, and how it is built.
+    """
+
+    cup: CounterObject = field(
+        default_factory=lambda: CounterObject(
+            mesh=ObjectMesh.CUP, x=2.37, y=2.2, z=0.94775
+        )
+    )
+    """
+    The cup, between the milk and the cereal.
+    """
+
+    bowl: CounterObject = field(
+        default_factory=lambda: CounterObject(
+            mesh=ObjectMesh.BOWL, x=2.4, y=2.75, z=0.98062
+        )
+    )
+    """
+    The bowl, past the cereal.
+    """
+
+    milk_drop: float = 0.0165
+    """
+    How far the scene lowers the apartment's milk, in metres, so that it rests on the
+    counter; the apartment stands it above the counter.
+    """
+
+    cup_mass: float = 0.25
+    """
+    The mass of the cup, in kilograms, which its mesh does not state.
+    """
+
+    def build_scene(self, *, apartment: World) -> PouringScene:
+        """
+        :param apartment: The PR2 in the apartment, which is left unchanged.
+        :return: The pouring scene in a copy of the apartment.
+        """
+        world = deepcopy(apartment)
+        milk_body = world.get_body_by_name(ApartmentBodyName.MILK)
+        lowered = milk_body.global_transform.to_np()
+        lowered[2, 3] -= self.milk_drop
+        milk_body.parent_connection.origin = HomogeneousTransformationMatrix(
+            lowered, reference_frame=world.root
+        )
+        cup_body = self.cup.place_in(world=world)
+        cup_body.inertial = Inertial(mass=self.cup_mass)
+        bowl_body = self.bowl.place_in(world=world)
+        (robot,) = world.get_semantic_annotations_by_type(PR2)
+        return PouringScene(
+            world=world,
+            robot=robot,
+            counter=world.get_body_by_name(ApartmentBodyName.COUNTER),
+            milk=self._annotation(world=world, kind=Milk, body=milk_body),
+            cereal=self._annotation(
+                world=world,
+                kind=Cereal,
+                body=world.get_body_by_name(ApartmentBodyName.CEREAL),
+            ),
+            cup=self._annotation(world=world, kind=PouringCup, body=cup_body),
+            bowl=self._annotation(world=world, kind=Bowl, body=bowl_body),
+        )
+
+    @staticmethod
+    def _annotation(
+        *, world: World, kind: type[HasRootBody], body: Body
+    ) -> HasRootBody:
+        """
+        :return: The world's annotation of the kind whose root is the body, added to the
+            world when the world has none.
+        """
+        annotated = [
+            annotation
+            for annotation in world.get_semantic_annotations_by_type(kind)
+            if annotation.root is body
+        ]
+        if annotated:
+            return annotated[0]
+        annotation = kind(root=body)
+        with world.modify_world():
+            world.add_semantic_annotation(annotation)
+        return annotation
