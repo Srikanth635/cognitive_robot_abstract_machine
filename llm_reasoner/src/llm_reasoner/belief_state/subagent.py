@@ -62,6 +62,11 @@ class BeliefStateRuleName(StrEnum):
     What to answer when several individuals fit what is asked.
     """
 
+    NAMES = "names"
+    """
+    What the name of an individual is good for.
+    """
+
 
 # %% the sub-agent
 @dataclass(kw_only=True)
@@ -117,8 +122,8 @@ class BeliefStateSubAgent(SubAgent):
     def rules(self) -> list[PromptRule]:
         """
         Adds to :meth:`Agent.rules` where handles come from, what the belief state
-        answers and what it leaves to others, and what to answer when several
-        individuals fit.
+        answers and what it leaves to others, what to answer when several individuals
+        fit, and what a name is good for.
         """
         list_kinds = BeliefStateToolFile.LIST_KINDS.stem
         list_individuals = BeliefStateToolFile.LIST_INDIVIDUALS.stem
@@ -128,7 +133,9 @@ class BeliefStateSubAgent(SubAgent):
                 name=BeliefStateRuleName.HANDLES,
                 text="name an individual only by a handle one of your tools gave you "
                 f"in this conversation; get handles with {list_individuals}, and call "
-                f"{list_kinds} first when you do not know what a kind is called here.",
+                f"{list_kinds} first when you do not know what a kind is called "
+                "here. A finding about an individual may cite the call you asked "
+                "about it, also when that call returned nothing.",
             ),
             PromptRule(
                 name=BeliefStateRuleName.SCOPE,
@@ -141,5 +148,12 @@ class BeliefStateSubAgent(SubAgent):
                 text="when several individuals fit what is asked, report every one of "
                 "them; narrow them down only by what the question states and your "
                 "tools return.",
+            ),
+            PromptRule(
+                name=BeliefStateRuleName.NAMES,
+                text="a name is the label the world gives an individual; report it "
+                "beside the handle so that the individual can be recognised, but "
+                "never use it in place of a handle, and never take it as a fact "
+                "about what the individual is or holds.",
             ),
         ]

@@ -1,20 +1,16 @@
 """
 The questions deciding the relations the belief state computes about now: what rests on
 what, what lies inside what, and what a robot or a gripper holds, each one predefined
-query over the semantic digital twin's own predicates.
+query over the semantic digital twin's own predicates and kinematic structure.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from krrood.entity_query_language.factories import an, entity, variable
+from krrood.entity_query_language.factories import an, entity, in_, variable
 from krrood.entity_query_language.predicate import symbolic_callable_to_function
 from semantic_digital_twin.reasoning.predicates import InsideOf, SupportedBy
-from semantic_digital_twin.reasoning.robot_predicates import (
-    is_body_in_gripper,
-    robot_holds_body,
-)
 from semantic_digital_twin.reasoning.world_rdr.rules import HasCollisionGeometry
 from semantic_digital_twin.robots.robot_parts import AbstractRobot, EndEffector
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
@@ -32,18 +28,13 @@ class RelationQueries:
     individuals of its world.
 
     A thing stands for its root body, and only bodies with collision geometry rest, lie
-    inside, support, enclose or are held.
+    inside, support, enclose or are held. A gripper holds a body that is mounted under
+    its tool frame; a body merely between its fingers is not held.
     """
 
     source: WorldSource
     """
     The individuals of the belief state's world, which the queries range over.
-    """
-
-    held_ray_share: float = 0.0
-    """
-    The share of the rays between a gripper's fingers that hit a body, above which the
-    gripper holds it.
     """
 
     @staticmethod
@@ -53,6 +44,29 @@ class RelationQueries:
         :return: The condition that the body carries collision geometry of its own.
         """
         return symbolic_callable_to_function(HasCollisionGeometry)(body=body)
+
+    @staticmethod
+    def is_held_by_gripper(*, body: Any, gripper: EndEffector) -> Any:
+        """
+        :param body: A body, or a variable ranging over bodies.
+        :param gripper: A gripper of a robot of the world.
+        :return: The condition that the body is mounted under the gripper's tool frame.
+        """
+        return body.parent_kinematic_structure_entity == gripper.tool_frame
+
+    def is_held_by_robot(self, *, body: Any, robot: AbstractRobot) -> Any:
+        """
+        :param body: A body, or a variable ranging over bodies.
+        :param robot: A robot of the world.
+        :return: The condition that the body is mounted under the tool frame of one of
+            the robot's grippers.
+        """
+        tool_frames = [
+            gripper.tool_frame
+            for gripper in self.source.individuals_of(kind=EndEffector)
+            if gripper._robot is robot
+        ]
+        return in_(body.parent_kinematic_structure_entity, tool_frames)
 
     # %% support
     def supporting_bodies(self, *, body: Body) -> list[Body]:
@@ -148,7 +162,7 @@ class RelationQueries:
             an(
                 entity(held).where(
                     self.has_collision_geometry(body=held.root),
-                    robot_holds_body(robot=robot, body=held.root),
+                    self.is_held_by_robot(body=held.root, robot=robot),
                 )
             ).evaluate()
         )
@@ -166,8 +180,7 @@ class RelationQueries:
             an(
                 entity(held).where(
                     self.has_collision_geometry(body=held.root),
-                    is_body_in_gripper(body=held.root, gripper=gripper)
-                    > self.held_ray_share,
+                    self.is_held_by_gripper(body=held.root, gripper=gripper),
                 )
             ).evaluate()
         )

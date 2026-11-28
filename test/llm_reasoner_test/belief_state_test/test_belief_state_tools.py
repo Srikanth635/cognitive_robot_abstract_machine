@@ -92,6 +92,7 @@ class AskedBeliefState:
             {
                 BeliefStateResultKey.HANDLE: self.handle_of(individual),
                 BeliefStateResultKey.KIND: type(individual).__name__,
+                BeliefStateResultKey.NAME: str(individual.name),
             }
             for individual in individuals
         ]
@@ -216,6 +217,7 @@ class TestIndividuals:
         assert content == {
             BeliefStateResultKey.HANDLE: described.handle,
             BeliefStateResultKey.KIND: PouringCup.__name__,
+            BeliefStateResultKey.NAME: str(cup.name),
             BeliefStateResultKey.SHAPE_DIGEST: described.shape_digest,
             BeliefStateResultKey.POSE: described.pose.to_statement(),
             BeliefStateResultKey.EXTENT: described.extent.to_statement(),
@@ -354,6 +356,16 @@ class TestRelations:
             content={BeliefStateResultKey.INDIVIDUALS: asked.named(related)}
         )
 
+    def test_a_body_is_told_by_the_name_the_world_gives_it(self, asked):
+        content = asked.outcome_about(
+            BeliefStateToolFile.LIST_SUPPORTING_BODIES, asked.scene.cup
+        ).content
+        names = [
+            individual[BeliefStateResultKey.NAME]
+            for individual in content[BeliefStateResultKey.INDIVIDUALS]
+        ]
+        assert str(asked.scene.counter.name) in names
+
     def test_the_counter_is_among_the_bodies_the_cup_rests_on(self, asked):
         content = asked.outcome_about(
             BeliefStateToolFile.LIST_SUPPORTING_BODIES, asked.scene.cup
@@ -379,12 +391,22 @@ class TestRelations:
         (cup,) = asked.named([asked.scene.cup])
         assert cup in content[BeliefStateResultKey.INDIVIDUALS]
 
-    def test_the_cup_standing_on_the_counter_is_not_held(self, asked):
-        content = asked.outcome_about(
+    def test_the_robot_holds_nothing_while_the_cup_stands_on_the_counter(self, asked):
+        outcome = asked.outcome_about(
             BeliefStateToolFile.LIST_THINGS_HELD_BY_ROBOT, asked.scene.robot
-        ).content
-        (cup,) = asked.named([asked.scene.cup])
-        assert cup not in content[BeliefStateResultKey.INDIVIDUALS]
+        )
+        assert outcome == ToolOutcome(content={BeliefStateResultKey.INDIVIDUALS: []})
+
+    def test_the_robot_holds_exactly_the_cup_taken_into_its_gripper(
+        self, asked_with_held_cup
+    ):
+        asked = asked_with_held_cup
+        outcome = asked.outcome_about(
+            BeliefStateToolFile.LIST_THINGS_HELD_BY_ROBOT, asked.scene.robot
+        )
+        assert outcome == ToolOutcome(
+            content={BeliefStateResultKey.INDIVIDUALS: asked.named([asked.scene.cup])}
+        )
 
     def test_the_bowl_is_where_the_cup_can_be_poured_into(self, asked):
         outcome = asked.outcome_about(

@@ -1,10 +1,10 @@
 {
   "name": "list_things_held_by_robot",
   "description": {
-    "purpose": "Lists the graspable things a robot holds in any of its grippers.",
-    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none.",
+    "purpose": "Lists the graspable things a robot holds: those mounted on any of its grippers.",
+    "returns": "Under \"individuals\", each one with its \"handle\", its \"kind\" and the \"name\" the world gives it; an empty list when there is none.",
     "use_when": "You need what a robot holds now, whichever gripper holds it.",
-    "avoid": "Do not call it with the handle of a gripper; use list_things_held_by_gripper."
+    "avoid": "Do not call it with the handle of a gripper; use list_things_held_by_gripper. A thing that only lies near or between the fingers of a gripper is not held."
   },
   "input_schema": {
     "type": "object",

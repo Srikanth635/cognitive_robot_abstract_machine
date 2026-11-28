@@ -2,7 +2,7 @@
   "name": "list_pour_destinations",
   "description": {
     "purpose": "Lists the containers a thing can be poured into now.",
-    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none. They are the containers other than the source that rest on a body and that no robot holds.",
+    "returns": "Under \"individuals\", each one with its \"handle\", its \"kind\" and the \"name\" the world gives it; an empty list when there is none. They are the containers other than the source that rest on a body and that no robot holds.",
     "use_when": "You need where the contents of a held or standing container can go.",
     "avoid": "Do not choose among several destinations yourself unless the question says how; report all of them."
   },

@@ -489,7 +489,9 @@ class Agent:
                 name=AgentRuleName.FINDINGS,
                 text=f'list under "{AnswerKey.FINDINGS}" every handle and value your '
                 "answer rests on, each copied exactly from a tool result, with the "
-                f'"{ToolResultKey.CALL}" number that result carries.',
+                f'"{ToolResultKey.CALL}" number that result carries; one finding '
+                "holds one handle or one value, so several handles are several "
+                "findings, never a list or a text joining them.",
             ),
             PromptRule(
                 name=AgentRuleName.UNKNOWN,

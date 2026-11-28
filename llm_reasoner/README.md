@@ -83,9 +83,11 @@ orchestrator's model what it knows, and it says which individuals it holds and n
 | Documents | Published sources | Planned |
 
 `BeliefStateSubAgent` reads its role from `belief_state/prompts/role.md`, and its tools are
-the belief state's catalogue over its world. It adds three rules to every agent's: handles
-come only from its tools, it answers only what holds in the world now, and it reports every
-individual that fits what is asked. It is offered to the orchestrator as the tool
+the belief state's catalogue over its world. It adds four rules to every agent's: handles
+come only from its tools, it answers only what holds in the world now, it reports every
+individual that fits what is asked, and a name is a label to recognise an individual by,
+never a handle or a fact. A finding about an individual may cite the call that was asked
+about it, also when that call returned nothing ("the robot holds nothing"). It is offered to the orchestrator as the tool
 `ask_belief_state`. It can also be asked directly:
 `subagent.ask(question="Where can the cup be poured into?")` returns an `AgentAnswer`, and
 `subagent.handles.individual_of(handle=...)` gives the individual a handle names.
@@ -100,8 +102,10 @@ same across questions, such as `PouringCup#1` (`belief_state.handles_of(kind=...
 `belief_state.relations` answers the relations it computes about now, each by one predefined
 query over the semantic digital twin's own predicates: `supporting_bodies`,
 `things_resting_on`, `enclosing_bodies`, `contained_things`, `things_held_by_robot` and
-`things_held_by_gripper`. Which arm reaches a thing is not answered: the semantic digital
-twin no longer has an inverse kinematics solver to decide it with.
+`things_held_by_gripper`. A gripper holds a thing whose body is mounted under its tool
+frame in the world's kinematic structure, as a pick-up mounts it; a thing that only lies
+between the fingers is not held. Which arm reaches a thing is not answered: the semantic
+digital twin no longer has an inverse kinematics solver to decide it with.
 
 `belief_state.composites` answers recurring questions that join several relations in one
 query. So far: `pour_destinations(source=...)`, the containers other than the source that
@@ -141,7 +145,7 @@ in `tool_definitions/give_answer.json`, with three parts:
 
 - `answer`: the answer in words,
 - `findings`: every handle and value the answer rests on, each with the number of the call
-  whose result holds it,
+  whose result holds it; one finding holds one handle or one value,
 - `unknown`: whatever the question asks that the tools do not tell.
 
 The agent checks every finding against the result it cites and returns an `AgentAnswer` whose
@@ -206,7 +210,8 @@ capability, each defined by a JSON file in `belief_state/tool_definitions/`.
 | `derive_reach_distance` | a handle, an agent's handle | how far its opening is from the agent |
 | `derive_flow_onset_tilt` | a handle, a tilt direction | the tilt from which it lets its contents out |
 
-An individual is answered as `{"handle": "PouringCup#1", "kind": "PouringCup"}`. A fact or
+An individual is answered with its handle, its kind and the name the world gives it, such
+as `{"handle": "Body#1", "kind": "Body", "name": "apartment/island_countertop"}`. A fact or
 a quantity is answered as its `value` with its `grade`, `unit`, `method` and `sources`, so
 an agent's finding that cites it carries the grade.
 

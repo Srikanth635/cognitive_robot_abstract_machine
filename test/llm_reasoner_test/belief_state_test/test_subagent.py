@@ -21,6 +21,7 @@ from llm_reasoner.agent import (
     AgentPromptSection,
     AgentRuleName,
     FindingNotInResult,
+    ToolResultKey,
 )
 from llm_reasoner.belief_state.subagent import (
     BeliefStateSubAgentFile,
@@ -29,6 +30,7 @@ from llm_reasoner.belief_state.subagent import (
 )
 from llm_reasoner.belief_state.tools import (
     BeliefStateInputKey,
+    BeliefStateResultKey,
     BeliefStateToolFile,
 )
 from llm_reasoner.belief_state.world import BeliefState
@@ -167,6 +169,51 @@ class TestAskedInWords:
             subagent.belief_state.handles.individual_of(handle=found.value)
             for found in answer.findings
         ] == [pouring_scene.cup, pouring_scene.bowl]
+
+    def test_a_finding_about_an_individual_may_cite_the_call_asked_about_it(
+        self, pouring_scene
+    ):
+        robot_handle = BeliefState(world=pouring_scene.world).handles.handle_of(
+            individual=pouring_scene.robot
+        )
+        subagent = subagent_whose_model_takes(
+            pouring_scene,
+            calling(
+                BeliefStateToolFile.LIST_INDIVIDUALS,
+                {BeliefStateInputKey.KIND: type(pouring_scene.robot).__name__},
+            ),
+            calling(
+                BeliefStateToolFile.LIST_THINGS_HELD_BY_ROBOT,
+                {BeliefStateInputKey.HANDLE: robot_handle},
+            ),
+            answering(finding(robot_handle, call=2)),
+            max_repairs=0,
+        )
+        answer = subagent.ask(question="Does the robot hold anything?")
+        (held_nothing,) = answer.findings
+        assert held_nothing.value == robot_handle
+        assert held_nothing.call.outcome.content[ToolResultKey.RESULT] == {
+            BeliefStateResultKey.INDIVIDUALS: []
+        }
+
+    def test_what_a_call_was_asked_with_is_no_finding_unless_it_is_a_handle(
+        self, pouring_scene
+    ):
+        kind_name = Container.__name__
+        subagent = subagent_whose_model_takes(
+            pouring_scene,
+            calling(
+                BeliefStateToolFile.LIST_INDIVIDUALS,
+                {BeliefStateInputKey.KIND: kind_name},
+            ),
+            answering(finding(kind_name, call=1)),
+            max_repairs=0,
+        )
+        with pytest.raises(AnswerRepairsExhausted) as raised:
+            subagent.ask(question="Which containers are there?")
+        assert raised.value.last_rejection == FindingNotInResult(
+            call=1, value=kind_name
+        )
 
     def test_a_handle_the_model_makes_up_is_refused(self, pouring_scene):
         made_up = f"{Bowl.__name__}#7"

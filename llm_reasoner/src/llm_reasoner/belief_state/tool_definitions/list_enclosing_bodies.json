@@ -2,7 +2,7 @@
   "name": "list_enclosing_bodies",
   "description": {
     "purpose": "Lists the other bodies an individual lies inside.",
-    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none.",
+    "returns": "Under \"individuals\", each one with its \"handle\", its \"kind\" and the \"name\" the world gives it; an empty list when there is none.",
     "use_when": "You need whether a thing is inside something, such as a drawer or a cupboard."
   },
   "input_schema": {

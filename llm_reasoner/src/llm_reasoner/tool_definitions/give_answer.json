@@ -24,7 +24,7 @@
               "description": "What was found, in one sentence."
             },
             "value": {
-              "description": "The handle or value found, copied exactly from the tool result."
+              "description": "One handle or one value, copied exactly from the tool result. Several handles or values are several findings; never give a list of them or a text joining them."
             },
             "call": {
               "type": "integer",

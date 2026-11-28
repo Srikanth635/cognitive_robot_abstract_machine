@@ -28,7 +28,7 @@
               "description": "Why this value fills the slot, in one sentence."
             },
             "value": {
-              "description": "The value of the slot: the value of one finding of a sub-agent, copied exactly."
+              "description": "The value of the slot: the value of one finding of a sub-agent, copied exactly, and nothing joined to it."
             },
             "call": {
               "type": "integer",

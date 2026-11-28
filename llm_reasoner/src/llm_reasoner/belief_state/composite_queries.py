@@ -17,7 +17,6 @@ from krrood.entity_query_language.factories import (
 )
 from krrood.entity_query_language.predicate import symbolic_callable_to_function
 from semantic_digital_twin.reasoning.predicates import SupportedBy
-from semantic_digital_twin.reasoning.robot_predicates import robot_holds_body
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Container
@@ -65,7 +64,11 @@ class CompositeQueries:
                         ),
                     ),
                     *[
-                        not_(robot_holds_body(robot=robot, body=destination.root))
+                        not_(
+                            self.relations.is_held_by_robot(
+                                body=destination.root, robot=robot
+                            )
+                        )
                         for robot in individuals.individuals_of(kind=AbstractRobot)
                     ],
                 )

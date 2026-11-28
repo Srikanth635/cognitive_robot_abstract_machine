@@ -15,8 +15,8 @@ from pathlib import Path
 from krrood.patterns.classproperty import classproperty
 from typing_extensions import Any
 
-from llm_reasoner.agent import Agent
-from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
+from llm_reasoner.agent import Agent, CitedResult
+from llm_reasoner.tools import Tool, ToolCall, ToolDefinition, ToolOutcome
 from llm_reasoner.world.naming import HandleRegistry
 
 
@@ -41,6 +41,33 @@ class SubAgentInputKey(StrEnum):
     """
     What the sub-agent is asked, in words.
     """
+
+
+# %% the result a sub-agent's finding cites
+@dataclass(frozen=True, kw_only=True)
+class CitedLookup(CitedResult):
+    """
+    The result of a tool call of a sub-agent, as a finding citing it is checked
+    against. Beyond what the call returned, it states the handles the call was asked
+    about, so that a finding can say what a call found of an individual when it
+    returned nothing to point at.
+    """
+
+    handles: HandleRegistry
+    """
+    Names the individuals the sub-agent answers about.
+    """
+
+    def states(self, *, value: Any) -> bool:
+        """
+        Beyond :meth:`CitedResult.states`, holds for the handle of an individual the
+        call was asked about. Anything else the call was asked with is not stated.
+        """
+        return super().states(value=value) or (
+            isinstance(value, str)
+            and self.handles.naming_error(handle=value) is None
+            and value in self.call.request.arguments.values()
+        )
 
 
 # %% the interface
@@ -88,3 +115,10 @@ class SubAgent(Agent, Tool, ABC):
     def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
         answer = self.ask(question=arguments[SubAgentInputKey.QUESTION])
         return ToolOutcome(content=answer.to_statement())
+
+    def _cited_result(self, *, call: ToolCall) -> CitedResult:
+        """
+        Unlike :meth:`Agent._cited_result`, lets a finding also rest on a handle the
+        call was asked about.
+        """
+        return CitedLookup(call=call, handles=self.handles)

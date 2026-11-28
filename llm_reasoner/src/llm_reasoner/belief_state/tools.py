@@ -204,6 +204,11 @@ class BeliefStateResultKey(StrEnum):
     The handle of an individual.
     """
 
+    NAME = "name"
+    """
+    The name the world gives an individual.
+    """
+
     SHAPE_DIGEST = "shape_digest"
     """
     The digest naming the surface of an individual.
@@ -355,7 +360,8 @@ class BeliefStateTool(Tool, ABC):
     def _named(self, *, individuals: Iterable[Any]) -> list[dict[str, str]]:
         """
         :param individuals: Individuals of the world.
-        :return: Each individual as a tool names it: its handle, with its own kind.
+        :return: Each individual as a tool names it: its handle, with its own kind and
+            the name the world gives it.
         """
         return [
             {
@@ -363,6 +369,7 @@ class BeliefStateTool(Tool, ABC):
                     individual=individual
                 ),
                 BeliefStateResultKey.KIND: type(individual).__name__,
+                BeliefStateResultKey.NAME: str(individual.name),
             }
             for individual in individuals
         ]
@@ -442,8 +449,10 @@ class DescribeIndividual(BeliefStateTool):
         return [HandleInput(key=BeliefStateInputKey.HANDLE)]
 
     def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
-        described = self.belief_state.facts.describe(
-            handle=arguments[BeliefStateInputKey.HANDLE]
+        handle = arguments[BeliefStateInputKey.HANDLE]
+        described = self.belief_state.facts.describe(handle=handle)
+        (named,) = self._named(
+            individuals=[self.belief_state.handles.individual_of(handle=handle)]
         )
         graded_facts: dict[BeliefStateResultKey, GradedValue | None] = {
             BeliefStateResultKey.POSE: described.pose,
@@ -455,8 +464,7 @@ class DescribeIndividual(BeliefStateTool):
         }
         return ToolOutcome(
             content={
-                BeliefStateResultKey.HANDLE: described.handle,
-                BeliefStateResultKey.KIND: described.kind_name,
+                **named,
                 BeliefStateResultKey.SHAPE_DIGEST: described.shape_digest,
                 **{
                     key: fact.to_statement()

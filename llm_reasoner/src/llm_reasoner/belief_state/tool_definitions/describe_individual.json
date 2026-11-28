@@ -2,7 +2,7 @@
   "name": "describe_individual",
   "description": {
     "purpose": "Gives every physical fact the world holds of one individual.",
-    "returns": "Its \"handle\" and \"kind\", the \"shape_digest\" naming its surface, and each fact that is known: \"pose\" (position in metres and rotation as a quaternion, in the world frame), \"extent\" (its reach along each axis of its own frame, in metres), \"mass\" (kilograms), \"material\" and \"fill_share\" (what the scene states it holds and how full it is, from 0 to 1), \"held_at\" (the pose of the hand holding it). Each fact is given as a \"value\" with its \"grade\", \"method\" and \"sources\". Under \"missing\", the facts that are not known.",
+    "returns": "Its \"handle\", \"kind\" and the \"name\" the world gives it, the \"shape_digest\" naming its surface, and each fact that is known: \"pose\" (position in metres and rotation as a quaternion, in the world frame), \"extent\" (its reach along each axis of its own frame, in metres), \"mass\" (kilograms), \"material\" and \"fill_share\" (what the scene states it holds and how full it is, from 0 to 1), \"held_at\" (the pose of the hand holding it). Each fact is given as a \"value\" with its \"grade\", \"method\" and \"sources\". Under \"missing\", the facts that are not known.",
     "use_when": "You need where an individual is, how large or heavy it is, or what it holds.",
     "avoid": "Do not fill in a fact named under \"missing\" yourself; report it as unknown."
   },

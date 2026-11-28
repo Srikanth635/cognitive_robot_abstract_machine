@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import pytest
 from semantic_digital_twin.reasoning.predicates import InsideOf, SupportedBy
-from semantic_digital_twin.reasoning.robot_predicates import is_body_in_gripper
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Bowl,
@@ -148,14 +147,24 @@ class TestHolding:
         )
         assert held == [scene.cup]
 
-    def test_everything_the_robot_holds_is_a_graspable_thing_with_geometry(
+    def test_the_robot_holds_nothing_while_nothing_is_mounted_on_its_grippers(
+        self, pouring_scene
+    ):
+        robot = pouring_scene.robot
+        mounted = [
+            body
+            for arm in (robot.left_arm, robot.right_arm)
+            for body in arm.end_effector.tool_frame.child_kinematic_structure_entities
+        ]
+        assert mounted == []
+        assert relations_of(pouring_scene).things_held_by_robot(robot=robot) == []
+
+    def test_the_robot_holds_exactly_what_is_mounted_on_one_of_its_grippers(
         self, pouring_scene_with_held_cup
     ):
         scene = pouring_scene_with_held_cup
         held = relations_of(scene).things_held_by_robot(robot=scene.robot)
-        graspable = things_with_collision(scene, kind=IsGraspable)
-        assert scene.cup in held
-        assert all(any(thing is found for found in graspable) for thing in held)
+        assert held == [scene.cup]
 
     def test_the_gripper_holding_the_cup_is_the_one_it_was_taken_into(
         self, pouring_scene_with_held_cup
@@ -168,17 +177,26 @@ class TestHolding:
         )
         assert (held_by_right, held_by_left) == ([scene.cup], [])
 
-    def test_a_gripper_holds_what_lies_between_its_fingers(
+    def test_a_gripper_holds_what_is_mounted_under_its_tool_frame(
         self, pouring_scene_with_held_cup
     ):
         scene = pouring_scene_with_held_cup
         relations = relations_of(scene)
-        gripper = scene.robot.right_arm.end_effector
-        assert relations.things_held_by_gripper(gripper=gripper) == [
-            thing
-            for thing in things_with_collision(scene, kind=IsGraspable)
-            if is_body_in_gripper(thing.root, gripper) > relations.held_ray_share
-        ]
+        for arm in (scene.robot.right_arm, scene.robot.left_arm):
+            gripper = arm.end_effector
+            mounted = gripper.tool_frame.child_kinematic_structure_entities
+            assert relations.things_held_by_gripper(gripper=gripper) == [
+                thing
+                for thing in things_with_collision(scene, kind=IsGraspable)
+                if thing.root in mounted
+            ]
+
+    def test_a_thing_near_a_gripper_but_not_mounted_on_it_is_not_held(
+        self, pouring_scene
+    ):
+        left_gripper = pouring_scene.robot.left_arm.end_effector
+        held = relations_of(pouring_scene).things_held_by_gripper(gripper=left_gripper)
+        assert held == []
 
     def test_the_cup_taken_into_the_gripper_rests_on_the_counter_no_more(
         self, pouring_scene_with_held_cup

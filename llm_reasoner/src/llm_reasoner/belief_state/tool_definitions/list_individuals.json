@@ -2,7 +2,7 @@
   "name": "list_individuals",
   "description": {
     "purpose": "Lists the individuals of a kind that exist in the world now.",
-    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none. The \"kind\" of an individual is its own, most specific kind, which may specialise the kind asked for.",
+    "returns": "Under \"individuals\", each one with its \"handle\", its \"kind\" and the \"name\" the world gives it; an empty list when there is none. The \"kind\" of an individual is its own, most specific kind, which may specialise the kind asked for.",
     "use_when": "You need the handles of the individuals a question is about. Every other tool takes handles, and only a tool gives them out.",
     "avoid": "Do not ask for a kind by a name that list_kinds does not give; do not make up a handle from a kind name and a number."
   },

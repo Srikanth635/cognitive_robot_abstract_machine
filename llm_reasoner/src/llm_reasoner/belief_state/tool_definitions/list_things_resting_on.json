@@ -2,7 +2,7 @@
   "name": "list_things_resting_on",
   "description": {
     "purpose": "Lists the things that rest on a body.",
-    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none.",
+    "returns": "Under \"individuals\", each one with its \"handle\", its \"kind\" and the \"name\" the world gives it; an empty list when there is none.",
     "use_when": "You need what stands or lies on a surface such as a counter or a table.",
     "avoid": "Do not call it to find what lies inside a body; use list_contained_things."
   },
