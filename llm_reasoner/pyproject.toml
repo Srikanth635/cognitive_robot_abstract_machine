@@ -13,7 +13,11 @@ classifiers = [
 ]
 keywords = ["robotics", "knowledge representation", "language models"]
 dynamic = ["version"]
-dependencies = []
+dependencies = [
+    "typing_extensions",
+    "krrood-core>=26.10.0",
+    "krrood-eql>=26.10.0",
+]
 license = "LGPL-3.0-only"
 
 [tool.setuptools.packages.find]
@@ -22,3 +26,9 @@ include = ["llm_reasoner*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "llm_reasoner._version.__version__" }
+
+[dependency-groups]
+workspace = [
+    "krrood-core",
+    "krrood-eql",
+]

@@ -1,0 +1,119 @@
+"""
+The resolver: a krrood generative backend that reads the open slots of a query, has an
+orchestrator resolve them, and answers with the instances that meet the query's
+conditions.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from krrood.entity_query_language.backends import GenerativeBackend
+from krrood.entity_query_language.query.match import Match
+from krrood.entity_query_language.query.quantifiers import An
+from krrood.utils import T
+from typing_extensions import Any, Iterable
+
+from llm_reasoner.orchestrator import Orchestrator
+from llm_reasoner.resolver.exceptions import (
+    NoCandidateReferents,
+    ReferentSlotHasNoDomain,
+)
+from llm_reasoner.resolver.reflection import Slot, SlotReflector
+
+
+# %% backend
+@dataclass(kw_only=True)
+class LanguageModelBackend(GenerativeBackend):
+    """
+    Resolves an underspecified match: it reads the match's slots, takes the values of
+    the open ones from its orchestrator, and constructs the instances they describe.
+
+    .. note:: The backend decides no value itself. What resolves a slot is a sub-agent
+        below the orchestrator, and the match's conditions are applied to the result.
+    """
+
+    orchestrator: Orchestrator = field(default_factory=Orchestrator)
+    """
+    The agent that resolves what the query leaves open, through the sub-agents below it.
+    """
+
+    # %% evaluation
+    def _evaluate(self, *, expression: Match[T]) -> Iterable[T]:
+        self._warn_or_raise_on_unresolved_cause_(expression=expression)
+        slots = SlotReflector().reflect(expression=expression)
+        self._refuse_slots_without_candidates(slots=slots)
+        assignments: list[dict[str, Any]] = [{}]
+        if any(slot.is_open for slot in slots):
+            assignments = self.orchestrator.slot_assignments(slots=slots)
+        constructed = [
+            self._constructed(expression=expression, assignment=assignment)
+            for assignment in assignments
+        ]
+        yield from self._quantified(
+            expression=expression,
+            instances=self._meeting(expression=expression, instances=constructed),
+        )
+
+    @staticmethod
+    def _refuse_slots_without_candidates(*, slots: list[Slot]) -> None:
+        """
+        :param slots: Every reflected slot.
+        :raises ReferentSlotHasNoDomain: When a slot asking for an individual is given
+            nothing to choose from.
+        :raises NoCandidateReferents: When what it is given to choose from is empty.
+        """
+        for slot in slots:
+            if not slot.selects_a_candidate:
+                continue
+            if slot.candidates is None:
+                raise ReferentSlotHasNoDomain(
+                    slot_path=slot.path, type_name=slot.type_name
+                )
+            if not slot.candidates:
+                raise NoCandidateReferents(
+                    slot_path=slot.path, type_name=slot.type_name
+                )
+
+    # %% construction and conditions
+    @staticmethod
+    def _constructed(*, expression: Match[T], assignment: dict[str, Any]) -> T:
+        """
+        :param expression: The match being resolved.
+        :param assignment: The values of the open slots, by access path.
+        :return: The instance the match describes with those values, built by the
+            factory the match names.
+        """
+        return expression._construct_instance_from_bindings_(
+            bindings={
+                expression._find_assigned_variable_(access_path_name=path)._id_: value
+                for path, value in assignment.items()
+            }
+        )
+
+    @staticmethod
+    def _meeting(*, expression: Match[T], instances: list[T]) -> list[T]:
+        """
+        :param expression: The match being resolved.
+        :param instances: Instances constructed for the match.
+        :return: Those satisfying the match: the values it states and its conditions.
+        """
+        satisfying = expression._select_satisfying_(instances=instances)
+        return list(satisfying._quantify_(quantifier_type=An)._evaluate_natively_())
+
+    @staticmethod
+    def _quantified(*, expression: Match[T], instances: list[T]) -> list[T]:
+        """
+        :param expression: The match being resolved.
+        :param instances: Instances satisfying the match.
+        :return: The instances as the match's quantifier lets them through, none when
+            there are none.
+        """
+        if not instances:
+            return []
+        satisfying = expression._select_satisfying_(instances=instances)
+        return list(
+            satisfying._quantify_(
+                quantifier_type=expression._quantifier_type_
+            )._evaluate_natively_()
+        )
