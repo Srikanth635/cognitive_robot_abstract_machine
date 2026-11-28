@@ -75,3 +75,22 @@ def test_a_handle_expires_with_its_individual():
         registry.individual_of(handle=handle)
     assert raised.value.handle == handle
     assert not registry.is_live(handle=handle)
+
+
+# %% why a handle names nothing
+def test_a_handle_naming_an_individual_has_no_naming_error(jug):
+    registry = HandleRegistry()
+    assert registry.naming_error(handle=registry.handle_of(individual=jug)) is None
+
+
+def test_the_error_of_a_handle_is_the_one_reading_it_back_raises(jug):
+    registry = HandleRegistry()
+    never_given = f"{CandidateBody.__name__}{registry.kind_separator}7"
+    error = registry.naming_error(handle=never_given)
+    with pytest.raises(UnknownHandle) as raised:
+        registry.individual_of(handle=never_given)
+    assert (type(error), error.handle, error.kind_name) == (
+        UnknownHandle,
+        raised.value.handle,
+        raised.value.kind_name,
+    )

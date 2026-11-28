@@ -81,14 +81,24 @@ class HandleRegistry:
         :raises UnknownHandle: When the handle was never given out.
         :raises ExpiredHandle: When its individual no longer exists.
         """
+        error = self.naming_error(handle=handle)
+        if error is not None:
+            raise error
+        return self.individuals_by_handle[handle]()
+
+    def naming_error(self, *, handle: str) -> UnknownHandle | ExpiredHandle | None:
+        """
+        :param handle: A handle.
+        :return: Why the handle names no individual, as the error reading it back
+            raises; ``None`` when it names one.
+        """
         if handle not in self.individuals_by_handle:
-            raise UnknownHandle(
+            return UnknownHandle(
                 handle=handle, kind_name=self._kind_name_written_in(handle=handle)
             )
-        individual = self.individuals_by_handle[handle]()
-        if individual is None:
-            raise ExpiredHandle(handle=handle)
-        return individual
+        if self.individuals_by_handle[handle]() is None:
+            return ExpiredHandle(handle=handle)
+        return None
 
     def _kind_name_written_in(self, *, handle: str) -> str | None:
         """

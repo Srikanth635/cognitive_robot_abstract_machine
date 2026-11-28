@@ -1,0 +1,27 @@
+{
+  "name": "derive_reach_distance",
+  "description": {
+    "purpose": "Derives how far the centre of a container's opening is from an agent, measured on the floor.",
+    "returns": "The \"value\" with its \"unit\", its \"grade\" (how well it is backed), the \"method\" that gave it and the \"sources\" the method read. The value is in metres.",
+    "use_when": "You need how far a robot stands from a container it is to reach or pour into.",
+    "avoid": "It says nothing about whether an arm can reach that far; do not conclude that from the distance."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of the container, exactly as a tool gave it out, such as Cup#1."
+      },
+      "agent_handle": {
+        "type": "string",
+        "description": "The handle of the agent the distance is measured from, such as a robot, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle",
+      "agent_handle"
+    ],
+    "additionalProperties": false
+  }
+}

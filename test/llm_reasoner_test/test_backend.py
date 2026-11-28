@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import pytest
 from krrood.entity_query_language.factories import an, the, variable
+from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
 
 from llm_reasoner.exceptions import OpenSlotsUnresolved
+from llm_reasoner.orchestrator import Orchestrator
 from llm_reasoner.resolver.backend import LanguageModelBackend
 from llm_reasoner.resolver.exceptions import (
     NoCandidateReferents,
@@ -23,6 +25,8 @@ from .resolver_mimics import (
     Grip,
 )
 from .resolver_queries import declared_field, open_slots, slot_path, tilt_query
+from .scripted_client import ScriptedToolClient
+from .test_orchestrator import giving
 
 
 # %% helpers
@@ -54,6 +58,14 @@ class TestResolutionThroughTheOrchestrator:
         (slots,) = backend.orchestrator.slots_asked_about
         assert [slot.path for slot in slots] == [
             slot.path for slot in open_slots(query)
+        ]
+
+    def test_the_orchestrator_is_asked_with_the_query_in_words(self, jug):
+        backend = backend_resolving_with(tilt_assignment(jug, 1.2))
+        query = tilt_query(jug)
+        list(query.evaluate(backend=backend))
+        assert backend.orchestrator.requests_asked == [
+            verbalize_expression(query, backend=backend)
         ]
 
     def test_an_instance_is_constructed_from_the_values_the_orchestrator_gives(
@@ -118,9 +130,17 @@ class TestQueriesLeavingNothingOpen:
 class TestRefusedQueries:
     def test_open_slots_are_refused_while_no_subagent_resolves_them(self, jug):
         query = tilt_query(jug)
+        paths = [slot.path for slot in open_slots(query)]
+        orchestrator = Orchestrator(
+            subagents=[],
+            client=ScriptedToolClient(turns=[giving(unknown=tuple(paths))]),
+        )
         with pytest.raises(OpenSlotsUnresolved) as raised:
-            list(query.evaluate(backend=LanguageModelBackend()))
-        assert raised.value.slot_paths == [slot.path for slot in open_slots(query)]
+            list(
+                query.evaluate(backend=LanguageModelBackend(orchestrator=orchestrator))
+            )
+        assert raised.value.slot_paths == paths
+        assert raised.value.subagent_names == []
 
     def test_a_slot_asking_for_an_individual_needs_something_to_choose_from(self):
         query = the(ActionWithBodyAndValueSlots)(source=..., angle=...)

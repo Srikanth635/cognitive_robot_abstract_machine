@@ -1,0 +1,48 @@
+{
+  "name": "give_answer",
+  "description": {
+    "purpose": "Gives your answer to the question you were asked, which ends your work on it.",
+    "returns": "Whether the answer was accepted; a refused answer says what to correct.",
+    "use_when": "You have called every tool the question needs and can answer from their results.",
+    "avoid": "Do not call it in one turn together with other tools, and never state a value that no tool returned."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": "string",
+        "description": "The answer to the question, in one or two sentences."
+      },
+      "findings": {
+        "type": "array",
+        "description": "Every handle and value the answer rests on; empty when it rests on none.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "statement": {
+              "type": "string",
+              "description": "What was found, in one sentence."
+            },
+            "value": {
+              "description": "The handle or value found, copied exactly from the tool result."
+            },
+            "call": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The number of the call whose result holds the value."
+            }
+          },
+          "required": ["statement", "value", "call"],
+          "additionalProperties": false
+        }
+      },
+      "unknown": {
+        "type": "array",
+        "description": "What the question asks that your tools do not tell you, each in words; empty when nothing is missing.",
+        "items": {"type": "string"}
+      }
+    },
+    "required": ["answer", "findings", "unknown"],
+    "additionalProperties": false
+  }
+}

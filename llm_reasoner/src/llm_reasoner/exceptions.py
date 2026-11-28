@@ -1,5 +1,6 @@
 """
-The root of every error this package raises, and the errors of the orchestrator.
+The root of every error this package raises, and the errors of the orchestrator, of the
+tools offered to a model and of the agents asking one.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from krrood.exceptions import DataclassException
 from typing_extensions import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from llm_reasoner.rejection import Rejection
     from llm_reasoner.subagents import SubAgentName
 
 
@@ -27,40 +29,100 @@ class LLMReasonerError(DataclassException, ABC):
 @dataclass(kw_only=True)
 class OpenSlotsUnresolved(LLMReasonerError):
     """
-    A query leaves slots open for which the orchestrator's sub-agents find no single
-    value.
+    A query leaves slots open that the orchestrator's sub-agents give no value for.
     """
 
-    remaining_candidates: dict[str, list[str]]
+    slot_paths: list[str]
     """
-    The handles of the candidates left for each unresolved slot, by the slot's access
-    path; none for a slot no sub-agent found a candidate for.
+    The access paths of the slots left open.
+    """
+
+    explanation: str
+    """
+    What the orchestrator answered about the slots it left open, in words.
     """
 
     subagent_names: list[SubAgentName]
     """
-    The sub-agents the orchestrator holds.
+    The sub-agents the orchestrator could ask.
     """
 
-    @property
-    def slot_paths(self) -> list[str]:
-        """
-        The access paths of the unresolved slots.
-        """
-        return list(self.remaining_candidates)
-
     def error_message(self) -> str:
-        unresolved = "; ".join(
-            f"{path} ({', '.join(handles) if handles else 'no candidate found'})"
-            for path, handles in self.remaining_candidates.items()
-        )
+        asked = ", ".join(self.subagent_names) if self.subagent_names else "none"
         return (
-            f"no single value was found for the open slots: {unresolved}; the "
-            f"orchestrator holds {', '.join(self.subagent_names)}"
+            f"no value was found for the open slots {', '.join(self.slot_paths)}; the "
+            f"orchestrator could ask these sub-agents: {asked}; it answered: "
+            f"{self.explanation}"
         )
 
     def suggest_correction(self) -> str:
         return (
-            "give every unresolved slot a value in the query, or narrow its candidates "
-            "to one, until a sub-agent resolves such slots"
+            "give every slot left open a value in the query, or give the orchestrator "
+            "a sub-agent that can tell it"
         )
+
+
+# %% tools
+@dataclass(kw_only=True)
+class ToolNameTaken(LLMReasonerError):
+    """
+    Two of the tools offered to a model have the same name.
+    """
+
+    tool_name: str
+    """
+    The name two tools share.
+    """
+
+    def error_message(self) -> str:
+        return f"two tools offered together are both named {self.tool_name}"
+
+    def suggest_correction(self) -> str:
+        return "offer each tool once, or give one of the two a name of its own"
+
+
+# %% agents
+@dataclass(kw_only=True)
+class ToolTurnsExhausted(LLMReasonerError):
+    """
+    An agent's model was still calling tools when the turns allowed for one question
+    were used up.
+    """
+
+    turns: int
+    """
+    How many turns the agent allowed.
+    """
+
+    def error_message(self) -> str:
+        return f"the model gave no accepted answer within {self.turns} turns"
+
+    def suggest_correction(self) -> str:
+        return "allow more turns, or ask a question that needs fewer tool calls"
+
+
+@dataclass(kw_only=True)
+class AnswerRepairsExhausted(LLMReasonerError):
+    """
+    An agent's model gave another refused answer after the repairs allowed were used up.
+    """
+
+    repairs: int
+    """
+    How many refused answers the agent sent back before giving up.
+    """
+
+    last_rejection: Rejection
+    """
+    Why the last answer was refused.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the model's answer was refused after {self.repairs} repairs, the last "
+            f"time as {type(self.last_rejection).__name__}: "
+            f"{self.last_rejection.details()}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "allow more repairs, or give the agent a tool that answers the question"

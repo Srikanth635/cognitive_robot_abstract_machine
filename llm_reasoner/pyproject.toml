@@ -18,6 +18,8 @@ dependencies = [
     "krrood-core>=26.10.0",
     "krrood-eql>=26.10.0",
     "semantic_digital_twin>=26.10.0",
+    "jsonschema",
+    "anthropic>=0.122.0",
     "numpy",
     "scipy",
     "trimesh",
@@ -28,6 +30,14 @@ license = "LGPL-3.0-only"
 where = ["src"]
 include = ["llm_reasoner*"]
 
+[tool.setuptools.package-data]
+llm_reasoner = [
+    "tool_definitions/*.json",
+    "belief_state/tool_definitions/*.json",
+    "belief_state/prompts/*.md",
+    "prompts/*.md",
+]
+
 [tool.setuptools.dynamic]
 version = { attr = "llm_reasoner._version.__version__" }
 
@@ -36,20 +46,24 @@ version = { attr = "llm_reasoner._version.__version__" }
 # only part that may load it at module level.
 core = [
     "llm_reasoner._version",
+    "llm_reasoner.agent",
     "llm_reasoner.attribute_docstrings",
     "llm_reasoner.clients",
     "llm_reasoner.evidence",
     "llm_reasoner.exceptions",
     "llm_reasoner.orchestrator",
     "llm_reasoner.prompt_structure",
-    "llm_reasoner.questions",
+    "llm_reasoner.rejection",
     "llm_reasoner.resolver",
     "llm_reasoner.subagents",
+    "llm_reasoner.tools",
     "llm_reasoner.world",
 ]
 dependencies = [
     "krrood-core",
     "krrood-eql",
+    "jsonschema",
+    "anthropic",
     "typing-extensions",
 ]
 

@@ -6,11 +6,12 @@ conditions.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from krrood.entity_query_language.backends import GenerativeBackend
 from krrood.entity_query_language.query.match import Match
 from krrood.entity_query_language.query.quantifiers import An
+from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
 from krrood.utils import T
 from typing_extensions import Any, Iterable
 
@@ -33,7 +34,7 @@ class LanguageModelBackend(GenerativeBackend):
         below the orchestrator, and the match's conditions are applied to the result.
     """
 
-    orchestrator: Orchestrator = field(default_factory=Orchestrator)
+    orchestrator: Orchestrator
     """
     The agent that resolves what the query leaves open, through the sub-agents below it.
     """
@@ -45,7 +46,9 @@ class LanguageModelBackend(GenerativeBackend):
         self._refuse_slots_without_candidates(slots=slots)
         assignments: list[dict[str, Any]] = [{}]
         if any(slot.is_open for slot in slots):
-            assignments = self.orchestrator.slot_assignments(slots=slots)
+            assignments = self.orchestrator.slot_assignments(
+                request=verbalize_expression(expression, backend=self), slots=slots
+            )
         constructed = [
             self._constructed(expression=expression, assignment=assignment)
             for assignment in assignments

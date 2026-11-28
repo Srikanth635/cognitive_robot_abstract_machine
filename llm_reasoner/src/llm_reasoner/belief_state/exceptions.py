@@ -1,5 +1,5 @@
 """
-The errors of deriving quantities from the belief state's world.
+The errors of asking the belief state and of deriving quantities from its world.
 """
 
 from __future__ import annotations
@@ -7,6 +7,61 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from llm_reasoner.exceptions import LLMReasonerError
+
+
+# %% what a question names
+@dataclass(kw_only=True)
+class UnknownKind(LLMReasonerError):
+    """
+    A kind was asked about that no individual of the world is of.
+    """
+
+    kind_name: str
+    """
+    The name of the kind asked about.
+    """
+
+    def error_message(self) -> str:
+        return f"the world holds no individual of a kind named {self.kind_name}"
+
+    def suggest_correction(self) -> str:
+        return (
+            "ask for the kinds the world holds, and name one of them exactly as it is "
+            "written there"
+        )
+
+
+@dataclass(kw_only=True)
+class HandleNamesOtherKind(LLMReasonerError):
+    """
+    A handle was given where an individual of another kind is asked about.
+    """
+
+    handle: str
+    """
+    The handle given.
+    """
+
+    kind_name: str
+    """
+    The name of the kind of the individual the handle names.
+    """
+
+    accepted_kind_names: list[str]
+    """
+    The names of the kinds of individual that can be asked about.
+    """
+
+    def error_message(self) -> str:
+        accepted = " or ".join(self.accepted_kind_names)
+        return (
+            f"{self.handle} names a {self.kind_name}, where the handle of a {accepted} "
+            "is asked for"
+        )
+
+    def suggest_correction(self) -> str:
+        accepted = " or ".join(self.accepted_kind_names)
+        return f"give the handle of an individual of the kind {accepted}"
 
 
 # %% container contents

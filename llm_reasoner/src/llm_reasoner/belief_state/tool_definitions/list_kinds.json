@@ -1,0 +1,15 @@
+{
+  "name": "list_kinds",
+  "description": {
+    "purpose": "Lists the kinds of individual the world holds now.",
+    "returns": "Under \"kinds\", each kind with its name under \"kind\" and under \"individual_count\" how many individuals are of it. A kind includes the individuals of the kinds specialising it, so one individual is counted under several kinds.",
+    "use_when": "You do not know by which kind name to ask for individuals.",
+    "avoid": "Do not call it again within one question; the kinds do not change while you answer."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  }
+}

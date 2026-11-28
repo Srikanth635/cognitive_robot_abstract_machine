@@ -1,0 +1,22 @@
+{
+  "name": "list_things_held_by_robot",
+  "description": {
+    "purpose": "Lists the graspable things a robot holds in any of its grippers.",
+    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none.",
+    "use_when": "You need what a robot holds now, whichever gripper holds it.",
+    "avoid": "Do not call it with the handle of a gripper; use list_things_held_by_gripper."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of a robot, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

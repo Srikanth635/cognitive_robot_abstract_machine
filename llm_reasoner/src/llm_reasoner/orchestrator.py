@@ -1,148 +1,440 @@
 """
-The orchestrator: the one agent a resolution asks, which decides what to ask of which
-sub-agent and gathers what they find.
+The orchestrator: the one agent a resolution asks. Its model asks the sub-agents below
+it in words and gives every open slot of a query a value one of them found.
 """
 
 from __future__ import annotations
 
+import enum
+import json
+from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path
 
+from krrood.patterns.classproperty import classproperty
+from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
+from llm_reasoner.agent import (
+    Agent,
+    AgentAnswer,
+    AnswerKey,
+    CitedResult,
+    Finding,
+    FindingKey,
+    GiveAnswer,
+    ToolResultKey,
+)
 from llm_reasoner.exceptions import OpenSlotsUnresolved
-from llm_reasoner.questions import (
-    Answer,
-    FindsIndividuals,
-    IndividualsOfKind,
-    NamedIndividual,
-    Question,
+from llm_reasoner.prompt_structure import Prompt, PromptBlock, PromptRule
+from llm_reasoner.rejection import Rejection
+from llm_reasoner.resolver.prompt_format import (
+    AcceptedType,
+    AcceptKey,
+    CandidateReference,
+    PromptSection,
+    SlotKey,
 )
+from llm_reasoner.resolver.prompts import PromptBuilder
 from llm_reasoner.resolver.reflection import Slot, SlotKind
-from llm_reasoner.subagents import (
-    DocumentsSubAgent,
-    EpisodicMemorySubAgent,
-    GeneralKnowledgeSubAgent,
-    InnerWorldSubAgent,
-    SubAgent,
-    SubAgentName,
+from llm_reasoner.resolver.rejections import (
+    MissingSlotInResponse,
+    UnknownSlotInResponse,
 )
+from llm_reasoner.resolver.slot_values import StatedSlotValue
+from llm_reasoner.subagents import SubAgent
+from llm_reasoner.tools import Tool, ToolCall
 
 
-# %% what was asked
+# %% names
+class OrchestratorFile(PathEnumeration):
+    """
+    The files holding what the orchestrator's model is told.
+    """
+
+    ROLE = Path(__file__).parent / "prompts" / "orchestrator_role.md"
+    """
+    What the orchestrator is, what it is given and how it goes about resolving.
+    """
+
+    GIVE_SLOT_VALUES = (
+        Path(__file__).parent / "tool_definitions" / "give_slot_values.json"
+    )
+    """
+    The tool the model gives the values of the open slots by.
+    """
+
+
+class SlotFindingKey(StrEnum):
+    """
+    The key a finding of the orchestrator has beyond those of every finding.
+    """
+
+    SLOT = "slot"
+    """
+    The path of the slot the finding fills.
+    """
+
+
+class OrchestratorRuleName(StrEnum):
+    """
+    The rules the orchestrator's model answers by beyond those of every agent.
+    """
+
+    SLOTS = "slots"
+    """
+    How every open slot is accounted for.
+    """
+
+    VALUES = "values"
+    """
+    Where the value of a slot comes from.
+    """
+
+    CANDIDATES = "candidates"
+    """
+    What to do when nothing decides between several individuals.
+    """
+
+
+# %% answers
 @dataclass(frozen=True, kw_only=True)
-class AnsweredQuestion:
+class SlotFinding(Finding):
     """
-    One question the orchestrator asked, with the answer and who gave it.
-    """
-
-    question: Question
-    """
-    What was asked.
+    A finding that fills one open slot of a query with a value a sub-agent found.
     """
 
-    answer: Answer
+    slot_path: str
     """
-    What was answered.
+    The access path of the slot filled.
     """
 
-    subagent_name: SubAgentName
+    slot_value: Any
     """
-    The sub-agent that answered.
+    The value in the slot's own type: the individual a handle names, the kind a name
+    names, or a plain value.
     """
+
+
+@dataclass(frozen=True, kw_only=True)
+class SlotAnsweredTwice(Rejection):
+    """
+    An answer accounts for one open slot more than once.
+    """
+
+    slot_path: str
+    """
+    The access path of the slot.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class CitedAnswer(CitedResult):
+    """
+    The answer of a sub-agent, as a finding of the orchestrator citing it is checked
+    against: it states the values of its own findings and nothing else.
+    """
+
+    def _nodes(self) -> list[Any]:
+        """
+        Unlike :meth:`CitedResult._nodes`, gives only the findings of the answer and
+        the values they state.
+        """
+        findings = self.call.outcome.content[ToolResultKey.RESULT][AnswerKey.FINDINGS]
+        return [*findings, *(finding[FindingKey.VALUE] for finding in findings)]
 
 
 # %% the orchestrator
 @dataclass(kw_only=True)
-class Orchestrator:
+class Orchestrator(Agent):
     """
     Resolves what a query leaves open by asking the sub-agents below it, so that every
     value rests on a subsystem rather than on a model's guess.
 
-    .. note:: So far it resolves only a slot asking for an individual of which its
-        sub-agents find exactly one; any other open slot is refused.
+    Its tools are its sub-agents. A value it gives a slot has to be a finding of a
+    sub-agent, of a type the slot takes, and for an individual one of the slot's
+    candidates.
     """
 
-    subagents: list[SubAgent] = field(
-        default_factory=lambda: [
-            GeneralKnowledgeSubAgent(),
-            InnerWorldSubAgent(),
-            EpisodicMemorySubAgent(),
-            DocumentsSubAgent(),
-        ]
-    )
+    subagents: list[SubAgent]
     """
-    The sub-agents the orchestrator may ask, by default those needing nothing to be
-    made.
+    The sub-agents the orchestrator's model may ask.
     """
 
-    answered_questions: list[AnsweredQuestion] = field(default_factory=list, init=False)
+    role: str = field(init=False)
     """
-    Every question asked so far with its answer, in order.
+    What the orchestrator is, as :attr:`OrchestratorFile.ROLE` states it.
     """
 
-    def slot_assignments(self, *, slots: list[Slot]) -> list[dict[str, Any]]:
+    tools: list[Tool] = field(init=False)
+    """
+    The sub-agents, each a tool taking a question in words.
+    """
+
+    slots: list[Slot] = field(default_factory=list, init=False)
+    """
+    Every slot, given and open, of the query being resolved.
+    """
+
+    def __post_init__(self) -> None:
         """
+        Takes the orchestrator's role and tools, then starts its first conversation.
+        """
+        self.role = OrchestratorFile.ROLE.read_text().strip()
+        self.tools = list(self.subagents)
+        super().__post_init__()
+
+    @classproperty
+    def answer_tool(cls) -> Tool:
+        """
+        Unlike :attr:`Agent.answer_tool`, takes the answer as values of open slots.
+        """
+        return GiveAnswer(definition_file=OrchestratorFile.GIVE_SLOT_VALUES)
+
+    def rules(self) -> list[PromptRule]:
+        """
+        Adds to :meth:`Agent.rules` how every open slot is accounted for, where a
+        slot's value comes from, and what to do when nothing decides between several
+        individuals.
+        """
+        return [
+            *super().rules(),
+            PromptRule(
+                name=OrchestratorRuleName.SLOTS,
+                text="account for every open slot exactly once: under "
+                f'"{AnswerKey.FINDINGS}" with its "{SlotFindingKey.SLOT}" path and '
+                f'its value, or under "{AnswerKey.UNKNOWN}" by its path when no '
+                "sub-agent gave a value for it.",
+            ),
+            PromptRule(
+                name=OrchestratorRuleName.VALUES,
+                text="the value of a slot is the value of one finding of a sub-agent, "
+                "copied exactly; never compute, combine, round or assume a value "
+                "yourself, and never fall back on a slot's default.",
+            ),
+            PromptRule(
+                name=OrchestratorRuleName.CANDIDATES,
+                text="when several individuals could fill a slot and neither the "
+                "request nor a finding decides between them, list the slot as "
+                "unknown and say so; never pick one.",
+            ),
+        ]
+
+    # %% resolving
+    def slot_assignments(
+        self, *, request: str, slots: list[Slot]
+    ) -> list[dict[str, Any]]:
+        """
+        :param request: The query, in words.
         :param slots: Every reflected slot of the query, given and open.
         :return: The values of the open slots by access path, one mapping per resolved
             designator, best first.
-        :raises OpenSlotsUnresolved: When a slot is left for which the sub-agents find
-            no single value.
+        :raises OpenSlotsUnresolved: When the sub-agents give no value for a slot.
         """
-        found = {
-            slot.path: self._candidates_found(slot=slot)
-            for slot in slots
-            if slot.is_open
-        }
-        undecided = {
-            path: candidates
-            for path, candidates in found.items()
-            if len(candidates) != 1
-        }
-        if undecided:
+        self.slots = slots
+        for agent in (self, *self.subagents):
+            agent.start_conversation()
+        answer = self.ask(question=self.resolution_question(request=request).render())
+        if answer.unknown:
             raise OpenSlotsUnresolved(
-                remaining_candidates={
-                    path: [candidate.handle for candidate in candidates]
-                    for path, candidates in undecided.items()
-                },
+                slot_paths=answer.unknown,
+                explanation=answer.answer,
                 subagent_names=[subagent.name for subagent in self.subagents],
             )
-        return [{path: candidates[0].individual for path, candidates in found.items()}]
+        return [{finding.slot_path: finding.slot_value for finding in answer.findings}]
 
-    def _candidates_found(self, *, slot: Slot) -> list[NamedIndividual]:
+    def resolution_question(self, *, request: str) -> Prompt:
         """
-        :param slot: An open slot.
-        :return: The candidates of a slot asking for an individual that the sub-agents
-            find, each once, in the order they are found; none for any other slot.
+        :param request: The query, in words.
+        :return: What the model is asked for the query being resolved: the request, its
+            open slots and the slots it gives, the last two as data.
         """
-        if slot.kind is not SlotKind.REFERENT:
-            return []
-        found = {
-            id(named.individual): named
-            for kind in slot.decodable_types
-            for named in self._individuals_found(kind=kind)
-        }
-        return [
-            named
-            for named in found.values()
-            if any(named.individual is candidate for candidate in slot.candidates)
+        blocks = [
+            PromptBlock(section=PromptSection.REQUEST, body=request),
+            PromptBlock(
+                section=PromptSection.SLOTS,
+                body=json.dumps(
+                    [self._slot_entry(slot=slot) for slot in self._open_slots()]
+                ),
+            ),
         ]
-
-    def _individuals_found(self, *, kind: type) -> list[NamedIndividual]:
-        """
-        :param kind: A kind of individual.
-        :return: The individuals of the kind found by every sub-agent that finds
-            individuals, each question and answer kept.
-        """
-        question = IndividualsOfKind(kind=kind)
-        found: list[NamedIndividual] = []
-        for subagent in self.subagents:
-            if not isinstance(subagent, FindsIndividuals):
-                continue
-            answer = subagent.find_individuals(question=question)
-            self.answered_questions.append(
-                AnsweredQuestion(
-                    question=question, answer=answer, subagent_name=subagent.name
+        given = [slot for slot in self.slots if not slot.is_open]
+        if given:
+            blocks.append(
+                PromptBlock(
+                    section=PromptSection.GIVEN,
+                    body=json.dumps([self._given_entry(slot=slot) for slot in given]),
                 )
             )
-            found.extend(answer.individuals)
-        return found
+        return Prompt(blocks=blocks)
+
+    def _open_slots(self) -> list[Slot]:
+        """
+        :return: The slots the query being resolved leaves open.
+        """
+        return [slot for slot in self.slots if slot.is_open]
+
+    # %% what the model is told of the slots
+    def _slot_entry(self, *, slot: Slot) -> dict[str, Any]:
+        """
+        :param slot: An open slot.
+        :return: The slot as data: its path, type and meaning, the nested description
+            it is filled through, what it accepts and its default; never its
+            candidates.
+        """
+        entry: dict[str, Any] = {SlotKey.PATH: slot.path, SlotKey.TYPE: slot.type_name}
+        if slot.docstring:
+            entry[SlotKey.MEANING] = slot.docstring
+        if slot.group is not None:
+            entry[SlotKey.WITHIN] = PromptBuilder.group_entry(slot=slot)
+        entry[SlotKey.ACCEPTS] = self._accepted_answers(slot=slot)
+        if not slot.selects_a_candidate and slot.declared_default is not None:
+            entry[SlotKey.DEFAULT] = PromptBuilder.answer_form(
+                value=slot.declared_default.value
+            )
+        return entry
+
+    @staticmethod
+    def _accepted_answers(*, slot: Slot) -> list[dict[str, Any]]:
+        """
+        :param slot: An open slot.
+        :return: What the slot may be given: the handle of an individual, the name of
+            one of its kinds, or one entry per type a plain value may take.
+        """
+        if slot.kind is SlotKind.REFERENT:
+            return [
+                {
+                    AcceptKey.TYPE: AcceptedType.STRING,
+                    AcceptKey.HOLDS: CandidateReference.HANDLE,
+                }
+            ]
+        if slot.kind is SlotKind.SORTAL:
+            return [{AcceptKey.ENUM: [kind.__name__ for kind in slot.candidates]}]
+        return [
+            PromptBuilder.accepted_values(value_type=value_type)
+            for value_type in slot.decodable_types
+        ]
+
+    def _given_entry(self, *, slot: Slot) -> dict[str, Any]:
+        """
+        :param slot: A slot the query gives.
+        :return: The slot's path with its value as data: a plain value as it is, a kind
+            by its name, and an individual by the handle of the sub-agent holding it,
+            or by its kind alone when none holds it.
+        """
+        value = slot.bound_value
+        if value is None or isinstance(value, (enum.Enum, bool, int, float, str)):
+            return {
+                SlotKey.PATH: slot.path,
+                SlotKey.VALUE: PromptBuilder.answer_form(value=value),
+            }
+        if isinstance(value, type):
+            return {SlotKey.PATH: slot.path, SlotKey.VALUE: value.__name__}
+        holding = [
+            subagent
+            for subagent in self.subagents
+            if subagent.answers_about(individual=value)
+        ]
+        if not holding:
+            return {SlotKey.PATH: slot.path, SlotKey.TYPE: type(value).__name__}
+        return {
+            SlotKey.PATH: slot.path,
+            SlotKey.VALUE: holding[0].handles.handle_of(individual=value),
+        }
+
+    # %% judging an answer
+    def _judged(self, *, stated: Mapping[str, Any]) -> AgentAnswer | Rejection:
+        """
+        Unlike :meth:`Agent._judged`, first refuses an answer that does not account for
+        every open slot exactly once.
+        """
+        rejection = self._slot_coverage_rejection(stated=stated)
+        if rejection is not None:
+            return rejection
+        return super()._judged(stated=stated)
+
+    def _slot_coverage_rejection(
+        self, *, stated: Mapping[str, Any]
+    ) -> Rejection | None:
+        """
+        :param stated: An answer as the model gave it.
+        :return: Why the answer does not account for every open slot exactly once, or
+            ``None`` when it does.
+        """
+        open_paths = [slot.path for slot in self._open_slots()]
+        accounted_for = Counter(
+            [
+                *(
+                    finding[SlotFindingKey.SLOT]
+                    for finding in stated[AnswerKey.FINDINGS]
+                ),
+                *stated[AnswerKey.UNKNOWN],
+            ]
+        )
+        for path, times in accounted_for.items():
+            if path not in open_paths:
+                return UnknownSlotInResponse(slot_path=path, known_paths=open_paths)
+            if times > 1:
+                return SlotAnsweredTwice(slot_path=path)
+        for path in open_paths:
+            if path not in accounted_for:
+                return MissingSlotInResponse(slot_path=path)
+        return None
+
+    def _cited_result(self, *, call: ToolCall) -> CitedResult:
+        """
+        Unlike :meth:`Agent._cited_result`, reads the call as a sub-agent's answer.
+        """
+        return CitedAnswer(call=call)
+
+    def _finding_rejection(
+        self, *, finding: Mapping[str, Any], numbered: dict[int, ToolCall]
+    ) -> Rejection | None:
+        """
+        Beyond :meth:`Agent._finding_rejection`, refuses a value its slot does not
+        accept.
+        """
+        rejection = super()._finding_rejection(finding=finding, numbered=numbered)
+        if rejection is not None:
+            return rejection
+        return self._stated_slot_value(
+            finding=finding, call=numbered[finding[FindingKey.CALL]]
+        ).rejection()
+
+    def _traced_finding(
+        self, *, finding: Mapping[str, Any], call: ToolCall
+    ) -> SlotFinding:
+        """
+        Unlike :meth:`Agent._traced_finding`, gives the finding with the slot it fills
+        and the value in the slot's own type.
+        """
+        traced = super()._traced_finding(finding=finding, call=call)
+        return SlotFinding(
+            statement=traced.statement,
+            value=traced.value,
+            call=traced.call,
+            grade=traced.grade,
+            slot_path=finding[SlotFindingKey.SLOT],
+            slot_value=self._stated_slot_value(finding=finding, call=call).decode(),
+        )
+
+    def _stated_slot_value(
+        self, *, finding: Mapping[str, Any], call: ToolCall
+    ) -> StatedSlotValue:
+        """
+        :param finding: One finding as the model stated it, naming an open slot.
+        :param call: The call of a sub-agent the finding cites.
+        :return: The value the finding offers its slot, named as that sub-agent names
+            individuals.
+        """
+        slots_by_path = {slot.path: slot for slot in self._open_slots()}
+        subagents_by_tool_name = {
+            subagent.definition.name: subagent for subagent in self.subagents
+        }
+        return StatedSlotValue(
+            slot=slots_by_path[finding[SlotFindingKey.SLOT]],
+            offered=finding[FindingKey.VALUE],
+            handles=subagents_by_tool_name[call.request.tool_name].handles,
+        )

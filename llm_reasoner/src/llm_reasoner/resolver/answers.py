@@ -5,21 +5,21 @@ answer is refused with the reason.
 
 from __future__ import annotations
 
-import enum
 import json
 from dataclasses import dataclass, field
 
 from typing_extensions import Any
 
+from llm_reasoner.rejection import Rejection
 from llm_reasoner.resolver.exceptions import UnsatisfiableRequest
 from llm_reasoner.resolver.prompts import PromptBuilder, RequestAnswerKey
 from llm_reasoner.resolver.referents import IntegerTokens
 from llm_reasoner.resolver.reflection import Slot
+from llm_reasoner.resolver.slot_values import GeneratedValue
 from llm_reasoner.resolver.rejections import (
     AnswerMalformed,
     MalformedAnswerReason,
     MissingSlotInResponse,
-    Rejection,
     SlotValueRejected,
     UnknownSlotInResponse,
 )
@@ -131,7 +131,7 @@ class AnswerDecoder:
             return None
         if slot.selects_a_candidate:
             return self.referent_naming.rejection(slot=slot, value=value)
-        if self._fitting_type(slot=slot, value=value) is not None:
+        if GeneratedValue(slot=slot, offered=value).fitting_type is not None:
             return None
         accepted = PromptBuilder(referent_naming=self.referent_naming).accepted_answers(
             slot=slot
@@ -154,44 +154,4 @@ class AnswerDecoder:
             return None
         if slot.selects_a_candidate:
             return self.referent_naming.chosen_candidate(slot=slot, value=value)
-        fitting_type = self._fitting_type(slot=slot, value=value)
-        if not issubclass(fitting_type, enum.Enum):
-            return fitting_type(value)
-        members_by_name = {member.name: member for member in fitting_type}
-        if value in members_by_name:
-            return members_by_name[value]
-        return fitting_type(value)
-
-    def _fitting_type(self, *, slot: Slot, value: Any) -> type | None:
-        """
-        :param slot: A slot whose value is generated.
-        :param value: An offered JSON value.
-        :return: The first type the slot declares that the value can become, or
-            ``None`` when it can become none of them.
-        """
-        return next(
-            (
-                value_type
-                for value_type in slot.decodable_types
-                if self._can_become(value=value, value_type=value_type)
-            ),
-            None,
-        )
-
-    @staticmethod
-    def _can_become(*, value: Any, value_type: type) -> bool:
-        """
-        :param value: An offered JSON value.
-        :param value_type: One type a slot declares.
-        :return: Whether the value can become a value of that type: an enum member by
-            its name or value, a number never by a boolean.
-        """
-        if issubclass(value_type, enum.Enum):
-            return any(value in (member.name, member.value) for member in value_type)
-        if value_type is bool:
-            return isinstance(value, bool)
-        if value_type in (int, float):
-            return not isinstance(value, bool) and isinstance(value, (int, float))
-        if value_type is str:
-            return isinstance(value, str)
-        return False
+        return GeneratedValue(slot=slot, offered=value).decode()

@@ -1,0 +1,12 @@
+{
+  "name": "list_bodies",
+  "description": {
+    "purpose": "Lists the bodies there are.",
+    "returns": "Under \"individuals\", each body with its \"handle\"."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

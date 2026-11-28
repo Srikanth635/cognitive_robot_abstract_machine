@@ -13,11 +13,12 @@ from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Bowl,
     Cereal,
+    Container,
     Milk,
     PouringCup,
 )
 from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
+from semantic_digital_twin.world_description.world_entity import Body, WorldEntity
 
 from llm_reasoner.belief_state.world import BeliefState
 
@@ -79,6 +80,18 @@ class TestIndividualsByKind:
         assert belief_state.source.individuals_of(kind=PouringCup) == [
             pouring_scene.cup
         ]
+
+    def test_the_individuals_of_a_kind_are_found_by_the_kinds_name(self, belief_state):
+        by_kind_name = belief_state.source.individuals_by_kind_name()
+        for kind in (Container, Body, PouringCup, HasRootBody):
+            assert by_kind_name[kind.__name__] == belief_state.source.individuals_of(
+                kind=kind
+            )
+
+    def test_a_kind_every_individual_is_of_tells_none_apart(self, belief_state):
+        source = belief_state.source
+        assert len(source.individuals_of(kind=WorldEntity)) == len(source.individuals())
+        assert WorldEntity.__name__ not in source.individuals_by_kind_name()
 
 
 # %% handles

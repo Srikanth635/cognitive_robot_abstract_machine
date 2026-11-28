@@ -277,6 +277,11 @@ class CandidateReference(StrEnum):
     By the integer token it is listed under.
     """
 
+    HANDLE = "handle"
+    """
+    By the handle a sub-agent names it by.
+    """
+
 
 class CandidateKey(StrEnum):
     """

@@ -1,0 +1,27 @@
+{
+  "name": "derive_flow_onset_tilt",
+  "description": {
+    "purpose": "Derives the smallest tilt at which a container no longer keeps what the scene states it holds, the liquid at rest.",
+    "returns": "The \"value\" with its \"unit\", its \"grade\" (how well it is backed), the \"method\" that gave it and the \"sources\" the method read. The value is in radians. The value is null, with a \"note\", when the container holds nothing or keeps what it holds at every tilt.",
+    "use_when": "You need from what tilt a container starts to pour.",
+    "avoid": "It needs the contents of the container to be stated; when they are not, report the tilt as unknown. Take the direction of the tilt from the question; when the question gives none, report the tilt as unknown and say that the direction is missing."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of the container, exactly as a tool gave it out, such as Cup#1."
+      },
+      "gravity_azimuth": {
+        "type": "number",
+        "description": "The direction toward which the container is tilted, in degrees from its own x axis about its up axis."
+      }
+    },
+    "required": [
+      "handle",
+      "gravity_azimuth"
+    ],
+    "additionalProperties": false
+  }
+}

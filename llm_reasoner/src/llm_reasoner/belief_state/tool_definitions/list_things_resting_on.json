@@ -1,0 +1,22 @@
+{
+  "name": "list_things_resting_on",
+  "description": {
+    "purpose": "Lists the things that rest on a body.",
+    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none.",
+    "use_when": "You need what stands or lies on a surface such as a counter or a table.",
+    "avoid": "Do not call it to find what lies inside a body; use list_contained_things."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of a body, or of a thing, which is asked about as the body it stands on, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

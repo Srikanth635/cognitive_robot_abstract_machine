@@ -1,18 +1,23 @@
 """
-The sub-agents an orchestrator asks: one per subsystem, each reasoning by a method of its
-own.
-
-.. note:: The sub-agents declared here are empty: each is named and described, and
-    answers nothing yet. The belief state's sub-agent is declared with its adapter.
+The sub-agents an orchestrator asks: one per subsystem, each an agent of its own that
+reasons by a method of its own and is offered to the orchestrator's model as a tool.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
+from functools import cached_property
+from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
+from typing_extensions import Any
+
+from llm_reasoner.agent import Agent
+from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
+from llm_reasoner.world.naming import HandleRegistry
 
 
 # %% names
@@ -21,38 +26,31 @@ class SubAgentName(StrEnum):
     The sub-agents, each named for the subsystem it speaks for.
     """
 
-    GENERAL_KNOWLEDGE = "general_knowledge"
-    """
-    What an action of a kind needs, whatever the scene.
-    """
-
     BELIEF_STATE = "belief_state"
     """
     The world as the robot believes it now.
     """
 
-    INNER_WORLD = "inner_world"
+
+class SubAgentInputKey(StrEnum):
     """
-    What a simulation of the believed world shows.
+    The keys of what a sub-agent takes when it is asked as a tool.
     """
 
-    EPISODIC_MEMORY = "episodic_memory"
+    QUESTION = "question"
     """
-    What recorded runs show.
-    """
-
-    DOCUMENTS = "documents"
-    """
-    What published sources state.
+    What the sub-agent is asked, in words.
     """
 
 
 # %% the interface
 @dataclass(kw_only=True)
-class SubAgent(ABC):
+class SubAgent(Agent, Tool, ABC):
     """
-    One subsystem an orchestrator asks. Sub-agents differ in how they reason, so that no
-    question about the same thing is answered by two of them.
+    One subsystem an orchestrator asks: an agent with a role, tools and a conversation
+    of its own, which the orchestrator's model calls as a tool taking a question in
+    words. Sub-agents differ in how they reason, so that no question about the same
+    thing is answered by two of them.
     """
 
     @classproperty
@@ -62,50 +60,31 @@ class SubAgent(ABC):
         The name the orchestrator knows the sub-agent by.
         """
 
-
-# %% the sub-agents
-@dataclass(kw_only=True)
-class GeneralKnowledgeSubAgent(SubAgent):
-    """
-    Reasons with a language model held to the ontologies: the roles, quantities, phases
-    and conditions of a kind of action. It never reads a world.
-    """
-
     @classproperty
-    def name(cls) -> SubAgentName:
-        return SubAgentName.GENERAL_KNOWLEDGE
+    @abstractmethod
+    def definition_file(cls) -> Path:
+        """
+        The file defining the tool the sub-agent is asked by.
+        """
 
+    @property
+    @abstractmethod
+    def handles(self) -> HandleRegistry:
+        """
+        Names the individuals the sub-agent answers about.
+        """
 
-@dataclass(kw_only=True)
-class InnerWorldSubAgent(SubAgent):
-    """
-    Reasons with a simulator: what needs physics or rendering to tell, such as how a
-    candidate action turns out.
-    """
+    @abstractmethod
+    def answers_about(self, *, individual: Any) -> bool:
+        """
+        :param individual: An individual.
+        :return: Whether the sub-agent's subsystem holds the individual.
+        """
 
-    @classproperty
-    def name(cls) -> SubAgentName:
-        return SubAgentName.INNER_WORLD
+    @cached_property
+    def definition(self) -> ToolDefinition:
+        return ToolDefinition.from_file(path=self.definition_file)
 
-
-@dataclass(kw_only=True)
-class EpisodicMemorySubAgent(SubAgent):
-    """
-    Reasons from recorded runs: what was done before, how it went and what follows from
-    it.
-    """
-
-    @classproperty
-    def name(cls) -> SubAgentName:
-        return SubAgentName.EPISODIC_MEMORY
-
-
-@dataclass(kw_only=True)
-class DocumentsSubAgent(SubAgent):
-    """
-    Reasons from published sources: the values they state, each with where it is stated.
-    """
-
-    @classproperty
-    def name(cls) -> SubAgentName:
-        return SubAgentName.DOCUMENTS
+    def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        answer = self.ask(question=arguments[SubAgentInputKey.QUESTION])
+        return ToolOutcome(content=answer.to_statement())

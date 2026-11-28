@@ -18,6 +18,7 @@ from krrood.entity_query_language.verbalization.pipeline import verbalize_expres
 from typing_extensions import Any
 
 from llm_reasoner.prompt_structure import Prompt, PromptBlock, PromptRule
+from llm_reasoner.rejection import Rejection
 from llm_reasoner.resolver.context import Task
 from llm_reasoner.resolver.prompt_format import (
     AcceptedType,
@@ -32,7 +33,6 @@ from llm_reasoner.resolver.prompt_format import (
 )
 from llm_reasoner.resolver.referents import IntegerTokens
 from llm_reasoner.resolver.reflection import Slot, SlotKind
-from llm_reasoner.resolver.rejections import Rejection
 
 
 # %% answer keys
@@ -391,7 +391,7 @@ class PromptBuilder:
         if slot.docstring:
             entry[SlotKey.MEANING] = slot.docstring
         if slot.group is not None:
-            entry[SlotKey.WITHIN] = self._group_entry(slot=slot)
+            entry[SlotKey.WITHIN] = self.group_entry(slot=slot)
         entry[SlotKey.ACCEPTS] = self.accepted_answers(slot=slot)
         if slot.selects_a_candidate:
             entry[SlotKey.CANDIDATES] = self.referent_naming.listed_candidates(
@@ -402,7 +402,7 @@ class PromptBuilder:
         return entry
 
     @staticmethod
-    def _group_entry(*, slot: Slot) -> dict[str, Any]:
+    def group_entry(*, slot: Slot) -> dict[str, Any]:
         """
         :param slot: A slot sitting inside a nested description.
         :return: The nested description it is filled through: its path, type and
@@ -429,12 +429,12 @@ class PromptBuilder:
         if slot.selects_a_candidate:
             return [self.referent_naming.accepted, *emptiness]
         return [
-            self._accepted_values(value_type=value_type)
+            self.accepted_values(value_type=value_type)
             for value_type in slot.decodable_types
         ] + emptiness
 
     @staticmethod
-    def _accepted_values(*, value_type: type) -> dict[str, Any]:
+    def accepted_values(*, value_type: type) -> dict[str, Any]:
         """
         :param value_type: One type a generated value may take.
         :return: What a value of that type is answered with.

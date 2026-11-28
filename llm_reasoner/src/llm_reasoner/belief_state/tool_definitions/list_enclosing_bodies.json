@@ -1,0 +1,21 @@
+{
+  "name": "list_enclosing_bodies",
+  "description": {
+    "purpose": "Lists the other bodies an individual lies inside.",
+    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none.",
+    "use_when": "You need whether a thing is inside something, such as a drawer or a cupboard."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of a body, or of a thing, which is asked about as the body it stands on, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

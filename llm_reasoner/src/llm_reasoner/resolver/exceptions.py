@@ -12,7 +12,7 @@ from typing_extensions import TYPE_CHECKING, Any
 from llm_reasoner.exceptions import LLMReasonerError
 
 if TYPE_CHECKING:
-    from llm_reasoner.resolver.rejections import Rejection
+    from llm_reasoner.rejection import Rejection
 
 
 # %% slots that cannot be filled

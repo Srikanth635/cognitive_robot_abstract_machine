@@ -1,0 +1,22 @@
+{
+  "name": "list_contained_things",
+  "description": {
+    "purpose": "Lists the things that lie inside a body.",
+    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none.",
+    "use_when": "You need the things in a container, a drawer or a cupboard.",
+    "avoid": "Do not call it for the liquid or material a container holds; describe_individual gives that."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of a body, or of a thing, which is asked about as the body it stands on, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

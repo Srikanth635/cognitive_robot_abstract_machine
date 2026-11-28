@@ -10,7 +10,14 @@ from dataclasses import dataclass, field
 from typing_extensions import Any
 
 from llm_reasoner.clients.base import CompletionRequest, LanguageModelClient
+from llm_reasoner.clients.conversation import (
+    Conversation,
+    ConversationMessage,
+    ModelTurn,
+    ToolCallingClient,
+)
 from llm_reasoner.exceptions import LLMReasonerError
+from llm_reasoner.tools import ToolDefinition
 
 
 # %% running out of answers
@@ -57,3 +64,38 @@ class ScriptedClient(LanguageModelClient):
         if not self.answers:
             raise ScriptExhausted(completions_requested=len(self.requests))
         return self.answers.pop(0)
+
+
+# %% the client of a model that calls tools
+@dataclass(kw_only=True)
+class ScriptedToolClient(ToolCallingClient):
+    """
+    Replays fixed turns of a model that calls tools, and keeps what it was shown before
+    each turn.
+    """
+
+    turns: list[ModelTurn] = field(default_factory=list)
+    """
+    The turns returned in order, one per asking.
+    """
+
+    messages_seen: list[list[ConversationMessage]] = field(
+        default_factory=list, init=False
+    )
+    """
+    The messages of the conversation as they stood before each turn, in order.
+    """
+
+    tools_offered: list[list[ToolDefinition]] = field(default_factory=list, init=False)
+    """
+    The tools offered for each turn, in order.
+    """
+
+    def next_turn(
+        self, *, conversation: Conversation, tools: list[ToolDefinition]
+    ) -> ModelTurn:
+        self.messages_seen.append(list(conversation.messages))
+        self.tools_offered.append(list(tools))
+        if not self.turns:
+            raise ScriptExhausted(completions_requested=len(self.messages_seen))
+        return self.turns.pop(0)

@@ -1,0 +1,22 @@
+{
+  "name": "derive_mouth_height_above_hand",
+  "description": {
+    "purpose": "Derives how far the mouth of a held container lies above the hand holding it, along the up axis of the hand's frame.",
+    "returns": "The \"value\" with its \"unit\", its \"grade\" (how well it is backed), the \"method\" that gave it and the \"sources\" the method read. The value is in metres.",
+    "use_when": "You need where the mouth of a container is relative to the gripper holding it.",
+    "avoid": "It needs the container to be held; when nothing holds it, report the height as unknown."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of the held container, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

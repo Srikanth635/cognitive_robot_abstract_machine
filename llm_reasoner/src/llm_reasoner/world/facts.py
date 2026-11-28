@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from abc import ABC, abstractmethod
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -439,6 +440,24 @@ class WorldFacts:
             fact=WorldFact.CONTENTS,
             value=self.statements.stated_contents(individual=individual),
         )
+
+    def unknown_facts(
+        self, *, handle: str, facts: Iterable[WorldFact]
+    ) -> list[WorldFact]:
+        """
+        :param facts: The facts asked about.
+        :return: Those of the facts that neither the world model nor the scene gives of
+            the individual, in the order asked.
+        """
+        individual = self.handles.individual_of(handle=handle)
+        given_by = {
+            WorldFact.SHAPE: self.physical.shape,
+            WorldFact.POSE: self.physical.pose,
+            WorldFact.MASS: self.physical.mass,
+            WorldFact.CONTENTS: self.statements.stated_contents,
+            WorldFact.HELD_AT: self.physical.holding_pose,
+        }
+        return [fact for fact in facts if given_by[fact](individual=individual) is None]
 
     def describe(self, *, handle: str) -> IndividualFacts:
         """

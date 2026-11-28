@@ -1,0 +1,22 @@
+{
+  "name": "list_individuals",
+  "description": {
+    "purpose": "Lists the individuals of a kind that exist in the world now.",
+    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none. The \"kind\" of an individual is its own, most specific kind, which may specialise the kind asked for.",
+    "use_when": "You need the handles of the individuals a question is about. Every other tool takes handles, and only a tool gives them out.",
+    "avoid": "Do not ask for a kind by a name that list_kinds does not give; do not make up a handle from a kind name and a number."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "description": "The name of the kind, exactly as list_kinds writes it, such as Container."
+      }
+    },
+    "required": [
+      "kind"
+    ],
+    "additionalProperties": false
+  }
+}

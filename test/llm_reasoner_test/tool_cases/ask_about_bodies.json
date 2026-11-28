@@ -1,0 +1,15 @@
+{
+  "name": "ask_about_bodies",
+  "description": {
+    "purpose": "Asks which bodies there are and what a cup weighs.",
+    "returns": "The answer in words, with the handles and values it rests on."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "question": {"type": "string"}
+    },
+    "required": ["question"],
+    "additionalProperties": false
+  }
+}

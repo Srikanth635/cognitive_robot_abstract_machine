@@ -1,0 +1,22 @@
+{
+  "name": "derive_fill_volume",
+  "description": {
+    "purpose": "Derives how much a container holds now: the share the scene states it is filled to, of the capacity measured on its mesh.",
+    "returns": "The \"value\" with its \"unit\", its \"grade\" (how well it is backed), the \"method\" that gave it and the \"sources\" the method read. The value is in cubic metres.",
+    "use_when": "You need the volume of what a container holds.",
+    "avoid": "It needs the contents of the container to be stated; when they are not, report the volume as unknown."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of the container, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

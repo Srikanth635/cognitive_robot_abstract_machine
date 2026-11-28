@@ -61,7 +61,7 @@ class BodyFacts(PhysicalFacts):
         )
 
     def shape(self, *, individual: Any) -> Shape | None:
-        body = self._body_standing_for(individual=individual)
+        body = self.root_body(individual=individual)
         if body is None or not body.visual:
             return None
         mesh = body.visual.combined_mesh
@@ -78,19 +78,19 @@ class BodyFacts(PhysicalFacts):
         )
 
     def pose(self, *, individual: Any) -> Pose | None:
-        body = self._body_standing_for(individual=individual)
+        body = self.root_body(individual=individual)
         if body is None:
             return None
         return self._pose_in_world(entity=body)
 
     def mass(self, *, individual: Any) -> float | None:
-        body = self._body_standing_for(individual=individual)
+        body = self.root_body(individual=individual)
         if body is None or body.inertial is None:
             return None
         return body.inertial.mass
 
     def holding_pose(self, *, individual: Any) -> Pose | None:
-        body = self._body_standing_for(individual=individual)
+        body = self.root_body(individual=individual)
         if body is None or not body.has_collision():
             return None
         holding = [
@@ -103,7 +103,7 @@ class BodyFacts(PhysicalFacts):
         return self._pose_in_world(entity=holding[0].tool_frame)
 
     @staticmethod
-    def _body_standing_for(*, individual: Any) -> Body | None:
+    def root_body(*, individual: Any) -> Body | None:
         """
         :param individual: An individual of the world.
         :return: The body the individual is, or the one an annotated thing stands on;

@@ -1,0 +1,52 @@
+{
+  "name": "give_slot_values",
+  "description": {
+    "purpose": "Gives the values of the open slots, which ends your work on the request.",
+    "returns": "Whether the values were accepted; a refusal says what to correct.",
+    "use_when": "Every open slot is either filled from a finding of a sub-agent or known to be something no sub-agent can tell you.",
+    "avoid": "Do not call it in one turn together with other tools, and never give a slot a value that is not a finding of a sub-agent."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": "string",
+        "description": "How the slots were resolved and why any is left open, in one or two sentences."
+      },
+      "findings": {
+        "type": "array",
+        "description": "One entry for each open slot you fill; empty when you fill none.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "slot": {
+              "type": "string",
+              "description": "The path of the slot, exactly as the slots section writes it."
+            },
+            "statement": {
+              "type": "string",
+              "description": "Why this value fills the slot, in one sentence."
+            },
+            "value": {
+              "description": "The value of the slot: the value of one finding of a sub-agent, copied exactly."
+            },
+            "call": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The number of the call whose answer holds that finding."
+            }
+          },
+          "required": ["slot", "statement", "value", "call"],
+          "additionalProperties": false
+        }
+      },
+      "unknown": {
+        "type": "array",
+        "description": "The path of each open slot no sub-agent gave a value for; empty when every slot is filled.",
+        "items": {"type": "string"}
+      }
+    },
+    "required": ["answer", "findings", "unknown"],
+    "additionalProperties": false
+  }
+}

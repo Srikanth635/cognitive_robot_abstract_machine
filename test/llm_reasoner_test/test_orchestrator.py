@@ -1,39 +1,80 @@
 """
-Tests of the orchestrator: what it asks of its sub-agents and what it makes of their
-answers.
+Tests of the orchestrator: what its model is told of a query, how it asks its sub-
+agents, and how the values it gives the open slots are checked and read.
 """
 
 from __future__ import annotations
 
 import pytest
 from krrood.entity_query_language.factories import the, variable
+from krrood.entity_query_language.query.match import Match
 
-from llm_reasoner.exceptions import OpenSlotsUnresolved
-from llm_reasoner.orchestrator import AnsweredQuestion, Orchestrator
-from llm_reasoner.questions import FindsIndividuals, IndividualsOfKind
-from llm_reasoner.subagents import SubAgentName
+from llm_reasoner.agent import (
+    AgentAnswer,
+    AgentPromptSection,
+    AgentRuleName,
+    AnswerKey,
+    Finding,
+    FindingKey,
+    FindingNotInResult,
+    ToolResultKey,
+)
+from llm_reasoner.clients.conversation import ModelTurn, UserMessage
+from llm_reasoner.exceptions import AnswerRepairsExhausted, OpenSlotsUnresolved
+from llm_reasoner.orchestrator import (
+    CitedAnswer,
+    Orchestrator,
+    OrchestratorFile,
+    OrchestratorRuleName,
+    SlotAnsweredTwice,
+    SlotFindingKey,
+)
+from llm_reasoner.rejection import Rejection
+from llm_reasoner.resolver.prompt_format import (
+    AcceptedType,
+    AcceptKey,
+    CandidateReference,
+    PromptSection,
+    SlotKey,
+)
+from llm_reasoner.resolver.rejections import (
+    MissingSlotInResponse,
+    SlotValueRejected,
+    UnknownSlotInResponse,
+)
+from llm_reasoner.resolver.slot_values import SlotValueProblem
+from llm_reasoner.subagents import SubAgentInputKey
+from llm_reasoner.tools import ToolCall, ToolDefinition, ToolOutcome, ToolRequest
 
-from .orchestrator_mimics import SubAgentFindingGivenIndividuals
+from .orchestrator_mimics import SubAgentOverGivenBodies
+from .prompt_sections import RenderedPrompt
 from .resolver_mimics import (
     ActionInheritingItsPlan,
-    ActionWithADefaultChoice,
+    ActionWithBodyAndValueSlots,
     CandidateBody,
-    Side,
 )
-from .resolver_queries import open_slots, reflected, slot_path, tilt_query
+from .resolver_queries import declared_field, reflected, slot_path, tilt_query
+from .scripted_client import ScriptedToolClient
+from .test_agent import answering, finding, weighing
+from .tool_mimics import ToolDefinitionFile, ToolWeighingACup
 
 
-# %% helpers
-def orchestrator_over(*individuals: CandidateBody) -> Orchestrator:
+# %% the slots of the queries resolved
+def source_path() -> str:
     """
-    :return: An orchestrator whose one sub-agent finds those individuals.
+    :return: The path of the slot of a tilting action asking for a body.
     """
-    return Orchestrator(
-        subagents=[SubAgentFindingGivenIndividuals(individuals=list(individuals))]
-    )
+    return slot_path(ActionWithBodyAndValueSlots, "source")
 
 
-def query_for_a_body(*candidates: CandidateBody):
+def angle_path() -> str:
+    """
+    :return: The path of the slot of a tilting action asking for an angle.
+    """
+    return slot_path(ActionWithBodyAndValueSlots, "angle")
+
+
+def query_for_a_body(*candidates: CandidateBody) -> Match:
     """
     :return: A query whose one open slot asks for a body among the candidates.
     """
@@ -42,105 +83,432 @@ def query_for_a_body(*candidates: CandidateBody):
     )
 
 
-# %% the sub-agents
-def test_the_orchestrator_holds_by_default_the_subagents_needing_nothing():
-    names = [subagent.name for subagent in Orchestrator().subagents]
-    assert names == [
-        name for name in SubAgentName if name is not SubAgentName.BELIEF_STATE
-    ]
-
-
-def test_no_subagent_held_by_default_finds_individuals():
-    assert not any(
-        isinstance(subagent, FindsIndividuals) for subagent in Orchestrator().subagents
+# %% scripted turns
+def listing() -> ModelTurn:
+    """
+    :return: A turn in which a sub-agent's model lists the bodies.
+    """
+    name = ToolDefinition.from_file(path=ToolDefinitionFile.LIST_BODIES.path).name
+    return ModelTurn(
+        tool_requests=[ToolRequest(call_id="listing", tool_name=name, arguments={})]
     )
 
 
-# %% slots asking for an individual
-class TestIndividualSlots:
-    def test_a_slot_with_one_candidate_found_is_resolved(self, jug):
-        orchestrator = orchestrator_over(jug)
-        query = query_for_a_body(jug)
-        assert orchestrator.slot_assignments(slots=reflected(query)) == [
-            {slot_path(ActionInheritingItsPlan, "source"): jug}
+def asking(
+    subagent: SubAgentOverGivenBodies, question: str = "What is there?"
+) -> ModelTurn:
+    """
+    :return: A turn in which the orchestrator's model asks the sub-agent the question.
+    """
+    return ModelTurn(
+        tool_requests=[
+            ToolRequest(
+                call_id="asking",
+                tool_name=subagent.definition.name,
+                arguments={SubAgentInputKey.QUESTION: question},
+            )
+        ]
+    )
+
+
+def slot_finding(slot: str, value: object, call: int = 1) -> dict:
+    """
+    :return: A finding giving the slot the value from the answer of the call.
+    """
+    return {SlotFindingKey.SLOT: slot, **finding(value, call=call)}
+
+
+def giving(*slot_findings: dict, unknown: tuple[str, ...] = ()) -> ModelTurn:
+    """
+    :return: A turn in which the orchestrator's model gives those slots their values and
+        leaves those listed unknown.
+    """
+    (request,) = answering(*slot_findings, unknown=unknown).tool_requests
+    return ModelTurn(
+        tool_requests=[
+            ToolRequest(
+                call_id=request.call_id,
+                tool_name=Orchestrator.answer_tool.definition.name,
+                arguments=request.arguments,
+            )
+        ]
+    )
+
+
+# %% an orchestrator over one sub-agent
+def orchestrator_over(*bodies: CandidateBody, **settings) -> Orchestrator:
+    """
+    :return: An orchestrator whose one sub-agent knows those bodies, both with models
+        that have no turns yet.
+    """
+    return Orchestrator(
+        subagents=[SubAgentOverGivenBodies(bodies=list(bodies))],
+        client=ScriptedToolClient(),
+        **settings,
+    )
+
+
+def resolved(
+    orchestrator: Orchestrator,
+    query: Match,
+    subagent_turns: list[ModelTurn],
+    orchestrator_turns: list[ModelTurn],
+    request: str = "Resolve the action.",
+) -> list[dict]:
+    """
+    :return: What the orchestrator resolves the query to when its model and its
+        sub-agent's take those turns.
+    """
+    (subagent,) = orchestrator.subagents
+    subagent.client.turns.extend(subagent_turns)
+    orchestrator.client.turns.extend(orchestrator_turns)
+    return orchestrator.slot_assignments(request=request, slots=reflected(query))
+
+
+def handle_of(orchestrator: Orchestrator, body: CandidateBody) -> str:
+    """
+    :return: The handle the orchestrator's sub-agent names the body by.
+    """
+    (subagent,) = orchestrator.subagents
+    return subagent.handles.handle_of(individual=body)
+
+
+def last_rejection_of(
+    orchestrator: Orchestrator,
+    query: Match,
+    subagent_turns: list[ModelTurn],
+    orchestrator_turns: list[ModelTurn],
+) -> Rejection:
+    """
+    :return: Why the answer of the orchestrator's model was refused the last time.
+    """
+    with pytest.raises(AnswerRepairsExhausted) as raised:
+        resolved(orchestrator, query, subagent_turns, orchestrator_turns)
+    return raised.value.last_rejection
+
+
+# %% what the model is told
+class TestWhatTheModelIsTold:
+    def test_its_role_is_the_one_its_file_states(self, jug):
+        prompt = RenderedPrompt(text=orchestrator_over(jug).conversation.system_prompt)
+        assert prompt.bodies(section=AgentPromptSection.ROLE) == [
+            OrchestratorFile.ROLE.read_text().strip()
         ]
 
-    def test_candidates_the_subagents_do_not_find_are_left_out(self, jug, pot):
+    def test_it_answers_by_every_agents_rules_and_then_its_own(self, jug):
         orchestrator = orchestrator_over(jug)
-        (assignment,) = orchestrator.slot_assignments(
-            slots=reflected(query_for_a_body(jug, pot))
-        )
-        assert assignment[slot_path(ActionInheritingItsPlan, "source")] is jug
+        assert [rule.name for rule in orchestrator.rules()] == [
+            *AgentRuleName,
+            *OrchestratorRuleName,
+        ]
 
-    def test_individuals_found_that_are_no_candidates_are_left_out(self, jug, pot):
-        orchestrator = orchestrator_over(jug, pot)
-        (assignment,) = orchestrator.slot_assignments(
-            slots=reflected(query_for_a_body(pot))
-        )
-        assert assignment[slot_path(ActionInheritingItsPlan, "source")] is pot
+    def test_its_tools_are_its_subagents_and_the_tool_giving_slot_values(self, jug):
+        orchestrator = orchestrator_over(jug)
+        (subagent,) = orchestrator.subagents
+        path = slot_path(ActionInheritingItsPlan, "source")
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(orchestrator, query_for_a_body(jug), [], [giving(unknown=(path,))])
+        assert [tool.name for tool in orchestrator.client.tools_offered[0]] == [
+            subagent.definition.name,
+            Orchestrator.answer_tool.definition.name,
+        ]
 
-    def test_a_slot_with_several_candidates_found_stays_open_naming_them(
-        self, jug, pot
+    def test_it_is_told_the_request_and_the_open_slots_but_no_candidate(self, jug):
+        orchestrator = orchestrator_over(jug)
+        request = "Tilt a body."
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(
+                orchestrator,
+                tilt_query(jug),
+                [],
+                [giving(unknown=(source_path(), angle_path()))],
+                request=request,
+            )
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        source, angle = asked.data(section=PromptSection.SLOTS)
+        assert asked.bodies(section=PromptSection.REQUEST) == [request]
+        assert source == {
+            SlotKey.PATH: source_path(),
+            SlotKey.TYPE: CandidateBody.__name__,
+            SlotKey.MEANING: source[SlotKey.MEANING],
+            SlotKey.ACCEPTS: [
+                {
+                    AcceptKey.TYPE: AcceptedType.STRING,
+                    AcceptKey.HOLDS: CandidateReference.HANDLE,
+                }
+            ],
+        }
+        assert angle[SlotKey.ACCEPTS] == [{AcceptKey.TYPE: AcceptedType.NUMBER}]
+        assert angle[SlotKey.DEFAULT] == (
+            declared_field(ActionWithBodyAndValueSlots, "angle").default
+        )
+        assert asked.bodies(section=PromptSection.GIVEN) == []
+
+    def test_a_given_individual_is_named_by_the_handle_of_the_subagent_holding_it(
+        self, jug
     ):
+        orchestrator = orchestrator_over(jug)
+        query = the(ActionWithBodyAndValueSlots)(source=jug, angle=...)
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(orchestrator, query, [], [giving(unknown=(angle_path(),))])
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert asked.data(section=PromptSection.GIVEN) == [
+            {SlotKey.PATH: source_path(), SlotKey.VALUE: handle_of(orchestrator, jug)}
+        ]
+
+    def test_a_given_individual_no_subagent_holds_is_named_by_its_kind(self, jug, pot):
+        orchestrator = orchestrator_over(jug)
+        query = the(ActionWithBodyAndValueSlots)(source=pot, angle=...)
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(orchestrator, query, [], [giving(unknown=(angle_path(),))])
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert asked.data(section=PromptSection.GIVEN) == [
+            {SlotKey.PATH: source_path(), SlotKey.TYPE: CandidateBody.__name__}
+        ]
+
+
+# %% asking sub-agents
+class TestAskingSubAgents:
+    def test_a_subagent_asked_as_a_tool_answers_with_its_findings_as_data(self, jug):
+        subagent = SubAgentOverGivenBodies(bodies=[jug])
+        handle = subagent.handles.handle_of(individual=jug)
+        (stated,) = answering(finding(handle, call=1)).tool_requests
+        subagent.client.turns.extend([listing(), answering(finding(handle, call=1))])
+        outcome = subagent.run(arguments={SubAgentInputKey.QUESTION: "What is there?"})
+        assert outcome == ToolOutcome(
+            content={
+                AnswerKey.ANSWER: stated.arguments[AnswerKey.ANSWER],
+                AnswerKey.FINDINGS: [
+                    {
+                        FindingKey.STATEMENT: finding(handle, call=1)[
+                            FindingKey.STATEMENT
+                        ],
+                        FindingKey.VALUE: handle,
+                    }
+                ],
+                AnswerKey.UNKNOWN: [],
+            }
+        )
+
+    def test_the_subagent_is_asked_the_question_in_the_models_words(self, jug):
+        orchestrator = orchestrator_over(jug)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        question = "Which bodies are there?"
+        resolved(
+            orchestrator,
+            query_for_a_body(jug),
+            [listing(), answering(finding(handle, call=1))],
+            [
+                asking(subagent, question),
+                giving(
+                    slot_finding(slot_path(ActionInheritingItsPlan, "source"), handle)
+                ),
+            ],
+        )
+        assert subagent.conversation.messages[0] == UserMessage(text=question)
+
+    def test_an_answer_states_only_the_values_of_its_findings(self):
+        weighing_tool = ToolWeighingACup()
+        (request,) = weighing().tool_requests
+        answer = AgentAnswer(
+            answer="The cup weighs a quarter of a kilogram.",
+            findings=[
+                Finding(
+                    statement="the mass of the cup",
+                    value=weighing_tool.mass,
+                    call=ToolCall(request=request, outcome=ToolOutcome(content={})),
+                    grade=weighing_tool.grade,
+                )
+            ],
+            unknown=["the colour of the cup"],
+        )
+        cited = CitedAnswer(
+            call=ToolCall(
+                request=request,
+                outcome=ToolOutcome(
+                    content={
+                        ToolResultKey.CALL: 1,
+                        ToolResultKey.RESULT: answer.to_statement(),
+                    }
+                ),
+            )
+        )
+        assert cited.states(value=weighing_tool.mass)
+        assert cited.grade_of(value=weighing_tool.mass) is weighing_tool.grade
+        assert not cited.states(value=answer.answer)
+        assert not cited.states(value=answer.unknown[0])
+        assert not cited.states(value=answer.findings[0].statement)
+
+
+# %% resolving
+class TestResolution:
+    def test_a_slot_is_given_the_individual_a_subagents_handle_names(self, jug, pot):
         orchestrator = orchestrator_over(jug, pot)
         (subagent,) = orchestrator.subagents
-        with pytest.raises(OpenSlotsUnresolved) as raised:
-            orchestrator.slot_assignments(slots=reflected(query_for_a_body(jug, pot)))
-        assert raised.value.remaining_candidates == {
-            slot_path(ActionInheritingItsPlan, "source"): [
-                subagent.handles.handle_of(individual=body) for body in (jug, pot)
-            ]
-        }
+        handle = handle_of(orchestrator, jug)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        assignments = resolved(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            [listing(), answering(finding(handle, call=1))],
+            [asking(subagent), giving(slot_finding(path, handle))],
+        )
+        assert assignments == [{path: jug}]
 
-    def test_a_slot_none_of_whose_candidates_is_found_stays_open(self, jug, pot):
+    def test_a_slot_asking_for_a_value_is_given_a_value_a_subagent_found(self, jug):
+        orchestrator = orchestrator_over(jug)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        mass = ToolWeighingACup().mass
+        assignments = resolved(
+            orchestrator,
+            tilt_query(jug),
+            [
+                listing(),
+                weighing(),
+                answering(finding(handle, call=1), finding(mass, call=2)),
+            ],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(source_path(), handle),
+                    slot_finding(angle_path(), mass),
+                ),
+            ],
+        )
+        assert assignments == [{source_path(): jug, angle_path(): mass}]
+
+    def test_a_slot_no_subagent_gives_a_value_for_is_left_open(self, jug):
+        orchestrator = orchestrator_over(jug)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        turn = giving(slot_finding(source_path(), handle), unknown=(angle_path(),))
         with pytest.raises(OpenSlotsUnresolved) as raised:
-            orchestrator_over(pot).slot_assignments(
-                slots=reflected(query_for_a_body(jug))
+            resolved(
+                orchestrator,
+                tilt_query(jug),
+                [listing(), answering(finding(handle, call=1))],
+                [asking(subagent), turn],
             )
-        assert raised.value.remaining_candidates == {
-            slot_path(ActionInheritingItsPlan, "source"): []
-        }
+        (stated,) = turn.tool_requests
+        assert raised.value.slot_paths == [angle_path()]
+        assert raised.value.explanation == stated.arguments[AnswerKey.ANSWER]
+        assert raised.value.subagent_names == [subagent.name]
 
-    def test_a_slot_stays_open_when_no_subagent_finds_individuals(self, jug):
-        orchestrator = Orchestrator()
-        with pytest.raises(OpenSlotsUnresolved) as raised:
-            orchestrator.slot_assignments(slots=reflected(query_for_a_body(jug)))
-        assert raised.value.remaining_candidates == {
-            slot_path(ActionInheritingItsPlan, "source"): []
-        }
-        assert raised.value.subagent_names == [
-            subagent.name for subagent in orchestrator.subagents
+    def test_every_resolution_starts_new_conversations_and_keeps_the_handles(self, jug):
+        orchestrator = orchestrator_over(jug)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        questions = ["What is there?", "What is there now?"]
+        resolutions = [
+            resolved(
+                orchestrator,
+                query_for_a_body(jug),
+                [listing(), answering(finding(handle, call=1))],
+                [asking(subagent, question), giving(slot_finding(path, handle))],
+            )
+            for question in questions
         ]
+        assert resolutions == [[{path: jug}]] * 2
+        assert subagent.conversation.messages[0] == UserMessage(text=questions[1])
+        assert len(orchestrator.conversation.tool_calls()) == 2
 
 
-# %% slots asking for a value
-class TestValueSlots:
-    def test_a_slot_asking_for_a_value_stays_open(self, jug):
-        query = tilt_query(jug)
-        with pytest.raises(OpenSlotsUnresolved) as raised:
-            orchestrator_over(jug).slot_assignments(slots=reflected(query))
-        _, angle = open_slots(query)
-        assert raised.value.remaining_candidates == {angle.path: []}
-
-    def test_only_the_open_slots_are_named(self, jug):
-        query = the(ActionWithADefaultChoice)(
-            source=variable(CandidateBody, [jug]), side=Side.LEFT, depth=...
+# %% refused values
+class TestRefusedValues:
+    def test_a_value_that_is_no_finding_of_the_subagent_is_refused(self, jug, pot):
+        orchestrator = orchestrator_over(jug, pot, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        jug_handle, pot_handle = (handle_of(orchestrator, body) for body in (jug, pot))
+        path = slot_path(ActionInheritingItsPlan, "source")
+        rejection = last_rejection_of(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            [listing(), answering(finding(jug_handle, call=1))],
+            [asking(subagent), giving(slot_finding(path, pot_handle))],
         )
-        with pytest.raises(OpenSlotsUnresolved) as raised:
-            orchestrator_over(jug).slot_assignments(slots=reflected(query))
-        assert raised.value.slot_paths == [slot_path(ActionWithADefaultChoice, "depth")]
+        assert rejection == FindingNotInResult(call=1, value=pot_handle)
 
-
-# %% what was asked
-def test_every_question_asked_is_kept_with_its_answer(jug):
-    orchestrator = orchestrator_over(jug)
-    (subagent,) = orchestrator.subagents
-    orchestrator.slot_assignments(slots=reflected(query_for_a_body(jug)))
-    question = IndividualsOfKind(kind=CandidateBody)
-    assert orchestrator.answered_questions == [
-        AnsweredQuestion(
-            question=question,
-            answer=subagent.find_individuals(question=question),
-            subagent_name=subagent.name,
+    def test_an_individual_the_query_does_not_let_the_slot_take_is_refused(
+        self, jug, pot
+    ):
+        orchestrator = orchestrator_over(jug, pot, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        pot_handle = handle_of(orchestrator, pot)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        rejection = last_rejection_of(
+            orchestrator,
+            query_for_a_body(jug),
+            [listing(), answering(finding(pot_handle, call=1))],
+            [asking(subagent), giving(slot_finding(path, pot_handle))],
         )
-    ]
+        assert rejection == SlotValueRejected(
+            slot_path=path, value=pot_handle, reason=SlotValueProblem.NOT_A_CANDIDATE
+        )
+
+    def test_a_value_of_another_type_than_the_slots_is_refused(self, jug):
+        orchestrator = orchestrator_over(jug, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        rejection = last_rejection_of(
+            orchestrator,
+            tilt_query(jug),
+            [listing(), answering(finding(handle, call=1))],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(source_path(), handle),
+                    slot_finding(angle_path(), handle),
+                ),
+            ],
+        )
+        assert rejection == SlotValueRejected(
+            slot_path=angle_path(),
+            value=handle,
+            reason=SlotValueProblem.NOT_OF_THE_SLOTS_TYPE,
+        )
+
+    @pytest.mark.parametrize(
+        ("slots_filled", "slots_unknown", "rejection"),
+        [
+            ([source_path()], [], MissingSlotInResponse(slot_path=angle_path())),
+            (
+                [source_path()],
+                [source_path(), angle_path()],
+                SlotAnsweredTwice(slot_path=source_path()),
+            ),
+            (
+                [source_path()],
+                [angle_path(), "Action.speed"],
+                UnknownSlotInResponse(
+                    slot_path="Action.speed",
+                    known_paths=[source_path(), angle_path()],
+                ),
+            ),
+        ],
+    )
+    def test_every_open_slot_is_to_be_accounted_for_exactly_once(
+        self,
+        jug,
+        slots_filled: list[str],
+        slots_unknown: list[str],
+        rejection: Rejection,
+    ):
+        orchestrator = orchestrator_over(jug, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        refused = last_rejection_of(
+            orchestrator,
+            tilt_query(jug),
+            [listing(), answering(finding(handle, call=1))],
+            [
+                asking(subagent),
+                giving(
+                    *(slot_finding(path, handle) for path in slots_filled),
+                    unknown=tuple(slots_unknown),
+                ),
+            ],
+        )
+        assert refused == rejection

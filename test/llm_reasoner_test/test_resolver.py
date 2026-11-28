@@ -33,12 +33,12 @@ from llm_reasoner.resolver.prompt_format import (
 from llm_reasoner.resolver.prompts import PromptBuilder, RequestAnswerKey, SourceDetail
 from llm_reasoner.resolver.referents import IntegerTokens, ReferentAnswerKey
 from llm_reasoner.resolver.reflection import SlotGroup, SlotKind
+from llm_reasoner.rejection import Rejection
 from llm_reasoner.resolver.rejections import (
     AnswerMalformed,
     MalformedAnswerReason,
     MissingSlotInResponse,
     NoValidCandidates,
-    Rejection,
     SlotValueRejected,
     UnknownSlotInResponse,
 )

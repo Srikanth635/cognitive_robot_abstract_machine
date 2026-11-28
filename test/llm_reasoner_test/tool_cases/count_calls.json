@@ -1,0 +1,12 @@
+{
+  "name": "count_calls",
+  "description": {
+    "purpose": "Counts how often it has been called.",
+    "returns": "The number of calls made so far, this one included."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

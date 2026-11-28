@@ -35,7 +35,21 @@ class CompletionRequest:
 
 # %% client interface
 @dataclass(kw_only=True)
-class LanguageModelClient(ABC):
+class ModelClient(ABC):
+    """
+    A client of one language model, whichever way the model is asked.
+    """
+
+    @property
+    def identity(self) -> str:
+        """
+        Which model answers, recorded with every exchange.
+        """
+        return type(self).__name__
+
+
+@dataclass(kw_only=True)
+class LanguageModelClient(ModelClient):
     """
     Asks a language model for one answer, kept minimal so providers stay swappable.
     """
@@ -47,13 +61,6 @@ class LanguageModelClient(ABC):
         :return: The model's answer as parsed JSON data. Whether it follows the
             request's schema is for the caller to check.
         """
-
-    @property
-    def identity(self) -> str:
-        """
-        Which model answers, recorded with every exchange.
-        """
-        return type(self).__name__
 
 
 # %% provenance

@@ -1,30 +1,77 @@
 """
-The belief state's sub-agent: what an orchestrator asks about the world as the robot
-believes it now.
+The belief state's sub-agent: an agent of its own that an orchestrator asks, in words,
+about the world as the robot believes it now.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
+from krrood.patterns.path_enumeration import PathEnumeration
+from typing_extensions import Any
 
-from llm_reasoner.belief_state.world import BeliefState
-from llm_reasoner.questions import (
-    FindsIndividuals,
-    IndividualsFound,
-    IndividualsOfKind,
-    NamedIndividual,
+from llm_reasoner.belief_state.tools import (
+    BeliefStateToolCatalogue,
+    BeliefStateToolFile,
 )
+from llm_reasoner.belief_state.world import BeliefState
+from llm_reasoner.prompt_structure import PromptRule
 from llm_reasoner.subagents import SubAgent, SubAgentName
+from llm_reasoner.tools import Tool
+from llm_reasoner.world.naming import HandleRegistry
+
+
+# %% names
+class BeliefStateSubAgentFile(PathEnumeration):
+    """
+    The files holding what the sub-agent's model is told of itself, and what an
+    orchestrator's model is told of the sub-agent.
+    """
+
+    ROLE = Path(__file__).parent / "prompts" / "role.md"
+    """
+    What the sub-agent is, what it is asked and how it goes about answering.
+    """
+
+    DEFINITION = Path(__file__).parent / "tool_definitions" / "ask_belief_state.json"
+    """
+    The tool the sub-agent is asked by: what it knows and what it does not.
+    """
+
+
+class BeliefStateRuleName(StrEnum):
+    """
+    The rules the sub-agent's model answers by beyond those of every agent.
+    """
+
+    HANDLES = "handles"
+    """
+    Where the handles naming individuals come from.
+    """
+
+    SCOPE = "scope"
+    """
+    What the sub-agent answers and what it leaves to others.
+    """
+
+    CANDIDATES = "candidates"
+    """
+    What to answer when several individuals fit what is asked.
+    """
 
 
 # %% the sub-agent
 @dataclass(kw_only=True)
-class BeliefStateSubAgent(SubAgent, FindsIndividuals):
+class BeliefStateSubAgent(SubAgent):
     """
-    Reasons by lookups and algorithms on the believed world: which individuals exist
-    now, what they are and how they relate.
+    Answers about the believed world by lookups and algorithms on it: which individuals
+    exist now, what they are, how they relate and what follows from their geometry.
+
+    Its role and its tools are its own: the role its file states, and one tool per
+    capability of the belief state it is given.
     """
 
     belief_state: BeliefState
@@ -32,19 +79,67 @@ class BeliefStateSubAgent(SubAgent, FindsIndividuals):
     The world as the robot believes it now.
     """
 
+    role: str = field(init=False)
+    """
+    What the sub-agent is, as :attr:`BeliefStateSubAgentFile.ROLE` states it.
+    """
+
+    tools: list[Tool] = field(init=False)
+    """
+    The tools of the belief state's catalogue over :attr:`belief_state`.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        Takes the sub-agent's role and tools, then starts its first conversation.
+        """
+        self.role = BeliefStateSubAgentFile.ROLE.read_text().strip()
+        self.tools = BeliefStateToolCatalogue(belief_state=self.belief_state).tools()
+        super().__post_init__()
+
     @classproperty
     def name(cls) -> SubAgentName:
         return SubAgentName.BELIEF_STATE
 
-    def find_individuals(self, *, question: IndividualsOfKind) -> IndividualsFound:
-        return IndividualsFound(
-            individuals=[
-                NamedIndividual(
-                    individual=individual,
-                    handle=self.belief_state.handles.handle_of(individual=individual),
-                )
-                for individual in self.belief_state.source.individuals_of(
-                    kind=question.kind
-                )
-            ]
+    @classproperty
+    def definition_file(cls) -> Path:
+        return BeliefStateSubAgentFile.DEFINITION
+
+    @property
+    def handles(self) -> HandleRegistry:
+        return self.belief_state.handles
+
+    def answers_about(self, *, individual: Any) -> bool:
+        return any(
+            individual is known for known in self.belief_state.source.individuals()
         )
+
+    def rules(self) -> list[PromptRule]:
+        """
+        Adds to :meth:`Agent.rules` where handles come from, what the belief state
+        answers and what it leaves to others, and what to answer when several
+        individuals fit.
+        """
+        list_kinds = BeliefStateToolFile.LIST_KINDS.stem
+        list_individuals = BeliefStateToolFile.LIST_INDIVIDUALS.stem
+        return [
+            *super().rules(),
+            PromptRule(
+                name=BeliefStateRuleName.HANDLES,
+                text="name an individual only by a handle one of your tools gave you "
+                f"in this conversation; get handles with {list_individuals}, and call "
+                f"{list_kinds} first when you do not know what a kind is called here.",
+            ),
+            PromptRule(
+                name=BeliefStateRuleName.SCOPE,
+                text="you answer only what holds in the world now; what an action "
+                "needs, what would happen, and what is usual or sensible are not "
+                "yours to answer, so list them as unknown.",
+            ),
+            PromptRule(
+                name=BeliefStateRuleName.CANDIDATES,
+                text="when several individuals fit what is asked, report every one of "
+                "them; narrow them down only by what the question states and your "
+                "tools return.",
+            ),
+        ]

@@ -1,0 +1,22 @@
+{
+  "name": "list_supporting_bodies",
+  "description": {
+    "purpose": "Lists the bodies an individual rests on.",
+    "returns": "Under \"individuals\", each one with its \"handle\" and its \"kind\"; an empty list when there is none.",
+    "use_when": "You need what a thing stands or lies on.",
+    "avoid": "Do not call it to find what holds a thing in a gripper; use list_things_held_by_robot or list_things_held_by_gripper."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of a body, or of a thing, which is asked about as the body it stands on, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "derive_container_capacity",
+  "description": {
+    "purpose": "Derives the volume a container holds upright below its lowest lip, from its mesh.",
+    "returns": "The \"value\" with its \"unit\", its \"grade\" (how well it is backed), the \"method\" that gave it and the \"sources\" the method read. The value is in cubic metres.",
+    "use_when": "You need how much a container can hold.",
+    "avoid": "Do not call it for how much the container holds now; use derive_fill_volume."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of the container, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

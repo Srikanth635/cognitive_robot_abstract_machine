@@ -1,33 +1,34 @@
 """
-Orchestrators the tests give a backend, each named for how it answers.
+Orchestrators and sub-agents the tests resolve queries with, each named for how it
+answers.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-
-from typing_extensions import Any
+from enum import StrEnum
+from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
+from typing_extensions import Any
 
 from llm_reasoner.orchestrator import Orchestrator
-from llm_reasoner.questions import (
-    FindsIndividuals,
-    IndividualsFound,
-    IndividualsOfKind,
-    NamedIndividual,
-)
 from llm_reasoner.resolver.reflection import Slot
 from llm_reasoner.subagents import SubAgent, SubAgentName
+from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
 from llm_reasoner.world.naming import HandleRegistry
+
+from .scripted_client import ScriptedToolClient
+from .tool_mimics import ToolDefinitionFile, ToolWeighingACup
 
 
 # %% an orchestrator whose findings are fixed
 @dataclass(kw_only=True)
 class OrchestratorAnsweringAsScripted(Orchestrator):
     """
-    An orchestrator that resolves every query with the assignments it was given, and
-    keeps the slots it was asked about.
+    An orchestrator that asks no model: it resolves every query with the assignments it
+    was given, and keeps what it was asked.
     """
 
     assignments: list[dict[str, Any]]
@@ -35,50 +36,132 @@ class OrchestratorAnsweringAsScripted(Orchestrator):
     The values of the open slots by access path, one mapping per resolved designator.
     """
 
+    subagents: list[SubAgent] = field(default_factory=list)
+    """
+    The sub-agents, none of which is asked.
+    """
+
+    client: ScriptedToolClient = field(default_factory=ScriptedToolClient)
+    """
+    A model that is never asked.
+    """
+
     slots_asked_about: list[list[Slot]] = field(default_factory=list, init=False)
     """
     The slots of each query it was asked to resolve, in order.
     """
 
-    def slot_assignments(self, *, slots: list[Slot]) -> list[dict[str, Any]]:
+    requests_asked: list[str] = field(default_factory=list, init=False)
+    """
+    Each query it was asked to resolve, in words, in order.
+    """
+
+    def slot_assignments(
+        self, *, request: str, slots: list[Slot]
+    ) -> list[dict[str, Any]]:
         """
         Unlike :meth:`Orchestrator.slot_assignments`, answers with the given
         assignments.
         """
+        self.requests_asked.append(request)
         self.slots_asked_about.append(slots)
         return self.assignments
 
 
-# %% a sub-agent finding the individuals it was given
+# %% a sub-agent over the bodies it was given
+class ListBodiesKey(StrEnum):
+    """
+    The keys of the answer of the tool listing bodies.
+    """
+
+    INDIVIDUALS = "individuals"
+    HANDLE = "handle"
+
+
 @dataclass(kw_only=True)
-class SubAgentFindingGivenIndividuals(SubAgent, FindsIndividuals):
+class ToolListingGivenBodies(Tool):
     """
-    A sub-agent whose world is the individuals it was given, found by kind and named by
-    handle.
-    """
-
-    individuals: list[Any]
-    """
-    The individuals of the sub-agent's world.
+    A tool taking nothing and answering the bodies it was given, each by its handle.
     """
 
-    handles: HandleRegistry = field(default_factory=HandleRegistry)
+    bodies: list[Any]
     """
-    Names the individuals found.
+    The bodies listed.
     """
+
+    registry: HandleRegistry
+    """
+    Names the bodies listed.
+    """
+
+    @property
+    def definition(self) -> ToolDefinition:
+        return ToolDefinition.from_file(path=ToolDefinitionFile.LIST_BODIES.path)
+
+    def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        return ToolOutcome(
+            content={
+                ListBodiesKey.INDIVIDUALS: [
+                    {ListBodiesKey.HANDLE: self.registry.handle_of(individual=body)}
+                    for body in self.bodies
+                ]
+            }
+        )
+
+
+@dataclass(kw_only=True)
+class SubAgentOverGivenBodies(SubAgent):
+    """
+    A sub-agent whose world is the bodies it was given, with a tool listing them by
+    handle and a tool weighing a cup.
+    """
+
+    bodies: list[Any]
+    """
+    The bodies of the sub-agent's world.
+    """
+
+    registry: HandleRegistry = field(default_factory=HandleRegistry)
+    """
+    Names the bodies.
+    """
+
+    client: ScriptedToolClient = field(default_factory=ScriptedToolClient)
+    """
+    The scripted model of the sub-agent.
+    """
+
+    role: str = "You know which bodies there are and what a cup weighs."
+    """
+    What the sub-agent's model is told it is.
+    """
+
+    tools: list[Tool] = field(init=False)
+    """
+    The listing tool over the given bodies, and the weighing tool.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        Builds the sub-agent's tools over its bodies, then starts its conversation.
+        """
+        self.tools = [
+            ToolListingGivenBodies(bodies=self.bodies, registry=self.registry),
+            ToolWeighingACup(),
+        ]
+        super().__post_init__()
 
     @classproperty
     def name(cls) -> SubAgentName:
         return SubAgentName.BELIEF_STATE
 
-    def find_individuals(self, *, question: IndividualsOfKind) -> IndividualsFound:
-        return IndividualsFound(
-            individuals=[
-                NamedIndividual(
-                    individual=individual,
-                    handle=self.handles.handle_of(individual=individual),
-                )
-                for individual in self.individuals
-                if isinstance(individual, question.kind)
-            ]
-        )
+    @classproperty
+    def definition_file(cls) -> Path:
+        return ToolDefinitionFile.ASK_ABOUT_BODIES.path
+
+    @property
+    def handles(self) -> HandleRegistry:
+        return self.registry
+
+    def answers_about(self, *, individual: Any) -> bool:
+        return any(individual is body for body in self.bodies)

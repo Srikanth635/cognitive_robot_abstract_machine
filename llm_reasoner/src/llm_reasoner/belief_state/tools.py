@@ -1,0 +1,861 @@
+"""
+The tools a language model asks the belief state by: one per capability, each taking
+handles and kind names and answering handles and graded values as data.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from enum import StrEnum
+from functools import cached_property
+from pathlib import Path
+
+from krrood.patterns.classproperty import classproperty
+from krrood.patterns.path_enumeration import PathEnumeration
+from semantic_digital_twin.robots.robot_parts import AbstractRobot, EndEffector
+from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from semantic_digital_twin.world_description.world_entity import Body
+from typing_extensions import Any
+
+from llm_reasoner.belief_state.exceptions import HandleNamesOtherKind, UnknownKind
+from llm_reasoner.belief_state.facts import BodyFacts
+from llm_reasoner.belief_state.world import BeliefState
+from llm_reasoner.evidence.graded_values import GradedValue, GradedValueKey
+from llm_reasoner.exceptions import LLMReasonerError
+from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
+from llm_reasoner.world.exceptions import FactNotKnown
+from llm_reasoner.world.facts import WorldFact
+
+
+# %% names
+class BeliefStateToolFile(PathEnumeration):
+    """
+    The files defining the belief state's tools, each named for the tool it defines.
+    """
+
+    LIST_KINDS = Path(__file__).parent / "tool_definitions" / "list_kinds.json"
+    """
+    The kinds of individual the world holds.
+    """
+
+    LIST_INDIVIDUALS = (
+        Path(__file__).parent / "tool_definitions" / "list_individuals.json"
+    )
+    """
+    The individuals of a kind.
+    """
+
+    DESCRIBE_INDIVIDUAL = (
+        Path(__file__).parent / "tool_definitions" / "describe_individual.json"
+    )
+    """
+    The physical facts of one individual.
+    """
+
+    LIST_SUPPORTING_BODIES = (
+        Path(__file__).parent / "tool_definitions" / "list_supporting_bodies.json"
+    )
+    """
+    The bodies an individual rests on.
+    """
+
+    LIST_THINGS_RESTING_ON = (
+        Path(__file__).parent / "tool_definitions" / "list_things_resting_on.json"
+    )
+    """
+    The things resting on a body.
+    """
+
+    LIST_ENCLOSING_BODIES = (
+        Path(__file__).parent / "tool_definitions" / "list_enclosing_bodies.json"
+    )
+    """
+    The bodies an individual lies inside.
+    """
+
+    LIST_CONTAINED_THINGS = (
+        Path(__file__).parent / "tool_definitions" / "list_contained_things.json"
+    )
+    """
+    The things lying inside a body.
+    """
+
+    LIST_THINGS_HELD_BY_ROBOT = (
+        Path(__file__).parent / "tool_definitions" / "list_things_held_by_robot.json"
+    )
+    """
+    The things a robot holds.
+    """
+
+    LIST_THINGS_HELD_BY_GRIPPER = (
+        Path(__file__).parent / "tool_definitions" / "list_things_held_by_gripper.json"
+    )
+    """
+    The things one gripper holds.
+    """
+
+    LIST_POUR_DESTINATIONS = (
+        Path(__file__).parent / "tool_definitions" / "list_pour_destinations.json"
+    )
+    """
+    The containers a thing can be poured into.
+    """
+
+    DERIVE_CONTAINER_CAPACITY = (
+        Path(__file__).parent / "tool_definitions" / "derive_container_capacity.json"
+    )
+    """
+    The volume a container holds.
+    """
+
+    DERIVE_FILL_VOLUME = (
+        Path(__file__).parent / "tool_definitions" / "derive_fill_volume.json"
+    )
+    """
+    How much a container holds now.
+    """
+
+    DERIVE_CONTAINER_HEIGHT = (
+        Path(__file__).parent / "tool_definitions" / "derive_container_height.json"
+    )
+    """
+    How tall a container is.
+    """
+
+    DERIVE_MOUTH_HEIGHT_ABOVE_HAND = (
+        Path(__file__).parent
+        / "tool_definitions"
+        / "derive_mouth_height_above_hand.json"
+    )
+    """
+    How far a held container's mouth lies above the hand.
+    """
+
+    DERIVE_REACH_DISTANCE = (
+        Path(__file__).parent / "tool_definitions" / "derive_reach_distance.json"
+    )
+    """
+    How far a container's opening is from an agent.
+    """
+
+    DERIVE_FLOW_ONSET_TILT = (
+        Path(__file__).parent / "tool_definitions" / "derive_flow_onset_tilt.json"
+    )
+    """
+    The tilt from which a container lets its contents out.
+    """
+
+
+class BeliefStateInputKey(StrEnum):
+    """
+    The keys of the inputs the belief state's tools take.
+    """
+
+    KIND = "kind"
+    """
+    The name of a kind of individual.
+    """
+
+    HANDLE = "handle"
+    """
+    The handle of the individual asked about.
+    """
+
+    AGENT_HANDLE = "agent_handle"
+    """
+    The handle of the agent a distance is measured from.
+    """
+
+    GRAVITY_AZIMUTH = "gravity_azimuth"
+    """
+    The direction toward which a container is tilted.
+    """
+
+
+class BeliefStateResultKey(StrEnum):
+    """
+    The keys of what the belief state's tools answer.
+    """
+
+    KINDS = "kinds"
+    """
+    The kinds of individual the world holds.
+    """
+
+    KIND = "kind"
+    """
+    The name of a kind, or of the kind of an individual.
+    """
+
+    INDIVIDUAL_COUNT = "individual_count"
+    """
+    How many individuals are of a kind.
+    """
+
+    INDIVIDUALS = "individuals"
+    """
+    The individuals answered.
+    """
+
+    HANDLE = "handle"
+    """
+    The handle of an individual.
+    """
+
+    SHAPE_DIGEST = "shape_digest"
+    """
+    The digest naming the surface of an individual.
+    """
+
+    POSE = "pose"
+    """
+    Where an individual is and how it is turned.
+    """
+
+    EXTENT = "extent"
+    """
+    How far the surface of an individual reaches along each axis of its own frame.
+    """
+
+    MASS = "mass"
+    """
+    The mass of an individual.
+    """
+
+    MATERIAL = "material"
+    """
+    The material the scene states an individual holds.
+    """
+
+    FILL_SHARE = "fill_share"
+    """
+    How full the scene states an individual is.
+    """
+
+    HELD_AT = "held_at"
+    """
+    The pose of the hand holding an individual.
+    """
+
+    MISSING = "missing"
+    """
+    The facts of an individual that are not known.
+    """
+
+    NOTE = "note"
+    """
+    Why a quantity has no value.
+    """
+
+
+# %% what a tool takes
+@dataclass(frozen=True, kw_only=True)
+class HandleInput:
+    """
+    An input of a tool that names an individual by its handle, with what the tool needs
+    of that individual to answer.
+    """
+
+    key: BeliefStateInputKey
+    """
+    The key the handle is given under.
+    """
+
+    accepted_kinds: tuple[type, ...] = (object,)
+    """
+    The kinds the individual may be of; every kind unless a tool narrows them.
+    """
+
+    needed_facts: tuple[WorldFact, ...] = ()
+    """
+    The facts of the individual the answer rests on.
+    """
+
+
+# %% the tools' common ground
+@dataclass(kw_only=True)
+class BeliefStateTool(Tool, ABC):
+    """
+    A tool answering from the belief state.
+
+    Before it answers it checks every handle its call gives, and a call it cannot answer
+    returns the error answering would raise, as data the model can correct.
+    """
+
+    belief_state: BeliefState
+    """
+    The world as the robot believes it now, which the tool answers from.
+    """
+
+    @classproperty
+    @abstractmethod
+    def definition_file(cls) -> BeliefStateToolFile:
+        """
+        The file defining the tool.
+        """
+
+    @classproperty
+    @abstractmethod
+    def handle_inputs(cls) -> list[HandleInput]:
+        """
+        The inputs of the tool that name individuals by handle.
+        """
+
+    @abstractmethod
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        """
+        :param arguments: The input of a call whose every handle names an individual
+            the tool can answer about.
+        :return: What the tool answers.
+        """
+
+    @cached_property
+    def definition(self) -> ToolDefinition:
+        return ToolDefinition.from_file(path=self.definition_file)
+
+    def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        for handle_input in self.handle_inputs:
+            error = self._handle_error(
+                handle_input=handle_input, handle=arguments[handle_input.key]
+            )
+            if error is not None:
+                return ToolOutcome.from_exception(error=error)
+        return self.answer_checked_call(arguments=arguments)
+
+    def _handle_error(
+        self, *, handle_input: HandleInput, handle: str
+    ) -> LLMReasonerError | None:
+        """
+        :param handle_input: The input the handle was given for.
+        :param handle: The handle given.
+        :return: Why the tool cannot answer about what the handle names, or ``None``
+            when it can.
+        """
+        naming_error = self.belief_state.handles.naming_error(handle=handle)
+        if naming_error is not None:
+            return naming_error
+        individual = self.belief_state.handles.individual_of(handle=handle)
+        if not isinstance(individual, handle_input.accepted_kinds):
+            return HandleNamesOtherKind(
+                handle=handle,
+                kind_name=type(individual).__name__,
+                accepted_kind_names=[
+                    kind.__name__ for kind in handle_input.accepted_kinds
+                ],
+            )
+        unknown_facts = self.belief_state.facts.unknown_facts(
+            handle=handle, facts=handle_input.needed_facts
+        )
+        if unknown_facts:
+            return FactNotKnown(handle=handle, fact=unknown_facts[0])
+        return None
+
+    def _named(self, *, individuals: Iterable[Any]) -> list[dict[str, str]]:
+        """
+        :param individuals: Individuals of the world.
+        :return: Each individual as a tool names it: its handle, with its own kind.
+        """
+        return [
+            {
+                BeliefStateResultKey.HANDLE: self.belief_state.handles.handle_of(
+                    individual=individual
+                ),
+                BeliefStateResultKey.KIND: type(individual).__name__,
+            }
+            for individual in individuals
+        ]
+
+
+# %% individuals
+@dataclass(kw_only=True)
+class ListKinds(BeliefStateTool):
+    """
+    Answers the kinds of individual the world holds, each with how many are of it.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_KINDS
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return []
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        by_kind_name = self.belief_state.source.individuals_by_kind_name()
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.KINDS: [
+                    {
+                        BeliefStateResultKey.KIND: kind_name,
+                        BeliefStateResultKey.INDIVIDUAL_COUNT: len(individuals),
+                    }
+                    for kind_name, individuals in by_kind_name.items()
+                ]
+            }
+        )
+
+
+@dataclass(kw_only=True)
+class ListIndividuals(BeliefStateTool):
+    """
+    Answers the individuals of a kind, giving each a handle.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_INDIVIDUALS
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return []
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        by_kind_name = self.belief_state.source.individuals_by_kind_name()
+        kind_name = arguments[BeliefStateInputKey.KIND]
+        if kind_name not in by_kind_name:
+            return ToolOutcome.from_exception(error=UnknownKind(kind_name=kind_name))
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.INDIVIDUALS: self._named(
+                    individuals=by_kind_name[kind_name]
+                )
+            }
+        )
+
+
+@dataclass(kw_only=True)
+class DescribeIndividual(BeliefStateTool):
+    """
+    Answers every physical fact known of one individual, graded, and names the facts
+    that are not known.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.DESCRIBE_INDIVIDUAL
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [HandleInput(key=BeliefStateInputKey.HANDLE)]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        described = self.belief_state.facts.describe(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+        graded_facts: dict[BeliefStateResultKey, GradedValue | None] = {
+            BeliefStateResultKey.POSE: described.pose,
+            BeliefStateResultKey.EXTENT: described.extent,
+            BeliefStateResultKey.MASS: described.mass,
+            BeliefStateResultKey.MATERIAL: described.material,
+            BeliefStateResultKey.FILL_SHARE: described.fill_share,
+            BeliefStateResultKey.HELD_AT: described.held_at,
+        }
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.HANDLE: described.handle,
+                BeliefStateResultKey.KIND: described.kind_name,
+                BeliefStateResultKey.SHAPE_DIGEST: described.shape_digest,
+                **{
+                    key: fact.to_statement()
+                    for key, fact in graded_facts.items()
+                    if fact is not None
+                },
+                BeliefStateResultKey.MISSING: list(described.missing),
+            }
+        )
+
+
+# %% relations
+@dataclass(kw_only=True)
+class RelationTool(BeliefStateTool, ABC):
+    """
+    A tool answering which individuals stand in one relation to the individual its call
+    names.
+    """
+
+    @abstractmethod
+    def related_individuals(self, *, individual: Any) -> list[Any]:
+        """
+        :param individual: The individual the call names.
+        :return: The individuals standing in the tool's relation to it.
+        """
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        individual = self.belief_state.handles.individual_of(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.INDIVIDUALS: self._named(
+                    individuals=self.related_individuals(individual=individual)
+                )
+            }
+        )
+
+
+@dataclass(kw_only=True)
+class BodyRelationTool(RelationTool, ABC):
+    """
+    A tool answering a relation of bodies. Its call names a body, or a thing, which is
+    asked about as the body it stands on.
+    """
+
+    @abstractmethod
+    def individuals_related_to_body(self, *, body: Body) -> list[Any]:
+        """
+        :param body: The body the call names, or the one the thing it names stands on.
+        :return: The individuals standing in the tool's relation to the body.
+        """
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(
+                key=BeliefStateInputKey.HANDLE, accepted_kinds=(Body, HasRootBody)
+            )
+        ]
+
+    def related_individuals(self, *, individual: Any) -> list[Any]:
+        return self.individuals_related_to_body(
+            body=BodyFacts.root_body(individual=individual)
+        )
+
+
+@dataclass(kw_only=True)
+class ListSupportingBodies(BodyRelationTool):
+    """
+    Answers the bodies a body rests on.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_SUPPORTING_BODIES
+
+    def individuals_related_to_body(self, *, body: Body) -> list[Any]:
+        return self.belief_state.relations.supporting_bodies(body=body)
+
+
+@dataclass(kw_only=True)
+class ListThingsRestingOn(BodyRelationTool):
+    """
+    Answers the things resting on a body.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_THINGS_RESTING_ON
+
+    def individuals_related_to_body(self, *, body: Body) -> list[Any]:
+        return self.belief_state.relations.things_resting_on(support=body)
+
+
+@dataclass(kw_only=True)
+class ListEnclosingBodies(BodyRelationTool):
+    """
+    Answers the other bodies a body lies inside.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_ENCLOSING_BODIES
+
+    def individuals_related_to_body(self, *, body: Body) -> list[Any]:
+        return self.belief_state.relations.enclosing_bodies(body=body)
+
+
+@dataclass(kw_only=True)
+class ListContainedThings(BodyRelationTool):
+    """
+    Answers the things lying inside a body.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_CONTAINED_THINGS
+
+    def individuals_related_to_body(self, *, body: Body) -> list[Any]:
+        return self.belief_state.relations.contained_things(container=body)
+
+
+@dataclass(kw_only=True)
+class ListThingsHeldByRobot(RelationTool):
+    """
+    Answers the graspable things a robot holds in one of its grippers.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_THINGS_HELD_BY_ROBOT
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, accepted_kinds=(AbstractRobot,))
+        ]
+
+    def related_individuals(self, *, individual: Any) -> list[Any]:
+        return self.belief_state.relations.things_held_by_robot(robot=individual)
+
+
+@dataclass(kw_only=True)
+class ListThingsHeldByGripper(RelationTool):
+    """
+    Answers the graspable things one gripper holds.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_THINGS_HELD_BY_GRIPPER
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, accepted_kinds=(EndEffector,))
+        ]
+
+    def related_individuals(self, *, individual: Any) -> list[Any]:
+        return self.belief_state.relations.things_held_by_gripper(gripper=individual)
+
+
+@dataclass(kw_only=True)
+class ListPourDestinations(RelationTool):
+    """
+    Answers the containers a thing can be poured into.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_POUR_DESTINATIONS
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, accepted_kinds=(HasRootBody,))
+        ]
+
+    def related_individuals(self, *, individual: Any) -> list[Any]:
+        return self.belief_state.composites.pour_destinations(source=individual)
+
+
+# %% derived quantities
+@dataclass(kw_only=True)
+class DerivedQuantityTool(BeliefStateTool, ABC):
+    """
+    A tool answering one quantity derived from the facts of the individuals its call
+    names, graded with its unit and how it was obtained.
+    """
+
+    @abstractmethod
+    def derived_quantity(self, *, arguments: Mapping[str, Any]) -> GradedValue[float]:
+        """
+        :param arguments: The input of a call whose handles name individuals with every
+            fact the quantity rests on.
+        :return: The quantity.
+        """
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        return ToolOutcome(
+            content=self.derived_quantity(arguments=arguments).to_statement()
+        )
+
+
+@dataclass(kw_only=True)
+class DeriveContainerCapacity(DerivedQuantityTool):
+    """
+    Answers the volume a container holds upright below its lowest lip.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.DERIVE_CONTAINER_CAPACITY
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, needed_facts=(WorldFact.SHAPE,))
+        ]
+
+    def derived_quantity(self, *, arguments: Mapping[str, Any]) -> GradedValue[float]:
+        return self.belief_state.derived.container_capacity(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+
+
+@dataclass(kw_only=True)
+class DeriveFillVolume(DerivedQuantityTool):
+    """
+    Answers how much a container holds now.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.DERIVE_FILL_VOLUME
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(
+                key=BeliefStateInputKey.HANDLE,
+                needed_facts=(WorldFact.SHAPE, WorldFact.CONTENTS),
+            )
+        ]
+
+    def derived_quantity(self, *, arguments: Mapping[str, Any]) -> GradedValue[float]:
+        return self.belief_state.derived.fill_volume(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+
+
+@dataclass(kw_only=True)
+class DeriveContainerHeight(DerivedQuantityTool):
+    """
+    Answers how far a container's mesh reaches along its up axis.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.DERIVE_CONTAINER_HEIGHT
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, needed_facts=(WorldFact.SHAPE,))
+        ]
+
+    def derived_quantity(self, *, arguments: Mapping[str, Any]) -> GradedValue[float]:
+        return self.belief_state.derived.container_height(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+
+
+@dataclass(kw_only=True)
+class DeriveMouthHeightAboveHand(DerivedQuantityTool):
+    """
+    Answers how far a held container's mouth lies above the hand holding it.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.DERIVE_MOUTH_HEIGHT_ABOVE_HAND
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(
+                key=BeliefStateInputKey.HANDLE,
+                needed_facts=(WorldFact.SHAPE, WorldFact.POSE, WorldFact.HELD_AT),
+            )
+        ]
+
+    def derived_quantity(self, *, arguments: Mapping[str, Any]) -> GradedValue[float]:
+        return self.belief_state.derived.mouth_height_above_hand(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+
+
+@dataclass(kw_only=True)
+class DeriveReachDistance(DerivedQuantityTool):
+    """
+    Answers how far the centre of a container's opening is from an agent on the floor.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.DERIVE_REACH_DISTANCE
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(
+                key=BeliefStateInputKey.HANDLE,
+                needed_facts=(WorldFact.SHAPE, WorldFact.POSE),
+            ),
+            HandleInput(
+                key=BeliefStateInputKey.AGENT_HANDLE, needed_facts=(WorldFact.POSE,)
+            ),
+        ]
+
+    def derived_quantity(self, *, arguments: Mapping[str, Any]) -> GradedValue[float]:
+        return self.belief_state.derived.reach_distance(
+            handle=arguments[BeliefStateInputKey.HANDLE],
+            agent_handle=arguments[BeliefStateInputKey.AGENT_HANDLE],
+        )
+
+
+@dataclass(kw_only=True)
+class DeriveFlowOnsetTilt(BeliefStateTool):
+    """
+    Answers the smallest tilt at which a container no longer keeps what the scene states
+    it holds, or that it has none.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.DERIVE_FLOW_ONSET_TILT
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(
+                key=BeliefStateInputKey.HANDLE,
+                needed_facts=(WorldFact.SHAPE, WorldFact.CONTENTS),
+            )
+        ]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        onset = self.belief_state.derived.flow_onset_tilt(
+            handle=arguments[BeliefStateInputKey.HANDLE],
+            gravity_azimuth=arguments[BeliefStateInputKey.GRAVITY_AZIMUTH],
+        )
+        if onset is not None:
+            return ToolOutcome(content=onset.to_statement())
+        return ToolOutcome(
+            content={
+                GradedValueKey.VALUE: None,
+                BeliefStateResultKey.NOTE: "the container holds nothing, or keeps "
+                "what it holds at every tilt",
+            }
+        )
+
+
+# %% the catalogue
+@dataclass(kw_only=True)
+class BeliefStateToolCatalogue:
+    """
+    Every tool the belief state is asked by, over one belief state.
+    """
+
+    belief_state: BeliefState
+    """
+    The belief state the tools answer from.
+    """
+
+    def tools(self) -> list[BeliefStateTool]:
+        """
+        :return: One tool per capability of the belief state, in the order of the files
+            defining them.
+        """
+        tool_classes: list[type[BeliefStateTool]] = [
+            ListKinds,
+            ListIndividuals,
+            DescribeIndividual,
+            ListSupportingBodies,
+            ListThingsRestingOn,
+            ListEnclosingBodies,
+            ListContainedThings,
+            ListThingsHeldByRobot,
+            ListThingsHeldByGripper,
+            ListPourDestinations,
+            DeriveContainerCapacity,
+            DeriveFillVolume,
+            DeriveContainerHeight,
+            DeriveMouthHeightAboveHand,
+            DeriveReachDistance,
+            DeriveFlowOnsetTilt,
+        ]
+        return [
+            tool_class(belief_state=self.belief_state) for tool_class in tool_classes
+        ]

@@ -1,0 +1,12 @@
+{
+  "name": "weigh_cup",
+  "description": {
+    "purpose": "Gives the mass of the cup.",
+    "returns": "The mass in kilograms, with how well it is backed."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

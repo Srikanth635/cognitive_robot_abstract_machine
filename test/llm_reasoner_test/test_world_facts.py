@@ -7,11 +7,17 @@ from __future__ import annotations
 
 import gc
 import math
+from dataclasses import asdict
 
 import pytest
 
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
-from llm_reasoner.evidence.graded_values import GradedValue, ValueSetup
+from llm_reasoner.evidence.graded_values import (
+    GradedValue,
+    GradedValueKey,
+    ValueSetup,
+)
+from llm_reasoner.evidence.units import Unit
 from llm_reasoner.world.exceptions import (
     ContentsStatedTwice,
     ExpiredHandle,
@@ -186,6 +192,45 @@ class TestGradedFacts:
         assert known.missing == [WorldFact.HELD_AT]
         assert unknown.missing == list(WorldFact)
         assert unknown.kind_name == CandidateBody.__name__
+
+    def test_the_facts_not_known_among_those_asked_are_named(self, facts, cup, stone):
+        asked = [WorldFact.MASS, WorldFact.HELD_AT]
+        cup_handle = facts.handles.handle_of(individual=cup)
+        stone_handle = facts.handles.handle_of(individual=stone)
+        assert facts.unknown_facts(handle=cup_handle, facts=asked) == [
+            WorldFact.HELD_AT
+        ]
+        assert facts.unknown_facts(handle=stone_handle, facts=asked) == asked
+
+
+# %% graded values as a tool states them
+class TestGradedValueStatements:
+    def test_a_quantity_is_stated_with_its_grade_unit_method_and_sources(self):
+        setup = ValueSetup(method="weighed on a scale", sources=("urn:scale:1",))
+        mass = GradedValue(
+            value=0.25, grade=EvidenceGrade.MEASURED, setup=setup, unit=Unit.KILOGRAM
+        )
+        assert mass.to_statement() == {
+            GradedValueKey.VALUE: mass.value,
+            GradedValueKey.GRADE: mass.grade,
+            GradedValueKey.METHOD: setup.method,
+            GradedValueKey.SOURCES: list(setup.sources),
+            GradedValueKey.UNIT: mass.unit,
+        }
+
+    def test_a_value_without_a_unit_is_stated_without_one(self):
+        material = GradedValue(
+            value="water", grade=EvidenceGrade.STATED, setup=ValueSetup(method="said")
+        )
+        assert GradedValueKey.UNIT not in material.to_statement()
+
+    def test_a_value_with_parts_is_stated_part_by_part(self):
+        pose = GradedValue(
+            value=pose_on_table(),
+            grade=EvidenceGrade.OBSERVED,
+            setup=ValueSetup(method="seen"),
+        )
+        assert pose.to_statement()[GradedValueKey.VALUE] == asdict(pose_on_table())
 
 
 # %% values of facts

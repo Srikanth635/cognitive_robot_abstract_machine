@@ -1,0 +1,21 @@
+{
+  "name": "derive_container_height",
+  "description": {
+    "purpose": "Derives how far a container's mesh reaches along its up axis, from its lowest point to its top.",
+    "returns": "The \"value\" with its \"unit\", its \"grade\" (how well it is backed), the \"method\" that gave it and the \"sources\" the method read. The value is in metres.",
+    "use_when": "You need how tall a container is, or how high its mouth is above what it stands on."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of the container, exactly as a tool gave it out, such as Cup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}
