@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm_reasoner"
+description = "A language model generative backend for krrood's entity query language."
+readme = "README.md"
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+keywords = ["robotics", "knowledge representation", "language models"]
+dynamic = ["version"]
+dependencies = []
+license = "LGPL-3.0-only"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["llm_reasoner*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "llm_reasoner._version.__version__" }
