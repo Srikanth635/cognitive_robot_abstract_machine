@@ -869,8 +869,8 @@ with the kind the request names for it, what is assumed for it now and in genera
 whether that changed; the narrower frame's own slots and conditions. A sub-agent is
 offered it when given `specialisations`.
 
-Four views are narrowed in the same way: force dynamics, image schemas, the causal model,
-and failure and recovery, whose parts stand beside one another in a description.
+Five views are narrowed in the same way: force dynamics, image schemas, the causal model,
+the goals and objectives, and failure and recovery.
 `SpecialisationViews.view_for_kinds(view=, kinds=)` is the view's own slice asked again
 for the kinds: the model states only the parts the kinds add, in the view's own types,
 and may state nothing. A part of the description in general that would be wrong for the
@@ -880,11 +880,21 @@ narrower action is set aside by a `NarrowingSpecification` (`setsAside`, and
 names of the fragments it stated (`SliceRecord.stated_names`), which is how what the
 kinds added is told from what was there.
 `current_specialisation(..., views=[...])` gives the description holding those views, and
-has those of the four narrowed that are among them, each kept under a record of its own.
+has those of the five narrowed that are among them, each kept under a record of its own.
 The tool `list_changes_for_kinds` (an action, the kinds and a view) lists what was added
-and what was set aside with what holds instead. The phases, the goals and objectives and
-the dynamical model are not narrowed yet: each is read through one container, so a second
-one beside it would not be read.
+and what was set aside with what holds instead. The phases and the dynamical model are
+not narrowed yet: each is read through one container, so a second one beside it would not
+be read.
+
+The goals and objectives hold parts that exist once: the goal, the precondition, the
+criteria of success and failure, and the objective set. Where the kinds change one, the
+model states it anew and whole, and a narrowing sets aside the one the description held
+with the new one holding instead; constraints and outcomes are added and set aside one by
+one. Three shapes keep this together: a goal, precondition or criterion nothing holds any
+more is set aside (`ac:PartInPlaceShape`), the one the description holds is not
+(`ac:HeldPartHoldsShape`), and of the objective sets a description holds all but one are
+set aside (`ot:OneSetHoldsShape`). `GoalQueries.constraints()` and `outcomes()` give
+those that hold, which the goal tool and the comparison of views read.
 
 The description in general and what the kinds change of it are read as one description
 of the narrower action. `NarrowedReading(vocabulary=...).narrowed(kept=...)` gives a
@@ -894,7 +904,7 @@ and what is about one of them (a suppression of that link, which refers to it th
 field taking one value). A description setting nothing aside reads as it is.
 
 The tools reading a view the kinds can change take the kinds as a further, optional
-input `kinds`: the nine tools of the four narrowed views and the three answering across
+input `kinds`: the eleven tools of the five narrowed views and the three answering across
 views. With it a tool answers from the narrowed reading; without it, of the action in
 general as before. `DescriptionViewTool` does this for every tool building on it, given
 `specialisations`; a tool given none answers kinds with `KindsNotAnswered`.

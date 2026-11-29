@@ -18,6 +18,7 @@ from llm_reasoner.general_knowledge.description.exceptions import ViewNotStated
 from llm_reasoner.general_knowledge.description.stereotype import ActionStereotype
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
     ConditionSpecification,
+    ConstraintSpecification,
     ParameterDefinition,
     ParameterSpecification,
 )
@@ -25,6 +26,10 @@ from llm_reasoner.ontology.vocabulary.generated.planning.objectives_tradeoffs im
     ObjectiveSet,
     ObjectiveTerm,
 )
+from llm_reasoner.ontology.vocabulary.generated.structure.conditions_outcomes import (
+    OutcomeSpecification,
+)
+from llm_reasoner.ontology.vocabulary.terms import DescriptionEntity
 
 
 # %% the queries
@@ -52,6 +57,35 @@ class GoalQueries:
                 action_class_name=self.stereotype.action_class_name,
             )
         return found[0]
+
+    def constraints(self) -> list[ConstraintSpecification]:
+        """
+        :return: The constraints of the whole action that hold of the stereotype, in
+            the order the description holds them.
+        """
+        return [
+            constraint
+            for constraint in self.stereotype.description.has_constraint
+            if self._holds(fragment=constraint)
+        ]
+
+    def outcomes(self) -> list[OutcomeSpecification]:
+        """
+        :return: The outcomes of the action that hold of the stereotype, in the
+            order the description holds them.
+        """
+        return [
+            outcome
+            for outcome in self.stereotype.description.has_outcome
+            if self._holds(fragment=outcome)
+        ]
+
+    def _holds(self, *, fragment: DescriptionEntity) -> bool:
+        """
+        :return: Whether the fragment is among the fragments of the stereotype, which
+            one read for a narrower action leaves out when it is set aside.
+        """
+        return any(fragment is held for held in self.stereotype.fragments)
 
     def terms_by_precedence(self) -> list[ObjectiveTerm]:
         """

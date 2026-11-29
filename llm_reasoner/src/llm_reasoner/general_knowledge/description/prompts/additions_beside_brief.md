@@ -1,0 +1,1 @@
+What you add stands beside what the description holds: where the view asks for one part holding the others, such as one model or one profile, state one for what you add, and never set aside the one the description holds on that account.

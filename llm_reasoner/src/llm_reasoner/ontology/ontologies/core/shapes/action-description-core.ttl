@@ -73,3 +73,26 @@ ac:NarrowingShape sh:sparql [sh:message "A narrowing must not name one part both
   { $this ac:setsAside ?part . ?part a ac:NarrowingSpecification }
  }
  """].
+
+ac:PartInPlaceShape a sh:NodeShape;
+ rdfs:comment "A goal, a precondition and a criterion of success or failure exist once: one nothing holds any more was replaced by another, and a narrowing sets it aside."@en; sh:targetClass ac:GoalSpecification, ac:PreconditionSpecification, ac:SuccessCriterion, ac:FailureCriterion.
+
+ac:PartInPlaceShape sh:sparql [sh:message "A goal, precondition or criterion stated in place of the one the description held must come with a narrowing that sets the earlier one aside.";
+ sh:select """
+ SELECT DISTINCT $this WHERE {
+  FILTER NOT EXISTS { ?holder ?property $this }
+ }
+ """].
+
+ac:HeldPartHoldsShape a sh:NodeShape;
+ rdfs:comment "What a description holds as its goal, its precondition or a criterion of success or failure is not set aside: a narrowing sets aside the one that another was stated in place of."@en; sh:targetSubjectsOf ac:hasNarrowing.
+
+ac:HeldPartHoldsShape sh:sparql [sh:message "A narrowing must not set aside the goal, precondition or criterion the description holds; state the one holding instead of it, which then takes its place.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ SELECT DISTINCT $this WHERE {
+  { $this ac:hasGoal ?part } UNION { $this ac:hasPrecondition ?part }
+  UNION { $this ac:hasSuccessCriterion ?part } UNION { $this ac:hasFailureCriterion ?part }
+  ?narrowing ac:setsAside ?part .
+ }
+ """].

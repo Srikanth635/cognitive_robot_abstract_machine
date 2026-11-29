@@ -48,3 +48,17 @@ ot:TradeOffBetweenTermsShape sh:sparql [sh:message "An objective term must not t
  }
  """].
 
+ot:OneSetHoldsShape a sh:NodeShape;
+ rdfs:comment "Of the objective sets a description holds, one holds: every further one is set aside by a narrowing."@en; sh:targetSubjectsOf ot:hasObjectiveSet.
+
+ot:OneSetHoldsShape sh:sparql [sh:message "A description must not hold two objective sets neither of which a narrowing sets aside; set aside the one the new set is stated in place of.";
+ sh:select """
+ PREFIX ot: <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl#>
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this ot:hasObjectiveSet ?one, ?other .
+  FILTER (?one != ?other)
+  FILTER NOT EXISTS { ?narrowing ac:setsAside ?one }
+  FILTER NOT EXISTS { ?setting ac:setsAside ?other }
+ }
+ """].

@@ -260,11 +260,11 @@ class DescribeActionGoal(GoalViewTool):
                     ),
                     GoalResultKey.LABEL: outcome.label,
                 }
-                for outcome in description.has_outcome
+                for outcome in answers.queries.outcomes()
             ],
             GoalResultKey.CONSTRAINTS: [
                 answers.labelled_condition(stated=constraint)
-                for constraint in description.has_constraint
+                for constraint in answers.queries.constraints()
             ],
             GoalResultKey.JUDGED_BY: [
                 answers.judged_quantity(parameter=parameter)

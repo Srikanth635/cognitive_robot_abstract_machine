@@ -18,6 +18,7 @@ from llm_reasoner.general_knowledge.description.condition_meaning import (
     ConditionMeaning,
 )
 from llm_reasoner.general_knowledge.description.failure_queries import FailureQueries
+from llm_reasoner.general_knowledge.description.goal_queries import GoalQueries
 from llm_reasoner.general_knowledge.description.phase_queries import PhaseQueries
 from llm_reasoner.general_knowledge.description.stereotype import ActionStereotype
 from llm_reasoner.ontology.vocabulary.generated.causality.causal_mechanisms import (
@@ -278,7 +279,7 @@ class ViewAgreement:
                     for boundary in self._phases.boundaries_entering(phase=phase)
                 ),
                 *phase.invariant_condition,
-                *self.stereotype.description.has_constraint,
+                *GoalQueries(stereotype=self.stereotype).constraints(),
             )
         )
 

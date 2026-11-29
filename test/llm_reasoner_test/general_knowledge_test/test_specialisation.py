@@ -22,6 +22,7 @@ from llm_reasoner.general_knowledge.description.assessment import StereotypeSuit
 from llm_reasoner.general_knowledge.description.causal_queries import CausalQueries
 from llm_reasoner.general_knowledge.description.exceptions import ViewNotKnown
 from llm_reasoner.general_knowledge.description.frame_queries import FrameQueries
+from llm_reasoner.general_knowledge.description.goal_queries import GoalQueries
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description.narrowed_reading import (
     NarrowedReading,
@@ -32,6 +33,7 @@ from llm_reasoner.general_knowledge.description.specialisation import (
     Specialisations,
 )
 from llm_reasoner.general_knowledge.description.specialisation_views import (
+    SpecialisationBriefFile,
     SpecialisationViews,
 )
 from llm_reasoner.general_knowledge.description.store import DescriptionStore
@@ -48,6 +50,11 @@ from llm_reasoner.general_knowledge.exceptions import (
     RoleNotOfAction,
 )
 from llm_reasoner.general_knowledge.frame_tools import FrameResultKey
+from llm_reasoner.general_knowledge.goal_tools import (
+    DescribeActionGoal,
+    GoalResultKey,
+    ListActionObjectives,
+)
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.general_knowledge.specialisation_tools import (
     DescribeFrameForKinds,
@@ -68,6 +75,8 @@ from ..scripted_client import ScriptedToolClient
 from .action_names import ActionName
 from .pouring_causal_for_kinds import NarrowCausalName, narrow_causal_statement
 from .pouring_causal_model import CausalName, causal_statement
+from .pouring_goals import GoalName, goal_statement
+from .pouring_goals_for_kinds import NarrowGoalName, narrow_goal_statement
 from .pouring_frame import AssumedKind, FrameName, SlotKey, frame_statement
 from .pouring_frame_for_kinds import (
     NarrowFrameName,
@@ -698,6 +707,194 @@ class TestViewToolsForKinds:
         ]
         assert view_tools
         assert all(tool.specialisations is narrowed for tool in view_tools)
+
+
+# %% what the kinds change of the parts that exist once
+class TestGoalsForKinds:
+    """
+    How the goals and objectives are narrowed: a part that exists once is stated anew in
+    place of the one set aside, constraints stand beside one another.
+    """
+
+    @pytest.fixture
+    def narrowed_goals(self, tmp_path, profiles, suite) -> Specialisations:
+        """
+        :return: Specialisations over a model stating the frame and the goals of a
+            pouring, then the frame and what changes of the goals for pouring
+            weissbier.
+        """
+        return specialisations_stating(
+            tmp_path,
+            profiles,
+            suite,
+            [
+                frame_statement(),
+                goal_statement(),
+                narrow_frame_statement(),
+                narrow_goal_statement(),
+            ],
+        )
+
+    @staticmethod
+    def weissbier_arguments() -> dict:
+        """
+        :return: The input asking a tool about pouring weissbier.
+        """
+        return {
+            GeneralKnowledgeInputKey.ACTION: ActionName.POURING,
+            SpecialisationInputKey.KINDS: dict(weissbier_kinds().kind_by_role),
+        }
+
+    def refusal_of_goals(self, profiles, suite, change) -> list[str]:
+        """
+        :param change: Changes the statement of what weissbier changes of the goals.
+        :return: Why the changed statement is refused, with no repair allowed.
+        """
+        pouring = stated_pouring(profiles)
+        writer_stating(profiles, suite, [goal_statement()]).write(
+            stereotype=pouring, description_slice=DescriptionViews.goals_and_objectives
+        )
+        statement = narrow_goal_statement()
+        change(statement)
+        return refusal_problems(
+            profiles,
+            suite,
+            pouring,
+            SpecialisationViews.view_for_kinds(
+                view=DescriptionViews.goals_and_objectives, kinds=weissbier_kinds()
+            ),
+            statement,
+        )
+
+    def test_the_model_is_told_that_parts_existing_once_are_stated_in_place(self):
+        goals = SpecialisationViews.view_for_kinds(
+            view=DescriptionViews.goals_and_objectives, kinds=weissbier_kinds()
+        )
+        causes = SpecialisationViews.view_for_kinds(
+            view=DescriptionViews.causal_model, kinds=weissbier_kinds()
+        )
+
+        in_place = SpecialisationBriefFile.PARTS_IN_PLACE.read_text().strip()
+        beside = SpecialisationBriefFile.ADDITIONS_BESIDE.read_text().strip()
+        assert in_place in goals.brief and beside not in goals.brief
+        assert beside in causes.brief and in_place not in causes.brief
+
+    def test_a_part_stated_anew_holds_in_place_of_the_one_set_aside(
+        self, narrowed_goals, profiles
+    ):
+        kept = narrowed_goals.current_specialisation(
+            action_class_name=ActionName.POURING,
+            kinds=weissbier_kinds(),
+            views=[DescriptionViews.goals_and_objectives],
+        )
+        as_read = NarrowedReading(vocabulary=profiles.queries.vocabulary).narrowed(
+            kept=kept
+        )
+
+        named = kept.stereotype.fragments_by_identifier()
+        description = as_read.stereotype.description
+        assert description.has_success_criterion is named[NarrowGoalName.SUCCESS]
+        assert description.has_goal is named[GoalName.GOAL]
+        assert named[GoalName.SUCCESS] not in as_read.stereotype.fragments
+        queries = GoalQueries(stereotype=as_read.stereotype)
+        assert queries.objective_set() is named[NarrowGoalName.OBJECTIVES]
+        assert queries.terms_by_precedence() == [named[NarrowGoalName.LEAST_FOAM_SPILL]]
+        assert queries.constraints() == [
+            named[GoalName.SOURCE_HELD],
+            named[NarrowGoalName.DESTINATION_HELD],
+        ]
+
+    def test_a_part_stated_in_place_without_setting_the_earlier_aside_is_refused(
+        self, profiles, suite
+    ):
+        def keep_the_general_criterion(statement: dict) -> None:
+            statement[FragmentKey.FRAGMENTS].remove(
+                entry_named(statement, NarrowGoalName.SUCCESS_REPLACED)
+            )
+
+        problems = self.refusal_of_goals(profiles, suite, keep_the_general_criterion)
+
+        assert any("PartInPlaceShape" in problem for problem in problems)
+
+    def test_setting_aside_a_part_existing_once_with_none_in_its_place_is_refused(
+        self, profiles, suite
+    ):
+        def state_no_criterion(statement: dict) -> None:
+            statement[FragmentKey.FRAGMENTS].remove(
+                entry_named(statement, NarrowGoalName.SUCCESS)
+            )
+            entry_named(statement, NarrowGoalName.SUCCESS_REPLACED)[
+                "holds_instead"
+            ] = []
+
+        problems = self.refusal_of_goals(profiles, suite, state_no_criterion)
+
+        assert any("HeldPartHoldsShape" in problem for problem in problems)
+
+    def test_a_second_objective_set_beside_the_one_held_is_refused(
+        self, profiles, suite
+    ):
+        def keep_the_general_objectives(statement: dict) -> None:
+            statement[FragmentKey.FRAGMENTS].remove(
+                entry_named(statement, NarrowGoalName.OBJECTIVES_REPLACED)
+            )
+
+        problems = self.refusal_of_goals(profiles, suite, keep_the_general_objectives)
+
+        assert any("OneSetHoldsShape" in problem for problem in problems)
+
+    def test_the_goal_tool_answers_of_the_narrower_action_and_of_the_general(
+        self, narrowed_goals
+    ):
+        tool = DescribeActionGoal(
+            profiles=narrowed_goals.knowledge.writer.profiles,
+            knowledge=narrowed_goals.knowledge,
+            specialisations=narrowed_goals,
+        )
+
+        for_weissbier = tool.run(arguments=self.weissbier_arguments()).content
+        in_general = tool.run(
+            arguments={GeneralKnowledgeInputKey.ACTION: ActionName.POURING}
+        ).content
+
+        def labels(answered: dict) -> list[str]:
+            return [
+                constraint[GoalResultKey.LABEL]
+                for constraint in answered[GoalResultKey.CONSTRAINTS]
+            ]
+
+        def label(name: str) -> str:
+            return name.replace("_", " ")
+
+        assert for_weissbier[GoalResultKey.SUCCESS_CRITERION][
+            GoalResultKey.LABEL
+        ] == label(NarrowGoalName.SUCCESS)
+        assert in_general[GoalResultKey.SUCCESS_CRITERION][
+            GoalResultKey.LABEL
+        ] == label(GoalName.SUCCESS)
+        assert labels(for_weissbier) == [
+            label(GoalName.SOURCE_HELD),
+            label(NarrowGoalName.DESTINATION_HELD),
+        ]
+        assert labels(in_general) == [
+            label(GoalName.SOURCE_HELD),
+            label(GoalName.WITHIN_MAXIMUM_TILT),
+        ]
+
+    def test_the_objectives_tool_answers_the_set_stated_anew(self, narrowed_goals):
+        tool = ListActionObjectives(
+            profiles=narrowed_goals.knowledge.writer.profiles,
+            knowledge=narrowed_goals.knowledge,
+            specialisations=narrowed_goals,
+        )
+
+        for_weissbier = tool.run(arguments=self.weissbier_arguments()).content
+        in_general = tool.run(
+            arguments={GeneralKnowledgeInputKey.ACTION: ActionName.POURING}
+        ).content
+
+        assert len(for_weissbier[GoalResultKey.TERMS]) == 1
+        assert len(in_general[GoalResultKey.TERMS]) == 2
 
 
 # %% the tool

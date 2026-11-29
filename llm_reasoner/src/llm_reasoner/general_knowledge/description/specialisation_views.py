@@ -62,6 +62,17 @@ class SpecialisationBriefFile(PathEnumeration):
     What stating a view anew for a narrower kind of an action is: only what changes.
     """
 
+    ADDITIONS_BESIDE = Path(__file__).parent / "prompts" / "additions_beside_brief.md"
+    """
+    How what is added stands in a view whose parts stand beside one another.
+    """
+
+    PARTS_IN_PLACE = Path(__file__).parent / "prompts" / "parts_in_place_brief.md"
+    """
+    How a view holding parts that exist once is changed: such a part is stated anew
+    whole, in place of the one set aside.
+    """
+
 
 class SpecialisationSection(StrEnum):
     """
@@ -84,15 +95,27 @@ class SpecialisationViews:
     @classproperty
     def narrowed_views(cls) -> tuple[DescriptionSlice, ...]:
         """
-        The views whose parts a narrower action adds to and sets aside: those whose
-        parts stand beside one another in the description.
+        The views whose parts a narrower action adds to and sets aside.
         """
         return (
             DescriptionViews.force_dynamics,
             DescriptionViews.image_schemas,
             DescriptionViews.causal_model,
+            DescriptionViews.goals_and_objectives,
             DescriptionViews.failure_and_recovery,
         )
+
+    @classmethod
+    def change_brief_file(cls, *, view: DescriptionSlice) -> SpecialisationBriefFile:
+        """
+        :param view: One of :attr:`narrowed_views`.
+        :return: The file telling how the kinds change the parts of the view: in
+            place for the goals and objectives, whose parts exist once, and beside
+            what is held for every other view.
+        """
+        if view.name == ViewName.GOALS_AND_OBJECTIVES:
+            return SpecialisationBriefFile.PARTS_IN_PLACE
+        return SpecialisationBriefFile.ADDITIONS_BESIDE
 
     @staticmethod
     def name_for_kinds(*, view_name: str) -> str:
@@ -118,6 +141,7 @@ class SpecialisationViews:
             brief="\n\n".join(
                 (
                     SpecialisationBriefFile.VIEW.read_text().strip(),
+                    cls.change_brief_file(view=view).read_text().strip(),
                     view.brief,
                     f"{SpecialisationSection.REQUESTED_KINDS}\n{kinds.worded()}",
                 )
