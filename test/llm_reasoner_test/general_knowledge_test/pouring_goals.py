@@ -42,17 +42,17 @@ class GoalName(StrEnum):
     The names the statement gives its fragments.
     """
 
-    GOAL = "liquid_in_destination"
+    GOAL = "poured_into_destination"
     """
     The liquid is to end up in the destination.
     """
 
-    PRECONDITION = "liquid_in_source"
+    PRECONDITION = "source_holds_liquid"
     """
     The liquid is in the source beforehand.
     """
 
-    SUCCESS = "enough_delivered"
+    SUCCESS = "target_amount_delivered"
     """
     At least the amount asked for was delivered.
     """

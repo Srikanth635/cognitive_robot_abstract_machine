@@ -1,0 +1,27 @@
+{
+  "name": "describe_quantity_across_views",
+  "description": {
+    "purpose": "Tells what every view of an action says of one of its quantities, in one answer: where its value has to come from, the slot of the frame and the variables of the dynamical model standing for it, the physical property giving it its value, the objectives optimising it, the causal links depending on it, the events predicted from it, and every condition comparing it.",
+    "returns": "The \"quantity\", its \"required_origin\" and, under \"python_field\", the field of the executed action that sets it, null where none does. Under \"frame_slots\", \"model_variables\", \"physical_properties\", \"objectives\" and \"causal_links\", the entries describe_action_frame, list_quantity_dependencies, list_physical_properties, list_action_objectives and list_causal_links give, limited to this quantity. Under \"events\", the events at which something sensed is predicted from it. Under \"conditions\", every condition of any view comparing it, each once in words. A list is empty where a view does not involve the quantity. Under \"stated_by\", the models that stated them.",
+    "use_when": "You need to know everything that hangs on one quantity before its value is settled, or what settling it would affect.",
+    "avoid": "These are language models' hypotheses, checked against the ontologies' rules but not against any run or scene; say so when you answer from them. No value of any quantity is given. It is long: for one view alone, use that view's own tool."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "quantity": {
+        "type": "string",
+        "description": "The name of the quantity, exactly as list_action_quantities writes it, such as PouringTiltAngle."
+      }
+    },
+    "required": [
+      "action",
+      "quantity"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "describe_role_across_views",
+  "description": {
+    "purpose": "Tells what every view of an action says of what fills one of its roles, in one answer: the slot of the frame standing for the role with what is assumed for it, the force dynamics and image schemas it takes part in, the events happening to it, its physical properties, and every condition saying something of it.",
+    "returns": "The \"role\". Under \"frame_slots\", \"force_dynamics\", \"image_schemas\" and \"physical_properties\", the entries describe_action_frame, list_force_dynamics, list_image_schemas and list_physical_properties give, limited to what fills this role. Under \"events\", the events the phases end at that happen to it. Under \"conditions\", every condition of any view saying a relation of it, each once in words. A list is empty where a view says nothing of it. Under \"stated_by\", the models that stated them.",
+    "use_when": "You are about to choose or check the thing that fills a role and need everything the action asks of it and does to it.",
+    "avoid": "These are language models' hypotheses, checked against the ontologies' rules but not against any run or scene; say so when you answer from them. No value of any quantity is given. A thing is named by the role it fills, never as a thing of a scene. For which kind of thing may fill the role at all, use list_action_roles. It is long: for one view alone, use that view's own tool."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "role": {
+        "type": "string",
+        "description": "The name of the role, exactly as list_action_roles writes it, such as PouringSourceRole."
+      }
+    },
+    "required": [
+      "action",
+      "role"
+    ],
+    "additionalProperties": false
+  }
+}

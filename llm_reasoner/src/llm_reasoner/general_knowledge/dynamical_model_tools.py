@@ -6,6 +6,7 @@ gives a quantity its value, as a language model stated it.
 
 from __future__ import annotations
 
+from abc import ABC
 from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -435,6 +436,40 @@ class DynamicalModelTool(DescriptionViewTool):
 
 
 @dataclass(kw_only=True)
+class QuantityAskingTool(DescriptionViewTool, ABC):
+    """
+    A tool answering about one quantity of one action. A call naming a quantity the
+    action's profile does not declare returns that as an error the model can correct.
+    """
+
+    def quantity_asked_about(
+        self, *, arguments: Mapping[str, Any]
+    ) -> ParameterDefinition | ToolOutcome:
+        """
+        :param arguments: The input of a call.
+        :return: The quantity the call names, or, for a quantity the action's profile
+            does not declare, that as an error the model can correct.
+        """
+        action_class_name = arguments[GeneralKnowledgeInputKey.ACTION]
+        declared = {
+            TermName(iri=quantity.iri).local_name: ParameterDefinition(quantity.iri)
+            for quantity in self.profiles.profile_of(
+                action_class_name=action_class_name
+            ).quantities
+        }
+        quantity_name = arguments[DynamicalModelInputKey.QUANTITY]
+        if quantity_name not in declared:
+            return ToolOutcome.from_exception(
+                error=QuantityNotOfAction(
+                    quantity_name=quantity_name,
+                    action_class_name=action_class_name,
+                    declared_quantity_names=list(declared),
+                )
+            )
+        return declared[quantity_name]
+
+
+@dataclass(kw_only=True)
 class DescribeDynamicalModel(DynamicalModelTool):
     """
     Answers which variables the action has as a dynamical system and what its model
@@ -511,7 +546,7 @@ class ListModelEquations(DynamicalModelTool):
 
 
 @dataclass(kw_only=True)
-class ListQuantityDependencies(DynamicalModelTool):
+class ListQuantityDependencies(QuantityAskingTool, DynamicalModelTool):
     """
     Answers what one quantity of an action follows from and what follows from it, by
     the equations of its model. A call naming a quantity the action's profile does not
@@ -525,29 +560,18 @@ class ListQuantityDependencies(DynamicalModelTool):
     def answer_about_description(
         self, *, kept: KeptDescription, arguments: Mapping[str, Any]
     ) -> dict[str, Any] | ToolOutcome:
-        action_class_name = arguments[GeneralKnowledgeInputKey.ACTION]
-        declared = {
-            TermName(iri=quantity.iri).local_name: ParameterDefinition(quantity.iri)
-            for quantity in self.profiles.profile_of(
-                action_class_name=action_class_name
-            ).quantities
-        }
-        quantity_name = arguments[DynamicalModelInputKey.QUANTITY]
-        if quantity_name not in declared:
-            return ToolOutcome.from_exception(
-                error=QuantityNotOfAction(
-                    quantity_name=quantity_name,
-                    action_class_name=action_class_name,
-                    declared_quantity_names=list(declared),
-                )
-            )
+        quantity = self.quantity_asked_about(arguments=arguments)
+        if isinstance(quantity, ToolOutcome):
+            return quantity
         answers = DynamicalModelAnswers(kept=kept)
         return {
-            DynamicalModelResultKey.QUANTITY: quantity_name,
+            DynamicalModelResultKey.QUANTITY: arguments[
+                DynamicalModelInputKey.QUANTITY
+            ],
             DynamicalModelResultKey.VARIABLES: [
                 answers.dependence(model_variable=standing)
                 for standing in answers.queries.variables_standing_for(
-                    quantity=declared[quantity_name]
+                    quantity=quantity
                 )
             ],
         }

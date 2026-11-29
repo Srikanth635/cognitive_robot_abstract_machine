@@ -49,9 +49,14 @@ from llm_reasoner.ontology.vocabulary.terms import DescriptionEntity, TermName
 
 from .action_names import ActionName
 from .pouring_causal_model import CausalName, causal_statement, quantity_name
-from .pouring_failures import FailureName, failure_statement
+from .pouring_failures import FailureName
 from .pouring_force_dynamics import phase_name
 from .pouring_phase_view import PouringPhaseView
+from .pouring_views import (
+    failures_resuming,
+    phases_with_causes,
+    phases_with_causes_and_failures,
+)
 from .tested_slices import (
     entry_named,
     refusal_problems,
@@ -71,30 +76,9 @@ def suite(profiles: ActionProfiles) -> StereotypeSuite:
     return StereotypeSuite.from_vocabulary(vocabulary=profiles.queries.vocabulary)
 
 
-def statement_resuming(phases: PouringPhaseView) -> dict:
-    """
-    :return: The statement of failures and recoveries, its recovery from no flow
-        resuming through the recovery transition of the phase view.
-    """
-    return failure_statement(phases.stereotype.identifiers[id(phases.tilting_further)])
-
-
 @pytest.fixture(scope="module")
 def view(profiles: ActionProfiles, suite: StereotypeSuite) -> PouringPhaseView:
-    """
-    :return: A pouring with its phase view written by hand, and its causal view and
-        its failures and recoveries written into the same stereotype by a model
-        stating them.
-    """
-    phases = PouringPhaseView(stereotype=stated_pouring(profiles))
-    writer_stating(profiles, suite, [causal_statement()]).write(
-        stereotype=phases.stereotype, description_slice=DescriptionViews.causal_model
-    )
-    writer_stating(profiles, suite, [statement_resuming(phases)]).write(
-        stereotype=phases.stereotype,
-        description_slice=DescriptionViews.failure_and_recovery,
-    )
-    return phases
+    return phases_with_causes_and_failures(profiles, suite)
 
 
 @pytest.fixture(scope="module")
@@ -116,7 +100,7 @@ def refusal_of(profiles, suite, change) -> list[str]:
     :return: Why the changed statement is refused, with no repair allowed.
     """
     phases = PouringPhaseView(stereotype=stated_pouring(profiles))
-    statement = statement_resuming(phases)
+    statement = failures_resuming(phases)
     change(statement)
     return refusal_problems(
         profiles,
@@ -173,6 +157,38 @@ class TestFailureSlice:
             quantity=ParameterDefinition.RETRY_BUDGET
         )
         assert named[FailureName.NO_FLOW].may_occur_during == [view.tilting]
+
+    def test_a_hypothesis_is_associated_with_the_causal_link_explaining_it(self, named):
+        association = named[FailureName.OVERTILT_EXPLAINED]
+        link = named[CausalName.OVERTILT_SPILLS]
+
+        assert named[FailureName.PROFILE].has_causal_association == [association]
+        assert association.hypothesis is named[FailureName.OVERTILTED]
+        assert association.causal_link is link
+        assert named[FailureName.OVERTILTED].candidate_cause is link.antecedent
+
+    def test_an_association_with_a_hypothesis_of_another_cause_is_refused(
+        self, profiles, suite
+    ):
+        phases = phases_with_causes(profiles, suite)
+        statement = failures_resuming(phases)
+        entry_named(statement, FailureName.OVERTILT_EXPLAINED)["hypothesis"] = (
+            FailureName.OVERFILLED
+        )
+
+        problems = refusal_problems(
+            profiles,
+            suite,
+            phases.stereotype,
+            DescriptionViews.failure_and_recovery,
+            statement,
+        )
+
+        assert any(
+            "AssociationCauseShape" in problem
+            and FailureName.OVERTILT_EXPLAINED in problem
+            for problem in problems
+        )
 
     def test_a_rival_named_by_one_hypothesis_is_a_rival_both_ways(self, named):
         assert named[FailureName.OVERFILLED].alternative_to == [
@@ -251,6 +267,15 @@ class TestFailureQueries:
         )
         assert queries.hypotheses_explaining(failure=named[FailureName.DROPPED]) == []
 
+    def test_a_hypothesis_has_the_associations_explaining_it(self, queries, named):
+        assert queries.associations_explaining(
+            hypothesis=named[FailureName.OVERTILTED]
+        ) == [named[FailureName.OVERTILT_EXPLAINED]]
+        assert (
+            queries.associations_explaining(hypothesis=named[FailureName.OVERFILLED])
+            == []
+        )
+
     def test_a_failure_has_the_recoveries_addressing_it(self, queries, named):
         assert queries.recoveries_addressing(failure=named[FailureName.NO_FLOW]) == [
             named[FailureName.TILT_FURTHER]
@@ -313,7 +338,7 @@ class TestFailureTools:
             [
                 copy.deepcopy(view.statement(vocabulary=profiles.queries.vocabulary)),
                 causal_statement(),
-                statement_resuming(view),
+                failures_resuming(view),
             ],
         )
         outcome = tool_class(profiles=profiles, knowledge=knowledge).run(
@@ -377,6 +402,20 @@ class TestFailureTools:
         assert overtilted[FailureResultKey.BRINGS_ABOUT] == [
             wording.condition(stated=named[CausalName.OVERTILT_SPILLS].consequent)
         ]
+        link = named[CausalName.OVERTILT_SPILLS]
+        assert overtilted[FailureResultKey.EXPLAINED_BY] == [
+            {
+                FailureResultKey.LINK: link.label,
+                FailureResultKey.MECHANISM: link.mechanism.label,
+                FailureResultKey.APPLIES_WHEN: (
+                    named[FailureName.OVERTILT_EXPLAINED].has_applicability.label
+                ),
+            }
+        ]
+        assert (
+            causes[named[FailureName.OVERFILLED].label][FailureResultKey.EXPLAINED_BY]
+            == []
+        )
         assert answered[FailureResultKey.WITHOUT_RECOVERY] == [
             named[FailureName.DROPPED].label
         ]

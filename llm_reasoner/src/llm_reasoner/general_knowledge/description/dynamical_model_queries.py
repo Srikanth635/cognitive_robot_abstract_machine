@@ -14,6 +14,7 @@ from typing_extensions import Any
 from llm_reasoner.general_knowledge.description.exceptions import ViewNotStated
 from llm_reasoner.general_knowledge.description.stereotype import ActionStereotype
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
+    EntitySpecification,
     ParameterDefinition,
     ParameterSpecification,
 )
@@ -189,6 +190,18 @@ class DynamicalModelQueries:
         :return: Every physical property the stereotype states.
         """
         return list(an(entity(self._property())).evaluate())
+
+    def properties_describing(
+        self, *, described: EntitySpecification
+    ) -> list[PhysicalPropertySpecification]:
+        """
+        :param described: The specification of an entity.
+        :return: The physical properties stated of the entity.
+        """
+        stated = self._property()
+        return list(
+            an(entity(stated).where(stated.describes_entity == described)).evaluate()
+        )
 
     def properties_giving(
         self, *, parameter: ParameterSpecification

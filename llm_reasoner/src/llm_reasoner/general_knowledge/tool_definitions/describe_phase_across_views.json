@@ -1,0 +1,27 @@
+{
+  "name": "describe_phase_across_views",
+  "description": {
+    "purpose": "Tells what every view of an action says of one of its phases, in one answer: what holds of the phase and how it ends, the force dynamics and the image schemas holding in it, the causal links applying during it, the failures that may occur in it with the recoveries leaving it, and where the views disagree about it.",
+    "returns": "Under \"phase_view\", what describe_phase answers of the phase. Under \"force_dynamics\", \"image_schemas\", \"causal_links\", \"failures\" and \"recoveries\", the entries list_force_dynamics, list_image_schemas, list_causal_links, list_action_failures and list_failure_recoveries give, limited to this phase. Under \"disagreements\", the entries list_view_disagreements gives that are about this phase. A list is empty where a view places nothing in the phase. Under \"stated_by\", the models that stated them.",
+    "use_when": "You need the whole picture of one phase, or a question spans several views of one phase, such as what can go wrong while the liquid flows and what causes it.",
+    "avoid": "These are language models' hypotheses, checked against the ontologies' rules but not against any run or scene; say so when you answer from them. No value of any quantity is given. It is long: for one view alone, use that view's own tool."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "phase": {
+        "type": "string",
+        "description": "The name of the phase, exactly as list_action_phases writes it, such as SteadyPour."
+      }
+    },
+    "required": [
+      "action",
+      "phase"
+    ],
+    "additionalProperties": false
+  }
+}

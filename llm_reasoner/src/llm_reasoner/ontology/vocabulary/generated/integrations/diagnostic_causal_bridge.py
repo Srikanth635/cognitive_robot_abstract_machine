@@ -1,5 +1,5 @@
 """
-
+Ties the diagnosis of a failure to the causal view: an association says that a causal link would explain a proposed cause of a failure, the cause of the hypothesis being the cause of the link. It proposes an explanation and proves none.
 
 Generated from ``diagnostic-causal-bridge.ttl`` by ``python -m llm_reasoner.ontology.vocabulary.translation``. Regenerate rather than edit.
 """
@@ -40,7 +40,7 @@ from llm_reasoner.ontology.vocabulary.terms import (
 @dataclass(eq=False, kw_only=True)
 class DiagnosticCausalAssociation(action_description_core.ActionComponent):
     """
-    Proposed association of a diagnostic hypothesis with an explanatory causal link; never a proof of root cause.
+    A proposal that a causal link explains a hypothesis about a failure, with where that explanation applies; never a proof of the root cause.
     """
 
     @classproperty
@@ -109,7 +109,7 @@ class DiagnosticCausalAssociation(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Causal link
+    The causal link that would explain the hypothesis: the link starting from the cause the hypothesis proposes.
     """
 
     cause_condition: action_description_core.ConditionSpecification | None = field(
@@ -121,7 +121,7 @@ class DiagnosticCausalAssociation(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Cause condition
+    The condition that is both the cause the hypothesis proposes and the cause of the causal link.
     """
 
     hypothesis: failure_diagnosis.DiagnosticHypothesis | None = field(
@@ -133,7 +133,7 @@ class DiagnosticCausalAssociation(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Hypothesis
+    The proposed cause of a failure the association gives an explanation for.
     """
 
 
@@ -143,21 +143,28 @@ class DiagnosticCausalAssociation(action_description_core.ActionComponent):
 @dataclass(kw_only=True, eq=False)
 class CausalLinkProperty(ObjectPropertyDescriptor):
     """
-    Causal link
+    The causal link that would explain the hypothesis: the link starting from the cause the hypothesis proposes.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class CauseConditionProperty(ObjectPropertyDescriptor):
     """
-    Cause condition
+    The condition that is both the cause the hypothesis proposes and the cause of the causal link.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class HasCausalAssociationProperty(ObjectPropertyDescriptor):
+    """
+    An association of one of the profile's hypotheses with the causal link that would explain it.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class HypothesisProperty(ObjectPropertyDescriptor):
     """
-    Hypothesis
+    The proposed cause of a failure the association gives an explanation for.
     """
 
 
@@ -173,6 +180,9 @@ DiagnosticCausalAssociation.causal_link = CausalLinkProperty(
 )
 DiagnosticCausalAssociation.cause_condition = CauseConditionProperty(
     domain=DiagnosticCausalAssociation, field_name="cause_condition"
+)
+failure_diagnosis.FailureProfile.has_causal_association = HasCausalAssociationProperty(
+    domain=failure_diagnosis.FailureProfile, field_name="has_causal_association"
 )
 DiagnosticCausalAssociation.hypothesis = HypothesisProperty(
     domain=DiagnosticCausalAssociation, field_name="hypothesis"

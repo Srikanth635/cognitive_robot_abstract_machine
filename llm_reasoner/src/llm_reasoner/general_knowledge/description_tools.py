@@ -76,6 +76,26 @@ class DescriptionResultKey(StrEnum):
     The field of the description an open part belongs in.
     """
 
+    BROKEN_RULES = "broken_rules"
+    """
+    The kept parts of a description that break a rule of the ontologies.
+    """
+
+    RULE = "rule"
+    """
+    The name of a rule a part breaks.
+    """
+
+    PART = "part"
+    """
+    The name the description refers to a part by.
+    """
+
+    REASON = "reason"
+    """
+    What a part fails to meet, in the words of the rule.
+    """
+
     NEEDS = "needs"
     """
     What an open part has to be.
@@ -219,7 +239,8 @@ class DescriptionViewTool(GeneralKnowledgeTool, ABC):
 class ListOpenDescriptionParts(GeneralKnowledgeTool):
     """
     Answers which parts the ontologies require of an action's description are not
-    stated yet. It asks no model: it reads what is kept, or what the ontologies state.
+    stated yet, and which kept parts break a rule. It asks no model: it reads what is
+    kept, or what the ontologies state.
     """
 
     knowledge: DescriptionKnowledge
@@ -260,6 +281,16 @@ class ListOpenDescriptionParts(GeneralKnowledgeTool):
                     }
                     for part in assessment.open_parts
                     if part.fragment is kept.stereotype.description
+                ],
+                DescriptionResultKey.BROKEN_RULES: [
+                    {
+                        DescriptionResultKey.RULE: fault.rule,
+                        DescriptionResultKey.PART: kept.stereotype.identifiers.get(
+                            id(fault.fragment)
+                        ),
+                        DescriptionResultKey.REASON: fault.reason,
+                    }
+                    for fault in assessment.faults
                 ],
             }
         )

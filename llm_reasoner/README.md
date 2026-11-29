@@ -463,7 +463,9 @@ model and the number of repairs; the stereotype then holds the fragments.
   them into the description and assesses the extended stereotype. A statement is refused,
   with every problem named by fragment, when it cannot be read, leaves out a required
   class, states a fragment nothing refers to, leaves a stated fragment incomplete, or
-  breaks a rule. A refused statement leaves the stereotype as it was.
+  breaks a rule. A refused statement leaves the stereotype as it was. A statement is
+  refused only for the faults it brings: a fault the description had before, such as a
+  part kept from before a rule existed, is not held against it.
 - `StatementDialogue` is the loop of stating, refusing and repairing.
 
 A slice may also give fields to fragments the stereotype holds already
@@ -546,7 +548,7 @@ the tools of `PhaseToolCatalogue(knowledge=...)`, each defined by a JSON file in
 | `describe_phase` | an action, a phase | what holds on entering, throughout and for leaving the phase, its expected outcomes, the events it begins and ends at, and every way out of it |
 | `list_phase_sensing` | an action | per event: what is expected to be sensed, in which modalities, from which quantities it is predicted, what counts as a mismatch and what it leads to; the events nothing is sensed at |
 | `compare_phase_events` | an action | per phase: the event the ontologies state for its kind, the event the model stated, and whether they agree |
-| `list_open_description_parts` | an action | the views written so far and the parts of the description still open |
+| `list_open_description_parts` | an action | the views written so far, the parts of the description still open, and the kept parts that break a rule, each with the rule and the reason |
 
 The first four have the phase view written on their first call for an action and read it
 from the store afterwards; the last asks no model. What a model stated is answered with
@@ -749,6 +751,67 @@ out of this view, as do plain-value defaults, which would be guessed numbers.
 | Tool | Takes | Answers |
 | --- | --- | --- |
 | `describe_action_frame` | an action | each slot: its key, the role or quantity it stands for, whether it has to be filled, the most fillers it takes, the kinds of thing assumed for it, and for a quantity where its value has to come from and the field that sets it; the conditions the fillers have to meet together; and the slots a request may leave unsaid |
+
+### Rules across the views
+
+Every view states conditions in the same classes, so a rule on conditions holds in all of
+them. `co:ComparedQuantitiesOfOneKindShape` requires the two quantities of a comparison to
+be of one kind of quantity, read from the unit each quantity is given in: a force is not
+compared with a torque. A rule added after a view was written does not undo the view: the
+part breaking it stays kept and is named by `list_open_description_parts`.
+
+Views are joined on what a condition says, not on how it is worded.
+`ConditionMeaning().says_the_same(first=, second=)` holds for one fragment referred to
+twice and for two fragments stating expressions that say the same: the same relation of
+the same things, or the same comparison, whatever class the condition has, whatever order
+its combined parts were stated in, and from whichever side a comparison is written
+(`a < b` and `b > a`). `CausalQueries.links_bringing_about` and `links_caused_by` join by
+it. No logical equivalence beyond that is worked out. A condition is also worded with its
+combined parts in one order, so two tools word one condition alike.
+
+`diagnostic-causal-bridge.ttl` ties a diagnosis to the causal view. A failure profile
+holds `DiagnosticCausalAssociation`s (`hasCausalAssociation`), each saying that a causal
+link explains a hypothesis and where that applies. Two shapes hold them: the cause
+condition is the very condition both the hypothesis and the link have as their cause, and
+the hypothesis is one of the profile. A model states an association in the failure view;
+`FailureQueries.associations_explaining(hypothesis=)` finds them, and
+`list_action_failures` gives them under `explained_by` with the link, its mechanism and
+where the explanation applies.
+
+Views are also compared on when things hold. The phase view gives the order of the
+phases and the event each ends at; `ViewAgreement(stereotype=...).disagreements()` compares
+what the other views place in those phases with it and returns `ViewDisagreement(kind,
+parts, phases)` values. A disagreement is reported and refuses nothing: each view stays a
+hypothesis, and the comparison does not say which one is wrong.
+
+| Kind | What is found |
+| --- | --- |
+| `cause_not_yet_holding` | a causal link is placed in a phase whose own ending event, or a later one, first brings its cause about |
+| `effect_outside_its_event_phase` | a causal link brings about the event a phase ends at, yet is placed in other phases only |
+| `chain_against_phase_order` | a causal link said to lead on to another is placed entirely after it |
+| `failure_without_cause_in_phase` | a failure may occur in phases where no causal link brings about what it is recognised by, though one does elsewhere |
+| `contradiction_within_phase` | two conditions said to hold on entering or throughout one phase deny each other |
+
+Two conditions deny each other when one is the negation of the other or they are a
+comparison and its complement (`ConditionMeaning().contradict`). Only what can be compared
+by structure is found; no knowledge of physics is used. `list_view_disagreements` gives
+the disagreements of a kept description to the sub-agent, asking no model.
+
+### Answers from every view at once
+
+Three tools join the views on one part of the action, each built from the entries the
+views' own tools give, so one thing is stated the same way wherever it is read.
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `describe_phase_across_views` | an action and a phase | what the phase view says of the phase, the force dynamics and image schemas holding in it, the causal links applying during it, the failures that may occur in it, the recoveries leaving it, and the disagreements about it |
+| `describe_quantity_across_views` | an action and a quantity | where its value has to come from and the field setting it, the frame slot and model variables standing for it, the physical property giving it, the objectives optimising it, the causal links depending on it, the events predicted from it, and every condition comparing it |
+| `describe_role_across_views` | an action and a role | the frame slot standing for the role, the force dynamics and image schemas its filler takes part in, the events happening to it, its physical properties, and every condition saying something of it |
+
+Each has the views it joins written where they are not kept. `JoinedQueries(stereotype=...)`
+holds the queries no single view owns: `conditions_about_quantity(parameter=)` and
+`conditions_about_entity(involved=)`, which give each condition once however many
+fragments state it, `links_depending_on(parameter=)` and `disagreements_about(phase=)`.
 
 A model states a view by calling its tool once in a turn. A turn holding several calls is
 refused whole (`SeveralStatementsInOneTurn`) and none of them is judged, so nothing of a

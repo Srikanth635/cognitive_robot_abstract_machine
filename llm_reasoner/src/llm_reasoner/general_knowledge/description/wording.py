@@ -91,14 +91,18 @@ class DescriptionWording:
         if stated is None or not stated.has_expression:
             return None
         return " and ".join(
-            self.expression(stated=expression) for expression in stated.has_expression
+            sorted(
+                self.expression(stated=expression)
+                for expression in stated.has_expression
+            )
         )
 
     def expression(self, *, stated: Expression) -> str:
         """
         :param stated: An expression of a condition.
         :return: The expression in words: a relation with its arguments, a comparison
-            of two quantities, or a negation or a combination of such.
+            of two quantities, or a negation or a combination of such. What is
+            combined comes in alphabetical order, whatever order it was stated in.
         """
         if isinstance(stated, AtomicCondition):
             return self._relation(pattern=stated.has_pattern) + self._scope(
@@ -114,7 +118,9 @@ class DescriptionWording:
             return self.quantity(parameter=stated.parameter) + self._scope(
                 stated=stated
             )
-        operands = [self.expression(stated=operand) for operand in stated.has_operand]
+        operands = sorted(
+            self.expression(stated=operand) for operand in stated.has_operand
+        )
         if isinstance(stated, Negation):
             return f"not ({operands[0]})"
         joined = " and " if isinstance(stated, Conjunction) else " or "

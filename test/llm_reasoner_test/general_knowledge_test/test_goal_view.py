@@ -52,11 +52,14 @@ from llm_reasoner.ontology.vocabulary.generated.planning.objectives_tradeoffs im
     AggregationPolicy,
     OptimizationDirection,
 )
+from llm_reasoner.ontology.vocabulary.generated.structure.conditions_outcomes import (
+    ComparisonOperator,
+)
 from llm_reasoner.ontology.vocabulary.terms import TermName
 
 from ..scripted_client import ScriptedToolClient
 from .action_names import ActionName
-from .pouring_causal_model import quantity_name
+from .pouring_causal_model import comparison, quantity_name
 from .pouring_goals import GoalName, goal_statement
 from .tested_slices import statement_turn
 
@@ -210,6 +213,25 @@ class TestGoalSlice:
         problems = refusal_of(profiles, suite, statement)
 
         assert any("OneDirectionShape" in problem for problem in problems)
+
+    def test_a_condition_comparing_quantities_of_unlike_kinds_is_refused(
+        self, profiles, suite
+    ):
+        statement = copy.deepcopy(goal_statement())
+        entry_named(statement, GoalName.FAILURE).update(
+            comparison(
+                ParameterDefinition.GRIP_FORCE,
+                ComparisonOperator.LESS_THAN,
+                ParameterDefinition.WRIST_TORQUE,
+                condition_type=FailureCriterion,
+            )
+        )
+
+        problems = refusal_of(profiles, suite, statement)
+
+        assert any(
+            "ComparedQuantitiesOfOneKindShape" in problem for problem in problems
+        )
 
 
 # %% the questions

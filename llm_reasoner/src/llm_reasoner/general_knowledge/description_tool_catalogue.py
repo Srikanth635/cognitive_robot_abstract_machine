@@ -19,11 +19,15 @@ from llm_reasoner.general_knowledge.force_dynamic_tools import (
     ForceDynamicToolCatalogue,
 )
 from llm_reasoner.general_knowledge.goal_tools import GoalToolCatalogue
+from llm_reasoner.general_knowledge.joined_tools import JoinedToolCatalogue
 from llm_reasoner.general_knowledge.image_schema_tools import (
     ImageSchemaToolCatalogue,
 )
 from llm_reasoner.general_knowledge.phase_tools import PhaseToolCatalogue
 from llm_reasoner.general_knowledge.tools import GeneralKnowledgeTool
+from llm_reasoner.general_knowledge.view_agreement_tools import (
+    ListViewDisagreements,
+)
 
 
 # %% the catalogue
@@ -43,7 +47,9 @@ class DescriptionToolCatalogue:
         :return: The tools of the phase view, of the force-dynamic view, of the
             image-schema view, of the causal view, of the goals and objectives, of
             failure and recovery, of the physical and dynamical model and of the
-            frame, and the tool saying which parts of a description are still open.
+            frame, the tools answering from every view at once, the tool saying which
+            parts of a description are still open and the tool saying where its views
+            disagree.
         """
         return [
             *PhaseToolCatalogue(knowledge=self.knowledge).tools(),
@@ -54,7 +60,11 @@ class DescriptionToolCatalogue:
             *FailureToolCatalogue(knowledge=self.knowledge).tools(),
             *DynamicalModelToolCatalogue(knowledge=self.knowledge).tools(),
             *FrameToolCatalogue(knowledge=self.knowledge).tools(),
+            *JoinedToolCatalogue(knowledge=self.knowledge).tools(),
             ListOpenDescriptionParts(
+                profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
+            ),
+            ListViewDisagreements(
                 profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
             ),
         ]

@@ -1,0 +1,22 @@
+{
+  "name": "list_view_disagreements",
+  "description": {
+    "purpose": "Lists where the views kept of an action say different things about when something holds: its causal links, its failures and the conditions of its phases, compared with the order of its phases and the event each phase ends at.",
+    "returns": "Under \"disagreements\", each with its \"kind\", the \"phases\" it is about and its \"parts\", each part with the \"part\" name, its \"type\", its \"label\" and, for a condition, what it \"says\". The kinds: cause_not_yet_holding (a causal link is placed in a phase whose own ending event, or a later one, first brings its cause about; the parts are the link and that event); effect_outside_its_event_phase (a link brings about the event a phase ends at but is placed in other phases only); chain_against_phase_order (a link said to lead on to another is placed entirely after it; the parts are the two links); failure_without_cause_in_phase (a failure may occur in the phases named, where no causal link brings about what it is recognised by, though one does elsewhere); contradiction_within_phase (two conditions said to hold on entering or throughout one phase deny each other). The list is empty where the views agree, and where no phases are kept to compare with.",
+    "use_when": "You are about to answer from several views of one action and need to know whether they agree, or you are asked how far the description of an action can be relied on.",
+    "avoid": "It asks no model and writes nothing; it compares what is kept. A disagreement says two hypotheses do not fit together, not which of them is wrong. Only what can be compared by structure is found: no knowledge of physics is used, so views may disagree without being listed."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,9 +1,9 @@
 {
   "name": "list_open_description_parts",
   "description": {
-    "purpose": "Lists what the description of an action does not state yet: the parts the ontologies require of it that no one has written.",
-    "returns": "Under \"written_views\", the views a language model has written into the description so far, each with the model that wrote it. Under \"open_parts\", each missing part with the \"field\" of the description it belongs in and what it \"needs\": the name of the required type, or the requirement in words.",
-    "use_when": "You need to know which views of an action, such as its causal model, its force dynamics or its failure profile, are not available yet, before answering that nothing is known of them.",
+    "purpose": "Lists what the description of an action does not state yet, and which of its kept parts break a rule: the parts the ontologies require of it that no one has written, and the parts written before a rule they now fail.",
+    "returns": "Under \"written_views\", the views a language model has written into the description so far, each with the model that wrote it. Under \"open_parts\", each missing part with the \"field\" of the description it belongs in and what it \"needs\": the name of the required type, or the requirement in words. Under \"broken_rules\", each kept part that breaks a rule of the ontologies, with the \"rule\", the name of the \"part\" and the \"reason\"; the list is empty where every kept part holds.",
+    "use_when": "You need to know which views of an action, such as its causal model, its force dynamics or its failure profile, are not available yet, before answering that nothing is known of them. Also before relying on a kept view, to see whether a part of it has since been found at fault.",
     "avoid": "It asks no model and writes nothing; it only reports what is kept. A part being open says nothing is stated of it, not that it does not apply."
   },
   "input_schema": {

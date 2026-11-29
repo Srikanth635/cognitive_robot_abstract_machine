@@ -15,6 +15,9 @@ from llm_reasoner.general_knowledge.description.stereotype import ActionStereoty
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
     PhaseSpecification,
 )
+from llm_reasoner.ontology.vocabulary.generated.integrations.diagnostic_causal_bridge import (
+    DiagnosticCausalAssociation,
+)
 from llm_reasoner.ontology.vocabulary.generated.observation.sensorimotor_events import (
     ControlPointSpecification,
 )
@@ -97,6 +100,22 @@ class FailureQueries:
             ).evaluate()
         )
 
+    def associations_explaining(
+        self, *, hypothesis: DiagnosticHypothesis
+    ) -> list[DiagnosticCausalAssociation]:
+        """
+        :param hypothesis: A proposed cause of a failure.
+        :return: The associations stating which causal link would explain it.
+        """
+        association = variable(
+            DiagnosticCausalAssociation, domain=self.stereotype.fragments
+        )
+        return list(
+            an(
+                entity(association).where(association.hypothesis == hypothesis)
+            ).evaluate()
+        )
+
     # %% what is done about them
     def recoveries(self) -> list[RecoveryOption]:
         """
@@ -115,6 +134,21 @@ class FailureQueries:
         return list(
             an(
                 entity(recovery).where(in_(failure, recovery.addresses_failure))
+            ).evaluate()
+        )
+
+    def recoveries_resuming_out_of(
+        self, *, phase: PhaseSpecification
+    ) -> list[RecoveryOption]:
+        """
+        :param phase: A phase.
+        :return: The recoveries whose transition leaves the phase: what is done about
+            a failure there.
+        """
+        recovery = self._recovery()
+        return list(
+            an(
+                entity(recovery).where(recovery.resumes_through.from_phase == phase)
             ).evaluate()
         )
 

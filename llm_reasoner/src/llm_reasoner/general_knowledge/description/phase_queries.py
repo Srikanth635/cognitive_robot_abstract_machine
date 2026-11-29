@@ -20,9 +20,13 @@ from krrood.entity_query_language.factories import (
 )
 from typing_extensions import Any
 
+from llm_reasoner.general_knowledge.description.condition_meaning import (
+    ConditionMeaning,
+)
 from llm_reasoner.general_knowledge.description.exceptions import ViewNotStated
 from llm_reasoner.general_knowledge.description.stereotype import ActionStereotype
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
+    ConditionSpecification,
     EntitySpecification,
     ParameterDefinition,
     ParameterSpecification,
@@ -115,6 +119,21 @@ class PhaseQueries:
             an(entity(boundary).where(boundary.from_phase == phase)).evaluate()
         )
         return found[0] if found else None
+
+    def boundaries_establishing(
+        self, *, condition: ConditionSpecification
+    ) -> list[EventBoundarySpecification]:
+        """
+        :param condition: A condition.
+        :return: The boundaries whose event brings the condition about: those guarded
+            by a condition saying the same.
+        """
+        boundary = self._boundary()
+        return ConditionMeaning().fragments_stating(
+            fragment=boundary,
+            stated_by_fragment=boundary.guard_condition,
+            condition=condition,
+        )
 
     def boundaries_entering(
         self, *, phase: PhaseSpecification

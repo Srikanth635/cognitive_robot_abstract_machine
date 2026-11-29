@@ -4,7 +4,7 @@
 @prefix fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-dcb:Shape a sh:NodeShape;
+dcb:AssociationCauseShape a sh:NodeShape;
  rdfs:comment "The cause condition of a diagnostic causal association is a candidate cause of its hypothesis and the antecedent of its causal link."@en; sh:targetClass dcb:DiagnosticCausalAssociation;
  sh:sparql [sh:message "Association cause must match both diagnostic candidate and causal antecedent."; sh:select """
  PREFIX db: <http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#>
@@ -12,4 +12,13 @@ dcb:Shape a sh:NodeShape;
  PREFIX cm: <http://aicor.knowledge/ontologies/causal-mechanisms.owl#>
  SELECT $this WHERE {$this db:hypothesis ?h; db:causalLink ?l; db:causeCondition ?c .
  FILTER NOT EXISTS {?h fd:candidateCause ?c . ?l cm:antecedent ?c}}
+ """].
+
+dcb:AssociationOfProfileShape a sh:NodeShape;
+ rdfs:comment "A failure profile associates its own hypotheses with causal links: the hypothesis of each of its associations is one the profile holds."@en; sh:targetSubjectsOf dcb:hasCausalAssociation;
+ sh:sparql [sh:message "An association of a failure profile must be about a hypothesis of that profile."; sh:select """
+ PREFIX dcb: <http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#>
+ PREFIX fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#>
+ SELECT DISTINCT $this WHERE { $this dcb:hasCausalAssociation ?association . ?association dcb:hypothesis ?hypothesis .
+ FILTER NOT EXISTS { $this fd:hasHypothesis ?hypothesis } }
  """].

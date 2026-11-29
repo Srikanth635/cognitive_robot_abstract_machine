@@ -99,6 +99,38 @@ class QuantityNotOfAction(LLMReasonerError):
         return f"name one of the quantities the profile declares: {declared}"
 
 
+# %% roles
+@dataclass(kw_only=True)
+class RoleNotOfAction(LLMReasonerError):
+    """
+    A role was asked about that the description of the action does not hold.
+    """
+
+    role_name: str
+    """
+    The name of the role asked about.
+    """
+
+    action_class_name: str
+    """
+    The name of the class of the action asked about.
+    """
+
+    role_names: list[str]
+    """
+    The names of the roles the description of the action holds.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the description of {self.action_class_name} holds no role named "
+            f"{self.role_name}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "ask about one of its roles: " + ", ".join(self.role_names)
+
+
 # %% phases
 @dataclass(kw_only=True)
 class PhaseNotOfAction(LLMReasonerError):

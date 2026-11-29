@@ -5,28 +5,38 @@
 
 <http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl> a owl:Ontology ;
     rdfs:label "Diagnostic Causal Bridge"@en ;
+    rdfs:comment "Ties the diagnosis of a failure to the causal view: an association says that a causal link would explain a proposed cause of a failure, the cause of the hypothesis being the cause of the link. It proposes an explanation and proves none."@en ;
     owl:imports <http://aicor.knowledge/ontologies/causal-mechanisms.owl>,
         <http://aicor.knowledge/ontologies/failure-diagnosis.owl> ;
-    owl:versionInfo "0.13.0" .
+    owl:versionInfo "0.14.0" .
 
 dcb:causalLink a owl:ObjectProperty ;
     rdfs:label "Causal link"@en ;
+    rdfs:comment "The causal link that would explain the hypothesis: the link starting from the cause the hypothesis proposes."@en ;
     rdfs:domain dcb:DiagnosticCausalAssociation ;
     rdfs:range <http://aicor.knowledge/ontologies/causal-mechanisms.owl#CausalLink> .
 
 dcb:causeCondition a owl:ObjectProperty ;
     rdfs:label "Cause condition"@en ;
+    rdfs:comment "The condition that is both the cause the hypothesis proposes and the cause of the causal link."@en ;
     rdfs:domain dcb:DiagnosticCausalAssociation ;
     rdfs:range ac:ConditionSpecification .
 
 dcb:hypothesis a owl:ObjectProperty ;
     rdfs:label "Hypothesis"@en ;
+    rdfs:comment "The proposed cause of a failure the association gives an explanation for."@en ;
     rdfs:domain dcb:DiagnosticCausalAssociation ;
     rdfs:range <http://aicor.knowledge/ontologies/failure-diagnosis.owl#DiagnosticHypothesis> .
 
+dcb:hasCausalAssociation a owl:ObjectProperty ;
+    rdfs:label "Has Causal Association"@en ;
+    rdfs:comment "An association of one of the profile's hypotheses with the causal link that would explain it."@en ;
+    rdfs:domain <http://aicor.knowledge/ontologies/failure-diagnosis.owl#FailureProfile> ;
+    rdfs:range dcb:DiagnosticCausalAssociation .
+
 dcb:DiagnosticCausalAssociation a owl:Class ;
     rdfs:label "Diagnostic Causal Association"@en ;
-    rdfs:comment "Proposed association of a diagnostic hypothesis with an explanatory causal link; never a proof of root cause."@en ;
+    rdfs:comment "A proposal that a causal link explains a hypothesis about a failure, with where that explanation applies; never a proof of the root cause."@en ;
     rdfs:subClassOf ac:ActionComponent .
 
 # Single-valued links: every shape limited them to one value on their own domain.

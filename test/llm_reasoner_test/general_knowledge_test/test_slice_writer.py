@@ -36,6 +36,7 @@ from llm_reasoner.general_knowledge.description.stereotype import (
     ActionStereotype,
     ActionStereotypes,
 )
+from llm_reasoner.general_knowledge.description.views import DescriptionViews
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.general_knowledge.statement_dialogue import (
     SeveralStatementsInOneTurn,
@@ -61,6 +62,8 @@ from llm_reasoner.ontology.vocabulary.lookup import Vocabulary
 
 from ..scripted_client import ScriptedToolClient
 from .action_names import ActionName
+from .pouring_causal_model import quantity_name
+from .pouring_goals import GoalName, goal_statement
 from .tested_slices import (
     RoleName,
     TestedSliceName,
@@ -454,6 +457,31 @@ class TestSliceWriter:
             any(held is stated for stated in written.fragments)
             for held in pouring.description.has_perspective
         )
+
+    def test_a_fault_kept_from_before_does_not_refuse_a_later_statement(
+        self, profiles, suite, pouring, image_schemas, fillers
+    ):
+        writer_asking(profiles, suite, [statement_turn(goal_statement())]).write(
+            stereotype=pouring, description_slice=DescriptionViews.goals_and_objectives
+        )
+        named = pouring.fragments_by_identifier()
+        (compared,) = named[GoalName.FAILURE].has_expression
+        compared.left_operand.parameter = named[
+            quantity_name(ParameterDefinition.GRIP_FORCE)
+        ]
+        compared.right_operand.parameter = named[
+            quantity_name(ParameterDefinition.WRIST_TORQUE)
+        ]
+        faults_before = suite.assess(stereotype=pouring).faults
+        writer = writer_asking(
+            profiles, suite, [statement_turn(image_schema_statement(fillers))]
+        )
+
+        written = writer.write(stereotype=pouring, description_slice=image_schemas)
+
+        assert len(faults_before) == 1
+        assert written.repairs == 0
+        assert suite.assess(stereotype=pouring).faults == faults_before
 
     def test_a_fragment_left_incomplete_is_refused_by_the_ontologies_rules(
         self, profiles, suite, pouring, image_schemas, fillers

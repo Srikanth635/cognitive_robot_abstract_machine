@@ -63,7 +63,8 @@ class SliceJudge:
         """
         :param stated: A statement of fragments, of the shape its tool gives it.
         :return: The fragments stated, now part of the stereotype, or everything
-            wrong with the statement, in which case the stereotype is as it was.
+            wrong with the statement, in which case the stereotype is as it was. A
+            fault the stereotype had before is not held against the statement.
         """
         decoded = self.decoder.decode(stated=stated)
         if isinstance(decoded, FragmentsRefused):
@@ -85,14 +86,19 @@ class SliceJudge:
             fragments=[*self.stereotype.fragments, *decoded.fragments],
             identifiers={**self.stereotype.identifiers, **decoded.identifiers},
         )
+        assessment = self.suite.assess(stereotype=extended)
         problems = self._rule_problems(
-            assessment=self.suite.assess(stereotype=extended),
+            assessment=assessment,
+            faults_before=(
+                self._faults_without(decoded=decoded, held_before=held_before)
+                if assessment.faults
+                else []
+            ),
             decoded=decoded,
             extended=extended,
         )
         if problems:
-            for holder, name, held in held_before:
-                setattr(holder, name, held)
+            self._restore(held_before=held_before)
             return FragmentsRefused(problems=problems)
         self.stereotype.add_fragments(
             fragments=decoded.fragments, identifiers=decoded.identifiers
@@ -215,6 +221,32 @@ class SliceJudge:
             ),
         ]
 
+    @staticmethod
+    def _restore(*, held_before: list[tuple[DescriptionEntity, str, Any]]) -> None:
+        """
+        Gives every field a statement changed what it held before.
+
+        :param held_before: The fields with what they held, as :meth:`_held_before`
+            gives them.
+        """
+        for holder, name, held in held_before:
+            setattr(holder, name, held)
+
+    def _faults_without(
+        self,
+        *,
+        decoded: StatedFragments,
+        held_before: list[tuple[DescriptionEntity, str, Any]],
+    ) -> list[Violation]:
+        """
+        :return: The faults the stereotype has without the statement, found by taking
+            the attached statement out, assessing, and attaching it again.
+        """
+        self._restore(held_before=held_before)
+        faults = self.suite.assess(stereotype=self.stereotype).faults
+        self._attach(decoded=decoded)
+        return faults
+
     def _attach(self, *, decoded: StatedFragments) -> None:
         """
         Puts the stated fragments of the classes each part requires into the part's
@@ -241,19 +273,22 @@ class SliceJudge:
         self,
         *,
         assessment: StereotypeAssessment,
+        faults_before: list[Violation],
         decoded: StatedFragments,
         extended: ActionStereotype,
     ) -> list[str]:
         """
         :param assessment: What the rules found of the extended stereotype.
-        :return: Every fault, and every part a stated fragment still leaves open, as
-            the model is told them.
+        :param faults_before: The faults the stereotype had before it was extended.
+        :return: Every fault the statement brings, and every part a stated fragment
+            still leaves open, as the model is told them.
         """
         stated = {id(fragment) for fragment in decoded.fragments}
         return [
             *(
                 self._described(violation=fault, extended=extended)
                 for fault in assessment.faults
+                if fault not in faults_before
             ),
             *(
                 f"fragment '{extended.identifier(fragment=part.fragment)}' is "

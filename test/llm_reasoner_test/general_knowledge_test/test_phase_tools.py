@@ -66,6 +66,9 @@ from llm_reasoner.ontology.vocabulary.generated.structure.phases_transitions imp
     PhaseStructure,
     RecoveryTransition,
 )
+from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
+    ParameterDefinition,
+)
 from llm_reasoner.ontology.vocabulary.terms import TermName
 from llm_reasoner.tools import ToolErrorKey
 
@@ -420,6 +423,38 @@ class TestListOpenDescriptionParts:
         assert PhaseStructure.__name__ not in [
             part[DescriptionResultKey.NEEDS]
             for part in answered[DescriptionResultKey.OPEN_PARTS]
+        ]
+
+    def test_a_kept_part_breaking_a_rule_is_named_with_the_rule(
+        self, knowledge, reference, suite
+    ):
+        asked(ListActionPhases, knowledge)
+        nothing_broken = asked(ListOpenDescriptionParts, knowledge)
+        kept = knowledge.current_description(
+            action_class_name=ActionName.POURING, description_slices=[]
+        )
+        named = kept.stereotype.fragments_by_identifier()
+        guard = reference.stereotype.identifier(
+            fragment=reference.tilting_further.guard_condition
+        )
+        (compared,) = named[guard].has_expression
+        compared.right_operand.parameter = named[
+            TermName(iri=ParameterDefinition.WRIST_TORQUE.value).local_name
+        ]
+        knowledge.store.put(description=kept)
+        (fault,) = suite.assess(stereotype=kept.stereotype).faults
+
+        answered = asked(ListOpenDescriptionParts, knowledge)
+
+        assert nothing_broken[DescriptionResultKey.BROKEN_RULES] == []
+        assert answered[DescriptionResultKey.BROKEN_RULES] == [
+            {
+                DescriptionResultKey.RULE: fault.rule,
+                DescriptionResultKey.PART: kept.stereotype.identifier(
+                    fragment=fault.fragment
+                ),
+                DescriptionResultKey.REASON: fault.reason,
+            }
         ]
 
 

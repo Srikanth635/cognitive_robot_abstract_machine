@@ -9,14 +9,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from krrood.entity_query_language.factories import an, entity, in_, variable
-from krrood.entity_query_language.predicate import symbolic_function
 from typing_extensions import Any
 
+from llm_reasoner.general_knowledge.description.condition_meaning import (
+    ConditionMeaning,
+)
 from llm_reasoner.general_knowledge.description.condition_quantities import (
     ConditionQuantities,
 )
 from llm_reasoner.general_knowledge.description.stereotype import ActionStereotype
-from llm_reasoner.general_knowledge.description.wording import DescriptionWording
 from llm_reasoner.ontology.vocabulary.generated.causality.causal_mechanisms import (
     CausalLink,
     SuppressionSpecification,
@@ -59,7 +60,7 @@ class CausalQueries:
     ) -> list[CausalLink]:
         """
         :param effect: A condition.
-        :return: The links whose effect is the condition, or one saying the same.
+        :return: The links whose effect says the same as the condition.
         """
         link = self._link()
         return self._links_stating(
@@ -69,7 +70,7 @@ class CausalQueries:
     def links_caused_by(self, *, cause: ConditionSpecification) -> list[CausalLink]:
         """
         :param cause: A condition.
-        :return: The links whose cause is the condition, or one saying the same.
+        :return: The links whose cause says the same as the condition.
         """
         link = self._link()
         return self._links_stating(
@@ -86,14 +87,8 @@ class CausalQueries:
         :return: The links whose cause or effect, as given, says the same as the
             condition.
         """
-        wording = DescriptionWording(stereotype=self.stereotype)
-        return list(
-            an(
-                entity(link).where(
-                    symbolic_function(wording.condition)(stated=stated_by_link)
-                    == wording.condition(stated=condition)
-                )
-            ).evaluate()
+        return ConditionMeaning().fragments_stating(
+            fragment=link, stated_by_fragment=stated_by_link, condition=condition
         )
 
     def chain_from(self, *, link: CausalLink) -> list[CausalLink]:

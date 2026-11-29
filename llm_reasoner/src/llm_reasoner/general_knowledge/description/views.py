@@ -37,6 +37,9 @@ from llm_reasoner.ontology.vocabulary.generated.core.action_description_core imp
     PreconditionSpecification,
     SuccessCriterion,
 )
+from llm_reasoner.ontology.vocabulary.generated.integrations.diagnostic_causal_bridge import (
+    DiagnosticCausalAssociation,
+)
 from llm_reasoner.ontology.vocabulary.generated.observation.sensorimotor_events import (
     ControlPointSpecification,
     EventBoundarySpecification,
@@ -628,10 +631,12 @@ class DescriptionViews:
                 FailureProfile,
                 FailureSpecification,
                 DiagnosticHypothesis,
+                DiagnosticCausalAssociation,
                 RecoveryOption,
                 FailureCriterion,
                 CapabilityRequirement,
                 ConditionSpecification,
+                ApplicabilitySpecification,
                 *cls.condition_classes,
             ),
             left_out_fields=tuple(FieldOutsideView),

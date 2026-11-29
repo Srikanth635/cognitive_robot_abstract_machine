@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from krrood.patterns.classproperty import classproperty
+from typing_extensions import TYPE_CHECKING
 
 from llm_reasoner.ontology.vocabulary.generated.core import action_description_core
 from llm_reasoner.ontology.vocabulary.generated.planning import capabilities_strategies
@@ -34,6 +35,11 @@ from llm_reasoner.ontology.vocabulary.terms import (
     Quantifier,
     UnionOf,
 )
+
+if TYPE_CHECKING:
+    from llm_reasoner.ontology.vocabulary.generated.integrations import (
+        diagnostic_causal_bridge,
+    )
 
 # %% value partitions
 
@@ -213,6 +219,20 @@ class FailureProfile(action_description_core.ActionComponent):
             ),
             definition=None,
         )
+
+    has_causal_association: list[
+        diagnostic_causal_bridge.DiagnosticCausalAssociation
+    ] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#hasCausalAssociation",
+            functional=False,
+            range_iri="http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#DiagnosticCausalAssociation",
+        ).as_dict(),
+    )
+    """
+    An association of one of the profile's hypotheses with the causal link that would explain it.
+    """
 
     has_failure: list[FailureSpecification] = field(
         default_factory=list,

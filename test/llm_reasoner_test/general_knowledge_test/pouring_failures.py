@@ -10,9 +10,13 @@ from enum import StrEnum
 
 from llm_reasoner.general_knowledge.description.answer_format import FragmentKey
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
+    ApplicabilitySpecification,
     CapabilityRequirement,
     FailureCriterion,
     ParameterDefinition,
+)
+from llm_reasoner.ontology.vocabulary.generated.integrations.diagnostic_causal_bridge import (
+    DiagnosticCausalAssociation,
 )
 from llm_reasoner.ontology.vocabulary.generated.planning.failure_diagnosis import (
     DiagnosticHypothesis,
@@ -31,7 +35,7 @@ from llm_reasoner.ontology.vocabulary.generated.structure.phases_transitions imp
     PhaseKind,
 )
 
-from .pouring_causal_model import comparison, quantity_name, relation
+from .pouring_causal_model import CausalName, comparison, quantity_name, relation
 from .pouring_force_dynamics import phase_name
 from .tested_slices import RoleName
 
@@ -72,6 +76,11 @@ class FailureName(StrEnum):
     The spill came from delivering more than the destination holds.
     """
 
+    OVERTILT_EXPLAINED = "overtilt_explained"
+    """
+    Tilting too far spills through the causal link from that cause.
+    """
+
     TILT_FURTHER = "tilt_further"
     """
     Tilting the source further until the liquid flows.
@@ -104,8 +113,10 @@ def failure(
     }
 
 
-def hypothesis(name: FailureName, cause: dict, **further) -> dict:
+def hypothesis(name: FailureName, cause: dict | str, **further) -> dict:
     """
+    :param cause: The cause, written in place or named where the description holds
+        it already.
     :return: A proposed cause of the spill.
     """
     return {
@@ -147,12 +158,37 @@ def recovery(
 
 
 # %% the statement
-def failure_statement(recovery_transition: str) -> dict:
+def explanation(link_cause: str) -> dict:
+    """
+    :param link_cause: The name of the condition that is the cause of the causal link
+        by which tilting too far spills.
+    :return: An association saying that this link explains the spill from tilting too
+        far.
+    """
+    return {
+        FragmentKey.IDENTIFIER: FailureName.OVERTILT_EXPLAINED,
+        FragmentKey.TYPE: DiagnosticCausalAssociation.__name__,
+        FragmentKey.LABEL: "the stream overshoots once the tilt is too far",
+        "hypothesis": FailureName.OVERTILTED,
+        "causal_link": CausalName.OVERTILT_SPILLS,
+        "cause_condition": link_cause,
+        "has_applicability": {
+            FragmentKey.TYPE: ApplicabilitySpecification.__name__,
+            FragmentKey.LABEL: "while the liquid flows",
+        },
+    }
+
+
+def failure_statement(recovery_transition: str, link_cause: str | None = None) -> dict:
     """
     :param recovery_transition: The name of the recovery transition, out of the phase
         the source is tilted in, the description holds already.
+    :param link_cause: The name of the cause of the causal link by which tilting too
+        far spills, where the description holds that link: the hypothesis of tilting
+        too far then refers to it and is associated with the link.
     :return: A statement of a pouring's failures and recoveries that holds together.
     """
+    explained = [] if link_cause is None else [explanation(link_cause)]
     return {
         FragmentKey.FRAGMENTS: [
             {
@@ -169,7 +205,11 @@ def failure_statement(recovery_transition: str) -> dict:
                     FailureName.TILT_FURTHER,
                     FailureName.TILT_BACK,
                 ],
+                "has_causal_association": [
+                    stated[FragmentKey.IDENTIFIER] for stated in explained
+                ],
             },
+            *explained,
             failure(
                 FailureName.SPILLED,
                 FailureKind.SPILLAGE,
@@ -204,7 +244,8 @@ def failure_statement(recovery_transition: str) -> dict:
             ),
             hypothesis(
                 FailureName.OVERTILTED,
-                comparison(
+                link_cause
+                or comparison(
                     ParameterDefinition.POURING_TILT_ANGLE,
                     ComparisonOperator.GREATER_THAN,
                     ParameterDefinition.MAXIMUM_TILT_ANGLE,

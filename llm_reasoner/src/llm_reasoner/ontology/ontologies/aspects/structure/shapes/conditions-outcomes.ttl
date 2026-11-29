@@ -38,3 +38,17 @@ co:BooleanTypeShape a sh:NodeShape;
 co:ValueTypeShape a sh:NodeShape;
  rdfs:comment "A value expression is never also a boolean expression."@en; sh:targetClass co:ValueExpression;
  sh:not [sh:class co:BooleanExpression].
+
+co:ComparedQuantitiesOfOneKindShape a sh:NodeShape;
+ rdfs:comment "A comparison between two quantities compares like with like: both are of one kind of quantity, such as two volumes or two angles."@en; sh:targetClass co:Comparison.
+
+co:ComparedQuantitiesOfOneKindShape sh:sparql [sh:message "The two quantities of a comparison must be of the same kind of quantity, such as two volumes or two angles.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX co: <http://aicor.knowledge/ontologies/conditions-outcomes.owl#>
+ SELECT $this WHERE {
+  $this co:leftOperand/co:parameter/ac:hasParameterDefinition/ac:canonicalUnit/ac:hasQuantityKind ?left ;
+        co:rightOperand/co:parameter/ac:hasParameterDefinition/ac:canonicalUnit/ac:hasQuantityKind ?right .
+  FILTER (?left != ?right)
+ }
+ """].

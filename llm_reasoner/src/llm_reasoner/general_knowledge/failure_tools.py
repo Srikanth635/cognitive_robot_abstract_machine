@@ -25,6 +25,9 @@ from llm_reasoner.general_knowledge.description_tools import (
     DescriptionViewTool,
     ViewAnswers,
 )
+from llm_reasoner.ontology.vocabulary.generated.integrations.diagnostic_causal_bridge import (
+    DiagnosticCausalAssociation,
+)
 from llm_reasoner.ontology.vocabulary.generated.observation.sensorimotor_events import (
     ControlPointSpecification,
 )
@@ -101,6 +104,26 @@ class FailureResultKey(StrEnum):
     BRINGS_ABOUT = "brings_about"
     """
     The effects of the causal links whose cause says the same as a proposed cause.
+    """
+
+    EXPLAINED_BY = "explained_by"
+    """
+    The causal links stated to explain a proposed cause.
+    """
+
+    LINK = "link"
+    """
+    A causal link, by its label.
+    """
+
+    MECHANISM = "mechanism"
+    """
+    How a causal link brings its effect about, by the label of its mechanism.
+    """
+
+    APPLIES_WHEN = "applies_when"
+    """
+    Where an explanation applies.
     """
 
     RECOVERIES = "recoveries"
@@ -183,7 +206,8 @@ class FailureAnswers(ViewAnswers):
         """
         :param proposed: A hypothesis.
         :return: The hypothesis: the cause it proposes with its grade, its label, its
-            rivals, and the effects of the causal links that start from that cause.
+            rivals, the effects of the causal links starting from a cause saying the
+            same, and the causal links stated to explain it.
         """
         caused = (
             []
@@ -201,6 +225,29 @@ class FailureAnswers(ViewAnswers):
             FailureResultKey.BRINGS_ABOUT: [
                 self.condition_words(stated=link.consequent) for link in caused
             ],
+            FailureResultKey.EXPLAINED_BY: [
+                self.explanation(stated=association)
+                for association in self.queries.associations_explaining(
+                    hypothesis=proposed
+                )
+            ],
+        }
+
+    def explanation(self, *, stated: DiagnosticCausalAssociation) -> dict[str, Any]:
+        """
+        :param stated: An association of a hypothesis with a causal link.
+        :return: The causal link by its label, with the label of its mechanism and
+            where the explanation applies.
+        """
+        link = stated.causal_link
+        return {
+            FailureResultKey.LINK: None if link is None else link.label,
+            FailureResultKey.MECHANISM: (
+                None if link is None or link.mechanism is None else link.mechanism.label
+            ),
+            FailureResultKey.APPLIES_WHEN: self.condition_words(
+                stated=stated.has_applicability
+            ),
         }
 
     def failure(self, *, stated: FailureSpecification) -> dict[str, Any]:

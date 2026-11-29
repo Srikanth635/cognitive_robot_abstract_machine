@@ -6,7 +6,8 @@ thing moves, and which schemas begin or end at the events between the phases.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
+from operator import attrgetter
 
 from krrood.entity_query_language.factories import an, entity, in_, not_, variable
 from typing_extensions import Any
@@ -111,6 +112,27 @@ class ImageSchemaQueries:
         """
         path = self._schema(schema_type=SourcePathGoalSchema)
         return list(an(entity(path).where(path.theme == theme)).evaluate())
+
+    def schemas_involving(
+        self, *, involved: EntitySpecification
+    ) -> list[ImageSchemaDescription]:
+        """
+        :param involved: The specification of an entity.
+        :return: The schemas relating the entity to something, whatever part it
+            plays in them, and the paths passing it.
+        """
+        return [
+            schema
+            for schema in self.schemas()
+            if any(
+                attrgetter(declared.name)(schema) is involved
+                for declared in fields(schema)
+            )
+            or (
+                isinstance(schema, SourcePathGoalSchema)
+                and any(place.location is involved for place in schema.has_path_element)
+            )
+        ]
 
     @staticmethod
     def places_in_order(*, path: SourcePathGoalSchema) -> list[PathElement]:
