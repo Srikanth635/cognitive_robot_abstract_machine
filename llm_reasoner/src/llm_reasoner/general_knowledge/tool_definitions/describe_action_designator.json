@@ -1,0 +1,30 @@
+{
+  "name": "describe_action_designator",
+  "description": {
+    "purpose": "Gives the comprehensive designator of an action: everything its description holds, as one overview, for the action in general or for the kinds a request names. It says which views are written and by whom, what the named kinds add and set aside, which fields of the executed action the description bears on and how, and what of it is not settled.",
+    "returns": "The \"action\" and the \"requested_kinds\" (null for the action in general). Under \"grades\", how many parts are backed in each way: Defined for what the ontologies state, Generated for what a language model stated. Under \"views\", each view with its \"view\" name, the models it was \"stated_by\" and its \"part_count\". Under \"added_by_kinds\", each part holding only for the named kinds, with its \"view\", its \"part\" name (also as \"value\"), its \"type\", its \"label\", for a condition what it \"says\", and its \"grade\"; under \"set_aside\", each narrowing with its \"label\", the parts \"set_aside\" and those that hold instead under \"holds_instead\". Under \"fields\", each field of the executed action tied to a role or a quantity: its \"python_field\", its \"tie\", its \"role\" or its \"quantity\", the \"kind_named\" for its role, the kinds \"assumed\" for it when nothing is said, the \"conditions\" of any view bearing on it, the \"dependent_effects\" (causal links depending on its value) and what \"follows_in_model\" from it; under \"fields_left_out\", the fields the description says nothing of. Under \"not_settled\": \"open_parts\" the ontologies require and the description lacks, \"broken_rules\", \"disagreements\" between views, \"askings\" (each view or change asked for twice with the \"agreement\" of the two askings, from 0 to 1), and \"stated_only_once\" (the parts a second asking did not repeat).",
+    "use_when": "You are asked what is known of an action as a whole, or for a request naming kinds of things: start here, then read a single view with its own tool where you need its content. Use it to tell which field of the action a piece of knowledge bears on, and how firm that knowledge is.",
+    "avoid": "It is an overview: the content of a view (its phases, links, failures and so on) is read with the view's own tool, with the same \"kinds\". A model is asked for every view and every change by the kinds that is not kept yet, which takes time the first time. Everything graded Generated is a hypothesis of a language model. A kind is a kind of thing, never a thing of a scene; no value of any quantity is given."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "kinds": {
+        "type": "object",
+        "description": "Optional. The kind a request names for what fills a role, by the name of the role exactly as list_action_roles writes it: for example {\"PouringThemeRole\": \"Weissbier\"}. A kind is a plain name in upper camel case, or the IRI of a class. Name every kind the request names and no other.",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

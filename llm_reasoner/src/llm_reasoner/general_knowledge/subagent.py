@@ -16,9 +16,13 @@ from typing_extensions import Any
 
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 from llm_reasoner.evidence.graded_values import GradedValueKey
+from llm_reasoner.general_knowledge.description.designator import (
+    ComprehensiveDesignators,
+)
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description.specialisation import Specialisations
 from llm_reasoner.general_knowledge.description.view_askings import ViewAskings
+from llm_reasoner.general_knowledge.designator_tools import DescribeActionDesignator
 from llm_reasoner.general_knowledge.description_tool_catalogue import (
     DescriptionToolCatalogue,
 )
@@ -130,6 +134,12 @@ class GeneralKnowledgeSubAgent(SubAgent):
     tools reading a description for requested kinds when :attr:`specialisations` is.
     """
 
+    designator_tool: DescribeActionDesignator | None = field(default=None, init=False)
+    """
+    The tool giving the comprehensive designator of an action, which keeps those it
+    gave; ``None`` for a sub-agent given no :attr:`specialisations`.
+    """
+
     def __post_init__(self) -> None:
         """
         Takes the sub-agent's role and tools, then starts its first conversation.
@@ -156,7 +166,33 @@ class GeneralKnowledgeSubAgent(SubAgent):
                 tool_class(profiles=self.profiles, specialisations=self.specialisations)
                 for tool_class in (DescribeFrameForKinds, ListChangesForKinds)
             )
+            self.designator_tool = DescribeActionDesignator(
+                profiles=self.profiles,
+                designators=ComprehensiveDesignators(
+                    specialisations=self.specialisations,
+                    view_askings=self.view_askings,
+                ),
+            )
+            self.tools.append(self.designator_tool)
         super().__post_init__()
+
+    def start_conversation(self) -> None:
+        """
+        Beyond :meth:`llm_reasoner.agent.Agent.start_conversation`, forgets the
+        designators given in the conversation before.
+        """
+        super().start_conversation()
+        if self.designator_tool is not None:
+            self.designator_tool.given.clear()
+
+    def carried_knowledge(self) -> list[Any]:
+        """
+        Unlike :meth:`llm_reasoner.subagents.SubAgent.carried_knowledge`, gives the
+        designators the sub-agent answered from in its conversation.
+        """
+        if self.designator_tool is None:
+            return []
+        return list(self.designator_tool.given)
 
     @classproperty
     def name(cls) -> SubAgentName:

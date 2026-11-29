@@ -111,9 +111,11 @@ def suite(profiles: ActionProfiles) -> StereotypeSuite:
 
 
 def specialisations_stating(
-    tmp_path, profiles, suite, statements: list[dict]
+    tmp_path, profiles, suite, statements: list[dict], general_views: tuple = ()
 ) -> Specialisations:
     """
+    :param general_views: The views the description in general holds beside those
+        asked for.
     :return: Specialisations over a model stating those statements, one per asking,
         with the descriptions in general and the specialisations each kept in a
         directory of its own.
@@ -127,7 +129,7 @@ def specialisations_stating(
             ),
         ),
         store=DescriptionStore(directory=tmp_path / "narrower", vocabulary=vocabulary),
-        general_views=(),
+        general_views=general_views,
     )
 
 

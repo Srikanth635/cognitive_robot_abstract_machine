@@ -218,12 +218,8 @@ class CompareViewAskings(GeneralKnowledgeTool, KindsAsking):
         kinds = self.kinds_asked_about(profile=profile, arguments=arguments)
         if isinstance(kinds, ToolOutcome):
             return kinds
-        return KindsAskings(
-            knowledge=self.askings.knowledge,
-            second_writer=self.askings.second_writer,
-            second_store=self.askings.second_store,
-            specialisations=self.specialisations,
-            kinds=kinds,
+        return KindsAskings.from_view_askings(
+            askings=self.askings, specialisations=self.specialisations, kinds=kinds
         )
 
     @staticmethod

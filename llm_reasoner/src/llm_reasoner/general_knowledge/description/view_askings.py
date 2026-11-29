@@ -148,6 +148,32 @@ class AskingComparison:
         return len(self.stated_by_both) / counted if counted else None
 
 
+# %% the slice asked for twice
+@dataclass(frozen=True, kw_only=True)
+class AskedSlice:
+    """
+    A slice two askings of which are compared, with the kept description holding it.
+    """
+
+    record: DescriptionRecord
+    """
+    The record of the kept description, which holds the slice.
+    """
+
+    description_slice: DescriptionSlice
+    """
+    The slice asked for twice.
+    """
+
+    def slice_names(self) -> list[str]:
+        """
+        :return: The names of the slices the kept description held when the slice was
+            written into it, in order, and then the name of the slice itself.
+        """
+        written = [recorded.slice_name for recorded in self.record.slices]
+        return written[: written.index(self.description_slice.name) + 1]
+
+
 # %% asking twice
 @dataclass(kw_only=True)
 class ViewAskings:
@@ -175,16 +201,46 @@ class ViewAskings:
     ) -> AskingComparison:
         """
         :param action_class_name: The name of the class of an executed action.
-        :param description_slice: The slice to compare two askings of.
+        :param description_slice: The view to compare two askings of.
         :return: What the kept asking and a second asking state alike and apart; the
             second is written by a model where none is kept.
         :raises AskingBaseNotKept: When the description as it stood before the slice
             was first written is not kept.
         """
-        kept = self.knowledge.current_description(
-            action_class_name=action_class_name, description_slices=[description_slice]
-        ).record
-        return self._compared_askings(record=kept, description_slice=description_slice)
+        asked = self._asked_slice(
+            action_class_name=action_class_name, description_slice=description_slice
+        )
+        return self._compared_askings(
+            asked=asked, second=self._second_asking(asked=asked)
+        )
+
+    def kept_comparison(
+        self, *, action_class_name: str, description_slice: DescriptionSlice
+    ) -> AskingComparison | None:
+        """
+        :param action_class_name: The name of the class of an executed action.
+        :param description_slice: The view to compare two askings of.
+        :return: What :meth:`comparison` gives where a second asking is kept;
+            ``None`` where none is, and no model is asked for one.
+        """
+        asked = self._asked_slice(
+            action_class_name=action_class_name, description_slice=description_slice
+        )
+        kept = self._latest_record(
+            store=self.second_store,
+            record=asked.record,
+            slice_names=asked.slice_names(),
+        )
+        if kept is None:
+            return None
+        return self._compared_askings(
+            asked=asked,
+            second=self._asking(
+                store=self.second_store,
+                record=asked.record,
+                slice_names=asked.slice_names(),
+            ),
+        )
 
     @property
     def kept_store(self) -> DescriptionStore:
@@ -193,26 +249,40 @@ class ViewAskings:
         """
         return self.knowledge.store
 
+    def _asked_slice(
+        self, *, action_class_name: str, description_slice: DescriptionSlice
+    ) -> AskedSlice:
+        """
+        :param action_class_name: The name of the class of an executed action.
+        :param description_slice: The view to compare two askings of.
+        :return: The slice asked for twice with the record of the kept description
+            holding it, which a model writes the slice into where it is not kept.
+        """
+        return AskedSlice(
+            record=self.knowledge.current_description(
+                action_class_name=action_class_name,
+                description_slices=[description_slice],
+            ).record,
+            description_slice=description_slice,
+        )
+
     def _compared_askings(
-        self, *, record: DescriptionRecord, description_slice: DescriptionSlice
+        self, *, asked: AskedSlice, second: ViewAsking
     ) -> AskingComparison:
         """
-        :param record: The record of the kept description, which holds the slice.
-        :param description_slice: The slice to compare two askings of.
-        :return: What the kept asking and a second asking state alike and apart.
+        :param asked: The slice asked for twice.
+        :param second: The second asking of it.
+        :return: What the kept asking and the second asking state alike and apart.
         """
-        written = [recorded.slice_name for recorded in record.slices]
-        through = written[: written.index(description_slice.name) + 1]
-        first = self._asking(store=self.kept_store, record=record, slice_names=through)
-        second = self._second_asking(
-            record=record, slice_names=through, description_slice=description_slice
+        first = self._asking(
+            store=self.kept_store, record=asked.record, slice_names=asked.slice_names()
         )
         in_first = self._contents(asking=first)
         in_second = self._contents(asking=second)
         made_by_first = self._single_statements(asking=first)
         made_by_second = self._single_statements(asking=second)
         return AskingComparison(
-            slice_name=description_slice.name,
+            slice_name=asked.description_slice.name,
             first=first,
             second=second,
             stated_by_both=[
@@ -238,40 +308,35 @@ class ViewAskings:
         )
 
     # %% the two askings
-    def _second_asking(
-        self,
-        *,
-        record: DescriptionRecord,
-        slice_names: list[str],
-        description_slice: DescriptionSlice,
-    ) -> ViewAsking:
+    def _second_asking(self, *, asked: AskedSlice) -> ViewAsking:
         """
-        :param record: The record of the kept description.
-        :param slice_names: The names of the slices up to and including the one asked
-            for twice.
+        :param asked: The slice asked for twice.
         :return: The second asking of the slice: the one kept, or one a model writes
             now into the description as it stood before the slice, which is then kept.
         """
+        slice_names = asked.slice_names()
         kept = self._latest_record(
-            store=self.second_store, record=record, slice_names=slice_names
+            store=self.second_store, record=asked.record, slice_names=slice_names
         )
         if kept is None:
             base = self._description_holding(
-                record=record, slice_names=slice_names[:-1]
+                record=asked.record, slice_names=slice_names[:-1]
             )
             written = self.second_writer.write(
-                stereotype=base.stereotype, description_slice=description_slice
-            )
-            kept = base.record.extended_by(
-                written=SliceRecord.from_written_slice(
-                    written=written, stereotype=base.stereotype
-                )
+                stereotype=base.stereotype, description_slice=asked.description_slice
             )
             self.second_store.put(
-                description=KeptDescription(record=kept, stereotype=base.stereotype)
+                description=KeptDescription(
+                    record=base.record.extended_by(
+                        written=SliceRecord.from_written_slice(
+                            written=written, stereotype=base.stereotype
+                        )
+                    ),
+                    stereotype=base.stereotype,
+                )
             )
         return self._asking(
-            store=self.second_store, record=kept, slice_names=slice_names
+            store=self.second_store, record=asked.record, slice_names=slice_names
         )
 
     def _asking(

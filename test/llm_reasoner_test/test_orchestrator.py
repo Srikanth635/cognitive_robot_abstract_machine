@@ -46,7 +46,7 @@ from llm_reasoner.resolver.slot_values import SlotValueProblem
 from llm_reasoner.subagents import SubAgentInputKey
 from llm_reasoner.tools import ToolCall, ToolDefinition, ToolOutcome, ToolRequest
 
-from .orchestrator_mimics import SubAgentOverGivenBodies
+from .orchestrator_mimics import SubAgentCarryingKnowledge, SubAgentOverGivenBodies
 from .prompt_sections import RenderedPrompt
 from .resolver_mimics import (
     ActionInheritingItsPlan,
@@ -355,6 +355,53 @@ class TestResolution:
             [asking(subagent), giving(slot_finding(path, handle))],
         )
         assert assignments == [{path: jug}]
+
+    def test_a_resolution_is_recorded_with_what_the_subagents_worked_out(
+        self, jug, pot
+    ):
+        worked_out = object()
+        orchestrator = Orchestrator(
+            subagents=[
+                SubAgentCarryingKnowledge(bodies=[jug, pot], worked_out=[worked_out])
+            ],
+            client=ScriptedToolClient(),
+        )
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        request = "Pour from the jug."
+        given = giving(slot_finding(path, handle))
+
+        assignments = resolved(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            [listing(), answering(finding(handle, call=1))],
+            [asking(subagent), given],
+            request=request,
+        )
+
+        (resolution,) = orchestrator.resolutions
+        assert resolution.request == request
+        assert resolution.assignments == assignments
+        assert resolution.carried_knowledge == [worked_out]
+        (stated,) = given.tool_requests
+        assert resolution.explanation == stated.arguments[AnswerKey.ANSWER]
+
+    def test_a_subagent_carries_nothing_along_unless_it_says_so(self, jug, pot):
+        orchestrator = orchestrator_over(jug, pot)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        path = slot_path(ActionInheritingItsPlan, "source")
+
+        resolved(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            [listing(), answering(finding(handle, call=1))],
+            [asking(subagent), giving(slot_finding(path, handle))],
+        )
+
+        (resolution,) = orchestrator.resolutions
+        assert resolution.carried_knowledge == []
 
     def test_a_slot_asking_for_a_value_is_given_a_value_a_subagent_found(self, jug):
         orchestrator = orchestrator_over(jug)

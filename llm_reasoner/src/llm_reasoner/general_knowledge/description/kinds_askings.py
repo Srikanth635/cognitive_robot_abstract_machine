@@ -22,7 +22,7 @@ from llm_reasoner.general_knowledge.description.store import (
     DescriptionStore,
 )
 from llm_reasoner.general_knowledge.description.view_askings import (
-    AskingComparison,
+    AskedSlice,
     ViewAskings,
 )
 
@@ -48,6 +48,29 @@ class KindsAskings(ViewAskings):
     The kinds a request names, whose changes are compared.
     """
 
+    @classmethod
+    def from_view_askings(
+        cls,
+        *,
+        askings: ViewAskings,
+        specialisations: Specialisations,
+        kinds: RequestedKinds,
+    ) -> KindsAskings:
+        """
+        :param askings: The askings of views of actions in general.
+        :param specialisations: Gives the specialisations for kinds.
+        :param kinds: The kinds a request names.
+        :return: Askings of what those kinds change, written by the same second
+            writer and kept in the same second store.
+        """
+        return cls(
+            knowledge=askings.knowledge,
+            second_writer=askings.second_writer,
+            second_store=askings.second_store,
+            specialisations=specialisations,
+            kinds=kinds,
+        )
+
     @property
     def kept_store(self) -> DescriptionStore:
         """
@@ -55,21 +78,20 @@ class KindsAskings(ViewAskings):
         """
         return self.specialisations.store
 
-    def comparison(
+    def _asked_slice(
         self, *, action_class_name: str, description_slice: DescriptionSlice
-    ) -> AskingComparison:
+    ) -> AskedSlice:
         """
-        Unlike :meth:`ViewAskings.comparison`, compares two askings of what
+        Unlike :meth:`ViewAskings._asked_slice`, the slice asked for twice states what
         :attr:`kinds` change of the view, which is one of
-        :attr:`SpecialisationViews.narrowed_views`.
+        :attr:`SpecialisationViews.narrowed_views`, and is held by the specialisation.
         """
-        kept = self.specialisations.current_specialisation(
-            action_class_name=action_class_name,
-            kinds=self.kinds,
-            views=[description_slice],
-        ).record
-        return self._compared_askings(
-            record=kept,
+        return AskedSlice(
+            record=self.specialisations.current_specialisation(
+                action_class_name=action_class_name,
+                kinds=self.kinds,
+                views=[description_slice],
+            ).record,
             description_slice=SpecialisationViews.view_for_kinds(
                 view=description_slice, kinds=self.kinds
             ),

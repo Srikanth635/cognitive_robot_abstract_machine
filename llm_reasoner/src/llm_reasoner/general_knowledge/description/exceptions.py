@@ -76,6 +76,36 @@ class AskingBaseNotKept(LLMReasonerError):
 
 
 @dataclass(kw_only=True)
+class PartWithoutOrigin(LLMReasonerError):
+    """
+    A kept description holds a fragment that neither the ontologies state of the action
+    nor any of its slices records as stated, so it cannot be said where it comes from.
+    """
+
+    part_name: str
+    """
+    The name the description refers to the fragment by.
+    """
+
+    action_class_name: str
+    """
+    The name of the class of the action the description is of.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"no slice of the description of {self.action_class_name} records that it "
+            f"stated {self.part_name}"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "have the description written anew: it was kept before slices recorded "
+            "the names of what they state"
+        )
+
+
+@dataclass(kw_only=True)
 class ViewNotKnown(LLMReasonerError):
     """
     A view was named that is none of the views a description is written in.

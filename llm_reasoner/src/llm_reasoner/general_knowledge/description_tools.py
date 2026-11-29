@@ -16,6 +16,7 @@ from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
 from llm_reasoner.evidence.graded_values import GradedValueKey
+from llm_reasoner.general_knowledge.description.assessment import OpenPart
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description.narrowed_reading import (
     NarrowedReading,
@@ -41,6 +42,7 @@ from llm_reasoner.ontology.vocabulary.generated.core.action_description_core imp
     ConditionSpecification,
     ParameterSpecification,
 )
+from llm_reasoner.ontology.acceptance.rules import Violation
 from llm_reasoner.ontology.vocabulary.terms import FieldLinkKind, TermName
 from llm_reasoner.tools import ToolOutcome
 
@@ -175,6 +177,34 @@ class ViewAnswers:
         if stated is None:
             return None
         return self.wording.condition(stated=stated) or stated.label or None
+
+    @staticmethod
+    def open_part(*, part: OpenPart) -> dict[str, Any]:
+        """
+        :param part: Something the ontologies require that is not stated.
+        :return: The field it belongs in and what it has to be.
+        """
+        return {
+            DescriptionResultKey.FIELD: part.field_name,
+            DescriptionResultKey.NEEDS: (
+                part.requirement
+                if part.required_class is None
+                else part.required_class.__name__
+            ),
+        }
+
+    def broken_rule(self, *, fault: Violation) -> dict[str, Any]:
+        """
+        :param fault: A rule of the ontologies a kept part breaks.
+        :return: The rule, the name of the part and what the part fails to meet.
+        """
+        return {
+            DescriptionResultKey.RULE: fault.rule,
+            DescriptionResultKey.PART: self.kept.stereotype.identifiers.get(
+                id(fault.fragment)
+            ),
+            DescriptionResultKey.REASON: fault.reason,
+        }
 
     @staticmethod
     def setting_field_name(*, parameter: ParameterSpecification) -> str | None:
@@ -401,6 +431,7 @@ class ListOpenDescriptionParts(GeneralKnowledgeTool):
             description_slices=[],
         )
         assessment = self.knowledge.writer.suite.assess(stereotype=kept.stereotype)
+        answers = ViewAnswers(kept=kept)
         return ToolOutcome(
             content={
                 DescriptionResultKey.WRITTEN_VIEWS: [
@@ -411,26 +442,12 @@ class ListOpenDescriptionParts(GeneralKnowledgeTool):
                     for written in kept.record.slices
                 ],
                 DescriptionResultKey.OPEN_PARTS: [
-                    {
-                        DescriptionResultKey.FIELD: part.field_name,
-                        DescriptionResultKey.NEEDS: (
-                            part.requirement
-                            if part.required_class is None
-                            else part.required_class.__name__
-                        ),
-                    }
+                    answers.open_part(part=part)
                     for part in assessment.open_parts
                     if part.fragment is kept.stereotype.description
                 ],
                 DescriptionResultKey.BROKEN_RULES: [
-                    {
-                        DescriptionResultKey.RULE: fault.rule,
-                        DescriptionResultKey.PART: kept.stereotype.identifiers.get(
-                            id(fault.fragment)
-                        ),
-                        DescriptionResultKey.REASON: fault.reason,
-                    }
-                    for fault in assessment.faults
+                    answers.broken_rule(fault=fault) for fault in assessment.faults
                 ],
             }
         )

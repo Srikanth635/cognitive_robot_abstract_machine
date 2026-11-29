@@ -165,3 +165,18 @@ class SubAgentOverGivenBodies(SubAgent):
 
     def answers_about(self, *, individual: Any) -> bool:
         return any(individual is body for body in self.bodies)
+
+
+@dataclass(kw_only=True)
+class SubAgentCarryingKnowledge(SubAgentOverGivenBodies):
+    """
+    A sub-agent over given bodies that worked out something a resolution carries along.
+    """
+
+    worked_out: list[Any] = field(default_factory=list)
+    """
+    What the sub-agent worked out in its conversation.
+    """
+
+    def carried_knowledge(self) -> list[Any]:
+        return list(self.worked_out)

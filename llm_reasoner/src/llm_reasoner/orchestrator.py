@@ -147,15 +147,42 @@ class CitedAnswer(CitedResult):
 
 
 # %% the orchestrator
+@dataclass(frozen=True, kw_only=True)
+class QueryResolution:
+    """
+    How one query was resolved: what was asked, what the open slots were given, why,
+    and the knowledge the sub-agents worked out on the way.
+    """
+
+    request: str
+    """
+    The query, in words.
+    """
+
+    assignments: list[dict[str, Any]]
+    """
+    The values of the open slots by access path, one mapping per resolved designator.
+    """
+
+    explanation: str
+    """
+    The orchestrator's answer in words: why the slots have these values.
+    """
+
+    carried_knowledge: list[Any]
+    """
+    What the sub-agents worked out while the query was resolved, each sub-agent's
+    after the other's, such as the comprehensive designator of the action.
+    """
+
+
 @dataclass(kw_only=True)
 class Orchestrator(Agent):
     """
-    Resolves what a query leaves open by asking the sub-agents below it, so that every
-    value rests on a subsystem rather than on a model's guess.
-
-    Its tools are its sub-agents. A value it gives a slot has to be a finding of a
-    sub-agent, of a type the slot takes, and for an individual one of the slot's
-    candidates.
+    Resolves what a query leaves open by asking the sub-agents below it, its tools, so
+    that every value rests on a subsystem rather than on a model's guess. A value it
+    gives a slot has to be a finding of a sub-agent, of a type the slot takes, and
+    for an individual one of the slot's candidates.
     """
 
     subagents: list[SubAgent]
@@ -176,6 +203,11 @@ class Orchestrator(Agent):
     slots: list[Slot] = field(default_factory=list, init=False)
     """
     Every slot, given and open, of the query being resolved.
+    """
+
+    resolutions: list[QueryResolution] = field(default_factory=list, init=False)
+    """
+    How each query resolved so far was resolved, in order.
     """
 
     def __post_init__(self) -> None:
@@ -243,7 +275,22 @@ class Orchestrator(Agent):
                 explanation=answer.answer,
                 subagent_names=[subagent.name for subagent in self.subagents],
             )
-        return [{finding.slot_path: finding.slot_value for finding in answer.findings}]
+        assignments = [
+            {finding.slot_path: finding.slot_value for finding in answer.findings}
+        ]
+        self.resolutions.append(
+            QueryResolution(
+                request=request,
+                assignments=assignments,
+                explanation=answer.answer,
+                carried_knowledge=[
+                    carried
+                    for subagent in self.subagents
+                    for carried in subagent.carried_knowledge()
+                ],
+            )
+        )
+        return assignments
 
     def resolution_question(self, *, request: str) -> Prompt:
         """

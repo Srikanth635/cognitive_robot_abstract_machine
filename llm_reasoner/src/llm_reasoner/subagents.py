@@ -113,6 +113,14 @@ class SubAgent(Agent, Tool, ABC):
         :return: Whether the sub-agent's subsystem holds the individual.
         """
 
+    def carried_knowledge(self) -> list[Any]:
+        """
+        :return: What the sub-agent worked out in its conversation that a resolution
+            carries along beside the values of its slots, such as a designator; none
+            unless a sub-agent says otherwise.
+        """
+        return []
+
     @cached_property
     def definition(self) -> ToolDefinition:
         return ToolDefinition.from_file(path=self.definition_file)

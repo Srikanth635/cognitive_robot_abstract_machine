@@ -929,6 +929,57 @@ view and `list_open_description_parts`; `DescriptionViewTool` is what the tools 
 build on: it names the views it answers from and has those written that are not kept.
 The tools of one view are listed by a `ViewToolCatalogue`, which names their classes.
 
+### The comprehensive designator
+
+`ComprehensiveDesignators(specialisations=...).designator(action_class_name=, kinds=None)`
+gives the whole description of an action as one object, a `ComprehensiveDesignator`: every
+view the specialisations' `general_views` name and, where kinds are given, what they change
+of each, read as one for the narrower action. A model writes only what is not kept.
+
+Its `parts` hold every fragment that holds for the action as a `DesignatorPart`: the
+fragment, the name the description refers to it by, the view it was stated in, the model
+that stated it, whether it holds only for the kinds, and its grade. What the ontologies
+state of the action (its roles, quantities and kinds of phase) has no view and is graded
+`Defined`; what a model stated is graded `Generated`. `parts_of_view(view_name=)`,
+`parts_added_by_kinds()` and `parts_graded(grade=)` are EQL queries over the parts, and
+the queries of every view are asked of `designator.stereotype`. A kept slice that does
+not record the names of what it stated raises `PartWithoutOrigin`.
+
+A designator also says what is not settled of it: `open_parts` (what the ontologies
+require and it does not state), `broken_rules`, `disagreements` between its views, and
+`asking_comparisons` for every view, and every change the kinds make, that a second
+asking is kept of. Given `view_askings`, `ComprehensiveDesignators` reads those second
+askings and asks no model for one (`ViewAskings.kept_comparison` gives ``None`` where
+none is kept). Each part then says whether it was `stated_twice`: `True` where the second
+asking states the same, `False` where it does not, ``None`` where its view was asked once;
+`parts_stated_only_once()` gives the weaker hypotheses among those asked for twice.
+
+A designator ties what it says to the executed action. Its `fields` hold one
+`DesignatorField` per field the profile ties to a role or a quantity: the field's name on
+the Python class, how it is tied, the kind the request names for its role, what the frame
+of the action asked about assumes for that role, the conditions of any view about what
+fills it or about its quantity, the causal links depending on its quantity, and the
+variables of the dynamical model that follow from it. `fields_given_a_kind()` and
+`fields_tied_by(tie=)` are queries over them; `field_names_left_out` names the fields the
+profile says the description is silent on. A role or quantity the profile ties to no
+field, such as what is poured, has no entry.
+
+The sub-agent gives a designator through the tool `describe_action_designator` (an
+action and, optionally, the kinds by role), offered when it is given `specialisations`.
+The tool answers with an overview: how many parts are backed in each way, the views with
+who stated them, what the kinds add and set aside, the fields of the executed action with
+what bears on each, the fields left out, and under `not_settled` what is open, broken,
+disagreed on and stated only once. The content of a view is still read with the view's own
+tool. The tool keeps every designator it gave, and the sub-agent hands those of its
+conversation on as `carried_knowledge()`.
+
+The orchestrator is told to ask for the designator early, naming the kinds the request
+names, and to say which of it its choices rest on. A slot value is still a finding of a
+sub-agent: the designator never gives one. Each resolved query is recorded in
+`Orchestrator.resolutions` as a `QueryResolution`: the request, the values given to the
+open slots, the orchestrator's explanation, and what its sub-agents carried along, which
+for the general knowledge is the designators it gave.
+
 ## Parts not connected yet
 
 The package also holds the parts that resolved a query in one model call: the prompt
