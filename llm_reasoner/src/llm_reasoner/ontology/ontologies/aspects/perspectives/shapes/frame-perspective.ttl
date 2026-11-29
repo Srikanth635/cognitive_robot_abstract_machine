@@ -19,3 +19,36 @@ fr:ValueShape a sh:NodeShape;
  rdfs:comment "The origin of a frame slot value is \"source\" or \"default\", and the value is given either as exactly one entity or as exactly one literal, never both."@en; sh:targetClass fr:FrameSlotValue;
  sh:property [sh:path fr:valueOrigin; sh:in ("source" "default")];
  sh:xone ([sh:property [sh:path fr:entityValue; sh:minCount 1; sh:maxCount 1]; sh:property [sh:path fr:literalValue; sh:maxCount 0]] [sh:property [sh:path fr:literalValue; sh:minCount 1; sh:maxCount 1]; sh:property [sh:path fr:entityValue; sh:maxCount 0]]).
+
+fr:UniqueSlotShape a sh:NodeShape;
+ rdfs:comment "The slots of a frame are told apart: no two have the same key, and no two stand for the same role or the same quantity."@en; sh:targetClass fr:FrameDefinition.
+
+fr:UniqueSlotShape sh:sparql [sh:message "Two slots of one frame must not have the same key or stand for the same role or quantity.";
+ sh:select """
+ PREFIX fr: <http://aicor.knowledge/ontologies/frame-perspective.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this fr:hasSlot ?one, ?other .
+  FILTER (?one != ?other)
+  { ?one fr:slotKey ?same . ?other fr:slotKey ?same }
+  UNION { ?one fr:standsForRole ?same . ?other fr:standsForRole ?same }
+  UNION { ?one fr:standsForParameter ?same . ?other fr:standsForParameter ?same }
+ }
+ """].
+
+fr:SlotStandsForOneThingShape a sh:NodeShape;
+ rdfs:comment "A slot stands for a role or for a quantity, never for both."@en; sh:targetClass fr:SlotDefinition.
+
+fr:SlotStandsForOneThingShape sh:sparql [sh:message "A slot must not stand for a role and a quantity at once.";
+ sh:select """
+ PREFIX fr: <http://aicor.knowledge/ontologies/frame-perspective.owl#>
+ SELECT $this WHERE { $this fr:standsForRole ?role ; fr:standsForParameter ?parameter }
+ """].
+
+fr:SlotCountsShape a sh:NodeShape;
+ rdfs:comment "A slot takes at least as many fillers as it needs: its maximum count is not below its minimum count."@en; sh:targetClass fr:SlotDefinition.
+
+fr:SlotCountsShape sh:sparql [sh:message "The maximum count of a slot must not be below its minimum count.";
+ sh:select """
+ PREFIX fr: <http://aicor.knowledge/ontologies/frame-perspective.owl#>
+ SELECT $this WHERE { $this fr:minimumCount ?least ; fr:maximumCount ?most . FILTER (?most < ?least) }
+ """].

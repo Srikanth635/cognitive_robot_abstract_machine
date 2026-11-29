@@ -1,0 +1,22 @@
+{
+  "name": "describe_action_frame",
+  "description": {
+    "purpose": "Describes an action as a frame: a stereotype with a slot for each thing that takes part in it and each quantity that has to be settled, which slots have to be filled, and what is assumed for a slot when nothing is said, as a language model stated them.",
+    "returns": "Under \"frame\", what the frame is a stereotype of. Under \"slots\", each with its key as \"value\", the \"grade\" Generated, its \"label\", the \"role\" or the \"quantity\" of the action it stands for (the other is null), \"required\" (true where the action cannot be carried out with the slot unfilled), \"at_most\" (the most fillers it takes, null where unbounded), under \"assumed\" the kinds of thing assumed to fill it when nothing is said, and for a quantity its \"required_origin\" and, under \"python_field\", the field of the executed action that sets it. Under \"filler_conditions\", the conditions the fillers have to meet together. Under \"may_be_left_unsaid\", the keys of the slots something is assumed for. Under \"stated_by\", the model that stated them.",
+    "use_when": "You need to know what a request for an action has to say and what it may leave unsaid, what is typically meant where it says nothing, or which conditions the things taking part have to meet together.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run or scene; say so when you answer from them. What is assumed for a slot is a kind of thing, never a thing of a scene, and is replaced by what a request or the scene says. No value of any quantity is given. For which kind of thing may fill a role at all, use list_action_roles."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

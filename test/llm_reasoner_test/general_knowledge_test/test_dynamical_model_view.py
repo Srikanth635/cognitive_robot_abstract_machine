@@ -252,7 +252,7 @@ class TestDynamicalModelSlice:
 
     def test_two_variables_of_one_symbol_are_refused(self, profiles, suite):
         def write_alike(statement: dict) -> None:
-            entry_named(statement, ModelName.ONSET)["symbol"] = Symbol.TILT
+            entry_named(statement, ModelName.ONSET)["symbol"] = Symbol.TILT.value
 
         problems = refusal_of(profiles, suite, write_alike)
 

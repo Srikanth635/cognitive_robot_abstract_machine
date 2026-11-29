@@ -47,6 +47,10 @@ from llm_reasoner.ontology.vocabulary.generated.perspectives.force_dynamics impo
     ForceDynamicDescription,
     ForceParticipant,
 )
+from llm_reasoner.ontology.vocabulary.generated.perspectives.frame_perspective import (
+    FrameDefinition,
+    SlotDefinition,
+)
 from llm_reasoner.ontology.vocabulary.generated.perspectives.image_schemas import (
     ContactSchema,
     ContainmentSchema,
@@ -136,6 +140,11 @@ class ViewName(StrEnum):
     The action as a physical system that changes over time.
     """
 
+    FRAME = "frame"
+    """
+    The action as a stereotype with slots and what is assumed for them.
+    """
+
 
 class ViewBriefFile(PathEnumeration):
     """
@@ -177,6 +186,11 @@ class ViewBriefFile(PathEnumeration):
     )
     """
     What the physical and dynamical model is and which parts it is stated in.
+    """
+
+    FRAME = Path(__file__).parent / "prompts" / "frame_view_brief.md"
+    """
+    What the frame of an action is and which parts it is stated in.
     """
 
 
@@ -356,6 +370,26 @@ class FieldOutsideView(StrEnum):
     REFINED_MODEL = "describes_plant"
     """
     Another model a dynamical model refines.
+    """
+
+    PARENT_FRAME = "parent_frame"
+    """
+    The more general frame a frame specialises.
+    """
+
+    SLOT_OVERRIDE = "has_override"
+    """
+    What a frame changes of the slots it takes over.
+    """
+
+    SLOT_MAPPING = "has_mapping"
+    """
+    The path of properties a slot's value is read by.
+    """
+
+    DEFAULT_LITERAL = "default_literal"
+    """
+    A plain value assumed for a slot, which would be a guessed number.
     """
 
 
@@ -631,6 +665,31 @@ class DescriptionViews:
                 ModelEquation,
                 ConditionSpecification,
                 ApplicabilitySpecification,
+                *cls.condition_classes,
+            ),
+            left_out_fields=tuple(FieldOutsideView),
+        )
+
+    @classproperty
+    def frame(cls) -> DescriptionSlice:
+        """
+        The frame of the action, after Minsky (1974): its slots, what each stands
+        for, which have to be filled, what is assumed for a slot when nothing is said,
+        and the conditions the fillers have to meet together.
+        """
+        return DescriptionSlice(
+            name=ViewName.FRAME,
+            brief=ViewBriefFile.FRAME.read_text().strip(),
+            parts=(
+                SlicePart(
+                    description_field=DescriptionFieldOfView.PERSPECTIVE,
+                    required_classes=(FrameDefinition,),
+                ),
+            ),
+            stated_classes=(
+                FrameDefinition,
+                SlotDefinition,
+                ConditionSpecification,
                 *cls.condition_classes,
             ),
             left_out_fields=tuple(FieldOutsideView),

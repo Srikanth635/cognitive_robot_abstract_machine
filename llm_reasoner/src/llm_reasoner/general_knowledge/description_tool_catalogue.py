@@ -14,6 +14,7 @@ from llm_reasoner.general_knowledge.dynamical_model_tools import (
     DynamicalModelToolCatalogue,
 )
 from llm_reasoner.general_knowledge.failure_tools import FailureToolCatalogue
+from llm_reasoner.general_knowledge.frame_tools import FrameToolCatalogue
 from llm_reasoner.general_knowledge.force_dynamic_tools import (
     ForceDynamicToolCatalogue,
 )
@@ -41,8 +42,8 @@ class DescriptionToolCatalogue:
         """
         :return: The tools of the phase view, of the force-dynamic view, of the
             image-schema view, of the causal view, of the goals and objectives, of
-            failure and recovery and of the physical and dynamical model, and the
-            tool saying which parts of a description are still open.
+            failure and recovery, of the physical and dynamical model and of the
+            frame, and the tool saying which parts of a description are still open.
         """
         return [
             *PhaseToolCatalogue(knowledge=self.knowledge).tools(),
@@ -52,6 +53,7 @@ class DescriptionToolCatalogue:
             *GoalToolCatalogue(knowledge=self.knowledge).tools(),
             *FailureToolCatalogue(knowledge=self.knowledge).tools(),
             *DynamicalModelToolCatalogue(knowledge=self.knowledge).tools(),
+            *FrameToolCatalogue(knowledge=self.knowledge).tools(),
             ListOpenDescriptionParts(
                 profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
             ),

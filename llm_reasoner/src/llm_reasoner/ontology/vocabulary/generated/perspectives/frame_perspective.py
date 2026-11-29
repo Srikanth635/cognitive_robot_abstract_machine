@@ -1,5 +1,5 @@
 """
-
+An action seen as a frame (Minsky 1974): a stereotype with slots for what takes part in it and what has to be settled about it. A slot says what it stands for, how many fillers it takes and what is assumed for it when nothing is said; a frame says which conditions the fillers have to meet together. A frame may specialise another and override what it takes over. The projection classes describe a frame view made from one knowledge record.
 
 Generated from ``frame-perspective.ttl`` by ``python -m llm_reasoner.ontology.vocabulary.translation``. Regenerate rather than edit.
 """
@@ -38,7 +38,7 @@ from llm_reasoner.ontology.vocabulary.terms import (
 @dataclass(eq=False, kw_only=True)
 class FrameDefinition(action_description_core.PerspectiveDescription):
     """
-    Slot-based descriptive perspective, with bounded single inheritance.
+    A stereotype of a kind of action or situation: its slots and the conditions their fillers have to meet together. It may specialise one parent frame.
     """
 
     @classproperty
@@ -46,9 +46,29 @@ class FrameDefinition(action_description_core.PerspectiveDescription):
         return ClassTerm(
             iri="http://aicor.knowledge/ontologies/frame-perspective.owl#FrameDefinition",
             linked_terms=(),
-            restrictions=(),
+            restrictions=(
+                PropertyRestriction(
+                    property_iri="http://aicor.knowledge/ontologies/frame-perspective.owl#hasSlot",
+                    quantifier=Quantifier.SOME,
+                    filler=NamedClass(
+                        iri="http://aicor.knowledge/ontologies/frame-perspective.owl#SlotDefinition"
+                    ),
+                ),
+            ),
             definition=None,
         )
+
+    filler_condition: list[action_description_core.ConditionSpecification] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/frame-perspective.owl#fillerCondition",
+            functional=False,
+            range_iri="http://aicor.knowledge/ontologies/action-description-core.owl#ConditionSpecification",
+        ).as_dict(),
+    )
+    """
+    A condition the fillers of the frame's slots have to meet together, such as one container having room for what another holds.
+    """
 
     has_override: list[SlotOverride] = field(
         default_factory=list,
@@ -59,7 +79,7 @@ class FrameDefinition(action_description_core.PerspectiveDescription):
         ).as_dict(),
     )
     """
-    Has Override
+    A change the frame makes to a slot it takes over from its parent frame.
     """
 
     has_slot: list[SlotDefinition] = field(
@@ -71,7 +91,7 @@ class FrameDefinition(action_description_core.PerspectiveDescription):
         ).as_dict(),
     )
     """
-    Has Slot
+    A slot of the frame.
     """
 
     parent_frame: FrameDefinition | None = field(
@@ -83,7 +103,7 @@ class FrameDefinition(action_description_core.PerspectiveDescription):
         ).as_dict(),
     )
     """
-    Parent Frame
+    The more general frame this frame is a special case of and takes its slots over from.
     """
 
 
@@ -478,7 +498,7 @@ class PathStep(DescriptionEntity):
 @dataclass(eq=False, kw_only=True)
 class SlotDefinition(DescriptionEntity):
     """
-    Named slot, cardinality, source mapping and optional unverified default.
+    A slot of a frame: its name, what of the action it stands for, how many fillers it takes, and what is assumed for it when nothing is said. A default is an assumption, not a verified value.
     """
 
     @classproperty
@@ -516,7 +536,7 @@ class SlotDefinition(DescriptionEntity):
         )
     )
     """
-    Default Entity
+    What is assumed to fill the slot when nothing is said: a typical filler, which a request or the scene may replace.
     """
 
     default_literal: list[str] = field(
@@ -527,7 +547,7 @@ class SlotDefinition(DescriptionEntity):
         ).as_dict(),
     )
     """
-    Default Literal
+    The value assumed for the slot when nothing is said, for a slot holding a plain value.
     """
 
     has_mapping: SlotMapping | None = field(
@@ -551,7 +571,7 @@ class SlotDefinition(DescriptionEntity):
         ).as_dict(),
     )
     """
-    Maximum Count
+    The most fillers the slot takes; unbounded where none is given.
     """
 
     minimum_count: int | None = field(
@@ -563,7 +583,7 @@ class SlotDefinition(DescriptionEntity):
         ).as_dict(),
     )
     """
-    Minimum Count
+    The fewest fillers the slot needs before the action can be carried out: zero for a slot that may stay unfilled.
     """
 
     slot_key: str | None = field(
@@ -575,7 +595,31 @@ class SlotDefinition(DescriptionEntity):
         ).as_dict(),
     )
     """
-    Slot Key
+    The name of the slot, unique within its frame.
+    """
+
+    stands_for_parameter: action_description_core.ParameterSpecification | None = field(
+        default=None,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/frame-perspective.owl#standsForParameter",
+            functional=True,
+            range_iri="http://aicor.knowledge/ontologies/action-description-core.owl#ParameterSpecification",
+        ).as_dict(),
+    )
+    """
+    The quantity of the action the slot stands for: what fills the slot is that quantity's value.
+    """
+
+    stands_for_role: action_description_core.RoleSpecification | None = field(
+        default=None,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/frame-perspective.owl#standsForRole",
+            functional=True,
+            range_iri="http://aicor.knowledge/ontologies/action-description-core.owl#RoleSpecification",
+        ).as_dict(),
+    )
+    """
+    The role of the action the slot stands for: what fills the slot fills that role.
     """
 
 
@@ -659,7 +703,7 @@ class SlotOverride(DescriptionEntity):
         ).as_dict(),
     )
     """
-    Overrides Slot
+    The slot of the parent frame an override changes.
     """
 
     replacement_literal: list[str] = field(
@@ -704,6 +748,13 @@ class DerivedFromRecordProperty(ObjectPropertyDescriptor):
 
 
 @dataclass(kw_only=True, eq=False)
+class FillerConditionProperty(ObjectPropertyDescriptor):
+    """
+    A condition the fillers of the frame's slots have to meet together, such as one container having room for what another holds.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
 class FillsSlotProperty(ObjectPropertyDescriptor):
     """
     Fills Slot
@@ -727,7 +778,7 @@ class HasMappingProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class HasOverrideProperty(ObjectPropertyDescriptor):
     """
-    Has Override
+    A change the frame makes to a slot it takes over from its parent frame.
     """
 
 
@@ -741,7 +792,7 @@ class HasPathStepProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class HasSlotProperty(ObjectPropertyDescriptor):
     """
-    Has Slot
+    A slot of the frame.
     """
 
 
@@ -762,14 +813,14 @@ class IncludesClaimProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class OverridesSlotProperty(ObjectPropertyDescriptor):
     """
-    Overrides Slot
+    The slot of the parent frame an override changes.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class ParentFrameProperty(ObjectPropertyDescriptor):
     """
-    Parent Frame
+    The more general frame this frame is a special case of and takes its slots over from.
     """
 
 
@@ -784,6 +835,20 @@ class ProjectedFrameProperty(ObjectPropertyDescriptor):
 class SourceClaimProperty(ObjectPropertyDescriptor):
     """
     Source Claim
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class StandsForParameterProperty(ObjectPropertyDescriptor):
+    """
+    The quantity of the action the slot stands for: what fills the slot is that quantity's value.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class StandsForRoleProperty(ObjectPropertyDescriptor):
+    """
+    The role of the action the slot stands for: what fills the slot fills that role.
     """
 
 
@@ -808,6 +873,9 @@ FrameProjectionArtifact.conforms_to_specification = ConformsToSpecificationPrope
 )
 FrameProjectionArtifact.derived_from_record = DerivedFromRecordProperty(
     domain=FrameProjectionArtifact, field_name="derived_from_record"
+)
+FrameDefinition.filler_condition = FillerConditionProperty(
+    domain=FrameDefinition, field_name="filler_condition"
 )
 FrameSlotValue.fills_slot = FillsSlotProperty(
     domain=FrameSlotValue, field_name="fills_slot"
@@ -844,4 +912,10 @@ FrameProjectionArtifact.projected_frame = ProjectedFrameProperty(
 )
 FrameSlotValue.source_claim = SourceClaimProperty(
     domain=FrameSlotValue, field_name="source_claim"
+)
+SlotDefinition.stands_for_parameter = StandsForParameterProperty(
+    domain=SlotDefinition, field_name="stands_for_parameter"
+)
+SlotDefinition.stands_for_role = StandsForRoleProperty(
+    domain=SlotDefinition, field_name="stands_for_role"
 )

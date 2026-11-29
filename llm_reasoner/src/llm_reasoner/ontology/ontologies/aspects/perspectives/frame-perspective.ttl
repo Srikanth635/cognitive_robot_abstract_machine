@@ -7,8 +7,9 @@
 
 <http://aicor.knowledge/ontologies/frame-perspective.owl> a owl:Ontology ;
     rdfs:label "Frame perspective"@en ;
+    rdfs:comment "An action seen as a frame (Minsky 1974): a stereotype with slots for what takes part in it and what has to be settled about it. A slot says what it stands for, how many fillers it takes and what is assumed for it when nothing is said; a frame says which conditions the fillers have to meet together. A frame may specialise another and override what it takes over. The projection classes describe a frame view made from one knowledge record."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
-    owl:versionInfo "0.9.0" .
+    owl:versionInfo "0.10.0" .
 
 fr:conformsToSpecification a owl:ObjectProperty ;
     rdfs:label "Conforms To Specification"@en ;
@@ -47,11 +48,13 @@ fr:allowedStatus a owl:ObjectProperty ;
 
 fr:defaultEntity a owl:ObjectProperty ;
     rdfs:label "Default Entity"@en ;
+    rdfs:comment "What is assumed to fill the slot when nothing is said: a typical filler, which a request or the scene may replace."@en ;
     rdfs:domain fr:SlotDefinition ;
     rdfs:range dul:Entity .
 
 fr:defaultLiteral a owl:DatatypeProperty ;
     rdfs:label "Default Literal"@en ;
+    rdfs:comment "The value assumed for the slot when nothing is said, for a slot holding a plain value."@en ;
     rdfs:domain fr:SlotDefinition ;
     rdfs:range rdfs:Literal .
 
@@ -64,6 +67,24 @@ fr:evidencePolicy a owl:DatatypeProperty ;
     rdfs:label "Evidence Policy"@en ;
     rdfs:domain fr:FrameProjectionSpecification ;
     rdfs:range xsd:string .
+
+fr:fillerCondition a owl:ObjectProperty ;
+    rdfs:label "Filler Condition"@en ;
+    rdfs:comment "A condition the fillers of the frame's slots have to meet together, such as one container having room for what another holds."@en ;
+    rdfs:domain fr:FrameDefinition ;
+    rdfs:range ac:ConditionSpecification .
+
+fr:standsForRole a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Stands For Role"@en ;
+    rdfs:comment "The role of the action the slot stands for: what fills the slot fills that role."@en ;
+    rdfs:domain fr:SlotDefinition ;
+    rdfs:range ac:RoleSpecification .
+
+fr:standsForParameter a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Stands For Parameter"@en ;
+    rdfs:comment "The quantity of the action the slot stands for: what fills the slot is that quantity's value."@en ;
+    rdfs:domain fr:SlotDefinition ;
+    rdfs:range ac:ParameterSpecification .
 
 fr:fillsSlot a owl:ObjectProperty ;
     rdfs:label "Fills Slot"@en ;
@@ -82,6 +103,7 @@ fr:hasMapping a owl:ObjectProperty ;
 
 fr:hasOverride a owl:ObjectProperty ;
     rdfs:label "Has Override"@en ;
+    rdfs:comment "A change the frame makes to a slot it takes over from its parent frame."@en ;
     rdfs:domain fr:FrameDefinition ;
     rdfs:range fr:SlotOverride .
 
@@ -92,6 +114,7 @@ fr:hasPathStep a owl:ObjectProperty ;
 
 fr:hasSlot a owl:ObjectProperty ;
     rdfs:label "Has Slot"@en ;
+    rdfs:comment "A slot of the frame."@en ;
     rdfs:domain fr:FrameDefinition ;
     rdfs:range fr:SlotDefinition ;
     rdfs:subPropertyOf dul:defines .
@@ -108,21 +131,25 @@ fr:literalValue a owl:DatatypeProperty ;
 
 fr:maximumCount a owl:DatatypeProperty ;
     rdfs:label "Maximum Count"@en ;
+    rdfs:comment "The most fillers the slot takes; unbounded where none is given."@en ;
     rdfs:domain fr:SlotDefinition ;
     rdfs:range xsd:nonNegativeInteger .
 
 fr:minimumCount a owl:DatatypeProperty ;
     rdfs:label "Minimum Count"@en ;
+    rdfs:comment "The fewest fillers the slot needs before the action can be carried out: zero for a slot that may stay unfilled."@en ;
     rdfs:domain fr:SlotDefinition ;
     rdfs:range xsd:nonNegativeInteger .
 
 fr:overridesSlot a owl:ObjectProperty ;
     rdfs:label "Overrides Slot"@en ;
+    rdfs:comment "The slot of the parent frame an override changes."@en ;
     rdfs:domain fr:SlotOverride ;
     rdfs:range fr:SlotDefinition .
 
 fr:parentFrame a owl:ObjectProperty ;
     rdfs:label "Parent Frame"@en ;
+    rdfs:comment "The more general frame this frame is a special case of and takes its slots over from."@en ;
     rdfs:domain fr:FrameDefinition ;
     rdfs:range fr:FrameDefinition .
 
@@ -148,6 +175,7 @@ fr:replacementLiteral a owl:DatatypeProperty ;
 
 fr:slotKey a owl:DatatypeProperty ;
     rdfs:label "Slot Key"@en ;
+    rdfs:comment "The name of the slot, unique within its frame."@en ;
     rdfs:domain fr:SlotDefinition ;
     rdfs:range xsd:string .
 
@@ -195,7 +223,7 @@ fr:SlotOverride a owl:Class ;
 
 fr:FrameDefinition a owl:Class ;
     rdfs:label "Frame Definition"@en ;
-    rdfs:comment "Slot-based descriptive perspective, with bounded single inheritance."@en ;
+    rdfs:comment "A stereotype of a kind of action or situation: its slots and the conditions their fillers have to meet together. It may specialise one parent frame."@en ;
     rdfs:subClassOf ac:PerspectiveDescription .
 
 fr:FrameSlotValue a owl:Class ;
@@ -205,7 +233,7 @@ fr:FrameSlotValue a owl:Class ;
 
 fr:SlotDefinition a owl:Class ;
     rdfs:label "Slot Definition"@en ;
-    rdfs:comment "Named slot, cardinality, source mapping and optional unverified default."@en ;
+    rdfs:comment "A slot of a frame: its name, what of the action it stands for, how many fillers it takes, and what is assumed for it when nothing is said. A default is an assumption, not a verified value."@en ;
     rdfs:subClassOf dul:Concept .
 
 # Single-valued links: every shape limited them to one value on their own domain.
@@ -240,6 +268,8 @@ fr:FrameSlotValue rdfs:subClassOf
 fr:PathStep rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty fr:position ; owl:someValuesFrom xsd:positiveInteger ] ,
     [ a owl:Restriction ; owl:onProperty fr:predicateIRI ; owl:someValuesFrom xsd:anyURI ] .
+fr:FrameDefinition rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty fr:hasSlot ; owl:someValuesFrom fr:SlotDefinition ] .
 fr:SlotDefinition rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty fr:slotKey ; owl:someValuesFrom xsd:string ] ,
     [ a owl:Restriction ; owl:onProperty fr:minimumCount ; owl:someValuesFrom xsd:nonNegativeInteger ] .

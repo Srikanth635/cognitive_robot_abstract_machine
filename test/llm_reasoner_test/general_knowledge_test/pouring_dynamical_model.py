@@ -182,7 +182,7 @@ def model_variable(
         FragmentKey.IDENTIFIER: name,
         FragmentKey.TYPE: ModelVariable.__name__,
         FragmentKey.LABEL: name.replace("_", " "),
-        "symbol": symbol,
+        "symbol": symbol.value,
         **standing_for,
     }
 

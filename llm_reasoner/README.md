@@ -726,6 +726,30 @@ The tools have the causal view written first, since a model names the mechanisms
 represents. Which quantity follows from which is no statement of its own: it is read off
 the equations, so every dependency comes with the equation stating how.
 
+### The frame
+
+`frame-perspective.ttl` describes an action as a frame after Minsky (1974): a stereotype
+with slots. A `FrameDefinition` holds `SlotDefinition`s, each with a key, the role
+(`standsForRole`) or the quantity (`standsForParameter`) of the action it stands for, the
+fewest and the most fillers it takes, and what is assumed for it when nothing is said
+(`defaultEntity`, a kind of thing); and the conditions the fillers have to meet together
+(`fillerCondition`). Three shapes hold a frame together: no two slots have the same key or
+stand for the same role or quantity, a slot stands for a role or a quantity and never
+both, and a slot's maximum count is not below its minimum.
+
+The ontologies already say which kind of thing may fill a role; the frame adds the
+stereotype: what typically fills it. Parent frames and overrides stay in the ontology and
+out of this view, as do plain-value defaults, which would be guessed numbers.
+
+`DescriptionViews.frame` is the slice (brief in `prompts/frame_view_brief.md`).
+`FrameQueries(stereotype=...)` asks it: `frame()`,
+`slots_standing_for_role(role_specification=)`, `slots_standing_for_quantity(quantity=)`,
+`required_slots()` and `slots_with_default()`.
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `describe_action_frame` | an action | each slot: its key, the role or quantity it stands for, whether it has to be filled, the most fillers it takes, the kinds of thing assumed for it, and for a quantity where its value has to come from and the field that sets it; the conditions the fillers have to meet together; and the slots a request may leave unsaid |
+
 A model states a view by calling its tool once in a turn. A turn holding several calls is
 refused whole (`SeveralStatementsInOneTurn`) and none of them is judged, so nothing of a
 refused turn stays in the description.
