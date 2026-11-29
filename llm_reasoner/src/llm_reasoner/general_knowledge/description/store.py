@@ -144,23 +144,22 @@ class DescriptionStore(RecordStore):
     The generated vocabulary a stored description is read back into.
     """
 
-    def latest_record_holding(
+    def records_holding(
         self,
         *,
         action_class_name: str,
         ontology_version: str | None,
         slice_names: list[str],
-    ) -> DescriptionRecord | None:
+    ) -> list[DescriptionRecord]:
         """
         :param action_class_name: The name of the class of an executed action.
         :param ontology_version: A version of the ontology stating its profile.
         :param slice_names: The names of slices, in the order they were written.
-        :return: The record of the newest description of the action written for that
-            version that holds exactly those slices in that order, ``None`` when
-            none is stored.
+        :return: The records of the descriptions of the action written for that
+            version that hold exactly those slices in that order.
         """
         record = variable(DescriptionRecord, domain=self.records())
-        matching = [
+        return [
             found
             for found in an(
                 entity(record).where(
@@ -170,7 +169,26 @@ class DescriptionStore(RecordStore):
             ).evaluate()
             if [written.slice_name for written in found.slices] == list(slice_names)
         ]
-        return max(matching, key=lambda found: found.created_at, default=None)
+
+    def latest_record_holding(
+        self,
+        *,
+        action_class_name: str,
+        ontology_version: str | None,
+        slice_names: list[str],
+    ) -> DescriptionRecord | None:
+        """
+        :return: The newest of :meth:`records_holding`, ``None`` when none is stored.
+        """
+        return max(
+            self.records_holding(
+                action_class_name=action_class_name,
+                ontology_version=ontology_version,
+                slice_names=slice_names,
+            ),
+            key=lambda found: found.created_at,
+            default=None,
+        )
 
     def put(self, *, description: KeptDescription) -> None:
         """

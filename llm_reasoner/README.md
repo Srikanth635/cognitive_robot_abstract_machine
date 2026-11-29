@@ -912,6 +912,14 @@ general as before. `DescriptionViewTool` does this for every tool building on it
 general holds before it is specialised, so that every tool reads one and the same
 specialisation for given kinds.
 
+What the kinds change of a view can be asked for twice like a view itself.
+`KindsAskings` (a `ViewAskings` with `specialisations` and `kinds`) has the change written
+once more into the specialisation as it stood before, keeps it beside the first, and
+compares the two; a change stating nothing is an asking like any other, so a view the
+kinds are said to change nothing of is firmer when a second asking says so too. The tool
+`compare_view_askings` does this when a call names `kinds`. Each change
+`list_changes_for_kinds` lists carries the grade of the specialisation.
+
 A model states a view by calling its tool once in a turn. A turn holding several calls is
 refused whole (`SeveralStatementsInOneTurn`) and none of them is judged, so nothing of a
 refused turn stays in the description.

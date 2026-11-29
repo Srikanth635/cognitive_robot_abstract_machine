@@ -16,6 +16,14 @@
       "view": {
         "type": "string",
         "description": "The name of the view: phases, force_dynamics, image_schemas, causal_model, goals_and_objectives, failure_and_recovery, dynamical_model or frame."
+      },
+      "kinds": {
+        "type": "object",
+        "description": "Optional. The kind a request names for what fills a role, by the name of the role exactly as list_action_roles writes it: for example {\"PouringThemeRole\": \"Weissbier\"}. With it, the two askings compared are of what those kinds change of the view, as list_changes_for_kinds gives it, and the view is one of force_dynamics, image_schemas, causal_model, goals_and_objectives or failure_and_recovery. Use it before relying on a change, and above all on a view the kinds are said to change nothing of: where both askings state nothing, \"agreement\" is null and nothing is listed.",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1
       }
     },
     "required": [

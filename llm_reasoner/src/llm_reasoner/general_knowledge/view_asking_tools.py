@@ -16,11 +16,22 @@ from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
 from llm_reasoner.general_knowledge.description.exceptions import ViewNotKnown
+from llm_reasoner.general_knowledge.description.kinds_askings import KindsAskings
+from llm_reasoner.general_knowledge.description.specialisation import Specialisations
+from llm_reasoner.general_knowledge.description.specialisation_views import (
+    SpecialisationViews,
+)
 from llm_reasoner.general_knowledge.description.view_askings import (
     ViewAsking,
     ViewAskings,
 )
 from llm_reasoner.general_knowledge.description.views import DescriptionViews
+from llm_reasoner.general_knowledge.description_tools import (
+    KindsAsking,
+    SpecialisationInputKey,
+)
+from llm_reasoner.general_knowledge.exceptions import KindsNotAnswered
+from llm_reasoner.general_knowledge.profiles import ActionProfile
 from llm_reasoner.general_knowledge.tools import (
     GeneralKnowledgeInputKey,
     GeneralKnowledgeTool,
@@ -108,16 +119,23 @@ class ViewAskingResultKey(StrEnum):
 
 # %% the tool
 @dataclass(kw_only=True)
-class CompareViewAskings(GeneralKnowledgeTool):
+class CompareViewAskings(GeneralKnowledgeTool, KindsAsking):
     """
     Answers what the kept asking of a view and a second asking of it state alike and
-    apart. A model is asked for the second asking where none is kept. A call naming a
-    view that is none of the views returns that as an error the model can correct.
+    apart; for a call naming kinds, the two askings of what the kinds change of the
+    view. A model is asked for the second asking where none is kept. A call naming a
+    view that cannot be compared returns that as an error the model can correct.
     """
 
     askings: ViewAskings
     """
     Has a view written a second time and compares the two askings.
+    """
+
+    specialisations: Specialisations | None = None
+    """
+    Gives the descriptions for the kinds a request names; ``None`` for a tool
+    comparing askings of actions in general only.
     """
 
     @classproperty
@@ -128,13 +146,21 @@ class CompareViewAskings(GeneralKnowledgeTool):
         profile = self._profile_asked_about(arguments=arguments)
         if isinstance(profile, ToolOutcome):
             return profile
-        views = {view.name: view for view in DescriptionViews.every_view}
+        askings = self._askings_asked_about(profile=profile, arguments=arguments)
+        if isinstance(askings, ToolOutcome):
+            return askings
+        compared_views = (
+            SpecialisationViews.narrowed_views
+            if isinstance(askings, KindsAskings)
+            else DescriptionViews.every_view
+        )
+        views = {view.name: view for view in compared_views}
         view_name = arguments[ViewAskingInputKey.VIEW]
         if view_name not in views:
             return ToolOutcome.from_exception(
                 error=ViewNotKnown(view_name=view_name, view_names=list(views))
             )
-        compared = self.askings.comparison(
+        compared = askings.comparison(
             action_class_name=arguments[GeneralKnowledgeInputKey.ACTION],
             description_slice=views[view_name],
         )
@@ -170,6 +196,34 @@ class CompareViewAskings(GeneralKnowledgeTool):
                     parts=compared.only_in_second, asking=compared.second
                 ),
             }
+        )
+
+    def _askings_asked_about(
+        self, *, profile: ActionProfile, arguments: Mapping[str, Any]
+    ) -> ViewAskings | ToolOutcome:
+        """
+        :param profile: The profile of the action the call names.
+        :param arguments: The input of the call.
+        :return: What compares the askings the call asks about: of a view of the
+            action in general, or, where the call names kinds, of what those kinds
+            change of a view. An error the model can correct where the kinds cannot
+            be answered for.
+        """
+        if SpecialisationInputKey.KINDS not in arguments:
+            return self.askings
+        if self.specialisations is None:
+            return ToolOutcome.from_exception(
+                error=KindsNotAnswered(tool_name=self.definition.name)
+            )
+        kinds = self.kinds_asked_about(profile=profile, arguments=arguments)
+        if isinstance(kinds, ToolOutcome):
+            return kinds
+        return KindsAskings(
+            knowledge=self.askings.knowledge,
+            second_writer=self.askings.second_writer,
+            second_store=self.askings.second_store,
+            specialisations=self.specialisations,
+            kinds=kinds,
         )
 
     @staticmethod

@@ -184,13 +184,28 @@ class ViewAskings:
         kept = self.knowledge.current_description(
             action_class_name=action_class_name, description_slices=[description_slice]
         ).record
-        written = [recorded.slice_name for recorded in kept.slices]
+        return self._compared_askings(record=kept, description_slice=description_slice)
+
+    @property
+    def kept_store(self) -> DescriptionStore:
+        """
+        Where the first askings and the descriptions they were written into are kept.
+        """
+        return self.knowledge.store
+
+    def _compared_askings(
+        self, *, record: DescriptionRecord, description_slice: DescriptionSlice
+    ) -> AskingComparison:
+        """
+        :param record: The record of the kept description, which holds the slice.
+        :param description_slice: The slice to compare two askings of.
+        :return: What the kept asking and a second asking state alike and apart.
+        """
+        written = [recorded.slice_name for recorded in record.slices]
         through = written[: written.index(description_slice.name) + 1]
-        first = self._asking(
-            store=self.knowledge.store, record=kept, slice_names=through
-        )
+        first = self._asking(store=self.kept_store, record=record, slice_names=through)
         second = self._second_asking(
-            record=kept, slice_names=through, description_slice=description_slice
+            record=record, slice_names=through, description_slice=description_slice
         )
         in_first = self._contents(asking=first)
         in_second = self._contents(asking=second)
@@ -237,10 +252,8 @@ class ViewAskings:
         :return: The second asking of the slice: the one kept, or one a model writes
             now into the description as it stood before the slice, which is then kept.
         """
-        kept = self.second_store.latest_record_holding(
-            action_class_name=record.action_class_name,
-            ontology_version=record.ontology_version,
-            slice_names=slice_names,
+        kept = self._latest_record(
+            store=self.second_store, record=record, slice_names=slice_names
         )
         if kept is None:
             base = self._description_holding(
@@ -277,11 +290,7 @@ class ViewAskings:
             description holding exactly those slices, with the fragments it holds
             beyond the description holding all but the last.
         """
-        after = store.latest_record_holding(
-            action_class_name=record.action_class_name,
-            ontology_version=record.ontology_version,
-            slice_names=slice_names,
-        )
+        after = self._latest_record(store=store, record=record, slice_names=slice_names)
         if after is None:
             raise AskingBaseNotKept(
                 slice_name=slice_names[-1],
@@ -324,10 +333,8 @@ class ViewAskings:
                     profiles=self.knowledge.writer.profiles
                 ).stated_stereotype(action_class_name=record.action_class_name),
             )
-        before = self.knowledge.store.latest_record_holding(
-            action_class_name=record.action_class_name,
-            ontology_version=record.ontology_version,
-            slice_names=slice_names,
+        before = self._latest_record(
+            store=self.kept_store, record=record, slice_names=slice_names
         )
         if before is None:
             raise AskingBaseNotKept(
@@ -335,7 +342,27 @@ class ViewAskings:
                 action_class_name=record.action_class_name,
                 slice_names_before=slice_names,
             )
-        return self.knowledge.store.get(record_id=before.record_id)
+        return self.kept_store.get(record_id=before.record_id)
+
+    def _latest_record(
+        self,
+        *,
+        store: DescriptionStore,
+        record: DescriptionRecord,
+        slice_names: list[str],
+    ) -> DescriptionRecord | None:
+        """
+        :param store: A store.
+        :param record: A record of the action and profile version asked about.
+        :param slice_names: The names of slices, in the order they were written.
+        :return: The newest record in the store of a description of that action and
+            version holding exactly those slices; ``None`` when none is kept.
+        """
+        return store.latest_record_holding(
+            action_class_name=record.action_class_name,
+            ontology_version=record.ontology_version,
+            slice_names=slice_names,
+        )
 
     # %% what an asking states
     def _reader(self, *, asking: ViewAsking) -> FragmentContent:

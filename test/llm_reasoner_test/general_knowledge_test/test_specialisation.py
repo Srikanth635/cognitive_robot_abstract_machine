@@ -23,6 +23,7 @@ from llm_reasoner.general_knowledge.description.causal_queries import CausalQuer
 from llm_reasoner.general_knowledge.description.exceptions import ViewNotKnown
 from llm_reasoner.general_knowledge.description.frame_queries import FrameQueries
 from llm_reasoner.general_knowledge.description.goal_queries import GoalQueries
+from llm_reasoner.general_knowledge.description.kinds_askings import KindsAskings
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description.narrowed_reading import (
     NarrowedReading,
@@ -65,7 +66,11 @@ from llm_reasoner.general_knowledge.specialisation_tools import (
 from llm_reasoner.general_knowledge.subagent import GeneralKnowledgeSubAgent
 from llm_reasoner.general_knowledge.tools import GeneralKnowledgeInputKey
 from llm_reasoner.general_knowledge.view_agreement_tools import ViewAgreementResultKey
-from llm_reasoner.general_knowledge.view_asking_tools import ViewAskingInputKey
+from llm_reasoner.general_knowledge.view_asking_tools import (
+    CompareViewAskings,
+    ViewAskingInputKey,
+    ViewAskingResultKey,
+)
 from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.ontology.files import OntologyRegistry
 from llm_reasoner.ontology.vocabulary.terms import TermName
@@ -895,6 +900,161 @@ class TestGoalsForKinds:
 
         assert len(for_weissbier[GoalResultKey.TERMS]) == 1
         assert len(in_general[GoalResultKey.TERMS]) == 2
+
+
+# %% asking for a change twice
+class TestKindsAskings:
+    """
+    How two askings of what the kinds change of a view are compared, and that the listed
+    changes carry their grade.
+    """
+
+    @staticmethod
+    def askings_stating(
+        tmp_path, profiles, suite, narrowed, second_statement: dict
+    ) -> KindsAskings:
+        """
+        :return: Askings for pouring weissbier whose second asking states that.
+        """
+        return KindsAskings(
+            knowledge=narrowed.knowledge,
+            second_writer=writer_stating(profiles, suite, [second_statement]),
+            second_store=DescriptionStore(
+                directory=tmp_path / "second", vocabulary=profiles.queries.vocabulary
+            ),
+            specialisations=narrowed,
+            kinds=weissbier_kinds(),
+        )
+
+    @staticmethod
+    def causal_arguments() -> dict:
+        """
+        :return: The input asking a tool about the causal view of pouring weissbier.
+        """
+        return {
+            GeneralKnowledgeInputKey.ACTION: ActionName.POURING,
+            SpecialisationInputKey.KINDS: dict(weissbier_kinds().kind_by_role),
+            ViewAskingInputKey.VIEW: ViewName.CAUSAL_MODEL,
+        }
+
+    def test_a_change_stated_alike_twice_agrees_and_is_written_once_more_only(
+        self, tmp_path, profiles, suite, narrowed
+    ):
+        found = self.askings_stating(
+            tmp_path, profiles, suite, narrowed, narrow_causal_statement()
+        )
+
+        compared = found.comparison(
+            action_class_name=ActionName.POURING,
+            description_slice=DescriptionViews.causal_model,
+        )
+        found.comparison(
+            action_class_name=ActionName.POURING,
+            description_slice=DescriptionViews.causal_model,
+        )
+
+        assert compared.slice_name == SpecialisationViews.name_for_kinds(
+            view_name=ViewName.CAUSAL_MODEL
+        )
+        assert compared.agreement == 1.0
+        assert compared.only_in_first == [] and compared.only_in_second == []
+        assert len(found.second_writer.client.messages_seen) == 1
+        assert len(narrowed.knowledge.writer.client.messages_seen) == 4
+
+    def test_a_change_one_asking_states_and_the_other_does_not_is_named(
+        self, tmp_path, profiles, suite, narrowed
+    ):
+        found = self.askings_stating(
+            tmp_path, profiles, suite, narrowed, {FragmentKey.FRAGMENTS: []}
+        )
+
+        compared = found.comparison(
+            action_class_name=ActionName.POURING,
+            description_slice=DescriptionViews.causal_model,
+        )
+
+        named = compared.first.kept.stereotype.fragments_by_identifier()
+        assert named[NarrowCausalName.FOAMING] in compared.only_in_first
+        assert named[CausalName.OVERTILT_SPILLS] not in compared.only_in_first
+        assert compared.only_in_second == [] and compared.stated_by_both == []
+        assert compared.agreement == 0.0
+
+    def test_the_tool_compares_the_changes_where_a_call_names_kinds(
+        self, tmp_path, profiles, suite, narrowed
+    ):
+        found = self.askings_stating(
+            tmp_path, profiles, suite, narrowed, {FragmentKey.FRAGMENTS: []}
+        )
+        tool = CompareViewAskings(
+            profiles=profiles, askings=found, specialisations=narrowed
+        )
+
+        outcome = tool.run(arguments=self.causal_arguments())
+
+        assert not outcome.is_error
+        assert outcome.content[ViewAskingResultKey.AGREEMENT] == 0.0
+        assert NarrowCausalName.FOAMING in [
+            part[ViewAgreementResultKey.PART]
+            for part in outcome.content[ViewAskingResultKey.ONLY_IN_FIRST]
+        ]
+
+    def test_kinds_asked_of_a_tool_given_no_specialisations_are_an_error_to_correct(
+        self, tmp_path, profiles, suite, narrowed
+    ):
+        found = self.askings_stating(
+            tmp_path, profiles, suite, narrowed, {FragmentKey.FRAGMENTS: []}
+        )
+
+        outcome = CompareViewAskings(profiles=profiles, askings=found).run(
+            arguments=self.causal_arguments()
+        )
+
+        assert outcome.is_error
+        assert outcome.content[ToolErrorKey.ERROR] == KindsNotAnswered.__name__
+
+    def test_a_view_the_kinds_cannot_change_is_an_error_to_correct(
+        self, tmp_path, profiles, suite, narrowed
+    ):
+        found = self.askings_stating(
+            tmp_path, profiles, suite, narrowed, {FragmentKey.FRAGMENTS: []}
+        )
+
+        outcome = CompareViewAskings(
+            profiles=profiles, askings=found, specialisations=narrowed
+        ).run(
+            arguments={
+                **self.causal_arguments(),
+                ViewAskingInputKey.VIEW: ViewName.PHASES,
+            }
+        )
+
+        assert outcome.is_error
+        assert outcome.content[ToolErrorKey.ERROR] == ViewNotKnown.__name__
+
+    def test_each_listed_change_carries_the_grade_of_the_specialisation(self, narrowed):
+        answered = (
+            ListChangesForKinds(
+                profiles=narrowed.knowledge.writer.profiles, specialisations=narrowed
+            )
+            .run(arguments=self.causal_arguments())
+            .content
+        )
+
+        kept = narrowed.current_specialisation(
+            action_class_name=ActionName.POURING,
+            kinds=weissbier_kinds(),
+            views=[DescriptionViews.causal_model],
+        )
+        grade = kept.record.grade.value
+        assert answered[SpecialisationResultKey.ADDED]
+        assert all(
+            part[GradedValueKey.GRADE] == grade
+            for part in answered[SpecialisationResultKey.ADDED]
+        )
+        assert [
+            narrowing[GradedValueKey.GRADE]
+            for narrowing in answered[SpecialisationResultKey.SET_ASIDE]
+        ] == [grade]
 
 
 # %% the tool

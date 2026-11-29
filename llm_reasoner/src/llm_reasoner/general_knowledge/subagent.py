@@ -145,7 +145,11 @@ class GeneralKnowledgeSubAgent(SubAgent):
             )
         if self.view_askings is not None:
             self.tools.append(
-                CompareViewAskings(profiles=self.profiles, askings=self.view_askings)
+                CompareViewAskings(
+                    profiles=self.profiles,
+                    askings=self.view_askings,
+                    specialisations=self.specialisations,
+                )
             )
         if self.specialisations is not None:
             self.tools.extend(

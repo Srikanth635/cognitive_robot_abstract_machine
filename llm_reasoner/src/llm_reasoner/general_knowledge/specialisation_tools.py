@@ -16,6 +16,7 @@ from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
+from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.general_knowledge.description.requested_kinds import RequestedKinds
 from llm_reasoner.general_knowledge.description.specialisation import Specialisations
 from llm_reasoner.general_knowledge.description.exceptions import ViewNotKnown
@@ -314,6 +315,7 @@ class ListChangesForKinds(KindsTool):
         named = kept.stereotype.fragments_by_identifier()
         stated = [named[name] for name in written.stated_names]
         answers = ViewAgreementAnswers(kept=kept)
+        grade = kept.record.grade.value
         left_out = (
             Expression,
             RelationPattern,
@@ -322,13 +324,14 @@ class ListChangesForKinds(KindsTool):
         )
         return {
             SpecialisationResultKey.ADDED: [
-                answers.named_part(part=part)
+                {**answers.named_part(part=part), GradedValueKey.GRADE: grade}
                 for part in stated
                 if not isinstance(part, left_out)
             ],
             SpecialisationResultKey.SET_ASIDE: [
                 {
                     SpecialisationResultKey.LABEL: narrowing.label,
+                    GradedValueKey.GRADE: grade,
                     SpecialisationResultKey.SET_ASIDE: [
                         answers.named_part(part=part) for part in narrowing.sets_aside
                     ],
