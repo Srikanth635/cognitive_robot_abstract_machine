@@ -80,7 +80,7 @@ orchestrator's model what it knows, and it says which individuals it holds and n
 |---|---|---|
 | `BeliefStateSubAgent` | Lookups and algorithms on the believed world | Built |
 | `GeneralKnowledgeSubAgent` | What the ontologies state of a kind of action; later also what a model writes, held to them | Built for what the ontologies state |
-| Inner world | A simulator | Planned |
+| Inner world | Simulating the believed world in MuJoCo | Its mirror and hypothetical worlds built; no sub-agent yet |
 | Episodic memory | Recorded runs | Planned |
 | Documents | Published sources | Planned |
 
@@ -127,6 +127,31 @@ milk, are given to the belief state with its world:
 liquid starts to flow out are derived from its mesh on a voxel grid. `HoldingLoads` computes
 the grip force and wrist torque of holding a filled container, for a density, a friction and
 a way of holding that the caller gives.
+
+## The inner world
+
+`PhysicsMirror(believed_world=world)` mirrors a semantic digital twin world, given from
+outside, in MuJoCo. It never changes that world: each change of the world's state is made
+in its copy, and a change of the world's model (a body added, removed or attached
+elsewhere) has the copy built anew when it is next looked at. No time passes in the
+mirror, so it is always as the believed world is. `mirror.world` is the copy, whose
+entities have the ids of the believed ones, and `mirror.simulation` its MuJoCo model in
+that state. The copy is made ready for physics (`PhysicsReadiness`): structures hanging
+loose from the root, such as a room or a robot's odometry, are fixed where they are,
+objects lying free below another body hang at the root, a robot's base is driven by
+servos, and every container collides as convex parts of its mesh, so that its opening
+stays free.
+
+`with mirror.hypothetical_world() as hypothetical:` gives a copy in the mirror's state and
+at rest, whose physics advances only when stepped:
+`hypothetical.simulation.step_simulation(duration)` steps it and tells its world of one
+change per step. What happens in it stays there. A copy is put back for the next use and
+set from the mirror's state by a snapshot, so it is built once for a model; one whose own
+model was changed is thrown away. A stopped mirror (`mirror.stop()`) follows the believed
+world no longer and simulates nothing (`MirrorIsStopped`).
+
+The inner world is the adapter of the simulator and lies outside the package's core, as
+the belief state does.
 
 ## Tools for a model
 
