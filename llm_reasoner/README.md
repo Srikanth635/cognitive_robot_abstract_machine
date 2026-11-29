@@ -614,6 +614,105 @@ The events the ontologies state by hand for a kind of phase (`PhaseKind.ending_e
 `beginning_event_kind`) are for comparison only: they are never given to the model that
 writes the view and never checked as a rule.
 
+### The force-dynamic view
+
+`force-dynamics.ttl` describes, after Talmy (1988), how the things of an action stand to
+one another with respect to force. A `ForceDynamicDescription` has an agonist and an
+antagonist, each an entity with what it tends toward by itself, says which of the two
+prevails and what becomes of the agonist, and names the phases it holds in. Two shapes
+hold a pattern together: what becomes of the agonist follows from who prevails, and the
+two participants are different entities.
+
+`DescriptionViews.force_dynamics` is the slice a model writes it by (brief in
+`prompts/force_dynamics_view_brief.md`), and `ForceDynamicQueries(stereotype=...)` asks it:
+`patterns()`, `patterns_at(phase=)`, `patterns_about(agonist=)`,
+`patterns_opposed_by(antagonist=)`, `patterns_resulting_in(result=)`, and `shifts()`, which
+joins it with the phase view: the events between two phases at which what becomes of one
+agonist changes.
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `list_force_dynamics` | an action | each pattern: what becomes of the agonist, both participants with their tendencies, which prevails, the phases and the condition it holds under |
+| `list_force_dynamic_shifts` | an action | each event at which an opposition turns over, with the phases it lies between and both sides |
+
+### The image-schema view
+
+`image-schemas.ttl` describes, after Johnson (1987) and Lakoff (1987), the spatial
+patterns an action is understood through: a `ContainmentSchema` (container, content), a
+`SourcePathGoalSchema` (source, goal, theme and the places passed, each a `PathElement`
+with its rank), a `SupportSchema` and a `ContactSchema`. Every schema names the phases it
+holds in (`atPhase`). Two shapes hold a schema together: the two things a containment, a
+support or a contact relates are different, and no two places of a path share a rank.
+
+`DescriptionViews.image_schemas` is the slice (brief in
+`prompts/image_schema_view_brief.md`), and `ImageSchemaQueries(stereotype=...)` asks it:
+`schemas(schema_type=)`, `schemas_at(phase=)`, `containments_of(content=)`,
+`containments_in(container=)`, `paths_of(theme=)`, `places_in_order(path=)`, and
+`changes()`, which joins it with the phase view: for each event, the schemas that stop and
+start to hold there.
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `list_image_schemas` | an action | each schema: its kind, the things it relates by the part each plays, the places of a path in order, and its phases |
+| `list_image_schema_changes` | an action | each event at which a schema begins or ends to hold, with what ends and what begins |
+
+### The causal view
+
+`causal-mechanisms.ttl` describes how an action brings about what follows from it. A
+`CausalModel` holds `CausalLink`s, each from a cause (`antecedent`) to an effect
+(`consequent`) through a `MechanismSpecification`, with its enabling conditions, the
+phases it applies during and the links following it in a chain; and
+`SuppressionSpecification`s, each naming a link whose effect is unwanted and the
+intervention keeping it from coming about. Three shapes hold a model together: cause and
+effect are different conditions, no chain leads back to where it started, and what a model
+suppresses is one of its own links.
+
+`DescriptionViews.causal_model` is the slice (brief in `prompts/causal_view_brief.md`), and
+`CausalQueries(stereotype=...)` asks it: `links()`, `links_during(phase=)`,
+`chain_from(link=)`, `starting_links()`, `cause_quantities(link=)`, `suppressions()`, and
+`links_bringing_about(effect=)`, which finds the links whose effect says the same as a
+given condition and so joins the causal view with the events of the phase view.
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `list_causal_links` | an action | each link: effect, cause, mechanism with its assumptions, enabling conditions, phases, what it leads on to, and the quantities it depends on, each with the field of the executed action that sets it |
+| `list_event_causes` | an action | per event a phase ends at: the condition holding once it happened and the links bringing it about |
+| `list_suppressed_effects` | an action | each unwanted effect with its cause, what is done against it and what that is meant to lead to |
+
+### The goals and objectives
+
+`conditions-outcomes.ttl` describes what an action is for and what it is judged by: a
+`GoalSpecification`, a `PreconditionSpecification`, a `SuccessCriterion` and a
+`FailureCriterion`, each a condition; `OutcomeSpecification`s, each with the condition
+holding before and the one holding after; and `ConstraintSpecification`s holding while the
+action is carried out. `objectives-tradeoffs.ttl` describes what it is to do well at the
+expense of what: an `ObjectiveSet` with an aggregation policy, its `ObjectiveTerm`s (a
+quantity, a direction, a weight or a rank) and its hard constraints, which are never
+traded off. A term names the terms it `tradesOffAgainst`; the property is symmetric, so
+stating it of one term states it of the other. Three shapes hold a set together: the terms
+of a lexicographic set each have a rank and no two the same, no quantity is both minimised
+and maximised, and no term trades off against itself.
+
+`DescriptionViews.goals_and_objectives` is the slice (brief in
+`prompts/goal_view_brief.md`). An action has one goal, one precondition, one criterion of
+success, one of failure and one objective set, so a statement giving one of those fields
+more than one fragment is refused. `GoalQueries(stereotype=...)` asks the view:
+`objective_set()`, `terms_by_precedence()`, `terms_optimising(quantity=)` and
+`judged_quantities(conditions=)`, the quantities the given conditions compare.
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `describe_action_goal` | an action | the goal, the precondition, the criteria of success and failure, the outcomes with what holds before and after, the constraints, and the quantities success and failure are judged by, each with the origin its value is required to come from |
+| `list_action_objectives` | an action | the aggregation policy, the terms in their order of precedence, each with its direction, quantity, rank and what it trades off against, and the hard constraints |
+
+A model states a view by calling its tool once in a turn. A turn holding several calls is
+refused whole (`SeveralStatementsInOneTurn`) and none of them is judged, so nothing of a
+refused turn stays in the description.
+
+`DescriptionToolCatalogue(knowledge=...)` gathers the tools of every view and
+`list_open_description_parts`; `DescriptionViewTool` is what the tools of a view build on:
+it names the views it answers from and has those written that are not kept.
+
 ## Parts not connected yet
 
 The package also holds the parts that resolved a query in one model call: the prompt

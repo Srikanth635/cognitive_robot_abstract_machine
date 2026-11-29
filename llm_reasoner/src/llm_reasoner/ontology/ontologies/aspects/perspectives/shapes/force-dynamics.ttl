@@ -1,0 +1,34 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix fo: <http://aicor.knowledge/ontologies/force-dynamics.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+fo:ResultFollowsStrengthShape a sh:NodeShape;
+ rdfs:comment "What becomes of the agonist follows from who prevails: where the agonist is the stronger, what it tends toward comes about, and where the antagonist is, the opposite does."@en; sh:targetClass fo:ForceDynamicDescription.
+
+fo:ResultFollowsStrengthShape sh:sparql [sh:message "The described result must be what the agonist tends toward where the agonist is the stronger, and the opposite where the antagonist is.";
+ sh:select """
+ PREFIX fo: <http://aicor.knowledge/ontologies/force-dynamics.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this fo:agonist ?agonist ; fo:relativeStrength ?strength ; fo:describedResult ?result .
+  ?agonist fo:tendency ?tendency .
+  FILTER (
+   (?strength = fo:AgonistStronger && ?tendency = fo:TowardMotion && ?result != fo:Motion)
+   || (?strength = fo:AgonistStronger && ?tendency = fo:TowardRest && ?result != fo:Rest)
+   || (?strength = fo:AntagonistStronger && ?tendency = fo:TowardMotion && ?result != fo:Rest)
+   || (?strength = fo:AntagonistStronger && ?tendency = fo:TowardRest && ?result != fo:Motion)
+  )
+ }
+ """].
+
+fo:OpposingEntitiesShape a sh:NodeShape;
+ rdfs:comment "The agonist and the antagonist of a pattern are different entities."@en; sh:targetClass fo:ForceDynamicDescription.
+
+fo:OpposingEntitiesShape sh:sparql [sh:message "The agonist and the antagonist of a pattern must be different entities.";
+ sh:select """
+ PREFIX fo: <http://aicor.knowledge/ontologies/force-dynamics.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this fo:agonist ?agonist ; fo:antagonist ?antagonist .
+  ?agonist fo:entity ?entity .
+  ?antagonist fo:entity ?entity .
+ }
+ """].

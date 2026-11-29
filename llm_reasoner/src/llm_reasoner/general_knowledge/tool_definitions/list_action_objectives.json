@@ -1,0 +1,22 @@
+{
+  "name": "list_action_objectives",
+  "description": {
+    "purpose": "Lists what an action is to do well: the quantities it makes as small or as large as it can, how they are weighed against one another, what is traded off against what, and what is never traded off, as a language model stated them.",
+    "returns": "Under \"aggregation_policy\", how the terms are weighed (Lexicographic, WeightedSum or Pareto). Under \"terms\", each term in its order of precedence with the quantity it optimises as \"value\", the \"grade\" Generated, its \"direction\" (Minimize or Maximize), its \"rank\" where it has one, its \"label\", and under \"trades_off_against\" the quantities of the terms it can only be improved at the expense of. Under \"hard_constraints\", the conditions that are never traded off. Under \"stated_by\", the model that stated them.",
+    "use_when": "You need to know what an action prefers, which preference takes precedence, or what it gives up for what, for example speed for avoiding a spill.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. No value of any quantity is given. It gives no weight and no number; a rank only orders the terms."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

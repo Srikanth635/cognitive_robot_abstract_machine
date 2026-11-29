@@ -1,5 +1,5 @@
 """
-
+Force dynamics after Talmy (1988): how entities stand to one another with respect to force. A focal entity, the agonist, tends by itself toward motion or toward rest; an opposing entity, the antagonist, is the stronger or the weaker of the two; and what becomes of the agonist follows from that.
 
 Generated from ``force-dynamics.ttl`` by ``python -m llm_reasoner.ontology.vocabulary.translation``. Regenerate rather than edit.
 """
@@ -43,19 +43,19 @@ class Resultant(OpenValuePartition):
 
     MOTION = "http://aicor.knowledge/ontologies/force-dynamics.owl#Motion"
     """
-    Motion
+    The agonist moves or changes.
     """
 
     REST = "http://aicor.knowledge/ontologies/force-dynamics.owl#Rest"
     """
-    Rest
+    The agonist stays where and as it is.
     """
 
     UNKNOWN_RESULT = (
         "http://aicor.knowledge/ontologies/force-dynamics.owl#UnknownResult"
     )
     """
-    Unknown Result
+    What becomes of the agonist is not described.
     """
 
     @property
@@ -80,26 +80,26 @@ class StrengthRelation(OpenValuePartition):
         "http://aicor.knowledge/ontologies/force-dynamics.owl#AgonistStronger"
     )
     """
-    Agonist Stronger
+    The agonist prevails: what it tends toward by itself comes about.
     """
 
     ANTAGONIST_STRONGER = (
         "http://aicor.knowledge/ontologies/force-dynamics.owl#AntagonistStronger"
     )
     """
-    Antagonist Stronger
+    The antagonist prevails: the agonist is kept from what it tends toward by itself.
     """
 
     BALANCED = "http://aicor.knowledge/ontologies/force-dynamics.owl#Balanced"
     """
-    Balanced
+    Neither participant prevails.
     """
 
     UNKNOWN_STRENGTH = (
         "http://aicor.knowledge/ontologies/force-dynamics.owl#UnknownStrength"
     )
     """
-    Unknown Strength
+    Which participant prevails is not described.
     """
 
     @property
@@ -123,19 +123,19 @@ class Tendency(OpenValuePartition):
 
     TOWARD_MOTION = "http://aicor.knowledge/ontologies/force-dynamics.owl#TowardMotion"
     """
-    Toward Motion
+    Left to itself, the participant would move or change, as a liquid would fall.
     """
 
     TOWARD_REST = "http://aicor.knowledge/ontologies/force-dynamics.owl#TowardRest"
     """
-    Toward Rest
+    Left to itself, the participant would stay where and as it is.
     """
 
     UNKNOWN_TENDENCY = (
         "http://aicor.knowledge/ontologies/force-dynamics.owl#UnknownTendency"
     )
     """
-    Unknown Tendency
+    What the participant tends toward by itself is not described.
     """
 
     @property
@@ -233,7 +233,7 @@ class ForceDynamicDescription(action_description_core.PerspectiveDescription):
         ).as_dict(),
     )
     """
-    Agonist
+    The focal participant of the pattern: the one whose tendency is at issue, and of which the pattern says whether it comes to move or to rest.
     """
 
     antagonist: ForceParticipant | None = field(
@@ -245,7 +245,7 @@ class ForceDynamicDescription(action_description_core.PerspectiveDescription):
         ).as_dict(),
     )
     """
-    Antagonist
+    The participant opposing the agonist: it keeps the agonist from what it tends toward, or fails to.
     """
 
     at_phase: list[action_description_core.PhaseSpecification] = field(
@@ -257,7 +257,7 @@ class ForceDynamicDescription(action_description_core.PerspectiveDescription):
         ).as_dict(),
     )
     """
-    At Phase
+    A phase of the action the pattern holds in.
     """
 
     described_result: Resultant | None = field(
@@ -268,7 +268,7 @@ class ForceDynamicDescription(action_description_core.PerspectiveDescription):
         ).as_dict(),
     )
     """
-    Described Result
+    What becomes of the agonist under the opposition: it moves or it rests.
     """
 
     relative_strength: StrengthRelation | None = field(
@@ -279,7 +279,7 @@ class ForceDynamicDescription(action_description_core.PerspectiveDescription):
         ).as_dict(),
     )
     """
-    Relative Strength
+    Which of the two participants prevails.
     """
 
 
@@ -322,7 +322,7 @@ class ForceParticipant(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Entity
+    The entity taking the force role.
     """
 
     tendency: Tendency | None = field(
@@ -333,7 +333,7 @@ class ForceParticipant(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Tendency
+    What the participant tends toward by itself, were nothing opposing it.
     """
 
 
@@ -343,28 +343,28 @@ class ForceParticipant(action_description_core.ActionComponent):
 @dataclass(kw_only=True, eq=False)
 class AgonistProperty(ObjectPropertyDescriptor):
     """
-    Agonist
+    The focal participant of the pattern: the one whose tendency is at issue, and of which the pattern says whether it comes to move or to rest.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class AntagonistProperty(ObjectPropertyDescriptor):
     """
-    Antagonist
+    The participant opposing the agonist: it keeps the agonist from what it tends toward, or fails to.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class AtPhaseProperty(ObjectPropertyDescriptor):
     """
-    At Phase
+    A phase of the action the pattern holds in.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class EntityProperty(ObjectPropertyDescriptor):
     """
-    Entity
+    The entity taking the force role.
     """
 
 

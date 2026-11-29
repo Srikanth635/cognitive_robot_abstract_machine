@@ -9,3 +9,42 @@ ot:SetShape a sh:NodeShape;
 ot:TermShape a sh:NodeShape;
  rdfs:comment "The direction of an objective term is minimize or maximize."@en; sh:targetClass ot:ObjectiveTerm;
  sh:property [sh:path ot:direction; sh:in (ot:Minimize ot:Maximize)].
+
+ot:LexicographicRanksShape a sh:NodeShape;
+ rdfs:comment "The terms of a lexicographic set are ranked unambiguously: each has a rank, and no two the same."@en; sh:targetClass ot:ObjectiveSet.
+
+ot:LexicographicRanksShape sh:sparql [sh:message "Every term of a lexicographic objective set must have a rank, and no two terms the same rank.";
+ sh:select """
+ PREFIX ot: <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this ot:aggregationPolicy ot:Lexicographic ; ot:hasTerm ?term .
+  { FILTER NOT EXISTS { ?term ot:rank ?rank } }
+  UNION
+  { ?term ot:rank ?rank . $this ot:hasTerm ?other . ?other ot:rank ?rank . FILTER (?other != ?term) }
+ }
+ """].
+
+ot:OneDirectionShape a sh:NodeShape;
+ rdfs:comment "An objective set never asks for one metric to be both as small and as large as it can."@en; sh:targetClass ot:ObjectiveSet.
+
+ot:OneDirectionShape sh:sparql [sh:message "One metric must not be minimized by one term and maximized by another term of the same objective set.";
+ sh:select """
+ PREFIX ot: <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this ot:hasTerm ?smaller, ?larger .
+  ?smaller ot:metricParameter ?metric ; ot:direction ot:Minimize .
+  ?larger ot:metricParameter ?metric ; ot:direction ot:Maximize .
+ }
+ """].
+
+ot:TradeOffBetweenTermsShape a sh:NodeShape;
+ rdfs:comment "A term trades off against other terms, never against itself."@en; sh:targetClass ot:ObjectiveTerm.
+
+ot:TradeOffBetweenTermsShape sh:sparql [sh:message "An objective term must not trade off against itself.";
+ sh:select """
+ PREFIX ot: <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this ot:tradesOffAgainst $this .
+ }
+ """].
+

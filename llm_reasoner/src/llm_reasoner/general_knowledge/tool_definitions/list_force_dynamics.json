@@ -1,0 +1,22 @@
+{
+  "name": "list_force_dynamics",
+  "description": {
+    "purpose": "Lists the force-dynamic patterns of an action: for each opposition that matters, which thing tends toward what, which thing opposes it, which prevails and what becomes of the first, as a language model stated them.",
+    "returns": "Under \"patterns\", each pattern with what becomes of its agonist as \"value\" (Motion or Rest), the \"grade\" Generated, its \"label\", under \"agonist\" and \"antagonist\" each participant's \"entity\" and \"tendency\" (TowardMotion or TowardRest), under \"prevails\" which of the two is the stronger (AgonistStronger, AntagonistStronger or Balanced), under \"phases\" the phases it holds in, and under \"holds_when\" the condition it holds under, null where none is stated. Under \"stated_by\", the model that stated them.",
+    "use_when": "You need to know what holds a thing in place, what makes it move or what lets it go in an action, or which thing opposes which.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. They are qualitative: no magnitude of any force is given. An entity is named by the role it fills, as list_action_roles writes it."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -70,6 +70,7 @@ class SliceJudge:
             return decoded
         problems = [
             *self._missing_classes(decoded=decoded),
+            *self._surplus_fragments(decoded=decoded),
             *self._unreferred_fragments(decoded=decoded),
         ]
         if problems:
@@ -112,6 +113,31 @@ class SliceJudge:
             for required in part.required_classes
             if not any(isinstance(stated, required) for stated in decoded.fragments)
         ]
+
+    def _surplus_fragments(self, *, decoded: StatedFragments) -> list[str]:
+        """
+        :return: For every field of the description holding one value that more than
+            one stated fragment would go into, that it takes one.
+        """
+        description = self.stereotype.description
+        vocabulary = self.decoder.answer_format.vocabulary
+        problems = []
+        for part in self.description_slice.parts:
+            stated = self._fragments_of_part(part=part, decoded=decoded)
+            term = PropertyTerm.of_field(
+                clazz=type(description), field_name=part.description_field
+            )
+            if term.functional and len(stated) > 1:
+                needed = ", ".join(
+                    vocabulary.written_name(python_type=required)
+                    for required in part.required_classes
+                )
+                problems.append(
+                    f"the description's {part.description_field} takes one fragment "
+                    f"of type {needed}, and you stated {len(stated)}: "
+                    + ", ".join(decoded.identifiers[id(one)] for one in stated)
+                )
+        return problems
 
     def _unreferred_fragments(self, *, decoded: StatedFragments) -> list[str]:
         """

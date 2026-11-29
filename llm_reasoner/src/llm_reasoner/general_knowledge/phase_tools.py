@@ -15,19 +15,18 @@ from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
-from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description.phase_queries import PhaseQueries
+from llm_reasoner.general_knowledge.description.slices import DescriptionSlice
 from llm_reasoner.general_knowledge.description.store import KeptDescription
 from llm_reasoner.general_knowledge.description.views import DescriptionViews
-from llm_reasoner.general_knowledge.description.wording import DescriptionWording
-from llm_reasoner.general_knowledge.exceptions import PhaseNotOfAction
-from llm_reasoner.general_knowledge.tools import (
-    GeneralKnowledgeInputKey,
-    GeneralKnowledgeTool,
+from llm_reasoner.general_knowledge.description_tools import (
+    DescriptionViewTool,
+    ViewAnswers,
 )
+from llm_reasoner.general_knowledge.exceptions import PhaseNotOfAction
+from llm_reasoner.general_knowledge.tools import GeneralKnowledgeInputKey
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
-    ConditionSpecification,
     PhaseSpecification,
 )
 from llm_reasoner.ontology.vocabulary.generated.observation.sensorimotor_events import (
@@ -71,13 +70,6 @@ class PhaseToolFile(PathEnumeration):
     )
     """
     The model's events beside those the ontologies state.
-    """
-
-    LIST_OPEN_DESCRIPTION_PARTS = (
-        Path(__file__).parent / "tool_definitions" / "list_open_description_parts.json"
-    )
-    """
-    What the description does not state yet.
     """
 
 
@@ -247,47 +239,12 @@ class PhaseResultKey(StrEnum):
     Whether the ontologies and the model state the same kind of event.
     """
 
-    WRITTEN_VIEWS = "written_views"
-    """
-    The views written into a description so far.
-    """
-
-    VIEW = "view"
-    """
-    The name of a view.
-    """
-
-    OPEN_PARTS = "open_parts"
-    """
-    What a description does not state yet.
-    """
-
-    FIELD = "field"
-    """
-    The field of the description an open part belongs in.
-    """
-
-    NEEDS = "needs"
-    """
-    What an open part has to be.
-    """
-
-    STATED_BY = "stated_by"
-    """
-    The model that stated what a tool answers from.
-    """
-
 
 # %% what the tools answer with
 @dataclass(kw_only=True)
-class PhaseViewAnswers:
+class PhaseViewAnswers(ViewAnswers):
     """
     The phase view of one kept description, as the tools state its parts.
-    """
-
-    kept: KeptDescription
-    """
-    The description answered from.
     """
 
     @property
@@ -296,23 +253,6 @@ class PhaseViewAnswers:
         The queries over the description's phase view.
         """
         return PhaseQueries(stereotype=self.kept.stereotype)
-
-    @property
-    def wording(self) -> DescriptionWording:
-        """
-        Puts the description's fragments into words.
-        """
-        return DescriptionWording(stereotype=self.kept.stereotype)
-
-    def graded(self, *, value: Any) -> dict[str, Any]:
-        """
-        :param value: A value the description states.
-        :return: The value with the grade the description is backed by.
-        """
-        return {
-            GradedValueKey.VALUE: value,
-            GradedValueKey.GRADE: self.kept.record.grade.value,
-        }
 
     def phase_name(self, *, phase: PhaseSpecification) -> str:
         """
@@ -329,14 +269,6 @@ class PhaseViewAnswers:
             self.phase_name(phase=phase): phase
             for phase in self.queries.phase_structure().has_member_phase
         }
-
-    def condition(self, *, stated: ConditionSpecification | None) -> dict | None:
-        """
-        :param stated: A condition, or ``None`` where a field holds none.
-        :return: The condition in words with its grade; ``None`` for no condition.
-        """
-        worded = self.wording.condition(stated=stated)
-        return None if worded is None else self.graded(value=worded)
 
     def event(self, *, boundary: EventBoundarySpecification | None) -> dict | None:
         """
@@ -396,16 +328,14 @@ class PhaseViewAnswers:
 
 # %% the tools' common ground
 @dataclass(kw_only=True)
-class PhaseViewTool(GeneralKnowledgeTool, ABC):
+class PhaseViewTool(DescriptionViewTool, ABC):
     """
-    A tool answering from the phase view kept for an action, which a model is asked to
-    write when none is kept.
+    A tool answering from the phase view kept for an action.
     """
 
-    knowledge: DescriptionKnowledge
-    """
-    Gives the description of an action with its phase view.
-    """
+    @classproperty
+    def views(cls) -> tuple[DescriptionSlice, ...]:
+        return (DescriptionViews.phases,)
 
     @abstractmethod
     def answer_about_view(
@@ -417,25 +347,12 @@ class PhaseViewTool(GeneralKnowledgeTool, ABC):
         :return: What the tool answers, or an error as data the model can correct.
         """
 
-    def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
-        profile = self._profile_asked_about(arguments=arguments)
-        if isinstance(profile, ToolOutcome):
-            return profile
-        kept = self.knowledge.current_description(
-            action_class_name=arguments[GeneralKnowledgeInputKey.ACTION],
-            description_slices=[DescriptionViews.phases],
-        )
-        answered = self.answer_about_view(
+    def answer_about_description(
+        self, *, kept: KeptDescription, arguments: Mapping[str, Any]
+    ) -> dict[str, Any] | ToolOutcome:
+        return self.answer_about_view(
             answers=PhaseViewAnswers(kept=kept), arguments=arguments
         )
-        if isinstance(answered, ToolOutcome):
-            return answered
-        writers = [
-            written.client_identity
-            for written in kept.record.slices
-            if written.slice_name == DescriptionViews.phases.name
-        ]
-        return ToolOutcome(content={**answered, PhaseResultKey.STATED_BY: writers[0]})
 
 
 # %% the tools
@@ -653,61 +570,11 @@ class ComparePhaseEvents(PhaseViewTool):
         return {PhaseResultKey.PHASES: compared}
 
 
-@dataclass(kw_only=True)
-class ListOpenDescriptionParts(GeneralKnowledgeTool):
-    """
-    Answers which parts the ontologies require of an action's description are not
-    stated yet. It asks no model: it reads what is kept, or what the ontologies state.
-    """
-
-    knowledge: DescriptionKnowledge
-    """
-    Gives the description of an action as it is kept.
-    """
-
-    @classproperty
-    def definition_file(cls) -> Path:
-        return PhaseToolFile.LIST_OPEN_DESCRIPTION_PARTS
-
-    def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
-        profile = self._profile_asked_about(arguments=arguments)
-        if isinstance(profile, ToolOutcome):
-            return profile
-        kept = self.knowledge.current_description(
-            action_class_name=arguments[GeneralKnowledgeInputKey.ACTION],
-            description_slices=[],
-        )
-        assessment = self.knowledge.writer.suite.assess(stereotype=kept.stereotype)
-        return ToolOutcome(
-            content={
-                PhaseResultKey.WRITTEN_VIEWS: [
-                    {
-                        PhaseResultKey.VIEW: written.slice_name,
-                        PhaseResultKey.STATED_BY: written.client_identity,
-                    }
-                    for written in kept.record.slices
-                ],
-                PhaseResultKey.OPEN_PARTS: [
-                    {
-                        PhaseResultKey.FIELD: part.field_name,
-                        PhaseResultKey.NEEDS: (
-                            part.requirement
-                            if part.required_class is None
-                            else part.required_class.__name__
-                        ),
-                    }
-                    for part in assessment.open_parts
-                    if part.fragment is kept.stereotype.description
-                ],
-            }
-        )
-
-
 # %% the catalogue
 @dataclass(kw_only=True)
 class PhaseToolCatalogue:
     """
-    The tools reading the phase view of an action and what its description leaves open.
+    The tools reading the phase view of an action.
     """
 
     knowledge: DescriptionKnowledge
@@ -715,16 +582,15 @@ class PhaseToolCatalogue:
     Gives the descriptions the tools answer from.
     """
 
-    def tools(self) -> list[GeneralKnowledgeTool]:
+    def tools(self) -> list[PhaseViewTool]:
         """
         :return: One tool per lookup, in the order of the files defining them.
         """
-        tool_classes: list[type[GeneralKnowledgeTool]] = [
+        tool_classes: list[type[PhaseViewTool]] = [
             ListActionPhases,
             DescribePhase,
             ListPhaseSensing,
             ComparePhaseEvents,
-            ListOpenDescriptionParts,
         ]
         return [
             tool_class(

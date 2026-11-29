@@ -17,17 +17,47 @@ from llm_reasoner.general_knowledge.description.slices import (
     ExtendedFields,
     SlicePart,
 )
+from llm_reasoner.ontology.vocabulary.generated.causality.causal_mechanisms import (
+    CausalLink,
+    CausalModel,
+    EnablingCondition,
+    InterventionSpecification,
+    MechanismSpecification,
+    SuppressionSpecification,
+)
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
+    ApplicabilitySpecification,
     CapabilityRequirement,
     ConditionSpecification,
+    ConstraintSpecification,
     EntitySpecification,
+    FailureCriterion,
+    GoalSpecification,
     PhaseSpecification,
+    PreconditionSpecification,
+    SuccessCriterion,
 )
 from llm_reasoner.ontology.vocabulary.generated.observation.sensorimotor_events import (
     ControlPointSpecification,
     EventBoundarySpecification,
     MismatchSpecification,
     SensoryExpectation,
+)
+from llm_reasoner.ontology.vocabulary.generated.perspectives.force_dynamics import (
+    ForceDynamicDescription,
+    ForceParticipant,
+)
+from llm_reasoner.ontology.vocabulary.generated.perspectives.image_schemas import (
+    ContactSchema,
+    ContainmentSchema,
+    ImageSchemaDescription,
+    PathElement,
+    SourcePathGoalSchema,
+    SupportSchema,
+)
+from llm_reasoner.ontology.vocabulary.generated.planning.objectives_tradeoffs import (
+    ObjectiveSet,
+    ObjectiveTerm,
 )
 from llm_reasoner.ontology.vocabulary.generated.structure.conditions_outcomes import (
     AtomicCondition,
@@ -61,6 +91,26 @@ class ViewName(StrEnum):
     How the action is controlled through its phases.
     """
 
+    FORCE_DYNAMICS = "force_dynamics"
+    """
+    How the things of the action stand to one another with respect to force.
+    """
+
+    IMAGE_SCHEMAS = "image_schemas"
+    """
+    The spatial patterns the action is understood through.
+    """
+
+    CAUSAL_MODEL = "causal_model"
+    """
+    How what the robot does brings about what follows from it.
+    """
+
+    GOALS_AND_OBJECTIVES = "goals_and_objectives"
+    """
+    What the action is for, when it counts as done, and what it is to do well.
+    """
+
 
 class ViewBriefFile(PathEnumeration):
     """
@@ -70,6 +120,26 @@ class ViewBriefFile(PathEnumeration):
     PHASES = Path(__file__).parent / "prompts" / "phase_view_brief.md"
     """
     What the phase view is and which parts it is stated in.
+    """
+
+    FORCE_DYNAMICS = Path(__file__).parent / "prompts" / "force_dynamics_view_brief.md"
+    """
+    What the force-dynamic view is and which parts it is stated in.
+    """
+
+    IMAGE_SCHEMAS = Path(__file__).parent / "prompts" / "image_schema_view_brief.md"
+    """
+    What the image-schema view is and which parts it is stated in.
+    """
+
+    CAUSAL_MODEL = Path(__file__).parent / "prompts" / "causal_view_brief.md"
+    """
+    What the causal view is and which parts it is stated in.
+    """
+
+    GOALS_AND_OBJECTIVES = Path(__file__).parent / "prompts" / "goal_view_brief.md"
+    """
+    What the view of goals and objectives is and which parts it is stated in.
     """
 
 
@@ -92,6 +162,51 @@ class DescriptionFieldOfView(StrEnum):
     CONTROL_POINT = "has_control_point"
     """
     The points where what is sensed is compared with what is expected.
+    """
+
+    PERSPECTIVE = "has_perspective"
+    """
+    The perspectives the action is seen from, such as its force dynamics.
+    """
+
+    CAUSAL_MODEL = "has_causal_model"
+    """
+    How the action brings about what follows from it.
+    """
+
+    GOAL = "has_goal"
+    """
+    What the action is meant to bring about.
+    """
+
+    PRECONDITION = "has_precondition"
+    """
+    What has to hold before the action starts.
+    """
+
+    SUCCESS_CRITERION = "has_success_criterion"
+    """
+    What the action's success is judged by.
+    """
+
+    FAILURE_CRITERION = "has_failure_criterion"
+    """
+    What the action's failure is recognised by.
+    """
+
+    OUTCOME = "has_outcome"
+    """
+    The change the action brings about, from before to after.
+    """
+
+    CONSTRAINT = "has_constraint"
+    """
+    What has to hold while the action is carried out.
+    """
+
+    OBJECTIVE_SET = "has_objective_set"
+    """
+    What the action is to do well, and how that is weighed.
     """
 
     ENTRY_CONDITION = "entry_condition"
@@ -154,6 +269,16 @@ class FieldOutsideView(StrEnum):
     REQUIRED_UNIT = "required_unit"
     """
     The unit an ability is measured in.
+    """
+
+    OBJECTIVE_DIRECTION = "objective_direction"
+    """
+    The direction of an objective written out as text.
+    """
+
+    PRIORITY = "priority"
+    """
+    The precedence of an objective outside an objective set.
     """
 
 
@@ -220,6 +345,168 @@ class DescriptionViews:
                         DescriptionFieldOfView.EXPECTED_OUTCOME,
                     ),
                 ),
+            ),
+            left_out_fields=tuple(FieldOutsideView),
+        )
+
+    @classproperty
+    def force_dynamics(cls) -> DescriptionSlice:
+        """
+        The force-dynamic view, after Talmy (1988): for each opposition that matters
+        to the action, which thing tends toward what, which opposes it, which prevails
+        and what comes of it, in which phases.
+        """
+        return DescriptionSlice(
+            name=ViewName.FORCE_DYNAMICS,
+            brief=ViewBriefFile.FORCE_DYNAMICS.read_text().strip(),
+            parts=(
+                SlicePart(
+                    description_field=DescriptionFieldOfView.PERSPECTIVE,
+                    required_classes=(ForceDynamicDescription,),
+                ),
+            ),
+            stated_classes=(
+                ForceDynamicDescription,
+                ForceParticipant,
+                ApplicabilitySpecification,
+                AtomicCondition,
+                Negation,
+                Conjunction,
+                Disjunction,
+                Comparison,
+                ParameterReference,
+                RelationPattern,
+                ArgumentBinding,
+                EntitySpecification,
+            ),
+            left_out_fields=tuple(FieldOutsideView),
+        )
+
+    @classproperty
+    def image_schemas(cls) -> DescriptionSlice:
+        """
+        The image-schema view, after Johnson (1987) and Lakoff (1987): what is inside
+        what, what rests on what, what touches what and along which path a thing
+        moves, each in the phases it holds in.
+        """
+        return DescriptionSlice(
+            name=ViewName.IMAGE_SCHEMAS,
+            brief=ViewBriefFile.IMAGE_SCHEMAS.read_text().strip(),
+            parts=(
+                SlicePart(
+                    description_field=DescriptionFieldOfView.PERSPECTIVE,
+                    required_classes=(ImageSchemaDescription,),
+                ),
+            ),
+            stated_classes=(
+                ContainmentSchema,
+                SourcePathGoalSchema,
+                SupportSchema,
+                ContactSchema,
+                PathElement,
+                EntitySpecification,
+            ),
+            left_out_fields=tuple(FieldOutsideView),
+        )
+
+    @classproperty
+    def causal_model(cls) -> DescriptionSlice:
+        """
+        The causal view: the chains of cause and effect from what the robot does to
+        what comes of it in the world, each link through a mechanism, and what is done
+        to keep an unwanted effect from coming about.
+        """
+        return DescriptionSlice(
+            name=ViewName.CAUSAL_MODEL,
+            brief=ViewBriefFile.CAUSAL_MODEL.read_text().strip(),
+            parts=(
+                SlicePart(
+                    description_field=DescriptionFieldOfView.CAUSAL_MODEL,
+                    required_classes=(CausalModel,),
+                ),
+            ),
+            stated_classes=(
+                CausalModel,
+                CausalLink,
+                MechanismSpecification,
+                EnablingCondition,
+                SuppressionSpecification,
+                InterventionSpecification,
+                OutcomeSpecification,
+                ConditionSpecification,
+                ApplicabilitySpecification,
+                AtomicCondition,
+                Negation,
+                Conjunction,
+                Disjunction,
+                Comparison,
+                ParameterReference,
+                RelationPattern,
+                ArgumentBinding,
+                EntitySpecification,
+            ),
+            left_out_fields=tuple(FieldOutsideView),
+        )
+
+    @classproperty
+    def goals_and_objectives(cls) -> DescriptionSlice:
+        """
+        The view of goals and objectives: what the action is meant to bring about,
+        what has to hold before and while it is carried out, what its success and its
+        failure are judged by, and what it is to do well at the expense of what.
+        """
+        return DescriptionSlice(
+            name=ViewName.GOALS_AND_OBJECTIVES,
+            brief=ViewBriefFile.GOALS_AND_OBJECTIVES.read_text().strip(),
+            parts=(
+                SlicePart(
+                    description_field=DescriptionFieldOfView.GOAL,
+                    required_classes=(GoalSpecification,),
+                ),
+                SlicePart(
+                    description_field=DescriptionFieldOfView.PRECONDITION,
+                    required_classes=(PreconditionSpecification,),
+                ),
+                SlicePart(
+                    description_field=DescriptionFieldOfView.SUCCESS_CRITERION,
+                    required_classes=(SuccessCriterion,),
+                ),
+                SlicePart(
+                    description_field=DescriptionFieldOfView.FAILURE_CRITERION,
+                    required_classes=(FailureCriterion,),
+                ),
+                SlicePart(
+                    description_field=DescriptionFieldOfView.OUTCOME,
+                    required_classes=(OutcomeSpecification,),
+                ),
+                SlicePart(
+                    description_field=DescriptionFieldOfView.CONSTRAINT,
+                    required_classes=(ConstraintSpecification,),
+                ),
+                SlicePart(
+                    description_field=DescriptionFieldOfView.OBJECTIVE_SET,
+                    required_classes=(ObjectiveSet,),
+                ),
+            ),
+            stated_classes=(
+                GoalSpecification,
+                PreconditionSpecification,
+                SuccessCriterion,
+                FailureCriterion,
+                OutcomeSpecification,
+                ConstraintSpecification,
+                ObjectiveSet,
+                ObjectiveTerm,
+                ConditionSpecification,
+                AtomicCondition,
+                Negation,
+                Conjunction,
+                Disjunction,
+                Comparison,
+                ParameterReference,
+                RelationPattern,
+                ArgumentBinding,
+                EntitySpecification,
             ),
             left_out_fields=tuple(FieldOutsideView),
         )

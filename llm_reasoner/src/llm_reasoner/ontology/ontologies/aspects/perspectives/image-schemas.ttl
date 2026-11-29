@@ -6,82 +6,101 @@
 
 <http://aicor.knowledge/ontologies/image-schemas.owl> a owl:Ontology ;
     rdfs:label "Image schemas"@en ;
+    rdfs:comment "Image schemas after Johnson (1987) and Lakoff (1987): recurring patterns of bodily experience in space, such as a thing being in a container, resting on a support, touching another or moving along a path, which an action is understood through."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
-    owl:versionInfo "0.9.0" .
+    owl:versionInfo "0.10.0" .
+
+is:atPhase a owl:ObjectProperty ;
+    rdfs:label "At Phase"@en ;
+    rdfs:comment "A phase of the action the schema holds in."@en ;
+    rdfs:domain is:ImageSchemaDescription ;
+    rdfs:range ac:PhaseSpecification .
 
 is:container a owl:ObjectProperty ;
     rdfs:label "Container"@en ;
+    rdfs:comment "What holds the content within its boundary."@en ;
     rdfs:domain is:ContainmentSchema ;
     rdfs:range ac:EntitySpecification .
 
 is:content a owl:ObjectProperty ;
     rdfs:label "Content"@en ;
+    rdfs:comment "What is held within the container."@en ;
     rdfs:domain is:ContainmentSchema ;
     rdfs:range ac:EntitySpecification .
 
 is:firstContactEntity a owl:ObjectProperty ;
     rdfs:label "First Contact Entity"@en ;
+    rdfs:comment "One of the two things touching each other."@en ;
     rdfs:domain is:ContactSchema ;
     rdfs:range ac:EntitySpecification .
 
 is:goal a owl:ObjectProperty ;
     rdfs:label "Goal"@en ;
+    rdfs:comment "Where the theme ends up."@en ;
     rdfs:domain is:SourcePathGoalSchema ;
     rdfs:range ac:EntitySpecification .
 
 is:hasPathElement a owl:ObjectProperty ;
     rdfs:label "Has Path Element"@en ;
+    rdfs:comment "A place the theme passes on its way, in the order of the places' positions."@en ;
     rdfs:domain is:SourcePathGoalSchema ;
     rdfs:range is:PathElement .
 
 is:location a owl:ObjectProperty ;
     rdfs:label "Location"@en ;
+    rdfs:comment "The place the theme passes: a thing, or a part of one such as its rim."@en ;
     rdfs:domain is:PathElement ;
     rdfs:range ac:EntitySpecification .
 
 is:position a owl:DatatypeProperty ;
     rdfs:label "Position"@en ;
+    rdfs:comment "The place's rank along the path, counted from one at the source."@en ;
     rdfs:domain is:PathElement ;
     rdfs:range xsd:positiveInteger .
 
 is:secondContactEntity a owl:ObjectProperty ;
     rdfs:label "Second Contact Entity"@en ;
+    rdfs:comment "The other of the two things touching each other."@en ;
     rdfs:domain is:ContactSchema ;
     rdfs:range ac:EntitySpecification .
 
 is:source a owl:ObjectProperty ;
     rdfs:label "Source"@en ;
+    rdfs:comment "Where the theme starts from."@en ;
     rdfs:domain is:SourcePathGoalSchema ;
     rdfs:range ac:EntitySpecification .
 
 is:supported a owl:ObjectProperty ;
     rdfs:label "Supported"@en ;
+    rdfs:comment "What rests on the supporter and would fall without it."@en ;
     rdfs:domain is:SupportSchema ;
     rdfs:range ac:EntitySpecification .
 
 is:supporter a owl:ObjectProperty ;
     rdfs:label "Supporter"@en ;
+    rdfs:comment "What carries the supported thing from below."@en ;
     rdfs:domain is:SupportSchema ;
     rdfs:range ac:EntitySpecification .
 
 is:theme a owl:ObjectProperty ;
     rdfs:label "Theme"@en ;
+    rdfs:comment "What moves along the path."@en ;
     rdfs:domain is:SourcePathGoalSchema ;
     rdfs:range ac:EntitySpecification .
 
 is:ContactSchema a owl:Class ;
     rdfs:label "Contact Schema"@en ;
-    rdfs:comment "Contact pattern without inferred force."@en ;
+    rdfs:comment "Two things touching each other; no force between them is implied."@en ;
     rdfs:subClassOf is:ImageSchemaDescription .
 
 is:ContainmentSchema a owl:Class ;
     rdfs:label "Containment Schema"@en ;
-    rdfs:comment "Content/container pattern."@en ;
+    rdfs:comment "A thing being inside another: a content within the boundary of a container."@en ;
     rdfs:subClassOf is:ImageSchemaDescription .
 
 is:SupportSchema a owl:Class ;
     rdfs:label "Support Schema"@en ;
-    rdfs:comment "Support/supportee pattern without inferred physical stability."@en ;
+    rdfs:comment "A thing resting on another that carries it; that it rests stably is not implied."@en ;
     rdfs:subClassOf is:ImageSchemaDescription .
 
 is:PathElement a owl:Class ;
@@ -96,7 +115,7 @@ is:ImageSchemaDescription a owl:Class ;
 
 is:SourcePathGoalSchema a owl:Class ;
     rdfs:label "Source Path Goal Schema"@en ;
-    rdfs:comment "Theme moving from source through ordered path elements to goal."@en ;
+    rdfs:comment "A thing moving from where it starts, by the places it passes in order, to where it ends up."@en ;
     rdfs:subClassOf is:ImageSchemaDescription .
 
 # Single-valued links: every shape limited them to one value on their own domain.

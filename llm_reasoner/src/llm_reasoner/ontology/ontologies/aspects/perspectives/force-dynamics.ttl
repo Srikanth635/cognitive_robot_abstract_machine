@@ -6,81 +6,99 @@
 
 <http://aicor.knowledge/ontologies/force-dynamics.owl> a owl:Ontology ;
     rdfs:label "Force dynamics"@en ;
+    rdfs:comment "Force dynamics after Talmy (1988): how entities stand to one another with respect to force. A focal entity, the agonist, tends by itself toward motion or toward rest; an opposing entity, the antagonist, is the stronger or the weaker of the two; and what becomes of the agonist follows from that."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
-    owl:versionInfo "0.10.0" .
+    owl:versionInfo "0.11.0" .
 
 fo:AgonistStronger a fo:StrengthRelation,
         owl:NamedIndividual ;
-    rdfs:label "Agonist Stronger"@en .
+    rdfs:label "Agonist Stronger"@en ;
+    rdfs:comment "The agonist prevails: what it tends toward by itself comes about."@en .
 
 fo:AntagonistStronger a fo:StrengthRelation,
         owl:NamedIndividual ;
-    rdfs:label "Antagonist Stronger"@en .
+    rdfs:label "Antagonist Stronger"@en ;
+    rdfs:comment "The antagonist prevails: the agonist is kept from what it tends toward by itself."@en .
 
 fo:Balanced a fo:StrengthRelation,
         owl:NamedIndividual ;
-    rdfs:label "Balanced"@en .
+    rdfs:label "Balanced"@en ;
+    rdfs:comment "Neither participant prevails."@en .
 
 fo:Motion a fo:Resultant,
         owl:NamedIndividual ;
-    rdfs:label "Motion"@en .
+    rdfs:label "Motion"@en ;
+    rdfs:comment "The agonist moves or changes."@en .
 
 fo:Rest a fo:Resultant,
         owl:NamedIndividual ;
-    rdfs:label "Rest"@en .
+    rdfs:label "Rest"@en ;
+    rdfs:comment "The agonist stays where and as it is."@en .
 
 fo:TowardMotion a fo:Tendency,
         owl:NamedIndividual ;
-    rdfs:label "Toward Motion"@en .
+    rdfs:label "Toward Motion"@en ;
+    rdfs:comment "Left to itself, the participant would move or change, as a liquid would fall."@en .
 
 fo:TowardRest a fo:Tendency,
         owl:NamedIndividual ;
-    rdfs:label "Toward Rest"@en .
+    rdfs:label "Toward Rest"@en ;
+    rdfs:comment "Left to itself, the participant would stay where and as it is."@en .
 
 fo:UnknownResult a fo:Resultant,
         owl:NamedIndividual ;
-    rdfs:label "Unknown Result"@en .
+    rdfs:label "Unknown Result"@en ;
+    rdfs:comment "What becomes of the agonist is not described."@en .
 
 fo:UnknownStrength a fo:StrengthRelation,
         owl:NamedIndividual ;
-    rdfs:label "Unknown Strength"@en .
+    rdfs:label "Unknown Strength"@en ;
+    rdfs:comment "Which participant prevails is not described."@en .
 
 fo:UnknownTendency a fo:Tendency,
         owl:NamedIndividual ;
-    rdfs:label "Unknown Tendency"@en .
+    rdfs:label "Unknown Tendency"@en ;
+    rdfs:comment "What the participant tends toward by itself is not described."@en .
 
 fo:agonist a owl:ObjectProperty ;
     rdfs:label "Agonist"@en ;
+    rdfs:comment "The focal participant of the pattern: the one whose tendency is at issue, and of which the pattern says whether it comes to move or to rest."@en ;
     rdfs:domain fo:ForceDynamicDescription ;
     rdfs:range fo:ForceParticipant .
 
 fo:antagonist a owl:ObjectProperty ;
     rdfs:label "Antagonist"@en ;
+    rdfs:comment "The participant opposing the agonist: it keeps the agonist from what it tends toward, or fails to."@en ;
     rdfs:domain fo:ForceDynamicDescription ;
     rdfs:range fo:ForceParticipant .
 
 fo:atPhase a owl:ObjectProperty ;
     rdfs:label "At Phase"@en ;
+    rdfs:comment "A phase of the action the pattern holds in."@en ;
     rdfs:domain fo:ForceDynamicDescription ;
     rdfs:range ac:PhaseSpecification .
 
 fo:describedResult a owl:ObjectProperty ;
     rdfs:label "Described Result"@en ;
+    rdfs:comment "What becomes of the agonist under the opposition: it moves or it rests."@en ;
     rdfs:domain fo:ForceDynamicDescription ;
     rdfs:range fo:Resultant .
 
 fo:entity a owl:ObjectProperty ;
     rdfs:label "Entity"@en ;
+    rdfs:comment "The entity taking the force role."@en ;
     rdfs:domain fo:ForceParticipant ;
     rdfs:range ac:EntitySpecification .
 
 fo:relativeStrength a owl:ObjectProperty ;
     rdfs:label "Relative Strength"@en ;
+    rdfs:comment "Which of the two participants prevails."@en ;
     rdfs:domain fo:ForceDynamicDescription ;
     rdfs:range fo:StrengthRelation .
 
 fo:tendency a owl:ObjectProperty ;
     rdfs:label "Tendency"@en ;
+    rdfs:comment "What the participant tends toward by itself, were nothing opposing it."@en ;
     rdfs:domain fo:ForceParticipant ;
     rdfs:range fo:Tendency .
 

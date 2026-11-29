@@ -1,0 +1,22 @@
+{
+  "name": "list_event_causes",
+  "description": {
+    "purpose": "Lists, for each event a phase of an action ends at, the causal links that bring that event about.",
+    "returns": "Under \"events\", each event with its kind as \"value\", the \"grade\" Generated, the phase it ends under \"phase\", the condition holding once it happened under \"condition\", and under \"brought_about_by\" the links whose effect is that condition, each as list_causal_links writes one; the list is empty for an event no stated link brings about. Under \"stated_by\", the models that stated the phases and the links.",
+    "use_when": "You need to know what makes a phase of an action reach its sub-goal: which cause, set by which quantity, through which mechanism.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. No probability and no value of any quantity is given. It rests on two views, the phases and the causal model, and has both written when they are not kept. A link is matched to an event by its effect saying the same as the event's condition; an effect worded differently is not found."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

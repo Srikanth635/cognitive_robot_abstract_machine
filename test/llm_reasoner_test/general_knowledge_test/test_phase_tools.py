@@ -25,11 +25,18 @@ from llm_reasoner.general_knowledge.exceptions import (
     ActionWithoutProfile,
     PhaseNotOfAction,
 )
+from llm_reasoner.general_knowledge.description_tool_catalogue import (
+    DescriptionToolCatalogue,
+)
+from llm_reasoner.general_knowledge.description_tools import (
+    DescriptionResultKey,
+    DescriptionToolFile,
+    ListOpenDescriptionParts,
+)
 from llm_reasoner.general_knowledge.phase_tools import (
     ComparePhaseEvents,
     DescribePhase,
     ListActionPhases,
-    ListOpenDescriptionParts,
     ListPhaseSensing,
     PhaseInputKey,
     PhaseResultKey,
@@ -167,7 +174,7 @@ class TestListActionPhases:
             graded(reference.stereotype.identifier(fragment=phase))
             for phase in reference.phases_in_order
         ]
-        assert answered[PhaseResultKey.STATED_BY] == ScriptedToolClient().identity
+        assert answered[DescriptionResultKey.STATED_BY] == ScriptedToolClient().identity
 
     def test_a_phase_comes_with_the_event_it_ends_at(self, knowledge, reference):
         tilting = asked(ListActionPhases, knowledge)[PhaseResultKey.PHASES][1]
@@ -392,11 +399,11 @@ class TestListOpenDescriptionParts:
 
         answered = asked(ListOpenDescriptionParts, knowledge)
 
-        assert answered[PhaseResultKey.WRITTEN_VIEWS] == []
+        assert answered[DescriptionResultKey.WRITTEN_VIEWS] == []
         assert {
-            PhaseResultKey.FIELD: "has_phase_structure",
-            PhaseResultKey.NEEDS: PhaseStructure.__name__,
-        } in answered[PhaseResultKey.OPEN_PARTS]
+            DescriptionResultKey.FIELD: "has_phase_structure",
+            DescriptionResultKey.NEEDS: PhaseStructure.__name__,
+        } in answered[DescriptionResultKey.OPEN_PARTS]
         assert knowledge.writer.client.messages_seen == []
 
     def test_a_written_view_is_named_and_its_parts_are_no_longer_open(self, knowledge):
@@ -404,14 +411,15 @@ class TestListOpenDescriptionParts:
 
         answered = asked(ListOpenDescriptionParts, knowledge)
 
-        assert answered[PhaseResultKey.WRITTEN_VIEWS] == [
+        assert answered[DescriptionResultKey.WRITTEN_VIEWS] == [
             {
-                PhaseResultKey.VIEW: ViewName.PHASES,
-                PhaseResultKey.STATED_BY: ScriptedToolClient().identity,
+                DescriptionResultKey.VIEW: ViewName.PHASES,
+                DescriptionResultKey.STATED_BY: ScriptedToolClient().identity,
             }
         ]
         assert PhaseStructure.__name__ not in [
-            part[PhaseResultKey.NEEDS] for part in answered[PhaseResultKey.OPEN_PARTS]
+            part[DescriptionResultKey.NEEDS]
+            for part in answered[DescriptionResultKey.OPEN_PARTS]
         ]
 
 
@@ -444,14 +452,19 @@ class TestPhaseToolCatalogue:
             client=ScriptedToolClient(),
             description_knowledge=knowledge,
         )
+        offered = [tool.definition.name for tool in subagent.tools]
 
-        assert [tool.definition.name for tool in subagent.tools] == [
+        assert offered == [
             tool.definition.name
             for tool in (
                 *GeneralKnowledgeToolCatalogue(profiles=profiles).tools(),
-                *PhaseToolCatalogue(knowledge=knowledge).tools(),
+                *DescriptionToolCatalogue(knowledge=knowledge).tools(),
             )
         ]
+        assert set(offered) >= {
+            tool.definition.name
+            for tool in PhaseToolCatalogue(knowledge=knowledge).tools()
+        } | {DescriptionToolFile.LIST_OPEN_DESCRIPTION_PARTS.stem}
 
     @pytest.mark.skipif(
         not os.environ.get("ANTHROPIC_API_KEY"),

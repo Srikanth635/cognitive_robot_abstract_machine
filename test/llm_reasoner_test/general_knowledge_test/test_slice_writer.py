@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import os
+from dataclasses import replace
 
 import pytest
 
@@ -36,7 +37,10 @@ from llm_reasoner.general_knowledge.description.stereotype import (
     ActionStereotypes,
 )
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
-from llm_reasoner.general_knowledge.statement_dialogue import StatementNotRead
+from llm_reasoner.general_knowledge.statement_dialogue import (
+    SeveralStatementsInOneTurn,
+    StatementNotRead,
+)
 from llm_reasoner.ontology.files import OntologyRegistry
 from llm_reasoner.ontology.representation.rdf import (
     GraphReader,
@@ -136,6 +140,15 @@ def with_field(statement: dict, identifier: str, name: str, value) -> dict:
         if entry[FragmentKey.IDENTIFIER] == identifier:
             entry[name] = value
     return changed
+
+
+def turn_stating_twice(fillers: dict[RoleName, str]) -> ModelTurn:
+    """
+    :return: A turn of a model stating the same fragments by two calls of its tool.
+    """
+    turn = statement_turn(image_schema_statement(fillers))
+    (first,) = turn.tool_requests
+    return ModelTurn(tool_requests=[first, replace(first, call_id="second call")])
 
 
 # %% the format of a statement
@@ -404,6 +417,43 @@ class TestSliceWriter:
             writer.write(stereotype=pouring, description_slice=image_schemas)
 
         assert isinstance(refused.value.last_rejection, StatementNotRead)
+
+    def test_a_turn_stating_twice_is_refused_and_nothing_of_it_is_kept(
+        self, profiles, suite, pouring, image_schemas, fillers
+    ):
+        fragments_before = list(pouring.fragments)
+        writer = writer_asking(
+            profiles, suite, [turn_stating_twice(fillers)], max_repairs=0
+        )
+
+        with pytest.raises(AnswerRepairsExhausted) as refused:
+            writer.write(stereotype=pouring, description_slice=image_schemas)
+
+        assert isinstance(refused.value.last_rejection, SeveralStatementsInOneTurn)
+        assert pouring.fragments == fragments_before
+        assert pouring.description.has_perspective == []
+
+    def test_a_statement_repeated_after_a_turn_stating_twice_is_kept_once(
+        self, profiles, suite, pouring, image_schemas, fillers
+    ):
+        fragments_before = list(pouring.fragments)
+        writer = writer_asking(
+            profiles,
+            suite,
+            [
+                turn_stating_twice(fillers),
+                statement_turn(image_schema_statement(fillers)),
+            ],
+        )
+
+        written = writer.write(stereotype=pouring, description_slice=image_schemas)
+
+        assert written.repairs == 1
+        assert pouring.fragments == [*fragments_before, *written.fragments]
+        assert all(
+            any(held is stated for stated in written.fragments)
+            for held in pouring.description.has_perspective
+        )
 
     def test_a_fragment_left_incomplete_is_refused_by_the_ontologies_rules(
         self, profiles, suite, pouring, image_schemas, fillers

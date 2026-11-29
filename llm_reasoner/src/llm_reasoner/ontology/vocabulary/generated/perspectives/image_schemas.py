@@ -1,5 +1,5 @@
 """
-
+Image schemas after Johnson (1987) and Lakoff (1987): recurring patterns of bodily experience in space, such as a thing being in a container, resting on a support, touching another or moving along a path, which an action is understood through.
 
 Generated from ``image-schemas.ttl`` by ``python -m llm_reasoner.ontology.vocabulary.translation``. Regenerate rather than edit.
 """
@@ -50,11 +50,23 @@ class ImageSchemaDescription(action_description_core.PerspectiveDescription):
             definition=None,
         )
 
+    at_phase: list[action_description_core.PhaseSpecification] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/image-schemas.owl#atPhase",
+            functional=False,
+            range_iri="http://aicor.knowledge/ontologies/action-description-core.owl#PhaseSpecification",
+        ).as_dict(),
+    )
+    """
+    A phase of the action the schema holds in.
+    """
+
 
 @dataclass(eq=False, kw_only=True)
 class ContactSchema(ImageSchemaDescription):
     """
-    Contact pattern without inferred force.
+    Two things touching each other; no force between them is implied.
     """
 
     @classproperty
@@ -90,7 +102,7 @@ class ContactSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    First Contact Entity
+    One of the two things touching each other.
     """
 
     second_contact_entity: action_description_core.EntitySpecification | None = field(
@@ -102,14 +114,14 @@ class ContactSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    Second Contact Entity
+    The other of the two things touching each other.
     """
 
 
 @dataclass(eq=False, kw_only=True)
 class ContainmentSchema(ImageSchemaDescription):
     """
-    Content/container pattern.
+    A thing being inside another: a content within the boundary of a container.
     """
 
     @classproperty
@@ -145,7 +157,7 @@ class ContainmentSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    Container
+    What holds the content within its boundary.
     """
 
     content: action_description_core.EntitySpecification | None = field(
@@ -157,7 +169,7 @@ class ContainmentSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    Content
+    What is held within the container.
     """
 
 
@@ -200,7 +212,7 @@ class PathElement(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Location
+    The place the theme passes: a thing, or a part of one such as its rim.
     """
 
     position: int | None = field(
@@ -212,14 +224,14 @@ class PathElement(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Position
+    The place's rank along the path, counted from one at the source.
     """
 
 
 @dataclass(eq=False, kw_only=True)
 class SourcePathGoalSchema(ImageSchemaDescription):
     """
-    Theme moving from source through ordered path elements to goal.
+    A thing moving from where it starts, by the places it passes in order, to where it ends up.
     """
 
     @classproperty
@@ -262,7 +274,7 @@ class SourcePathGoalSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    Goal
+    Where the theme ends up.
     """
 
     has_path_element: list[PathElement] = field(
@@ -274,7 +286,7 @@ class SourcePathGoalSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    Has Path Element
+    A place the theme passes on its way, in the order of the places' positions.
     """
 
     source: action_description_core.EntitySpecification | None = field(
@@ -286,7 +298,7 @@ class SourcePathGoalSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    Source
+    Where the theme starts from.
     """
 
     theme: action_description_core.EntitySpecification | None = field(
@@ -298,14 +310,14 @@ class SourcePathGoalSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    Theme
+    What moves along the path.
     """
 
 
 @dataclass(eq=False, kw_only=True)
 class SupportSchema(ImageSchemaDescription):
     """
-    Support/supportee pattern without inferred physical stability.
+    A thing resting on another that carries it; that it rests stably is not implied.
     """
 
     @classproperty
@@ -341,7 +353,7 @@ class SupportSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    Supported
+    What rests on the supporter and would fall without it.
     """
 
     supporter: action_description_core.EntitySpecification | None = field(
@@ -353,7 +365,7 @@ class SupportSchema(ImageSchemaDescription):
         ).as_dict(),
     )
     """
-    Supporter
+    What carries the supported thing from below.
     """
 
 
@@ -361,84 +373,94 @@ class SupportSchema(ImageSchemaDescription):
 
 
 @dataclass(kw_only=True, eq=False)
+class AtPhaseProperty(ObjectPropertyDescriptor):
+    """
+    A phase of the action the schema holds in.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
 class ContainerProperty(ObjectPropertyDescriptor):
     """
-    Container
+    What holds the content within its boundary.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class ContentProperty(ObjectPropertyDescriptor):
     """
-    Content
+    What is held within the container.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class FirstContactEntityProperty(ObjectPropertyDescriptor):
     """
-    First Contact Entity
+    One of the two things touching each other.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class GoalProperty(ObjectPropertyDescriptor):
     """
-    Goal
+    Where the theme ends up.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class HasPathElementProperty(ObjectPropertyDescriptor):
     """
-    Has Path Element
+    A place the theme passes on its way, in the order of the places' positions.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class LocationProperty(ObjectPropertyDescriptor):
     """
-    Location
+    The place the theme passes: a thing, or a part of one such as its rim.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class SecondContactEntityProperty(ObjectPropertyDescriptor):
     """
-    Second Contact Entity
+    The other of the two things touching each other.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class SourceProperty(ObjectPropertyDescriptor):
     """
-    Source
+    Where the theme starts from.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class SupportedProperty(ObjectPropertyDescriptor):
     """
-    Supported
+    What rests on the supporter and would fall without it.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class SupporterProperty(ObjectPropertyDescriptor):
     """
-    Supporter
+    What carries the supported thing from below.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class ThemeProperty(ObjectPropertyDescriptor):
     """
-    Theme
+    What moves along the path.
     """
 
 
 # %% descriptor attachments
 
+ImageSchemaDescription.at_phase = AtPhaseProperty(
+    domain=ImageSchemaDescription, field_name="at_phase"
+)
 ContainmentSchema.container = ContainerProperty(
     domain=ContainmentSchema, field_name="container"
 )

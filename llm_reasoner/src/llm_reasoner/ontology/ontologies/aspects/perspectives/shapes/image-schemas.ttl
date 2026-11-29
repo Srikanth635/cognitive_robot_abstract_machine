@@ -1,0 +1,30 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix is: <http://aicor.knowledge/ontologies/image-schemas.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+is:DistinctEntitiesShape a sh:NodeShape;
+ rdfs:comment "The two things an image schema relates are different things: nothing contains, supports or touches itself."@en; sh:targetClass is:ImageSchemaDescription.
+
+is:DistinctEntitiesShape sh:sparql [sh:message "The two things a containment, a support or a contact relates must be different things.";
+ sh:select """
+ PREFIX is: <http://aicor.knowledge/ontologies/image-schemas.owl#>
+ SELECT DISTINCT $this WHERE {
+  { $this is:container ?entity ; is:content ?entity }
+  UNION { $this is:supporter ?entity ; is:supported ?entity }
+  UNION { $this is:firstContactEntity ?entity ; is:secondContactEntity ?entity }
+ }
+ """].
+
+is:PathOrderShape a sh:NodeShape;
+ rdfs:comment "The places a path passes are ranked unambiguously: no two of one path have the same position."@en; sh:targetClass is:SourcePathGoalSchema.
+
+is:PathOrderShape sh:sparql [sh:message "No two places of one path may have the same position.";
+ sh:select """
+ PREFIX is: <http://aicor.knowledge/ontologies/image-schemas.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this is:hasPathElement ?first, ?second .
+  ?first is:position ?position .
+  ?second is:position ?position .
+  FILTER (?first != ?second)
+ }
+ """].

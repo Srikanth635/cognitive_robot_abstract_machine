@@ -19,7 +19,9 @@ from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.general_knowledge.dependency_tools import DependencyToolCatalogue
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.generation.knowledge import DependencyKnowledge
-from llm_reasoner.general_knowledge.phase_tools import PhaseToolCatalogue
+from llm_reasoner.general_knowledge.description_tool_catalogue import (
+    DescriptionToolCatalogue,
+)
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.general_knowledge.tools import (
     GeneralKnowledgeToolCatalogue,
@@ -113,7 +115,7 @@ class GeneralKnowledgeSubAgent(SubAgent):
     """
     The tools of the general knowledge's catalogue over :attr:`profiles`, those
     reading dependencies when :attr:`dependency_knowledge` is given, and those reading
-    the phase view when :attr:`description_knowledge` is.
+    the views of a description when :attr:`description_knowledge` is.
     """
 
     def __post_init__(self) -> None:
@@ -128,7 +130,7 @@ class GeneralKnowledgeSubAgent(SubAgent):
             )
         if self.description_knowledge is not None:
             self.tools.extend(
-                PhaseToolCatalogue(knowledge=self.description_knowledge).tools()
+                DescriptionToolCatalogue(knowledge=self.description_knowledge).tools()
             )
         super().__post_init__()
 

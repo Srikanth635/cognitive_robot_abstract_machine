@@ -1,5 +1,5 @@
 """
-
+How an action brings about what follows from it: causal links from a condition that comes to hold to the condition it brings about, each through a mechanism, in chains from what the robot does to the effect in the world, with the interventions that keep an unwanted effect from coming about.
 
 Generated from ``causal-mechanisms.ttl`` by ``python -m llm_reasoner.ontology.vocabulary.translation``. Regenerate rather than edit.
 """
@@ -101,7 +101,7 @@ class CausalLink(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Described cause condition.
+    The cause: the condition that, once it holds, brings the consequent about.
     """
 
     consequent: action_description_core.ConditionSpecification | None = field(
@@ -113,7 +113,7 @@ class CausalLink(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Described effect condition.
+    The effect: the condition the antecedent brings about.
     """
 
     enabling_condition: list[EnablingCondition] = field(
@@ -125,7 +125,7 @@ class CausalLink(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Explicit enabling conditions.
+    A condition that has to hold as well for the cause to have its effect, without being the cause itself.
     """
 
     mechanism: MechanismSpecification | None = field(
@@ -137,7 +137,7 @@ class CausalLink(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Proposed explanatory mechanism.
+    How the cause brings the effect about, such as gravity pulling a liquid over a lowered rim.
     """
 
     precedes_link: list[CausalLink] = field(
@@ -149,7 +149,7 @@ class CausalLink(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Explanatory chain order; does not entail transitive causation.
+    A link that follows this one in a causal chain: what this link brings about is what that link starts from. Transitive causation is not entailed.
     """
 
 
@@ -304,7 +304,7 @@ class MechanismSpecification(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Assumption of the mechanism or physical model.
+    What the mechanism or physical model takes for granted, such as the liquid flowing freely.
     """
 
 
@@ -347,7 +347,7 @@ class SuppressionSpecification(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Proposed suppressing intervention.
+    What is done to keep the suppressed link from having its effect.
     """
 
     suppressed_link: CausalLink | None = field(
@@ -359,7 +359,7 @@ class SuppressionSpecification(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Target causal hypothesis.
+    The causal link whose effect is unwanted and is kept from coming about.
     """
 
 
@@ -369,28 +369,28 @@ class SuppressionSpecification(action_description_core.ActionComponent):
 @dataclass(kw_only=True, eq=False)
 class AntecedentProperty(ObjectPropertyDescriptor):
     """
-    Described cause condition.
+    The cause: the condition that, once it holds, brings the consequent about.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class AssumptionProperty(ObjectPropertyDescriptor):
     """
-    Assumption of the mechanism or physical model.
+    What the mechanism or physical model takes for granted, such as the liquid flowing freely.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class ConsequentProperty(ObjectPropertyDescriptor):
     """
-    Described effect condition.
+    The effect: the condition the antecedent brings about.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class EnablingConditionProperty(ObjectPropertyDescriptor):
     """
-    Explicit enabling conditions.
+    A condition that has to hold as well for the cause to have its effect, without being the cause itself.
     """
 
 
@@ -418,28 +418,28 @@ class IntendedOutcomeProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class InterventionProperty(ObjectPropertyDescriptor):
     """
-    Proposed suppressing intervention.
+    What is done to keep the suppressed link from having its effect.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class MechanismProperty(ObjectPropertyDescriptor):
     """
-    Proposed explanatory mechanism.
+    How the cause brings the effect about, such as gravity pulling a liquid over a lowered rim.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class PrecedesLinkProperty(ObjectPropertyDescriptor):
     """
-    Explanatory chain order; does not entail transitive causation.
+    A link that follows this one in a causal chain: what this link brings about is what that link starts from. Transitive causation is not entailed.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class SuppressedLinkProperty(ObjectPropertyDescriptor):
     """
-    Target causal hypothesis.
+    The causal link whose effect is unwanted and is kept from coming about.
     """
 
 

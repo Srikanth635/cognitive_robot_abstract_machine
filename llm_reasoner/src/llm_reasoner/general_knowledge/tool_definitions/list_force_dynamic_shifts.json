@@ -1,0 +1,22 @@
+{
+  "name": "list_force_dynamic_shifts",
+  "description": {
+    "purpose": "Lists where an opposition turns over in the course of an action: the events between two phases at which what becomes of a thing changes, such as a thing held back that is then let go.",
+    "returns": "Under \"shifts\", each turn with the kind of the event marking it as \"value\", the \"grade\" Generated, the phases it lies between under \"from_phase\" and \"to_phase\", the thing concerned under \"agonist\", and under \"before\" and \"after\" what becomes of it (Motion or Rest), which participant prevails and what opposes it. The list is empty where no opposition turns over. Under \"stated_by\", the models that stated the phases and the patterns.",
+    "use_when": "You need to know which mechanical event of an action is a change in the play of forces, and what changes at it.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. They are qualitative: no magnitude of any force is given. It rests on two views, the phases and the force dynamics, and has both written when they are not kept."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

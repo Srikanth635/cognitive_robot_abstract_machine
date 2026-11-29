@@ -1,0 +1,22 @@
+{
+  "name": "list_causal_links",
+  "description": {
+    "purpose": "Lists the causal links of an action: which condition brings which condition about, through which mechanism, from what the robot does to what comes of it, as a language model stated them.",
+    "returns": "Under \"links\", each link with its effect as \"value\", the \"grade\" Generated, its \"label\", its \"cause\", under \"mechanism\" how the cause brings the effect about with what it takes for granted under \"assumptions\" and the conditions it applies under under \"applies_when\", its \"enabling_conditions\", the \"phases\" it applies during, under \"leads_on_to\" the effects of the links following it in its chains, and under \"depends_on\" the quantities its cause and enabling conditions refer to, each with its \"quantity\" and under \"python_field\" the field of the executed action that sets it, null for a quantity the robot does not set directly. Under \"chain_starts\", the effects of the links no other link precedes. Under \"stated_by\", the model that stated them.",
+    "use_when": "You need to know how a parameter or a motion of the robot leads to an effect in the world, what an effect depends on, or what follows once something has happened.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. No probability and no value of any quantity is given. A condition names things by the roles they fill and quantities by their names."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

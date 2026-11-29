@@ -1,0 +1,38 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix cm: <http://aicor.knowledge/ontologies/causal-mechanisms.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+cm:DistinctCauseAndEffectShape a sh:NodeShape;
+ rdfs:comment "The cause and the effect of a causal link are different conditions."@en; sh:targetClass cm:CausalLink.
+
+cm:DistinctCauseAndEffectShape sh:sparql [sh:message "The antecedent and the consequent of a causal link must be different conditions.";
+ sh:select """
+ PREFIX cm: <http://aicor.knowledge/ontologies/causal-mechanisms.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this cm:antecedent ?condition ; cm:consequent ?condition .
+ }
+ """].
+
+cm:AcyclicChainShape a sh:NodeShape;
+ rdfs:comment "A causal chain never leads back to the link it started from."@en; sh:targetClass cm:CausalLink.
+
+cm:AcyclicChainShape sh:sparql [sh:message "A causal link must not precede itself, directly or through the links it precedes.";
+ sh:select """
+ PREFIX cm: <http://aicor.knowledge/ontologies/causal-mechanisms.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this cm:precedesLink+ $this .
+ }
+ """].
+
+cm:SuppressionWithinModelShape a sh:NodeShape;
+ rdfs:comment "What a causal model has suppressed is one of its own links."@en; sh:targetClass cm:CausalModel.
+
+cm:SuppressionWithinModelShape sh:sparql [sh:message "A suppression of a causal model must suppress a link of that model.";
+ sh:select """
+ PREFIX cm: <http://aicor.knowledge/ontologies/causal-mechanisms.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this cm:hasSuppression ?suppression .
+  ?suppression cm:suppressedLink ?link .
+  FILTER NOT EXISTS { $this cm:hasLink ?link }
+ }
+ """].

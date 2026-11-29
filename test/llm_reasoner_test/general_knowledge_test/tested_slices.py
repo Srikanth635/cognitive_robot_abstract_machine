@@ -67,6 +67,11 @@ class RoleName(StrEnum):
     What is poured.
     """
 
+    MANIPULATOR = "PouringManipulatorRole"
+    """
+    What holds and tilts the source.
+    """
+
 
 # %% the slices
 def filler_names() -> dict[RoleName, str]:
@@ -79,7 +84,8 @@ def filler_names() -> dict[RoleName, str]:
 
 def image_schemas_slice() -> DescriptionSlice:
     """
-    :return: A slice stating how the poured material is contained and where it moves.
+    :return: A slice stating how the poured material is contained and where it moves,
+        whatever the phase.
     """
     return DescriptionSlice(
         name=TestedSliceName.IMAGE_SCHEMAS,
@@ -97,6 +103,7 @@ def image_schemas_slice() -> DescriptionSlice:
             PathElement,
             EntitySpecification,
         ),
+        left_out_fields=("at_phase",),
     )
 
 

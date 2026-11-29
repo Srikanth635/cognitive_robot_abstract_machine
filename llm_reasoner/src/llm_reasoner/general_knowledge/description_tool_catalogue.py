@@ -1,0 +1,51 @@
+"""
+Every tool reading the description of an action: one group per view a model writes, and
+the tool saying what is not written yet.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from llm_reasoner.general_knowledge.causal_tools import CausalToolCatalogue
+from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
+from llm_reasoner.general_knowledge.description_tools import ListOpenDescriptionParts
+from llm_reasoner.general_knowledge.force_dynamic_tools import (
+    ForceDynamicToolCatalogue,
+)
+from llm_reasoner.general_knowledge.goal_tools import GoalToolCatalogue
+from llm_reasoner.general_knowledge.image_schema_tools import (
+    ImageSchemaToolCatalogue,
+)
+from llm_reasoner.general_knowledge.phase_tools import PhaseToolCatalogue
+from llm_reasoner.general_knowledge.tools import GeneralKnowledgeTool
+
+
+# %% the catalogue
+@dataclass(kw_only=True)
+class DescriptionToolCatalogue:
+    """
+    The tools reading the views of an action's description.
+    """
+
+    knowledge: DescriptionKnowledge
+    """
+    Gives the descriptions the tools answer from.
+    """
+
+    def tools(self) -> list[GeneralKnowledgeTool]:
+        """
+        :return: The tools of the phase view, of the force-dynamic view, of the
+            image-schema view, of the causal view and of the goals and objectives, and
+            the tool saying which parts of a description are still open.
+        """
+        return [
+            *PhaseToolCatalogue(knowledge=self.knowledge).tools(),
+            *ForceDynamicToolCatalogue(knowledge=self.knowledge).tools(),
+            *ImageSchemaToolCatalogue(knowledge=self.knowledge).tools(),
+            *CausalToolCatalogue(knowledge=self.knowledge).tools(),
+            *GoalToolCatalogue(knowledge=self.knowledge).tools(),
+            ListOpenDescriptionParts(
+                profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
+            ),
+        ]

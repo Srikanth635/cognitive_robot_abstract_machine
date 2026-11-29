@@ -1,0 +1,22 @@
+{
+  "name": "list_image_schemas",
+  "description": {
+    "purpose": "Lists the image schemas of an action: what is inside what, what rests on what, what touches what, and along which path a thing moves, as a language model stated them.",
+    "returns": "Under \"schemas\", each schema with its kind as \"value\" (ContainmentSchema, SourcePathGoalSchema, SupportSchema or ContactSchema), the \"grade\" Generated, its \"label\", under \"relates\" the things it relates by the part each plays (container and content; supporter and supported; first_contact_entity and second_contact_entity; source, goal and theme), under \"path\" for a path the places passed in order, and under \"phases\" the phases it holds in. Under \"stated_by\", the model that stated them.",
+    "use_when": "You need to know where a thing is during an action, what it is in or on, what it touches, or the way it takes from where it starts to where it ends up.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run or scene; say so when you answer from them. A thing is named by the role it fills, as list_action_roles writes it; a place that fills no role by the words of who stated it. No pose and no distance is given."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

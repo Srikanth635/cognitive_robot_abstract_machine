@@ -23,7 +23,7 @@ from llm_reasoner.clients.conversation import (
 from llm_reasoner.exceptions import AnswerRepairsExhausted
 from llm_reasoner.prompt_structure import PromptBlock
 from llm_reasoner.rejection import Rejection
-from llm_reasoner.tools import Tool, ToolBox, ToolCall, ToolOutcome
+from llm_reasoner.tools import Tool, ToolBox, ToolCall, ToolOutcome, ToolRequest
 
 
 # %% names
@@ -49,6 +49,24 @@ class StatementNotRead(Rejection):
     error: Any
     """
     What was wrong with the call, as the model was told.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class SeveralStatementsInOneTurn(Rejection):
+    """
+    The model called tools several times in one turn, where a statement is one call;
+    none of the calls was judged.
+    """
+
+    statement_tool: str
+    """
+    The tool a statement is made by, which is called once in a turn.
+    """
+
+    calls_made: int
+    """
+    How many calls the turn held.
     """
 
 
@@ -128,32 +146,49 @@ class StatementDialogue:
         Judges what the model's turn states and tells the model what came of it.
 
         :return: What the judge read when the turn states something that holds,
-            otherwise why the turn is refused; of several statements in one turn, the
-            last decides.
+            otherwise why the turn is refused.
         """
+        tool_name = self.statement_tool.definition.name
         if not turn.tool_requests:
-            rejection = AnswerNotGiven(answer_tool=self.statement_tool.definition.name)
+            rejection = AnswerNotGiven(answer_tool=tool_name)
             block = PromptBlock(
                 section=StatementSection.REJECTION,
                 body=json.dumps({type(rejection).__name__: rejection.details()}),
             )
             conversation.messages.append(UserMessage(text=block.render()))
             return rejection
-        calls: list[ToolCall] = []
-        for request in turn.tool_requests:
-            checked = toolbox.call(request=request)
-            judged = (
-                StatementNotRead(error=checked.outcome.content)
-                if checked.outcome.is_error
-                else judge(stated=request.arguments)
+        if len(turn.tool_requests) > 1:
+            rejection = SeveralStatementsInOneTurn(
+                statement_tool=tool_name, calls_made=len(turn.tool_requests)
             )
-            if isinstance(judged, Rejection) and not checked.outcome.is_error:
-                checked = ToolCall(
-                    request=request,
-                    outcome=ToolOutcome.from_error(
-                        kind=type(judged).__name__, details=judged.details()
-                    ),
+            conversation.messages.append(
+                ToolResults(
+                    calls=[
+                        self._refused_call(request=request, rejection=rejection)
+                        for request in turn.tool_requests
+                    ]
                 )
-            calls.append(checked)
-        conversation.messages.append(ToolResults(calls=calls))
+            )
+            return rejection
+        (request,) = turn.tool_requests
+        checked = toolbox.call(request=request)
+        if checked.outcome.is_error:
+            conversation.messages.append(ToolResults(calls=[checked]))
+            return StatementNotRead(error=checked.outcome.content)
+        judged = judge(stated=request.arguments)
+        if isinstance(judged, Rejection):
+            checked = self._refused_call(request=request, rejection=judged)
+        conversation.messages.append(ToolResults(calls=[checked]))
         return judged
+
+    @staticmethod
+    def _refused_call(*, request: ToolRequest, rejection: Rejection) -> ToolCall:
+        """
+        :return: The call answered with why it is refused.
+        """
+        return ToolCall(
+            request=request,
+            outcome=ToolOutcome.from_error(
+                kind=type(rejection).__name__, details=rejection.details()
+            ),
+        )

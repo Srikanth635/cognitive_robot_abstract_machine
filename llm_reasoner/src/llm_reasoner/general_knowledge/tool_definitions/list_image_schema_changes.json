@@ -1,0 +1,22 @@
+{
+  "name": "list_image_schema_changes",
+  "description": {
+    "purpose": "Lists where the spatial patterns of an action change: the events between two phases at which a containment, a support, a contact or a movement along a path begins or ends.",
+    "returns": "Under \"changes\", each event with its kind as \"value\", the \"grade\" Generated, the phases it lies between under \"from_phase\" and \"to_phase\", and under \"ends\" and \"begins\" the schemas that stop and start to hold there, each as list_image_schemas writes one. The list is empty where nothing changes. Under \"stated_by\", the models that stated the phases and the schemas.",
+    "use_when": "You need to know at which event a thing leaves one container, enters another, starts or stops moving along its path, or comes to rest on or touch something.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run or scene; say so when you answer from them. It rests on two views, the phases and the image schemas, and has both written when they are not kept. A schema stated for no phase is in no change."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

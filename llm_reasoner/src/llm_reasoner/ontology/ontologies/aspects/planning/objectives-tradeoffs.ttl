@@ -7,38 +7,50 @@
 
 <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl> a owl:Ontology ;
     rdfs:label "Objectives and trade-offs"@en ;
+    rdfs:comment "What an action is carried out to do well: the quantities it makes as small or as large as it can, how those preferences are weighed against one another, which of them can only be had at the expense of another, and the conditions that are never traded off."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
-    owl:versionInfo "0.6.0" .
+    owl:versionInfo "0.7.0" .
+
+ot:tradesOffAgainst a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:label "Trades Off Against"@en ;
+    rdfs:comment "A term that can only be improved at the expense of this one, as pouring fast is at the expense of pouring without a spill."@en ;
+    rdfs:domain ot:ObjectiveTerm ;
+    rdfs:range ot:ObjectiveTerm .
 
 ot:Lexicographic a ot:AggregationPolicy,
         owl:NamedIndividual ;
-    rdfs:label "Lexicographic"@en .
+    rdfs:label "Lexicographic"@en ;
+    rdfs:comment "The terms are met in the order of their ranks: a term of a later rank only decides between what the earlier ones leave equal."@en .
 
 ot:Maximize a ot:OptimizationDirection,
         owl:NamedIndividual ;
-    rdfs:label "Maximize"@en .
+    rdfs:label "Maximize"@en ;
+    rdfs:comment "The larger the metric, the better."@en .
 
 ot:Minimize a ot:OptimizationDirection,
         owl:NamedIndividual ;
-    rdfs:label "Minimize"@en .
+    rdfs:label "Minimize"@en ;
+    rdfs:comment "The smaller the metric, the better."@en .
 
 ot:Pareto a ot:AggregationPolicy,
         owl:NamedIndividual ;
-    rdfs:label "Pareto"@en .
+    rdfs:label "Pareto"@en ;
+    rdfs:comment "No term takes precedence: a choice is good when none is better in every term."@en .
 
 ot:WeightedSum a ot:AggregationPolicy,
         owl:NamedIndividual ;
-    rdfs:label "Weighted Sum"@en .
+    rdfs:label "Weighted Sum"@en ;
+    rdfs:comment "The terms are added up, each multiplied by its weight."@en .
 
 ot:aggregationPolicy a owl:ObjectProperty ;
     rdfs:label "Aggregation Policy"@en ;
-    rdfs:comment "Weighted sum, lexicographic or Pareto policy."@en ;
+    rdfs:comment "How the terms of the set are weighed against one another."@en ;
     rdfs:domain ot:ObjectiveSet ;
     rdfs:range ot:AggregationPolicy .
 
 ot:direction a owl:ObjectProperty ;
     rdfs:label "Direction"@en ;
-    rdfs:comment "Optimization direction."@en ;
+    rdfs:comment "Whether the metric is to be as small or as large as it can."@en ;
     rdfs:domain ot:ObjectiveTerm ;
     rdfs:range ot:OptimizationDirection .
 
@@ -57,13 +69,13 @@ ot:hasObjectiveSet a owl:ObjectProperty ;
 
 ot:hasTerm a owl:ObjectProperty ;
     rdfs:label "Has Term"@en ;
-    rdfs:comment "Terms in this set."@en ;
+    rdfs:comment "A preference of the set: a quantity made as small or as large as it can."@en ;
     rdfs:domain ot:ObjectiveSet ;
     rdfs:range ot:ObjectiveTerm .
 
 ot:metricParameter a owl:ObjectProperty ;
     rdfs:label "Metric Parameter"@en ;
-    rdfs:comment "Metric whose value is optimized."@en ;
+    rdfs:comment "The quantity the term makes as small or as large as it can."@en ;
     rdfs:domain ot:ObjectiveTerm ;
     rdfs:range ac:ParameterSpecification .
 

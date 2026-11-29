@@ -6,30 +6,31 @@
 
 <http://aicor.knowledge/ontologies/causal-mechanisms.owl> a owl:Ontology ;
     rdfs:label "Causal and mechanistic knowledge"@en ;
+    rdfs:comment "How an action brings about what follows from it: causal links from a condition that comes to hold to the condition it brings about, each through a mechanism, in chains from what the robot does to the effect in the world, with the interventions that keep an unwanted effect from coming about."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl>,
         <http://aicor.knowledge/ontologies/conditions-outcomes.owl> ;
-    owl:versionInfo "0.8.0" .
+    owl:versionInfo "0.9.0" .
 
 cm:antecedent a owl:ObjectProperty ;
     rdfs:label "Antecedent"@en ;
-    rdfs:comment "Described cause condition."@en ;
+    rdfs:comment "The cause: the condition that, once it holds, brings the consequent about."@en ;
     rdfs:domain cm:CausalLink ;
     rdfs:range ac:ConditionSpecification .
 
 cm:assumption a owl:ObjectProperty ;
     rdfs:label "Assumption"@en ;
-    rdfs:comment "Assumption of the mechanism or physical model."@en ;
+    rdfs:comment "What the mechanism or physical model takes for granted, such as the liquid flowing freely."@en ;
     rdfs:range ac:ConditionSpecification .
 
 cm:consequent a owl:ObjectProperty ;
     rdfs:label "Consequent"@en ;
-    rdfs:comment "Described effect condition."@en ;
+    rdfs:comment "The effect: the condition the antecedent brings about."@en ;
     rdfs:domain cm:CausalLink ;
     rdfs:range ac:ConditionSpecification .
 
 cm:enablingCondition a owl:ObjectProperty ;
     rdfs:label "Enabling Condition"@en ;
-    rdfs:comment "Explicit enabling conditions."@en ;
+    rdfs:comment "A condition that has to hold as well for the cause to have its effect, without being the cause itself."@en ;
     rdfs:domain cm:CausalLink ;
     rdfs:range cm:EnablingCondition .
 
@@ -47,25 +48,25 @@ cm:hasSuppression a owl:ObjectProperty ;
 
 cm:intervention a owl:ObjectProperty ;
     rdfs:label "Intervention"@en ;
-    rdfs:comment "Proposed suppressing intervention."@en ;
+    rdfs:comment "What is done to keep the suppressed link from having its effect."@en ;
     rdfs:domain cm:SuppressionSpecification ;
     rdfs:range cm:InterventionSpecification .
 
 cm:mechanism a owl:ObjectProperty ;
     rdfs:label "Mechanism"@en ;
-    rdfs:comment "Proposed explanatory mechanism."@en ;
+    rdfs:comment "How the cause brings the effect about, such as gravity pulling a liquid over a lowered rim."@en ;
     rdfs:domain cm:CausalLink ;
     rdfs:range cm:MechanismSpecification .
 
 cm:precedesLink a owl:ObjectProperty ;
     rdfs:label "Precedes Link"@en ;
-    rdfs:comment "Explanatory chain order; does not entail transitive causation."@en ;
+    rdfs:comment "A link that follows this one in a causal chain: what this link brings about is what that link starts from. Transitive causation is not entailed."@en ;
     rdfs:domain cm:CausalLink ;
     rdfs:range cm:CausalLink .
 
 cm:suppressedLink a owl:ObjectProperty ;
     rdfs:label "Suppressed Link"@en ;
-    rdfs:comment "Target causal hypothesis."@en ;
+    rdfs:comment "The causal link whose effect is unwanted and is kept from coming about."@en ;
     rdfs:domain cm:SuppressionSpecification ;
     rdfs:range cm:CausalLink .
 

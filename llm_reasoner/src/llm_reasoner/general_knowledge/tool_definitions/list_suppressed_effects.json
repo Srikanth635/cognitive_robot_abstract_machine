@@ -1,0 +1,22 @@
+{
+  "name": "list_suppressed_effects",
+  "description": {
+    "purpose": "Lists the unwanted effects an action guards against: the causal links whose effect is kept from coming about, and what is done to keep it so.",
+    "returns": "Under \"suppressions\", each with the unwanted effect as \"value\", the \"grade\" Generated, the \"cause\" that would bring it about, under \"intervention\" what is done against it in the words of who stated it, and under \"intended_before\" and \"intended_after\" the conditions the intervention is meant to lead from and to, null where none is stated. The list is empty where none is stated. Under \"stated_by\", the model that stated them.",
+    "use_when": "You need to know which side effects an action has to avoid and how it avoids them.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. No probability and no value of any quantity is given."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

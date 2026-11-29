@@ -672,7 +672,7 @@ class PhysicalModelSpecification(action_description_core.PhysicalModelSpecificat
         ).as_dict(),
     )
     """
-    Assumption of the mechanism or physical model.
+    What the mechanism or physical model takes for granted, such as the liquid flowing freely.
     """
 
     has_artifact: list[ModelArtifact] = field(

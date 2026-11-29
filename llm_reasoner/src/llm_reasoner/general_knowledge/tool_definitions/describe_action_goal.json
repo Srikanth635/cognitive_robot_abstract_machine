@@ -1,0 +1,22 @@
+{
+  "name": "describe_action_goal",
+  "description": {
+    "purpose": "Describes what an action is for and when it counts as done: its goal, what has to hold before and while it is carried out, the outcome it brings about, and what its success and its failure are judged by, as a language model stated them.",
+    "returns": "Under \"goal\", \"precondition\", \"success_criterion\" and \"failure_criterion\", each condition written as the relation or comparison it states as \"value\", with the \"grade\" Generated and its \"label\"; null where none is stated. Under \"outcomes\", each with what holds \"before\" and \"after\". Under \"constraints\", what has to hold all the while. Under \"judged_by\", the quantities the criteria of success and failure refer to, each with its \"quantity\" and under \"required_origin\" where its value has to come from. Under \"stated_by\", the model that stated them.",
+    "use_when": "You need to know what an action is meant to achieve, what it requires beforehand, how to tell whether it succeeded or failed, or which quantities that judgement needs.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. No value of any quantity is given. A condition names things by the roles they fill and quantities by their names."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}
