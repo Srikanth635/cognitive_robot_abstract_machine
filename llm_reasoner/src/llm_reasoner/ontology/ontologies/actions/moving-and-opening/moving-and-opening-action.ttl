@@ -1,0 +1,54 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix ca: <http://aicor.knowledge/ontologies/composite-actions.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix moving-and-opening: <http://aicor.knowledge/ontologies/moving-and-opening-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/moving-and-opening-action.owl> a owl:Ontology ;
+    rdfs:label "Moving and opening action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for moving and opening descriptions. Reuses the composite-actions MovingAndOpeningDescription and MovingAndOpening action kind. States the steps a moving and opening is carried out by, each a plan carrying out a task of its own, the order they are taken in, and names the move and open action of coraplex as a plan defining the moving and opening kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso ca:MovingAndOpeningDescription,
+        ca:MovingAndOpening ;
+    owl:imports <http://aicor.knowledge/ontologies/composite-actions.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The steps of a moving and opening: plans, each defining the task its step carries out, each directly preceding the next one.
+
+moving-and-opening:MovingAndOpeningNavigatingStep a owl:Class ;
+    rdfs:label "Moving and opening navigating step"@en ;
+    rdfs:comment "The drive to where the robot stands to open the container."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue mn:Navigating ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom moving-and-opening:MovingAndOpeningFacingAndLookingAtStep ] ;
+    ac:filledByValueOf coraplex:hasNavigate .
+
+moving-and-opening:MovingAndOpeningFacingAndLookingAtStep a owl:Class ;
+    rdfs:label "Moving and opening facing and looking at step"@en ;
+    rdfs:comment "The turn towards the handle and the look at it."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:FacingAndLookingAt ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom moving-and-opening:MovingAndOpeningOpeningStep ] ;
+    ac:filledByValueOf coraplex:hasFaceAndLookAt .
+
+moving-and-opening:MovingAndOpeningOpeningStep a owl:Class ;
+    rdfs:label "Moving and opening opening step"@en ;
+    rdfs:comment "The opening of the container by its handle."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue am:OpeningMechanism ] ;
+    ac:filledByValueOf coraplex:hasOpenContainer .
+
+# %% The move and open action of coraplex: a plan defining the kind a moving and opening description fixes, each step being the plan its field holds.
+
+coraplex:MoveAndOpenAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:MovingAndOpening ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasNavigate ; owl:someValuesFrom moving-and-opening:MovingAndOpeningNavigatingStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasFaceAndLookAt ; owl:someValuesFrom moving-and-opening:MovingAndOpeningFacingAndLookingAtStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasOpenContainer ; owl:someValuesFrom moving-and-opening:MovingAndOpeningOpeningStep ] .

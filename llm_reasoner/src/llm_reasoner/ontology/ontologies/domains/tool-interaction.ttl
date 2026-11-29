@@ -1,0 +1,273 @@
+@prefix ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#> .
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix ti: <http://aicor.knowledge/ontologies/tool-interaction.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/tool-interaction.owl> a owl:Ontology ;
+    rdfs:label "Tool interaction"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/entities-materials-affordances.owl>,
+        <http://aicor.knowledge/ontologies/knowledge-context.owl>,
+        <http://aicor.knowledge/ontologies/monitoring-requirements.owl>,
+        <http://aicor.knowledge/ontologies/robot-motion.owl> ;
+    owl:versionInfo "0.22.0" .
+
+ti:DisengagingTool a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Disengaging tool"@en .
+
+ti:EffectObserved a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Effect observed"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition ti:EffectObservedArgument1,
+        ti:EffectObservedArgument2 ;
+    rdfs:comment "Externally assessed, context-qualified EffectObserved condition; no physical guarantee inferred."@en .
+
+ti:EngagingTool a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Engaging tool"@en .
+
+ti:PositioningTool a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Positioning tool"@en .
+
+ti:ToolAligned a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Tool aligned"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition ti:ToolAlignedArgument1,
+        ti:ToolAlignedArgument2 ;
+    rdfs:comment "Externally assessed, context-qualified ToolAligned condition; no physical guarantee inferred."@en .
+
+ti:ToolClear a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Tool clear"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition ti:ToolClearArgument1,
+        ti:ToolClearArgument2 ;
+    rdfs:comment "Externally assessed, context-qualified ToolClear condition; no physical guarantee inferred."@en .
+
+ti:ToolDisengagementDescription a owl:Class ;
+    rdfs:label "Tool disengagement description"@en ;
+    rdfs:comment "Separate and clear a tool from its target; completion does not establish task effect."@en ;
+    rdfs:subClassOf ti:ToolInteractionDescription .
+
+ti:ToolEngagementDescription a owl:Class ;
+    rdfs:label "Tool engagement description"@en ;
+    rdfs:comment "Establish a held tool contact under a declared contact policy."@en ;
+    rdfs:subClassOf ti:ToolInteractionDescription .
+
+ti:ToolFault a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Tool fault"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition ti:ToolFaultArgument1,
+        ti:ToolFaultArgument2 ;
+    rdfs:comment "Externally assessed, context-qualified ToolFault condition; no physical guarantee inferred."@en .
+
+ti:ToolFunctional a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Tool functional"@en ;
+    pr:arity "1"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition ti:ToolFunctionalArgument1 ;
+    rdfs:comment "Externally assessed, context-qualified ToolFunctional condition; no physical guarantee inferred."@en .
+
+ti:ToolHeld a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Tool held"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition ti:ToolHeldArgument1,
+        ti:ToolHeldArgument2 ;
+    rdfs:comment "Externally assessed, context-qualified ToolHeld condition; no physical guarantee inferred."@en .
+
+ti:ToolPositioningDescription a owl:Class ;
+    rdfs:label "Tool positioning description"@en ;
+    rdfs:comment "Align a tool working part to its target; no contact or effect implied."@en ;
+    rdfs:subClassOf ti:ToolInteractionDescription .
+
+ti:ToolUseDescription a owl:Class ;
+    rdfs:label "Tool use description"@en ;
+    rdfs:comment "Maintain tool availability/control and establish an explicitly observed intended effect."@en ;
+    rdfs:subClassOf ti:ToolInteractionDescription .
+
+ti:UsingTool a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Using tool"@en .
+
+ti:contactPolicy a owl:DatatypeProperty ;
+    rdfs:label "Contact policy"@en ;
+    rdfs:domain ti:ToolInteractionDescription ;
+    rdfs:range xsd:string .
+
+ti:forceLimit a owl:ObjectProperty ;
+    rdfs:label "Force limit"@en ;
+    rdfs:domain ti:ToolInteractionDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+ti:intendedEffect a owl:ObjectProperty ;
+    rdfs:label "Intended effect"@en ;
+    rdfs:domain ti:ToolInteractionDescription ;
+    rdfs:range ac:EntitySpecification .
+
+ti:workingPart a owl:ObjectProperty ;
+    rdfs:label "Working part"@en ;
+    rdfs:domain ti:ToolInteractionDescription ;
+    rdfs:range ac:EntitySpecification .
+
+ti:workingPartOf a owl:ObjectProperty ;
+    rdfs:label "Working part of"@en ;
+    rdfs:domain ac:EntitySpecification ;
+    rdfs:range ac:EntitySpecification .
+
+ti:EffectObservedArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+ti:EffectObservedArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "intended effect"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+ti:ToolAlignedArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "working part"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+ti:ToolAlignedArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+ti:ToolClearArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "tool"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+ti:ToolClearArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+ti:ToolFaultArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "operator"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+ti:ToolFaultArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "tool"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+ti:ToolFunctionalArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "tool"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+ti:ToolHeldArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "operator"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+ti:ToolHeldArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "tool"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+ti:ToolInteractionDescription a owl:Class ;
+    rdfs:label "Tool interaction description"@en ;
+    rdfs:comment "Intended functional interaction through a tool; no robot, tool body or physical effect is asserted."@en ;
+    rdfs:subClassOf ac:ActionDescription .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/tool-interaction.owl#contactPolicy> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/tool-interaction.owl#intendedEffect> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/tool-interaction.owl#workingPart> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+ti:ToolInteractionDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/knowledge-context.owl#evaluationContext> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/knowledge-context.owl#KnowledgeContext> ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasGoal ; owl:someValuesFrom ac:GoalSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasFailureCriterion ; owl:someValuesFrom ac:FailureCriterion ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasSuccessCriterion ; owl:someValuesFrom ac:SuccessCriterion ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pr:ThemeRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasPrecondition ; owl:someValuesFrom ac:PreconditionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#referenceFrame> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pr:InstrumentRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ti:contactPolicy ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty ti:workingPart ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pr:ManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ti:intendedEffect ; owl:someValuesFrom ac:EntitySpecification ] .
+
+# %% Cutting, wiping and mixing: kinds of using a tool, each with its description.
+
+ti:Cutting a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Cutting"@en ;
+    rdfs:comment "Dividing an object with a blade."@en .
+
+ti:CuttingDescription a owl:Class ;
+    rdfs:label "Cutting description"@en ;
+    rdfs:comment "Dividing an object with a blade."@en ;
+    rdfs:subClassOf ti:ToolUseDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ti:Cutting ] .
+
+ti:Wiping a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Wiping"@en ;
+    rdfs:comment "Moving a tool over a surface to clean it or spread something on it."@en .
+
+ti:WipingDescription a owl:Class ;
+    rdfs:label "Wiping description"@en ;
+    rdfs:comment "Moving a tool over a surface to clean it or spread something on it."@en ;
+    rdfs:subClassOf ti:ToolUseDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ti:Wiping ] .
+
+ti:Mixing a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Mixing"@en ;
+    rdfs:comment "Stirring the contents of a container with a tool."@en .
+
+ti:MixingDescription a owl:Class ;
+    rdfs:label "Mixing description"@en ;
+    rdfs:comment "Stirring the contents of a container with a tool."@en ;
+    rdfs:subClassOf ti:ToolUseDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ti:Mixing ] .
+
+# %% The quantities of cutting, wiping and mixing that the robot is given as settings of its motion.
+
+ti:SliceThickness a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Slice thickness"@en ;
+    rdfs:comment "The thickness of each slice a cutting cuts off."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+ti:NumberOfCuts a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Number of cuts"@en ;
+    rdfs:comment "How many cuts a cutting makes along the object."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/NUM> .
+
+ti:SweepLength a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Sweep length"@en ;
+    rdfs:comment "The length of one sweep of the tool over the surface."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+ti:SweepCycleCount a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Sweep cycle count"@en ;
+    rdfs:comment "How many sweep cycles a wiping makes."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/NUM> .
+
+ti:MixingDuration a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Mixing duration"@en ;
+    rdfs:comment "How long the tool stirs the contents."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/SEC> .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ti:SliceThickness ti:NumberOfCuts ti:SweepLength ti:SweepCycleCount ti:MixingDuration ) .
+
+# %% What affords cutting and wiping: a thing that can be cut, and a surface that can be wiped.
+
+ema:Cuttability rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ema:affordsTask ; owl:hasValue ti:Cutting ] .
+ema:Wipeability rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ema:affordsTask ; owl:hasValue ti:Wiping ] .

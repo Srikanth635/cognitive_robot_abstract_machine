@@ -1,0 +1,15 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix cm: <http://aicor.knowledge/ontologies/causal-mechanisms.owl#> .
+@prefix dcb: <http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#> .
+@prefix fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+dcb:Shape a sh:NodeShape;
+ rdfs:comment "The cause condition of a diagnostic causal association is a candidate cause of its hypothesis and the antecedent of its causal link."@en; sh:targetClass dcb:DiagnosticCausalAssociation;
+ sh:sparql [sh:message "Association cause must match both diagnostic candidate and causal antecedent."; sh:select """
+ PREFIX db: <http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#>
+ PREFIX fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#>
+ PREFIX cm: <http://aicor.knowledge/ontologies/causal-mechanisms.owl#>
+ SELECT $this WHERE {$this db:hypothesis ?h; db:causalLink ?l; db:causeCondition ?c .
+ FILTER NOT EXISTS {?h fd:candidateCause ?c . ?l cm:antecedent ?c}}
+ """].

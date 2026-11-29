@@ -1,0 +1,45 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix ca: <http://aicor.knowledge/ontologies/composite-actions.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix picking-and-placing: <http://aicor.knowledge/ontologies/picking-and-placing-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/picking-and-placing-action.owl> a owl:Ontology ;
+    rdfs:label "Picking and placing action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for picking and placing descriptions. Reuses the composite-actions PickingAndPlacingDescription and PickingAndPlacing action kind. States the steps a picking and placing is carried out by, each a plan carrying out a task of its own, the order they are taken in, and names the pick and place action of coraplex as a plan defining the picking and placing kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso ca:PickingAndPlacingDescription,
+        ca:PickingAndPlacing ;
+    owl:imports <http://aicor.knowledge/ontologies/composite-actions.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The steps of a picking and placing: plans, each defining the task its step carries out, each directly preceding the next one.
+
+picking-and-placing:PickingAndPlacingPickingUpStep a owl:Class ;
+    rdfs:label "Picking and placing picking up step"@en ;
+    rdfs:comment "The pick up of the object, the base staying where it is."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue om:PickingUp ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom picking-and-placing:PickingAndPlacingPlacingStep ] ;
+    ac:filledByValueOf coraplex:hasPickUp .
+
+picking-and-placing:PickingAndPlacingPlacingStep a owl:Class ;
+    rdfs:label "Picking and placing placing step"@en ;
+    rdfs:comment "The placing of the object, the base staying where it is."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue om:Placing ] ;
+    ac:filledByValueOf coraplex:hasPlace .
+
+# %% The pick and place action of coraplex: a plan defining the kind a picking and placing description fixes, each step being the plan its field holds.
+
+coraplex:PickAndPlaceAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:PickingAndPlacing ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasPickUp ; owl:someValuesFrom picking-and-placing:PickingAndPlacingPickingUpStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasPlace ; owl:someValuesFrom picking-and-placing:PickingAndPlacingPlacingStep ] .

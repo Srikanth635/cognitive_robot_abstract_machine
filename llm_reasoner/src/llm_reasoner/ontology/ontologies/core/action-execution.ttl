@@ -1,0 +1,360 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix ae: <http://aicor.knowledge/ontologies/action-execution.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/action-execution.owl> a owl:Ontology ;
+    rdfs:label "Action execution"@en ;
+    rdfs:comment "Executed actions: a run of a plan step is an action of the foundational ontology, and the situation it occurs in satisfies the descriptions of what was done. The counterpart of the description core, whose descriptions stay world-independent."@en ;
+    owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
+    owl:versionInfo "0.12.0" .
+
+# %% What was carried out: a run of a plan step, or an episode of a whole plan.
+
+ae:Execution a owl:Class ;
+    rdfs:label "Execution"@en ;
+    rdfs:comment "The setting of something a robot carried out, which ended in one way and is recorded by evidence."@en ;
+    rdfs:subClassOf dul:Situation .
+
+# %% The situation of a run.
+
+ae:ExecutionSituation a owl:Class ;
+    rdfs:label "Execution situation"@en ;
+    rdfs:comment "The setting of one run of a plan step: it includes the run and satisfies the plan step and a description of the action the run carries out."@en ;
+    rdfs:subClassOf ae:Execution , dul:Situation ,
+        [ a owl:Restriction ; owl:onProperty dul:includesAction ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass dul:Action ] ,
+        [ a owl:Restriction ; owl:onProperty dul:satisfies ; owl:someValuesFrom ac:ActionDescription ] ,
+        [ a owl:Restriction ; owl:onProperty dul:satisfies ; owl:someValuesFrom dul:Plan ] .
+
+# %% What a run carries out: every task a description its situation satisfies defines.
+
+dul:executesTask owl:propertyChainAxiom ( dul:isActionIncludedIn dul:satisfies dul:definesTask ) .
+
+# %% Who takes part in a run: whatever a role of a description its situation satisfies classifies.
+
+dul:isParticipantIn owl:propertyChainAxiom ( dul:isClassifiedBy [ owl:inverseOf ac:specifiesRole ] [ owl:inverseOf ac:hasRoleSpecification ] dul:isSatisfiedBy dul:includesAction ) .
+
+# %% The phases of a run: events that are part of it, each occurring as a phase of a description.
+
+ae:PhaseOccurrence a owl:Class ;
+    rdfs:label "Phase occurrence"@en ;
+    rdfs:comment "An event that is part of a run and occurs as one phase of a description of the action the run carries out."@en ;
+    rdfs:subClassOf dul:Event ,
+        [ a owl:Restriction ; owl:onProperty dul:isPartOf ; owl:someValuesFrom dul:Action ] ,
+        [ a owl:Restriction ; owl:onProperty ae:occursAs ; owl:someValuesFrom ac:PhaseSpecification ] .
+
+ae:occursAs a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "Occurs As"@en ;
+    rdfs:comment "The phase specification describing this occurrence."@en ;
+    rdfs:subPropertyOf dul:isDescribedBy ;
+    rdfs:domain ae:PhaseOccurrence ;
+    rdfs:range ac:PhaseSpecification .
+
+# %% When a run or a phase takes place: the start and the end of its time interval.
+
+ae:intervalStart a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "Interval Start"@en ;
+    rdfs:comment "When the interval starts, in seconds of the clock the run is timed by."@en ;
+    rdfs:domain dul:TimeInterval ;
+    rdfs:range xsd:double .
+
+ae:intervalEnd a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "Interval End"@en ;
+    rdfs:comment "When the interval ends, in seconds of the clock the run is timed by."@en ;
+    rdfs:domain dul:TimeInterval ;
+    rdfs:range xsd:double .
+
+# %% States: a relation holding of world individuals over one time interval, KnowRob's holds.
+
+ae:State a owl:Class ;
+    rdfs:label "State"@en ;
+    rdfs:comment "A relation holding of the individuals filling its arguments over one time interval: a classification by the relation, indexed by that interval."@en ;
+    rdfs:subClassOf dul:Classification ,
+        [ a owl:Restriction ; owl:onProperty ae:holdingRelation ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass dul:Concept ] ,
+        [ a owl:Restriction ; owl:onProperty dul:includesTime ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass dul:TimeInterval ] ,
+        [ a owl:Restriction ; owl:onProperty ae:hasArgumentFiller ; owl:someValuesFrom ae:ArgumentFiller ] .
+
+ae:holdingRelation a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "Holding Relation"@en ;
+    rdfs:comment "The relation definition that holds in the state."@en ;
+    rdfs:subPropertyOf dul:isSettingFor ;
+    rdfs:domain ae:State ;
+    rdfs:range dul:Concept .
+
+ae:ArgumentFiller a owl:Class ;
+    rdfs:label "Argument filler"@en ;
+    rdfs:comment "The part of a state in which one individual fills one argument of the state's relation, for as long as the state holds."@en ;
+    rdfs:subClassOf dul:Classification ,
+        [ a owl:Restriction ; owl:onProperty ae:fillsArgument ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass dul:Concept ] ,
+        [ a owl:Restriction ; owl:onProperty ae:filledBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass dul:Entity ] .
+
+ae:hasArgumentFiller a owl:ObjectProperty ;
+    rdfs:label "Has Argument Filler"@en ;
+    rdfs:comment "An argument of the state's relation together with the individual filling it."@en ;
+    rdfs:subPropertyOf dul:hasPart ;
+    rdfs:domain ae:State ;
+    rdfs:range ae:ArgumentFiller .
+
+ae:fillsArgument a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "Fills Argument"@en ;
+    rdfs:comment "The argument definition, one position of the state's relation, that is filled."@en ;
+    rdfs:subPropertyOf dul:isSettingFor ;
+    rdfs:domain ae:ArgumentFiller ;
+    rdfs:range dul:Concept .
+
+ae:filledBy a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "Filled By"@en ;
+    rdfs:comment "The world individual filling the argument while the state holds."@en ;
+    rdfs:subPropertyOf dul:isSettingFor ;
+    rdfs:domain ae:ArgumentFiller ;
+    rdfs:range dul:Entity .
+
+# %% The values of a run: those it was given by its plan step and those measured in it or in one of its phases.
+
+ae:hasGivenValue a owl:ObjectProperty ;
+    rdfs:label "Has Given Value"@en ;
+    rdfs:comment "A value the run was given: the value a field of the plan step holds, as a value of the quantity giving that field its value."@en ;
+    rdfs:subPropertyOf dul:hasRegion ;
+    rdfs:domain dul:Action ;
+    rdfs:range ac:QuantityValue .
+
+ae:hasMeasuredValue a owl:ObjectProperty ;
+    rdfs:label "Has Measured Value"@en ;
+    rdfs:comment "A value of a quantity measured in the run or in one of its phases."@en ;
+    rdfs:subPropertyOf dul:hasRegion ;
+    rdfs:domain dul:Event ;
+    rdfs:range ac:QuantityValue .
+
+# %% How a run ended, and which criteria of its descriptions held in it.
+
+ae:ExecutionOutcome a owl:Class ;
+    rdfs:label "Execution outcome"@en ;
+    rdfs:comment "How a run ended, as the executing system reported it."@en ;
+    rdfs:subClassOf dul:Concept .
+
+ae:Succeeded a ae:ExecutionOutcome,
+        owl:NamedIndividual ;
+    rdfs:label "Succeeded"@en ;
+    rdfs:comment "The run ended because it reached what it was for; cramph's SUCCEEDED."@en .
+
+ae:Failed a ae:ExecutionOutcome,
+        owl:NamedIndividual ;
+    rdfs:label "Failed"@en ;
+    rdfs:comment "The run ended because it could not continue; cramph's FAILED."@en .
+
+ae:Interrupted a ae:ExecutionOutcome,
+        owl:NamedIndividual ;
+    rdfs:label "Interrupted"@en ;
+    rdfs:comment "The run was stopped from outside before it ended by itself, which judges neither success nor failure; cramph's INTERRUPTED."@en .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ae:Succeeded ae:Failed ae:Interrupted ) .
+
+ae:endedAs a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "Ended As"@en ;
+    rdfs:comment "How what was carried out ended."@en ;
+    rdfs:domain ae:Execution ;
+    rdfs:range ae:ExecutionOutcome .
+
+ae:heldCriterion a owl:ObjectProperty ;
+    rdfs:label "Held Criterion"@en ;
+    rdfs:comment "A success or failure criterion of a satisfied description that was evaluated for the run and held when it ended."@en ;
+    rdfs:subPropertyOf dul:satisfies ;
+    rdfs:domain ae:ExecutionSituation ;
+    rdfs:range ac:ConditionSpecification .
+
+# %% The evidence of a run: a record of how it was obtained, pointing at its recording.
+
+ae:isRecordedBy a owl:ObjectProperty ;
+    rdfs:label "Is Recorded By"@en ;
+    rdfs:comment "A record of how this execution was obtained: its evidence kind tells a simulated run from one observed on a robot, and its source is the recording of the run."@en ;
+    rdfs:subPropertyOf dul:isReferenceOf ;
+    rdfs:domain ae:Execution ;
+    rdfs:range ac:EvidenceRecord .
+
+# %% Episodes: the runs of one plan and what was recorded beside them.
+
+ae:Episode a owl:Class ;
+    rdfs:label "Episode"@en ;
+    rdfs:comment "The setting of one run of a whole plan: the situations of the plan steps that started are parts of it. It may have none, since a plan can fail before its first step starts."@en ;
+    rdfs:subClassOf ae:Execution ,
+        [ a owl:Restriction ; owl:onProperty ae:startedAt ; owl:someValuesFrom xsd:dateTime ] .
+
+ae:Trial a owl:Class ;
+    rdfs:label "Trial"@en ;
+    rdfs:comment "An episode carried out in a copy of the world, to judge what is proposed before any of it is carried out in the world itself. It tells what the proposal would bring about, not what the robot did."@en ;
+    rdfs:subClassOf ae:Episode .
+
+ae:startedAt a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "Started At"@en ;
+    rdfs:comment "The date and time at which the episode started. Its runs, phases and recordings are timed in seconds from then."@en ;
+    rdfs:domain ae:Episode ;
+    rdfs:range xsd:dateTime .
+
+ae:hasRecording a owl:ObjectProperty ;
+    rdfs:label "Has Recording"@en ;
+    rdfs:comment "A recording of what the robot and the world did in the episode."@en ;
+    rdfs:subPropertyOf dul:isReferenceOf ;
+    rdfs:domain ae:Episode ;
+    rdfs:range ae:Recording .
+
+ae:Recording a owl:Class ;
+    rdfs:label "Recording"@en ;
+    rdfs:comment "Values of one kind recorded of individuals of the world through an episode, each with its time. The values are kept outside the ontology, under the recording's name."@en ;
+    rdfs:subClassOf dul:InformationObject ,
+        [ a owl:Restriction ; owl:onProperty ae:recordingKind ; owl:someValuesFrom ae:RecordingKind ] ,
+        [ a owl:Restriction ; owl:onProperty ae:recordsEntity ; owl:someValuesFrom dul:Entity ] .
+
+ae:recordsEntity a owl:ObjectProperty ;
+    rdfs:label "Records Entity"@en ;
+    rdfs:comment "An individual of the world the values are of: the body that moved, each of the bodies that touched, or the camera that took the images."@en ;
+    rdfs:subPropertyOf dul:isAbout ;
+    rdfs:domain ae:Recording ;
+    rdfs:range dul:Entity .
+
+ae:recordingKind a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "Recording Kind"@en ;
+    rdfs:comment "What the recorded values are."@en ;
+    rdfs:domain ae:Recording ;
+    rdfs:range ae:RecordingKind .
+
+ae:RecordingKind a owl:Class ;
+    rdfs:label "Recording kind"@en ;
+    rdfs:comment "What the values of a recording are."@en ;
+    rdfs:subClassOf dul:Concept .
+
+ae:WorldStates a ae:RecordingKind,
+        owl:NamedIndividual ;
+    rdfs:label "World states"@en ;
+    rdfs:comment "The state of every degree of freedom of a world, with its derivatives."@en .
+
+ae:Poses a ae:RecordingKind,
+        owl:NamedIndividual ;
+    rdfs:label "Poses"@en ;
+    rdfs:comment "The pose of one individual in the root of its world."@en .
+
+ae:Contacts a ae:RecordingKind,
+        owl:NamedIndividual ;
+    rdfs:label "Contacts"@en ;
+    rdfs:comment "The normal force between two bodies, zero while they do not touch."@en .
+
+ae:Images a ae:RecordingKind,
+        owl:NamedIndividual ;
+    rdfs:label "Images"@en ;
+    rdfs:comment "The images one camera took."@en .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ae:WorldStates ae:Poses ae:Contacts ae:Images ) .
+
+# %% What was detected to happen in an episode.
+
+ae:DetectedEvent a owl:Class ;
+    rdfs:label "Detected event"@en ;
+    rdfs:comment "Something that was detected to happen to an object in an episode, at one moment of it: the moment it was detected, which may be shortly after it happened."@en ;
+    rdfs:subClassOf dul:Event ,
+        [ a owl:Restriction ; owl:onProperty ae:detectedEventKind ; owl:someValuesFrom ae:DetectedEventKind ] ,
+        [ a owl:Restriction ; owl:onProperty ae:happenedTo ; owl:someValuesFrom dul:Object ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasTimeInterval ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass dul:TimeInterval ] .
+
+ae:detectedEventKind a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "Detected Event Kind"@en ;
+    rdfs:comment "What happened."@en ;
+    rdfs:domain ae:DetectedEvent ;
+    rdfs:range ae:DetectedEventKind .
+
+ae:happenedTo a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "Happened To"@en ;
+    rdfs:comment "The object it happened to: the one that moved, was picked up, placed or inserted."@en ;
+    rdfs:subPropertyOf dul:hasParticipant ;
+    rdfs:domain ae:DetectedEvent ;
+    rdfs:range dul:Entity .
+
+ae:hasDestination a owl:ObjectProperty ;
+    rdfs:label "Has Destination"@en ;
+    rdfs:comment "An object the one it happened to was placed on or inserted into."@en ;
+    rdfs:subPropertyOf dul:hasParticipant ;
+    rdfs:domain ae:DetectedEvent ;
+    rdfs:range dul:Entity .
+
+ae:DetectedEventKind a owl:Class ;
+    rdfs:label "Detected event kind"@en ;
+    rdfs:comment "What happens to an object in an event: the kind of an event detected in an episode, and of an event a description expects at the boundary between two phases."@en ;
+    rdfs:subClassOf dul:Concept .
+
+ae:TranslationStarted a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Translation started"@en ;
+    rdfs:comment "The object started to change its place."@en .
+
+ae:TranslationEnded a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Translation ended"@en ;
+    rdfs:comment "The object stopped changing its place."@en .
+
+ae:RotationStarted a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Rotation started"@en ;
+    rdfs:comment "The object started to turn."@en .
+
+ae:RotationEnded a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Rotation ended"@en ;
+    rdfs:comment "The object stopped turning."@en .
+
+ae:TiltStarted a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Tilt started"@en ;
+    rdfs:comment "The object started to lean away from upright."@en .
+
+ae:TiltEnded a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Tilt ended"@en ;
+    rdfs:comment "The object stood upright again."@en .
+
+ae:PickedUp a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Picked up"@en ;
+    rdfs:comment "The object was grasped and taken off what it rested on."@en .
+
+ae:Placed a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Placed"@en ;
+    rdfs:comment "The object was put down on another."@en .
+
+ae:Inserted a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Inserted"@en ;
+    rdfs:comment "The object was put into others through an opening."@en .
+
+ae:FlowStarted a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Flow started"@en ;
+    rdfs:comment "Content of the object started to flow out of it."@en .
+
+ae:FlowEnded a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Flow ended"@en ;
+    rdfs:comment "No more content of the object flowed out of it."@en .
+
+ae:Spilled a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Spilled"@en ;
+    rdfs:comment "Content that flowed out of the object missed what it was to flow into, told once the flow had ended."@en .
+
+ae:ContactStarted a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Contact started"@en ;
+    rdfs:comment "The object started to touch another."@en .
+
+ae:ContactEnded a ae:DetectedEventKind,
+        owl:NamedIndividual ;
+    rdfs:label "Contact ended"@en ;
+    rdfs:comment "The object stopped touching another."@en .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ae:TranslationStarted ae:TranslationEnded ae:RotationStarted ae:RotationEnded ae:TiltStarted ae:TiltEnded ae:PickedUp ae:Placed ae:Inserted ae:FlowStarted ae:FlowEnded ae:Spilled ae:ContactStarted ae:ContactEnded ) .

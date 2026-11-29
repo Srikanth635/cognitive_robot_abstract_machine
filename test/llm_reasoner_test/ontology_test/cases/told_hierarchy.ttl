@@ -1,0 +1,13 @@
+@prefix : <http://example.org/hierarchy#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+:Vessel a owl:Class .
+:Container a owl:Class ; rdfs:subClassOf :Vessel .
+:Cup a owl:Class ; rdfs:subClassOf :Container .
+:Graspable a owl:Class .
+:Mug a owl:Class ; owl:equivalentClass :Beaker .
+:Beaker a owl:Class ; rdfs:subClassOf :Cup .
+:Tumbler a owl:Class ;
+    rdfs:subClassOf [ a owl:Class ; owl:intersectionOf ( :Cup :Graspable ) ] .
+:Stone a owl:Class .

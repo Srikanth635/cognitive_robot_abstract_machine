@@ -1,0 +1,22 @@
+{
+  "name": "list_action_quantities",
+  "description": {
+    "purpose": "Lists the named quantities of an action: what a description of it gives a value for.",
+    "returns": "Under \"quantities\", each with its \"name\", its \"definition\", its \"unit\" as an IRI, and under \"required_origin\" where its value has to come from: GeometricMeasurement, PhysicsSimulationResult, DocumentSource, LogicalDerivation, TaskRequest or LLMGeneration. Under \"fields\", each field of the executed action it is tied to, with the \"field\" as the ontologies name it, the \"python_field\" as the class of the executed action names it, and the \"link\": GIVES_VALUE (the field takes the quantity's value), FILLED_BY_VALUE (the field's value fills the role) or FILLED_BY_OBJECT (the field's value is a grasp, and the object offering it fills the role). The list is empty for an action whose profile states no quantity.",
+    "use_when": "You need which values an action depends on, where each has to come from, and which of them the executed action takes.",
+    "avoid": "It never gives a value. Do not state a value for a quantity yourself; report the quantity and its required origin."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

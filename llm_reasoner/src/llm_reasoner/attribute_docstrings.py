@@ -43,20 +43,44 @@ class AttributeDocstrings:
         :return: The whole docstring of each field, by field name; nothing for a class
             whose module was read from no file.
         """
-        module = sys.modules.get(self.described_class.__module__)
-        if module is None:
-            return {}
-        module_file = vars(module).get(ModuleAttribute.FILE)
-        if module_file is None or not Path(module_file).is_file():
-            return {}
-        source = textwrap.dedent(inspect.getsource(self.described_class))
-        body = ast.parse(source).body[0].body
         return {
-            declaration.target.id: inspect.cleandoc(following.value.value)
-            for declaration, following in zip(body, body[1:])
+            declaration.target.id: docstring
+            for declaration, docstring in self._documented_declarations()
             if isinstance(declaration, ast.AnnAssign)
             and isinstance(declaration.target, ast.Name)
-            and isinstance(following, ast.Expr)
+        }
+
+    def by_member_name(self) -> dict[str, str]:
+        """
+        :return: The whole docstring of each member an enumeration declares, by member
+            name; nothing for a class whose module was read from no file.
+        """
+        return {
+            declaration.targets[0].id: docstring
+            for declaration, docstring in self._documented_declarations()
+            if isinstance(declaration, ast.Assign)
+            and len(declaration.targets) == 1
+            and isinstance(declaration.targets[0], ast.Name)
+        }
+
+    def _documented_declarations(self) -> list[tuple[ast.stmt, str]]:
+        """
+        :return: Each statement of the class's body that a string follows, with that
+            string as its docstring; nothing for a class whose module was read from no
+            file.
+        """
+        module = sys.modules.get(self.described_class.__module__)
+        if module is None:
+            return []
+        module_file = vars(module).get(ModuleAttribute.FILE)
+        if module_file is None or not Path(module_file).is_file():
+            return []
+        source = textwrap.dedent(inspect.getsource(self.described_class))
+        body = ast.parse(source).body[0].body
+        return [
+            (declaration, inspect.cleandoc(following.value.value))
+            for declaration, following in zip(body, body[1:])
+            if isinstance(following, ast.Expr)
             and isinstance(following.value, ast.Constant)
             and isinstance(following.value.value, str)
-        }
+        ]

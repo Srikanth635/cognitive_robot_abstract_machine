@@ -1,0 +1,44 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix planned-path-navigating: <http://aicor.knowledge/ontologies/planned-path-navigating-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/planned-path-navigating-action.owl> a owl:Ontology ;
+    rdfs:label "Planned path navigating action knowledge profile"@en ;
+    rdfs:comment "Entry ontology for planned path navigating descriptions: their roles, regions and quantities, and coraplex's path planning navigate action as a plan step."@en ;
+    rdfs:seeAlso mn:PlannedPathNavigationDescription,
+        mn:Navigating ;
+    owl:imports <http://aicor.knowledge/ontologies/mobility-navigation.owl> ;
+    owl:versionInfo "0.1.0" .
+
+# %% The regions a planned path navigating is given: regions, so parameters and no roles.
+
+planned-path-navigating:PlannedPathNavigatingTargetPose a owl:Class ;
+    rdfs:label "Planned path navigating target pose"@en ;
+    rdfs:comment "The pose the robot's base is to arrive at along the path it plans."@en ;
+    rdfs:subClassOf ac:ParameterDefinition ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom spatial:Pose ] ;
+    ac:filledByValueOf coraplex:hasTarget .
+
+# A planned path navigating is given its planned path navigating target pose.
+mn:PlannedPathNavigationDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:someValuesFrom planned-path-navigating:PlannedPathNavigatingTargetPose ] ] .
+
+# %% The path planning navigate action of coraplex: a plan step defining the kind a planned path navigating description fixes.
+
+coraplex:PathPlanningNavigateAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue mn:Navigating ] .
+
+# %% The fields of the path planning navigate action of coraplex that no planned path navigating description describes.
+
+mn:PlannedPathNavigationDescription ac:excludesField coraplex:hasBaseGoalType ,
+    coraplex:hasBasePoseThreshold .

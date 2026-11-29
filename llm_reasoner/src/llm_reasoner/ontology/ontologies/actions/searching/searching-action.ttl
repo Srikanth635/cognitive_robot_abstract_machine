@@ -1,0 +1,45 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix ca: <http://aicor.knowledge/ontologies/composite-actions.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix searching: <http://aicor.knowledge/ontologies/searching-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/searching-action.owl> a owl:Ontology ;
+    rdfs:label "Searching action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for searching descriptions. Reuses the perception-attention SearchDescription and Searching action kind. States the steps a searching is carried out by, each a plan carrying out a task of its own, the order they are taken in, and names the search action of coraplex as a plan defining the searching kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso pa:SearchDescription,
+        pa:Searching ;
+    owl:imports <http://aicor.knowledge/ontologies/composite-actions.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The steps of a searching: plans, each defining the task its step carries out, each directly preceding the next one.
+
+searching:SearchingNavigatingStep a owl:Class ;
+    rdfs:label "Searching navigating step"@en ;
+    rdfs:comment "The drive to where the object may be seen from."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue mn:Navigating ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom searching:SearchingLookingAndDetectingStep ] ;
+    ac:filledByValueOf coraplex:hasNavigate .
+
+searching:SearchingLookingAndDetectingStep a owl:Class ;
+    rdfs:label "Searching looking and detecting step"@en ;
+    rdfs:comment "A look tried, after the drive, to detect the object; the looks are tried in turn until one detects it."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:LookingAndDetecting ] ;
+    ac:filledByValueOf coraplex:hasLooks .
+
+# %% The search action of coraplex: a plan defining the kind a searching description fixes, each step being the plan its field holds.
+
+coraplex:SearchAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue pa:Searching ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasNavigate ; owl:someValuesFrom searching:SearchingNavigatingStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasLooks ; owl:allValuesFrom searching:SearchingLookingAndDetectingStep ] .

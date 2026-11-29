@@ -1,0 +1,23 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix pt: <http://aicor.knowledge/ontologies/phases-transitions.owl#> .
+@prefix se: <http://aicor.knowledge/ontologies/sensorimotor-events.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+se:MismatchTransitionShape a sh:NodeShape;
+ rdfs:comment "The transition a mismatch at a control point leads to is a recovery or a failure, never the ordinary progression."@en; sh:targetClass se:ControlPointSpecification;
+ sh:property [sh:path se:mismatchTransition; sh:or ([sh:class pt:RecoveryTransition] [sh:class pt:FailureTransition]);
+  sh:message "The transition a mismatch leads to must be a recovery transition or a failure transition."].
+
+se:SingleSubgoalShape a sh:NodeShape;
+ rdfs:comment "A phase ends at one mechanical event, its sub-goal: no two event boundaries leave the same phase."@en; sh:targetClass se:EventBoundarySpecification.
+
+se:SingleSubgoalShape sh:sparql [sh:message "Only one event boundary may leave a phase, since the event it ends at is the phase's one sub-goal.";
+ sh:select """
+ PREFIX pt: <http://aicor.knowledge/ontologies/phases-transitions.owl#>
+ PREFIX se: <http://aicor.knowledge/ontologies/sensorimotor-events.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this pt:fromPhase ?phase .
+  ?value a se:EventBoundarySpecification ; pt:fromPhase ?phase .
+  FILTER (?value != $this)
+ }
+ """].

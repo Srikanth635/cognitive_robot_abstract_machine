@@ -1,0 +1,27 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+mn:FacingDescriptionShape a sh:NodeShape ;
+ rdfs:comment "A facing description has at most one translation tolerance parameter and at most one translation drift parameter."@en;
+    sh:property [ sh:maxCount 1 ;
+            sh:path mn:translationToleranceParameter ],
+        [ sh:maxCount 1 ;
+            sh:path mn:translationDriftParameter ] ;
+    sh:targetClass mn:FacingDescription .
+
+mn:NavigationTargetShape a sh:NodeShape ;
+ rdfs:comment "A target region of a navigation gives exactly one pose specification, which is a pose target."@en;
+    sh:property [ sh:class <http://aicor.knowledge/ontologies/robot-motion.owl#PoseTarget> ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:path mn:poseSpecification ] ;
+    sh:targetObjectsOf mn:targetRegion .
+
+mn:PrimaryMobilityConsistencyShape a sh:NodeShape ;
+ rdfs:comment "In a mobility description the robot, the target region and the footprint are three different entities, and its evaluation context is a knowledge context whose scoped description is that same description."@en; sh:targetClass mn:MobilityDescription ;
+ sh:property [ sh:path mn:targetRegion ; sh:disjoint mn:footprint ] ;
+ sh:sparql [ sh:message "The robot must be neither the target region nor the footprint." ;
+ sh:select """SELECT $this WHERE { $this <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ?agent . ?agent <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole>/<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://aicor.knowledge/ontologies/participants-relations.owl#AgentRole> ; <http://aicor.knowledge/ontologies/action-description-core.owl#hasEntitySpecification> ?entity . { $this <http://aicor.knowledge/ontologies/mobility-navigation.owl#targetRegion> ?entity } UNION { $this <http://aicor.knowledge/ontologies/mobility-navigation.owl#footprint> ?entity } }""" ] ;
+ sh:sparql [ sh:message "The navigation context must describe this action." ;
+ sh:select """SELECT $this WHERE { $this <http://aicor.knowledge/ontologies/knowledge-context.owl#evaluationContext> ?context . FILTER NOT EXISTS { ?context <http://aicor.knowledge/ontologies/knowledge-context.owl#scopedDescription> $this } }""" ] .

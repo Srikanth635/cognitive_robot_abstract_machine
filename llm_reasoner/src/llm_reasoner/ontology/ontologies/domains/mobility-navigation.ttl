@@ -1,0 +1,621 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/mobility-navigation.owl> a owl:Ontology ;
+    rdfs:label "Mobility and navigation domain"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/knowledge-context.owl>,
+        <http://aicor.knowledge/ontologies/monitoring-requirements.owl>,
+        <http://aicor.knowledge/ontologies/phases-transitions.owl>,
+        <http://aicor.knowledge/ontologies/robot-motion.owl> ;
+    owl:versionInfo "0.23.0" .
+
+mn:CabinAtLevel a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Cabin at level"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:CabinAtLevelArgument1,
+        mn:CabinAtLevelArgument2 ;
+    rdfs:comment "Cabin is explicitly assessed at the intended level."@en .
+
+mn:ChangingLevel a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Changing level"@en .
+
+mn:DoorClosed a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Door closed"@en ;
+    pr:arity "1"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:DoorClosedArgument1 ;
+    rdfs:comment "Door is explicitly assessed closed; not inferred from missing open evidence."@en .
+
+mn:DoorOpen a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Door open"@en ;
+    pr:arity "1"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:DoorOpenArgument1 ;
+    rdfs:comment "Door is explicitly assessed open in the current context."@en .
+
+mn:EnteringCabin a mn:MobilityStageRole,
+        owl:NamedIndividual ;
+    rdfs:label "Entering Cabin"@en .
+
+mn:EntryClear a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Entry clear"@en ;
+    pr:arity "3"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:EntryClearArgument1,
+        mn:EntryClearArgument2,
+        mn:EntryClearArgument3 ;
+    rdfs:comment "Entry clearance is assessed for this robot and footprint."@en .
+
+mn:ExitClear a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Exit clear"@en ;
+    pr:arity "3"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:ExitClearArgument1,
+        mn:ExitClearArgument2,
+        mn:ExitClearArgument3 ;
+    rdfs:comment "Exit clearance is assessed for this robot and footprint."@en .
+
+mn:ExitingCabin a mn:MobilityStageRole,
+        owl:NamedIndividual ;
+    rdfs:label "Exiting Cabin"@en .
+
+mn:FacilityServiceAvailable a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Facility service available"@en ;
+    pr:arity "3"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:FacilityServiceAvailableArgument1,
+        mn:FacilityServiceAvailableArgument2,
+        mn:FacilityServiceAvailableArgument3 ;
+    rdfs:comment "Facility is explicitly assessed usable for the requested level pair."@en .
+
+mn:FacingDescription a owl:Class ;
+    rdfs:label "Facing description"@en ;
+    rdfs:comment "Facing a target while bounding translation throughout an evaluation interval."@en ;
+    rdfs:subClassOf mn:MobilityDescription .
+
+mn:FacingTarget a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Facing target"@en .
+
+mn:FollowingRoute a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Following route"@en .
+
+mn:InRegion a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "In region"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:InRegionArgument1,
+        mn:InRegionArgument2 ;
+    rdfs:comment "Assessed presence in the specified region."@en .
+
+mn:InsideCabin a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Inside cabin"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:InsideCabinArgument1,
+        mn:InsideCabinArgument2 ;
+    rdfs:comment "Robot is explicitly assessed inside the specified cabin."@en .
+
+mn:MotionCapabilityAvailable a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Motion capability available"@en ;
+    pr:arity "1"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:MotionCapabilityAvailableArgument1 ;
+    rdfs:comment "Required locomotion capability is explicitly assessed available in context."@en .
+
+mn:NavigableTo a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Navigable to"@en ;
+    pr:arity "3"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:NavigableToArgument1,
+        mn:NavigableToArgument2,
+        mn:NavigableToArgument3 ;
+    rdfs:comment "Context-qualified navigability; geometry and locomotion are not computed."@en .
+
+mn:Navigating a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Navigating"@en .
+
+mn:NavigationFault a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Navigation fault"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:NavigationFaultArgument1,
+        mn:NavigationFaultArgument2 ;
+    rdfs:comment "An explicit navigation fault report; absence of success is insufficient."@en .
+
+mn:OnLevel a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "On level"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:OnLevelArgument1,
+        mn:OnLevelArgument2 ;
+    rdfs:comment "Assessed presence on the specified level; XY agreement alone is insufficient."@en .
+
+mn:OutsideCabin a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Outside cabin"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:OutsideCabinArgument1,
+        mn:OutsideCabinArgument2 ;
+    rdfs:comment "Robot is explicitly assessed outside the specified cabin."@en .
+
+mn:RidingCabin a mn:MobilityStageRole,
+        owl:NamedIndividual ;
+    rdfs:label "Riding Cabin"@en .
+
+mn:RouteFollowed a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Route followed"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:RouteFollowedArgument1,
+        mn:RouteFollowedArgument2 ;
+    rdfs:comment "Compliance over the entire supplied evaluation interval, not endpoint arrival alone."@en .
+
+mn:RouteTraversableBy a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Route traversable by"@en ;
+    pr:arity "3"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mn:RouteTraversableByArgument1,
+        mn:RouteTraversableByArgument2,
+        mn:RouteTraversableByArgument3 ;
+    rdfs:comment "Route traversability for the specified robot/footprint and versioned map context."@en .
+
+mn:UsingElevator a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Using elevator"@en .
+
+mn:WaitForEntry a mn:MobilityStageRole,
+        owl:NamedIndividual ;
+    rdfs:label "Wait For Entry"@en .
+
+mn:cabin a owl:ObjectProperty ;
+    rdfs:label "Cabin"@en ;
+    rdfs:domain mn:ElevatorNavigationDescription ;
+    rdfs:range mn:CabinSpecification .
+
+mn:clearanceParameter a owl:ObjectProperty ;
+    rdfs:comment "The clearance the robot is required to keep from its surroundings."@en ;
+    rdfs:label "Clearance parameter"@en ;
+    rdfs:domain mn:MobilityDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+mn:destinationDoor a owl:ObjectProperty ;
+    rdfs:label "Destination door"@en ;
+    rdfs:domain mn:ElevatorNavigationDescription ;
+    rdfs:range mn:DoorSpecification .
+
+mn:destinationRegion a owl:ObjectProperty ;
+    rdfs:label "Destination region"@en ;
+    rdfs:domain mn:RouteSpecification ;
+    rdfs:range mn:RegionSpecification .
+
+mn:footprint a owl:ObjectProperty ;
+    rdfs:comment "The footprint required of the robot; its geometry is bound from outside."@en ;
+    rdfs:label "Footprint"@en ;
+    rdfs:domain mn:MobilityDescription ;
+    rdfs:range mn:FootprintSpecification .
+
+mn:fromRegion a owl:ObjectProperty ;
+    rdfs:label "From region"@en ;
+    rdfs:domain mn:RouteSegment ;
+    rdfs:range mn:RegionSpecification .
+
+mn:hasSegment a owl:ObjectProperty ;
+    rdfs:label "Has segment"@en ;
+    rdfs:domain mn:RouteSpecification ;
+    rdfs:range mn:RouteSegment .
+
+mn:headingErrorParameter a owl:ObjectProperty ;
+    rdfs:comment "The deviation of the robot's heading from the intended heading."@en ;
+    rdfs:label "Heading error parameter"@en ;
+    rdfs:domain mn:MobilityDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+mn:headingToleranceParameter a owl:ObjectProperty ;
+    rdfs:comment "The largest heading error at which the action still counts as successful."@en ;
+    rdfs:label "Heading tolerance parameter"@en ;
+    rdfs:domain mn:MobilityDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+mn:mapSnapshot a owl:ObjectProperty ;
+    rdfs:label "Map snapshot"@en ;
+    rdfs:domain mn:RouteSpecification ;
+    rdfs:range <http://aicor.knowledge/ontologies/knowledge-context.owl#SourceSnapshot> .
+
+mn:partOfFacility a owl:ObjectProperty ;
+    rdfs:label "Part of facility"@en ;
+    rdfs:domain mn:CabinSpecification ;
+    rdfs:range mn:TransitionFacilitySpecification .
+
+mn:poseSpecification a owl:ObjectProperty ;
+    rdfs:label "Pose specification"@en ;
+    rdfs:domain mn:RegionSpecification ;
+    rdfs:range <http://aicor.knowledge/ontologies/robot-motion.owl#PoseTarget> .
+
+mn:positionErrorParameter a owl:ObjectProperty ;
+    rdfs:comment "The distance of the robot's position from the intended position."@en ;
+    rdfs:label "Position error parameter"@en ;
+    rdfs:domain mn:MobilityDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+mn:positionToleranceParameter a owl:ObjectProperty ;
+    rdfs:comment "The largest position error at which the action still counts as successful."@en ;
+    rdfs:label "Position tolerance parameter"@en ;
+    rdfs:domain mn:MobilityDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+mn:regionLevel a owl:ObjectProperty ;
+    rdfs:label "Region level"@en ;
+    rdfs:domain mn:RegionSpecification ;
+    rdfs:range mn:LevelSpecification .
+
+mn:route a owl:ObjectProperty ;
+    rdfs:label "Route"@en ;
+    rdfs:domain mn:RouteNavigationDescription ;
+    rdfs:range mn:RouteSpecification .
+
+mn:routeFrame a owl:ObjectProperty ;
+    rdfs:label "Route frame"@en ;
+    rdfs:domain mn:RouteSpecification ;
+    rdfs:range <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> .
+
+mn:sourceDoor a owl:ObjectProperty ;
+    rdfs:label "Source door"@en ;
+    rdfs:domain mn:ElevatorNavigationDescription ;
+    rdfs:range mn:DoorSpecification .
+
+mn:sourceRegion a owl:ObjectProperty ;
+    rdfs:label "Source region"@en ;
+    rdfs:domain mn:RouteSpecification ;
+    rdfs:range mn:RegionSpecification .
+
+mn:stageRole a owl:ObjectProperty ;
+    rdfs:label "Stage role"@en ;
+    rdfs:domain ac:PhaseSpecification ;
+    rdfs:range mn:MobilityStageRole .
+
+mn:targetRegion a owl:ObjectProperty ;
+    rdfs:comment "The region the motion is directed at."@en ;
+    rdfs:label "Target region"@en ;
+    rdfs:domain mn:MobilityDescription ;
+    rdfs:range mn:RegionSpecification .
+
+mn:toRegion a owl:ObjectProperty ;
+    rdfs:label "To region"@en ;
+    rdfs:domain mn:RouteSegment ;
+    rdfs:range mn:RegionSpecification .
+
+mn:translationDriftParameter a owl:ObjectProperty ;
+    rdfs:comment "The largest translation of the robot away from its starting position over the interval of the action."@en ;
+    rdfs:label "Translation drift parameter"@en ;
+    rdfs:domain mn:MobilityDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+mn:translationToleranceParameter a owl:ObjectProperty ;
+    rdfs:comment "The largest translation drift at which the action still counts as successful."@en ;
+    rdfs:label "Translation tolerance parameter"@en ;
+    rdfs:domain mn:MobilityDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+mn:CabinAtLevelArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "cabin"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:CabinAtLevelArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "level"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:DoorClosedArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "door"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:DoorOpenArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "door"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:EntryClearArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:EntryClearArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "cabin"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:EntryClearArgument3 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "footprint"@en ;
+    pr:argumentPosition "3"^^xsd:positiveInteger .
+
+mn:ExitClearArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:ExitClearArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "target region"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:ExitClearArgument3 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "footprint"@en ;
+    pr:argumentPosition "3"^^xsd:positiveInteger .
+
+mn:FacilityServiceAvailableArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "facility"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:FacilityServiceAvailableArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "source level"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:FacilityServiceAvailableArgument3 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "destination level"@en ;
+    pr:argumentPosition "3"^^xsd:positiveInteger .
+
+mn:FootprintSpecification a owl:Class ;
+    rdfs:label "Footprint specification"@en ;
+    rdfs:comment "Description of robot footprint requirements; geometry is externally bound."@en ;
+    rdfs:subClassOf ac:EntitySpecification .
+
+mn:InRegionArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:InRegionArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "region"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:InsideCabinArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:InsideCabinArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "cabin"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:MotionCapabilityAvailableArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:NavigableToArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:NavigableToArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "target region"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:NavigableToArgument3 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "footprint"@en ;
+    pr:argumentPosition "3"^^xsd:positiveInteger .
+
+mn:NavigationFaultArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:NavigationFaultArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "target region"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:OnLevelArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:OnLevelArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "level"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:OutsideCabinArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:OutsideCabinArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "cabin"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:RouteFollowedArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:RouteFollowedArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "route"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:RouteNavigationDescription a owl:Class ;
+    rdfs:label "Route navigation description"@en ;
+    rdfs:comment "Arrival plus compliance with an explicitly ordered route over an evaluation interval."@en ;
+    rdfs:subClassOf mn:NavigationDescription .
+
+mn:RouteTraversableByArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "route"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mn:RouteTraversableByArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "robot"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mn:RouteTraversableByArgument3 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "footprint"@en ;
+    pr:argumentPosition "3"^^xsd:positiveInteger .
+
+mn:CabinSpecification a owl:Class ;
+    rdfs:label "Cabin specification"@en ;
+    rdfs:comment "Description of an elevator cabin."@en ;
+    rdfs:subClassOf ac:EntitySpecification .
+
+mn:DoorSpecification a owl:Class ;
+    rdfs:label "Door specification"@en ;
+    rdfs:comment "Description of a door relevant to entry or exit."@en ;
+    rdfs:subClassOf ac:EntitySpecification .
+
+mn:NavigationDescription a owl:Class ;
+    rdfs:label "Navigation description"@en ;
+    rdfs:comment "Arrival at the intended region with specified pose tolerances."@en ;
+    rdfs:subClassOf mn:MobilityDescription .
+
+mn:TransitionFacilitySpecification a owl:Class ;
+    rdfs:label "Transition facility specification"@en ;
+    rdfs:comment "Description of an inter-level transition facility."@en ;
+    rdfs:subClassOf ac:EntitySpecification .
+
+mn:ElevatorNavigationDescription a owl:Class ;
+    rdfs:label "Elevator navigation description"@en ;
+    rdfs:comment "Inter-level profile with guarded cabin entry, ride and exit."@en ;
+    rdfs:subClassOf mn:InterLevelNavigationDescription .
+
+mn:LevelSpecification a owl:Class ;
+    rdfs:label "Level specification"@en ;
+    rdfs:comment "Description of an environmental level; not an actual floor."@en ;
+    rdfs:subClassOf ac:EntitySpecification .
+
+mn:InterLevelNavigationDescription a owl:Class ;
+    rdfs:label "Inter level navigation description"@en ;
+    rdfs:comment "Arrival additionally verified on the intended destination level."@en ;
+    rdfs:subClassOf mn:NavigationDescription .
+
+mn:RouteSegment a owl:Class ;
+    rdfs:label "Route segment"@en ;
+    rdfs:comment "Indexed region-to-region route segment; no traversability inferred."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+mn:MobilityStageRole a owl:Class ;
+    rdfs:label "Mobility stage role"@en ;
+    rdfs:subClassOf <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Concept> .
+
+mn:RouteSpecification a owl:Class ;
+    rdfs:label "Route specification"@en ;
+    rdfs:comment "Description of an ordered route with a frame and versioned map snapshot."@en ;
+    rdfs:subClassOf ac:EntitySpecification .
+
+mn:RegionSpecification a owl:Class ;
+    rdfs:label "Region specification"@en ;
+    rdfs:comment "Descriptive region with an optional pose specification."@en ;
+    rdfs:subClassOf ac:EntitySpecification .
+
+mn:MobilityDescription a owl:Class ;
+    rdfs:label "Mobility description"@en ;
+    rdfs:comment "Intended relocation or orientation of a robot description; no occurring action asserted."@en ;
+    rdfs:subClassOf ac:ActionDescription .
+
+
+# Primary-action consistency hardening 0.22.0
+@prefix focus: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+focus:NavigationDescription rdfs:comment "Bounded arrival profile: desired region, pose frame, footprint and robot bindings remain consistent across participants, prerequisites, goal, success and faults. Success requires intended-region arrival and explicit position/heading tolerances; a weaker conjunctive goal is permitted when success establishes it. Traversability and capability are externally supplied prerequisites. Endpoint arrival does not establish route compliance or dynamic-obstacle safety."@en .
+
+# Structure of mobility and navigating (moved from mobility-navigation-shapes.ttl):
+# single-valued links, and what each description states.
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#clearanceParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#footprint> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#headingErrorParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#headingToleranceParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#positionErrorParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#positionToleranceParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#targetRegion> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#MobilityDescription> rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasCapabilityRequirement> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#CapabilityRequirement> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasFailureCriterion> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#FailureCriterion> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasGoal> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#GoalSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasPrecondition> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#PreconditionSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasSuccessCriterion> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#SuccessCriterion> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/mobility-navigation.owl#clearanceParameter> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#ParameterSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/knowledge-context.owl#evaluationContext> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/knowledge-context.owl#KnowledgeContext> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/mobility-navigation.owl#footprint> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/mobility-navigation.owl#FootprintSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/mobility-navigation.owl#headingErrorParameter> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#ParameterSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/mobility-navigation.owl#headingToleranceParameter> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#ParameterSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#referenceFrame> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/participants-relations.owl#AgentRole> ] ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/mobility-navigation.owl#targetRegion> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/mobility-navigation.owl#RegionSpecification> ] .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#NavigationDescription> rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/mobility-navigation.owl#positionErrorParameter> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#ParameterSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/mobility-navigation.owl#positionToleranceParameter> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#ParameterSpecification> ] .
+
+# The kind each description is of.
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#NavigationDescription> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasActionKind> ; owl:hasValue <http://aicor.knowledge/ontologies/mobility-navigation.owl#Navigating> ] .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#cabin> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#destinationDoor> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#destinationRegion> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#fromRegion> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#mapSnapshot> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#partOfFacility> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#route> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#routeFrame> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#sourceDoor> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#sourceRegion> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/mobility-navigation.owl#toRegion> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+mn:CabinSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mn:partOfFacility ; owl:someValuesFrom mn:TransitionFacilitySpecification ] .
+mn:ElevatorNavigationDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mn:cabin ; owl:someValuesFrom mn:CabinSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mn:destinationDoor ; owl:someValuesFrom mn:DoorSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mn:sourceDoor ; owl:someValuesFrom mn:DoorSpecification ] .
+mn:FacingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mn:translationToleranceParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mn:translationDriftParameter ; owl:someValuesFrom ac:ParameterSpecification ] .
+mn:InterLevelNavigationDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/participants-relations.owl#DestinationRole> ] ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/participants-relations.owl#InstrumentRole> ] ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/participants-relations.owl#SourceRole> ] ] .
+mn:RouteNavigationDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mn:route ; owl:someValuesFrom mn:RouteSpecification ] .
+mn:RouteSegment rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mn:toRegion ; owl:someValuesFrom mn:RegionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#positionIndex> ; owl:someValuesFrom xsd:positiveInteger ] ,
+    [ a owl:Restriction ; owl:onProperty mn:fromRegion ; owl:someValuesFrom mn:RegionSpecification ] .
+mn:RouteSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mn:sourceRegion ; owl:someValuesFrom mn:RegionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mn:routeFrame ; owl:someValuesFrom <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty mn:mapSnapshot ; owl:someValuesFrom <http://aicor.knowledge/ontologies/knowledge-context.owl#SourceSnapshot> ] ,
+    [ a owl:Restriction ; owl:onProperty mn:destinationRegion ; owl:someValuesFrom mn:RegionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mn:hasSegment ; owl:someValuesFrom mn:RouteSegment ] .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( mn:EnteringCabin mn:ExitingCabin mn:RidingCabin mn:WaitForEntry ) .
+
+# %% The kind each description is of, and the descriptions of coraplex's navigations the module had not described.
+
+mn:FacingDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue mn:FacingTarget ] .
+
+mn:PlannedPathNavigationDescription a owl:Class ;
+    rdfs:label "Planned path navigation description"@en ;
+    rdfs:comment "Arrival at a target pose along a path the robot plans itself around the obstacles of its world."@en ;
+    rdfs:subClassOf mn:NavigationDescription .
+
+mn:PositioningToReach a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Positioning to reach"@en .
+
+mn:ReachPositioningDescription a owl:Class ;
+    rdfs:label "Reach positioning description"@en ;
+    rdfs:comment "Bringing the robot's base to where its end effector can reach a given grasp frame."@en ;
+    rdfs:subClassOf mn:MobilityDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue mn:PositioningToReach ] .
+
+# %% The quantities of moving the robot that the robot is given as settings of its motion.
+
+mn:ExitClearance a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Exit clearance"@en ;
+    rdfs:comment "The distance the robot keeps from an elevator's opening after driving out, on top of half the cabin's depth."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+mn:HipRotation a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Hip rotation"@en ;
+    rdfs:comment "The yaw added to the orientation in which the robot's base faces its target directly."@en ;
+    ac:requiredOrigin ac:TaskRequest ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/RAD> .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( mn:ExitClearance mn:HipRotation ) .

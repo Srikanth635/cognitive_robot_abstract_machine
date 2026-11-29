@@ -1,0 +1,25 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix kc: <http://aicor.knowledge/ontologies/knowledge-context.owl#> .
+@prefix cs: <http://aicor.knowledge/ontologies/capabilities-strategies.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+cs:AssessmentShape a sh:NodeShape;
+ rdfs:comment "The outcome of a capability assessment is met, unmet or undetermined, and an assessment whose outcome is not undetermined gives at least one piece of evidence."@en; sh:targetClass cs:CapabilityAssessment;
+ sh:property [sh:path cs:assessmentOutcome; sh:in (kc:Met kc:Unmet kc:Undetermined)];
+ sh:or ([sh:property [sh:path cs:assessmentOutcome; sh:hasValue kc:Undetermined]] [sh:property [sh:path cs:assessmentEvidence; sh:minCount 1]]).
+
+cs:QuantitativeRequirementShape a sh:NodeShape;
+ rdfs:comment "A capability requirement states its required property kind, minimum and unit each at most once, and states either all three or none."@en; sh:targetClass ac:CapabilityRequirement;
+ sh:property [sh:path cs:requiredPropertyKind; sh:maxCount 1];
+ sh:property [sh:path cs:requiredMinimum; sh:maxCount 1];
+ sh:property [sh:path cs:requiredUnit; sh:maxCount 1].
+
+cs:QuantitativeRequirementShape sh:sparql [sh:message "A capability requirement stating a required property kind, minimum or unit must state all three.";
+ sh:select """
+ PREFIX cs: <http://aicor.knowledge/ontologies/capabilities-strategies.owl#>
+ SELECT $this WHERE {
+  FILTER ((EXISTS { $this cs:requiredPropertyKind ?kind } || EXISTS { $this cs:requiredMinimum ?minimum } || EXISTS { $this cs:requiredUnit ?unit })
+   && !(EXISTS { $this cs:requiredPropertyKind ?kind } && EXISTS { $this cs:requiredMinimum ?minimum } && EXISTS { $this cs:requiredUnit ?unit }))
+ }
+ """].

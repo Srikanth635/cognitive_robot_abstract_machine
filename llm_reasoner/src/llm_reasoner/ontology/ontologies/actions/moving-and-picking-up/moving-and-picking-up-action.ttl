@@ -1,0 +1,54 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix ca: <http://aicor.knowledge/ontologies/composite-actions.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix moving-and-picking-up: <http://aicor.knowledge/ontologies/moving-and-picking-up-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/moving-and-picking-up-action.owl> a owl:Ontology ;
+    rdfs:label "Moving and picking up action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for moving and picking up descriptions. Reuses the composite-actions MovingAndPickingUpDescription and MovingAndPickingUp action kind. States the steps a moving and picking up is carried out by, each a plan carrying out a task of its own, the order they are taken in, and names the move and pick up action of coraplex as a plan defining the moving and picking up kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso ca:MovingAndPickingUpDescription,
+        ca:MovingAndPickingUp ;
+    owl:imports <http://aicor.knowledge/ontologies/composite-actions.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The steps of a moving and picking up: plans, each defining the task its step carries out, each directly preceding the next one.
+
+moving-and-picking-up:MovingAndPickingUpNavigatingStep a owl:Class ;
+    rdfs:label "Moving and picking up navigating step"@en ;
+    rdfs:comment "The drive to where the robot stands to pick the object up."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue mn:Navigating ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom moving-and-picking-up:MovingAndPickingUpFacingAndLookingAtStep ] ;
+    ac:filledByValueOf coraplex:hasNavigate .
+
+moving-and-picking-up:MovingAndPickingUpFacingAndLookingAtStep a owl:Class ;
+    rdfs:label "Moving and picking up facing and looking at step"@en ;
+    rdfs:comment "The turn towards the object and the look at it."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:FacingAndLookingAt ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom moving-and-picking-up:MovingAndPickingUpPickingUpStep ] ;
+    ac:filledByValueOf coraplex:hasFaceAndLookAt .
+
+moving-and-picking-up:MovingAndPickingUpPickingUpStep a owl:Class ;
+    rdfs:label "Moving and picking up picking up step"@en ;
+    rdfs:comment "The pick up of the object from where the robot stands."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue om:PickingUp ] ;
+    ac:filledByValueOf coraplex:hasPickUp .
+
+# %% The move and pick up action of coraplex: a plan defining the kind a moving and picking up description fixes, each step being the plan its field holds.
+
+coraplex:MoveAndPickUpAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:MovingAndPickingUp ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasNavigate ; owl:someValuesFrom moving-and-picking-up:MovingAndPickingUpNavigatingStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasFaceAndLookAt ; owl:someValuesFrom moving-and-picking-up:MovingAndPickingUpFacingAndLookingAtStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasPickUp ; owl:someValuesFrom moving-and-picking-up:MovingAndPickingUpPickingUpStep ] .

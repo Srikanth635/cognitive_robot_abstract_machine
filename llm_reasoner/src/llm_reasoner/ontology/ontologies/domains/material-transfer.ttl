@@ -1,0 +1,179 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#> .
+@prefix mt: <http://aicor.knowledge/ontologies/material-transfer.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ti: <http://aicor.knowledge/ontologies/tool-interaction.owl#> .
+
+<http://aicor.knowledge/ontologies/material-transfer.owl> a owl:Ontology ;
+    rdfs:label "Material transfer"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/entities-materials-affordances.owl>,
+        <http://aicor.knowledge/ontologies/knowledge-context.owl>,
+        <http://aicor.knowledge/ontologies/monitoring-requirements.owl>,
+        <http://aicor.knowledge/ontologies/transfer-contracts.owl>,
+        <http://aicor.knowledge/ontologies/tool-interaction.owl> ;
+    owl:versionInfo "0.28.0" .
+
+mt:CompleteMaterialTransfer a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Complete material transfer"@en .
+
+mt:CompleteTransferDescription a owl:Class ;
+    rdfs:label "Complete transfer description"@en ;
+    rdfs:comment "Transfer with explicit residual-source amount and tolerance criteria."@en ;
+    rdfs:subClassOf mt:MaterialTransferDescription .
+
+mt:PartialMaterialTransfer a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Partial material transfer"@en .
+
+mt:PartialTransferDescription a owl:Class ;
+    rdfs:label "Partial transfer description"@en ;
+    rdfs:comment "Transfer a requested amount without requiring an empty source."@en ;
+    rdfs:subClassOf mt:MaterialTransferDescription .
+
+mt:Pouring a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Pouring"@en .
+
+# %% What affords pouring: the source and destination hold material, and the poured material flows.
+
+ema:Containment rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ema:affordsTask ; owl:hasValue mt:Pouring ] .
+ema:Flowability rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ema:affordsTask ; owl:hasValue mt:Pouring ] .
+
+mt:PouringDescription a owl:Class ;
+    rdfs:label "Pouring description"@en ;
+    rdfs:comment "Material-transfer specialization for pouring a material from a source container into a destination; the use of a tool is optional. Bounded partial-pouring profile: preconditions use scoped TransferReady for the intended endpoints/material, or explicit pre-state source containment and destination accessibility. Success binds intended portion/destination and delivered-target/spill-tolerance comparisons. A weaker conjunctive goal is permitted when success establishes it. Failure identifies these endpoints through a current TransferFault, or uses explicit post-state spill exceedance. Container tilting or a completed motion path alone is not transfer success. The pouring-action profile states the parts and named quantities a complete description has; each quantity carries a value, bounds, a unit and evidence of the origin its definition requires."@en ;
+    rdfs:subClassOf mt:MaterialTransferDescription .
+
+mt:TransferFault a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Transfer fault"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mt:TransferFaultArgument1,
+        mt:TransferFaultArgument2 ;
+    rdfs:comment "Context-qualified transfer condition requiring explicit evidence."@en .
+
+mt:TransferReady a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Transfer ready"@en ;
+    pr:arity "3"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mt:TransferReadyArgument1,
+        mt:TransferReadyArgument2,
+        mt:TransferReadyArgument3 ;
+    rdfs:comment "Context-qualified transfer condition requiring explicit evidence."@en .
+
+# %% Material in flow: what a transfer looks like while it is going on, between the containment before and after it.
+
+mt:FlowingOutOf a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Flowing out of"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mt:FlowingOutOfArgument1,
+        mt:FlowingOutOfArgument2 ;
+    rdfs:comment "The specified material is leaving the specified source; the rate and the amount are not implied."@en .
+
+mt:FlowingInto a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Flowing into"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition mt:FlowingIntoArgument1,
+        mt:FlowingIntoArgument2 ;
+    rdfs:comment "The specified material is entering the specified destination; the rate and the amount are not implied."@en .
+
+mt:FlowingOutOfArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "material"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mt:FlowingOutOfArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "source"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mt:FlowingIntoArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "material"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mt:FlowingIntoArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "destination"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mt:quantityBasis a owl:DatatypeProperty ;
+    rdfs:comment "Whether the amounts of the transfer are measured by volume or by mass."@en ;
+    rdfs:label "Quantity basis"@en ;
+    rdfs:domain mt:MaterialTransferDescription ;
+    rdfs:range xsd:string .
+
+mt:residualAmount a owl:ObjectProperty ;
+    rdfs:comment "The amount left in the source after the transfer."@en ;
+    rdfs:label "Residual amount"@en ;
+    rdfs:domain mt:MaterialTransferDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+mt:residualTolerance a owl:ObjectProperty ;
+    rdfs:comment "The largest amount left in the source at which a complete transfer still counts as successful."@en ;
+    rdfs:label "Residual tolerance"@en ;
+    rdfs:domain mt:MaterialTransferDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+mt:TransferFaultArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "source"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mt:TransferFaultArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "destination"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mt:TransferReadyArgument1 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "source"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+mt:TransferReadyArgument2 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "destination"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+mt:TransferReadyArgument3 a owl:NamedIndividual, pr:ArgumentDefinition ;
+    rdfs:label "substance"@en ;
+    pr:argumentPosition "3"^^xsd:positiveInteger .
+
+mt:MaterialTransferDescription a owl:Class ;
+    rdfs:label "Material transfer description"@en ;
+    rdfs:comment "Describes intended material transfer and quantity referents, independent of transfer technique."@en ;
+    rdfs:subClassOf ac:ActionDescription .
+
+
+# Primary-action consistency hardening 0.22.0
+
+# Structure of a material transfer (moved from tool-transfer-shapes.ttl): its context,
+# quantity basis and contract are single-valued, and a transfer states each of them
+# with its precondition, goal, success and failure criteria.
+mt:quantityBasis a owl:FunctionalProperty .
+mt:MaterialTransferDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/knowledge-context.owl#evaluationContext> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/knowledge-context.owl#KnowledgeContext> ] ,
+    [ a owl:Restriction ; owl:onProperty mt:quantityBasis ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/transfer-contracts.owl#hasTransferContract> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/transfer-contracts.owl#TransferContract> ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasPrecondition ; owl:someValuesFrom ac:PreconditionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasGoal ; owl:someValuesFrom ac:GoalSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasSuccessCriterion ; owl:someValuesFrom ac:SuccessCriterion ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasFailureCriterion ; owl:someValuesFrom ac:FailureCriterion ] .
+# The participants of a transfer, named by the roles they play.
+mt:MaterialTransferDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pr:SourceRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pr:DestinationRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pr:ThemeRole ] ] .
+
+# A pouring is the transfer whose kind is pouring.
+mt:PouringDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue mt:Pouring ] .
+# What each class consists of: the parts every instance states.
+mt:CompleteTransferDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mt:residualTolerance ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mt:residualAmount ; owl:someValuesFrom ac:ParameterSpecification ] .
+
+# %% The tool use a pouring is carried out through (moved from the pouring tool bridge).
+
+mt:usesToolInteraction a owl:ObjectProperty ;
+    rdfs:label "Uses tool interaction"@en ;
+    rdfs:comment "The description of the tool use through which the pouring is carried out."@en ;
+    rdfs:domain mt:PouringDescription ;
+    rdfs:range ti:ToolUseDescription .

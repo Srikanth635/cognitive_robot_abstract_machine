@@ -1,0 +1,70 @@
+@prefix ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ema:MadeOfMaterialKindShape a sh:NodeShape ;
+ rdfs:comment "A thing is made of one of the named kinds of material, never of anything else."@en ;
+ sh:targetSubjectsOf ema:madeOf ;
+ sh:sparql [ sh:message "What a thing is made of must be one of the named kinds of material." ;
+  sh:select """
+  PREFIX ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#>
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  SELECT DISTINCT $this ?value WHERE {
+   $this ema:madeOf ?material .
+   FILTER NOT EXISTS { ?material a/rdfs:subClassOf* ema:MaterialKind }
+   BIND ($this AS ?value)
+  }
+  """ ] .
+
+ema:AffordedActionKindShape a sh:NodeShape ;
+ rdfs:comment "A disposition affords kinds of action, never a thing or anything else."@en ;
+ sh:targetSubjectsOf ema:affordsTask ;
+ sh:sparql [ sh:message "What a disposition affords must be a kind of action." ;
+  sh:select """
+  PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+  PREFIX ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#>
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  SELECT DISTINCT $this ?value WHERE {
+   $this ema:affordsTask ?kind .
+   FILTER NOT EXISTS { ?kind a/rdfs:subClassOf* ac:ActionKind }
+   BIND ($this AS ?value)
+  }
+  """ ] .
+
+ema:BelongsInShape a sh:NodeShape ;
+ rdfs:comment "A thing belongs in one place of its scene, which is not the thing itself."@en ;
+ sh:targetSubjectsOf ema:belongsIn ;
+ sh:sparql [ sh:message "A thing must belong in exactly one place, other than itself." ;
+  sh:select """
+  PREFIX ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#>
+  SELECT DISTINCT $this ?value WHERE {
+   { $this ema:belongsIn ?place , ?other_place . FILTER (?place != ?other_place) }
+   UNION
+   { $this ema:belongsIn $this }
+   BIND ($this AS ?value)
+  }
+  """ ] .
+
+ema:BelongsInPlaceShape a sh:NodeShape ;
+ rdfs:comment "The place a thing belongs in is of a kind that can contain or support things; a place of a kind the ontologies do not know is not refused."@en ;
+ sh:targetSubjectsOf ema:belongsIn ;
+ sh:sparql [ sh:message "A thing must belong in a place of a kind that can contain or support things." ;
+  sh:select """
+  PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+  PREFIX ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#>
+  PREFIX owl: <http://www.w3.org/2002/07/owl#>
+  PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  SELECT DISTINCT $this ?value WHERE {
+   $this ema:belongsIn ?place .
+   ?place a ?kind .
+   ?kind rdfs:subClassOf ?superclass .
+   FILTER NOT EXISTS {
+    ?place a/rdfs:subClassOf* ?stating .
+    ?stating rdfs:subClassOf ?restriction .
+    ?restriction owl:onProperty dul:hasQuality ; owl:someValuesFrom ?quality .
+    ?quality rdfs:subClassOf* ?disposition .
+    FILTER (?disposition IN (ema:Containment, ema:Support))
+   }
+   BIND ($this AS ?value)
+  }
+  """ ] .

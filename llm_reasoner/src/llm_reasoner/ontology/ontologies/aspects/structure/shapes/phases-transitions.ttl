@@ -1,0 +1,31 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ae: <http://aicor.knowledge/ontologies/action-execution.owl#> .
+@prefix pt: <http://aicor.knowledge/ontologies/phases-transitions.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+pt:TransitionShape a sh:NodeShape;
+ rdfs:comment "A phase transition is exactly one of an ordinary transition, a failure transition or a recovery transition."@en; sh:targetClass pt:PhaseTransition;
+ sh:xone ([sh:class pt:OrdinaryTransition] [sh:class pt:FailureTransition] [sh:class pt:RecoveryTransition]).
+
+pt:SuccessfulTerminalShape a sh:NodeShape;
+ rdfs:comment "A successful terminal phase is never also a failed terminal phase."@en; sh:targetClass pt:SuccessfulTerminalPhase;
+ sh:not [sh:class pt:FailedTerminalPhase].
+
+pt:PhaseOrderShape a sh:NodeShape;
+ rdfs:comment "In the situation of a run, a phase occurrence directly precedes another only where the phase structure of a satisfied description has a transition from the first one's phase to the other's."@en; sh:targetClass ae:ExecutionSituation.
+
+pt:PhaseOrderShape sh:sparql [sh:message "Consecutive phases of a run must follow a transition of the phase structure.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ PREFIX pt: <http://aicor.knowledge/ontologies/phases-transitions.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this dul:includesAction ?run .
+  ?value dul:isPartOf ?run ; ae:occursAs ?phase ; dul:directlyPrecedes ?next .
+  ?next dul:isPartOf ?run ; ae:occursAs ?nextPhase .
+  FILTER NOT EXISTS {
+   $this dul:satisfies/pt:hasPhaseStructure/pt:hasTransition ?transition .
+   ?transition pt:fromPhase ?phase ; pt:toPhase ?nextPhase .
+  }
+ }
+ """].

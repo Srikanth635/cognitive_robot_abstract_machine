@@ -1,0 +1,45 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix repositioning: <http://aicor.knowledge/ontologies/joint-repositioning-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix rm: <http://aicor.knowledge/ontologies/robot-motion.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/joint-repositioning-action.owl> a owl:Ontology ;
+    rdfs:label "Joint repositioning action knowledge profile"@en ;
+    rdfs:comment "Entry ontology for joint repositioning descriptions: their role and quantities, and coraplex's move torso action as a plan step defining their kind."@en ;
+    rdfs:seeAlso rm:JointRepositioningDescription,
+        rm:JointRepositioning ;
+    owl:imports <http://aicor.knowledge/ontologies/robot-motion.owl> ;
+    owl:versionInfo "0.1.0" .
+
+# %% The quantities every joint repositioning states.
+
+rm:JointRepositioningDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue rm:TorsoHeightSetting ] ] .
+
+# %% The manipulator of a joint repositioning, classifying only what coraplex holds in the field its filler is the value of.
+
+repositioning:JointRepositioningManipulatorRole a owl:Class ;
+    rdfs:label "Joint repositioning manipulator role"@en ;
+    rdfs:comment "The manipulator of a joint repositioning: the torso whose joints are moved, which coraplex takes from the robot."@en ;
+    rdfs:subClassOf pr:ManipulatorRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Torso ] .
+
+# A joint repositioning names its manipulator, and only by the joint repositioning's own manipulator role.
+rm:JointRepositioningDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom repositioning:JointRepositioningManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ManipulatorRole ] repositioning:JointRepositioningManipulatorRole ) ] ] ] .
+
+# %% The move torso action of coraplex: a plan step defining the kind a joint repositioning description fixes.
+
+coraplex:MoveTorsoAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue rm:JointRepositioning ] .
+
+# %% The fields of the move torso action of coraplex that take a quantity's value.
+
+rm:TorsoHeightSetting ac:givesValueFor coraplex:hasTorsoState .

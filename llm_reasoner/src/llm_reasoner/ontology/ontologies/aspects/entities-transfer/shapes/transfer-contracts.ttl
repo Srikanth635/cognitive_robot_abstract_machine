@@ -1,0 +1,15 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix tc: <http://aicor.knowledge/ontologies/transfer-contracts.owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+tc:Shape a sh:NodeShape;
+ rdfs:comment "The transfer mode of a transfer contract is either \"partial\" or \"complete\"."@en; sh:targetClass tc:TransferContract;
+ sh:property [sh:path tc:transferMode; sh:in ( "partial" "complete" "partial"^^xsd:string "complete"^^xsd:string )].
+
+tc:PrimaryTransferReferentShape a sh:NodeShape ;
+ rdfs:comment "In the description of a transfer contract the source and the destination are different entities, and the transferred portion is a different entity from the substance it is a portion of."@en; sh:targetClass tc:TransferContract ;
+ sh:sparql [ sh:message "The source and the destination must be different entities." ;
+ sh:select """SELECT $this WHERE { ?description <http://aicor.knowledge/ontologies/transfer-contracts.owl#hasTransferContract> $this . ?description <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ?source . ?source <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole>/<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://aicor.knowledge/ontologies/participants-relations.owl#SourceRole> ; <http://aicor.knowledge/ontologies/action-description-core.owl#hasEntitySpecification> ?entity . ?description <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ?destination . ?destination <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole>/<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://aicor.knowledge/ontologies/participants-relations.owl#DestinationRole> ; <http://aicor.knowledge/ontologies/action-description-core.owl#hasEntitySpecification> ?entity . }""" ] ;
+ sh:sparql [ sh:message "The transferred portion must be a different entity from the substance." ;
+ sh:select """SELECT $this WHERE { ?description <http://aicor.knowledge/ontologies/transfer-contracts.owl#hasTransferContract> $this . $this <http://aicor.knowledge/ontologies/transfer-contracts.owl#transferredPortion> ?entity . ?description <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ?substance . ?substance <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole>/<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://aicor.knowledge/ontologies/participants-relations.owl#ThemeRole> ; <http://aicor.knowledge/ontologies/action-description-core.owl#hasEntitySpecification> ?entity . }""" ] .

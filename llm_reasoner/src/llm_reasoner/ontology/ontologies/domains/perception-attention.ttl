@@ -1,0 +1,666 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix kc: <http://aicor.knowledge/ontologies/knowledge-context.owl#> .
+@prefix ns1: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/perception-attention.owl> a owl:Ontology ;
+    rdfs:label "Perception and attention domain"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/knowledge-context.owl>,
+        <http://aicor.knowledge/ontologies/monitoring-requirements.owl>,
+        <http://aicor.knowledge/ontologies/phases-transitions.owl>,
+        <http://aicor.knowledge/ontologies/robot-motion.owl>,
+        <http://aicor.knowledge/ontologies/sensorimotor-events.owl> ;
+    owl:versionInfo "0.20.0" .
+
+pa:AssessingVisibility a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Assessing visibility"@en .
+
+pa:AttentionDescription a owl:Class ;
+    rdfs:label "Attention description"@en ;
+    rdfs:comment "Direct attention toward a target; visibility or detection is not implied."@en ;
+    rdfs:subClassOf pa:PerceptionAttentionDescription .
+
+pa:AttentionDirected a ns1:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Attention directed"@en ;
+    ns1:arity "2"^^xsd:positiveInteger ;
+    ns1:hasArgumentDefinition pa:AttentionDirectedArgument1,
+        pa:AttentionDirectedArgument2 ;
+    rdfs:comment "Attention is directed as requested; no visibility or detection implied."@en .
+
+pa:AttentionUnknown a pa:AttentionState,
+        owl:NamedIndividual ;
+    rdfs:label "Attention unknown"@en .
+
+pa:CandidateReported a ns1:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Candidate reported"@en ;
+    ns1:arity "3"^^xsd:positiveInteger ;
+    ns1:hasArgumentDefinition pa:CandidateReportedArgument1,
+        pa:CandidateReportedArgument2,
+        pa:CandidateReportedArgument3 ;
+    rdfs:comment "At least one matching candidate is reported within the selected query scope."@en .
+
+pa:Completed a pa:ResultOutcome,
+        owl:NamedIndividual ;
+    rdfs:label "Completed"@en .
+
+pa:Detecting a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Detecting"@en .
+
+pa:DetectionDescription a owl:Class ;
+    rdfs:label "Detection description"@en ;
+    rdfs:comment "Report matching candidate hypotheses within the query scope."@en ;
+    rdfs:subClassOf pa:PerceptionAttentionDescription .
+
+pa:Directed a pa:AttentionState,
+        owl:NamedIndividual ;
+    rdfs:label "Directed"@en .
+
+pa:DirectingAttention a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Directing attention"@en .
+
+pa:DoesNotMatch a pa:MatchAssessment,
+        owl:NamedIndividual ;
+    rdfs:label "Does not match"@en .
+
+pa:Failed a pa:ResultOutcome,
+        owl:NamedIndividual ;
+    rdfs:label "Failed"@en .
+
+pa:IdentificationDescription a owl:Class ;
+    rdfs:label "Identification description"@en ;
+    rdfs:comment "Resolve one matching candidate under an explicit ambiguity policy; no automatic belief write."@en ;
+    rdfs:subClassOf pa:PerceptionAttentionDescription .
+
+pa:Identifying a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Identifying"@en .
+
+pa:IdentityResolved a ns1:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Identity resolved"@en ;
+    ns1:arity "3"^^xsd:positiveInteger ;
+    ns1:hasArgumentDefinition pa:IdentityResolvedArgument1,
+        pa:IdentityResolvedArgument2,
+        pa:IdentityResolvedArgument3 ;
+    rdfs:comment "One candidate is resolved under the declared match/ambiguity contract, without world-model publication."@en .
+
+pa:MatchUnknown a pa:MatchAssessment,
+        owl:NamedIndividual ;
+    rdfs:label "Match unknown"@en .
+
+pa:Matches a pa:MatchAssessment,
+        owl:NamedIndividual ;
+    rdfs:label "Matches"@en .
+
+pa:NotDirected a pa:AttentionState,
+        owl:NamedIndividual ;
+    rdfs:label "Not directed"@en .
+
+pa:ObservationReady a ns1:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Observation ready"@en ;
+    ns1:arity "3"^^xsd:positiveInteger ;
+    ns1:hasArgumentDefinition pa:ObservationReadyArgument1,
+        pa:ObservationReadyArgument2,
+        pa:ObservationReadyArgument3 ;
+    rdfs:comment "The requested observation is assessed ready; geometry is externally bound."@en .
+
+pa:Occluded a pa:VisibilityState,
+        owl:NamedIndividual ;
+    rdfs:label "Occluded"@en .
+
+pa:PerceptionCapabilityAvailable a ns1:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Perception capability available"@en ;
+    ns1:arity "1"^^xsd:positiveInteger ;
+    ns1:hasArgumentDefinition pa:PerceptionCapabilityAvailableArgument1 ;
+    rdfs:comment "Required perception/attention capability is assessed available in context."@en .
+
+pa:PerceptionFault a ns1:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Perception fault"@en ;
+    ns1:arity "2"^^xsd:positiveInteger ;
+    ns1:hasArgumentDefinition pa:PerceptionFaultArgument1,
+        pa:PerceptionFaultArgument2 ;
+    rdfs:comment "An explicit acquisition/analysis fault report, not failure to find an object."@en .
+
+pa:SearchExhausted a ns1:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Search exhausted"@en ;
+    ns1:arity "3"^^xsd:positiveInteger ;
+    ns1:hasArgumentDefinition pa:SearchExhaustedArgument1,
+        pa:SearchExhaustedArgument2,
+        pa:SearchExhaustedArgument3 ;
+    rdfs:comment "Declared views or attempt budget exhausted without a match; no global absence implied."@en .
+
+pa:SearchSucceeded a ns1:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Search succeeded"@en ;
+    ns1:arity "3"^^xsd:positiveInteger ;
+    ns1:hasArgumentDefinition pa:SearchSucceededArgument1,
+        pa:SearchSucceededArgument2,
+        pa:SearchSucceededArgument3 ;
+    rdfs:comment "A matching candidate was found by the bounded declared search."@en .
+
+pa:Searching a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Searching"@en .
+
+pa:Undetermined a pa:ResultOutcome,
+        owl:NamedIndividual ;
+    rdfs:label "Undetermined"@en .
+
+pa:VisibilityAssessmentDescription a owl:Class ;
+    rdfs:label "Visibility assessment description"@en ;
+    rdfs:comment "Resolve visibility within a scoped query; occlusion can be a successful assessment."@en ;
+    rdfs:subClassOf pa:PerceptionAttentionDescription .
+
+pa:VisibilityResolved a ns1:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Visibility resolved"@en ;
+    ns1:arity "3"^^xsd:positiveInteger ;
+    ns1:hasArgumentDefinition pa:VisibilityResolvedArgument1,
+        pa:VisibilityResolvedArgument2,
+        pa:VisibilityResolvedArgument3 ;
+    rdfs:comment "Visibility assessment is known in the requested scope; occluded is a valid known answer."@en .
+
+pa:VisibilityUnknown a pa:VisibilityState,
+        owl:NamedIndividual ;
+    rdfs:label "Visibility unknown"@en .
+
+pa:Visible a pa:VisibilityState,
+        owl:NamedIndividual ;
+    rdfs:label "Visible"@en .
+
+pa:answersQuery a owl:ObjectProperty ;
+    rdfs:label "Answers query"@en ;
+    rdfs:domain pa:PerceptionResultRecord ;
+    rdfs:range pa:ObservationQuery .
+
+pa:attemptBudget a owl:ObjectProperty ;
+    rdfs:label "Attempt budget"@en ;
+    rdfs:domain pa:SearchSpecification ;
+    rdfs:range ac:ParameterSpecification .
+
+pa:attentionState a owl:ObjectProperty ;
+    rdfs:label "Attention state"@en ;
+    rdfs:domain pa:PerceptionResultRecord ;
+    rdfs:range pa:AttentionState .
+
+pa:basedOnResult a owl:ObjectProperty ;
+    rdfs:label "Based on result"@en ;
+    rdfs:domain pa:BeliefUpdateProposal ;
+    rdfs:range pa:PerceptionResultRecord .
+
+pa:candidateEntity a owl:ObjectProperty ;
+    rdfs:label "Candidate entity"@en ;
+    rdfs:domain pa:CandidateHypothesis ;
+    rdfs:range ac:EntitySpecification .
+
+pa:estimateFrame a owl:ObjectProperty ;
+    rdfs:label "Estimate frame"@en ;
+    rdfs:domain pa:PoseEstimate ;
+    rdfs:range <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> .
+
+pa:forView a owl:ObjectProperty ;
+    rdfs:label "For view"@en ;
+    rdfs:domain pa:PerceptionResultRecord ;
+    rdfs:range pa:ObservationView .
+
+pa:hasCandidate a owl:ObjectProperty ;
+    rdfs:label "Has candidate"@en ;
+    rdfs:domain pa:PerceptionResultRecord ;
+    rdfs:range pa:CandidateHypothesis .
+
+pa:hasView a owl:ObjectProperty ;
+    rdfs:label "Has view"@en ;
+    rdfs:domain pa:SearchSpecification ;
+    rdfs:range pa:ObservationView .
+
+pa:matchAssessment a owl:ObjectProperty ;
+    rdfs:label "Match assessment"@en ;
+    rdfs:domain pa:CandidateHypothesis ;
+    rdfs:range pa:MatchAssessment .
+
+pa:modality a owl:ObjectProperty ;
+    rdfs:label "Modality"@en ;
+    rdfs:domain pa:ObservationQuery ;
+    rdfs:range <http://aicor.knowledge/ontologies/sensorimotor-events.owl#SensoryModality> .
+
+pa:orientationEstimate a owl:ObjectProperty ;
+    rdfs:label "Orientation estimate"@en ;
+    rdfs:domain pa:PoseEstimate ;
+    rdfs:range pa:OrientationEstimate .
+
+pa:outcome a owl:ObjectProperty ;
+    rdfs:label "Outcome"@en ;
+    rdfs:domain pa:PerceptionResultRecord ;
+    rdfs:range pa:ResultOutcome .
+
+pa:poseEstimate a owl:ObjectProperty ;
+    rdfs:label "Pose estimate"@en ;
+    rdfs:domain pa:CandidateHypothesis ;
+    rdfs:range pa:PoseEstimate .
+
+pa:proposalContext a owl:ObjectProperty ;
+    rdfs:label "Proposal context"@en ;
+    rdfs:domain pa:BeliefUpdateProposal ;
+    rdfs:range kc:KnowledgeContext .
+
+pa:proposalRecord a owl:ObjectProperty ;
+    rdfs:label "Proposal record"@en ;
+    rdfs:domain pa:BeliefUpdateProposal ;
+    rdfs:range ac:KnowledgeRecord .
+
+pa:proposedClaim a owl:ObjectProperty ;
+    rdfs:label "Proposed claim"@en ;
+    rdfs:domain pa:BeliefUpdateProposal ;
+    rdfs:range ac:KnowledgeClaim .
+
+pa:query a owl:ObjectProperty ;
+    rdfs:label "Query"@en ;
+    rdfs:domain pa:PerceptionAttentionDescription ;
+    rdfs:range pa:ObservationQuery ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+pa:queryFrame a owl:ObjectProperty ;
+    rdfs:label "Query frame"@en ;
+    rdfs:domain pa:ObservationQuery ;
+    rdfs:range <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> .
+
+pa:queryRegion a owl:ObjectProperty ;
+    rdfs:label "Query region"@en ;
+    rdfs:domain pa:ObservationQuery ;
+    rdfs:range ac:EntitySpecification .
+
+pa:queryTarget a owl:ObjectProperty ;
+    rdfs:label "Query target"@en ;
+    rdfs:domain pa:ObservationQuery ;
+    rdfs:range ac:EntitySpecification .
+
+pa:region a owl:ObjectProperty ;
+    rdfs:label "Region"@en ;
+    rdfs:domain pa:PerceptionAttentionDescription ;
+    rdfs:range ac:EntitySpecification .
+
+pa:resultFrame a owl:ObjectProperty ;
+    rdfs:label "Result frame"@en ;
+    rdfs:domain pa:PerceptionResultRecord ;
+    rdfs:range <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> .
+
+pa:searchSpecification a owl:ObjectProperty ;
+    rdfs:label "Search specification"@en ;
+    rdfs:domain pa:SearchDescription ;
+    rdfs:range pa:SearchSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+pa:viewFrame a owl:ObjectProperty ;
+    rdfs:label "View frame"@en ;
+    rdfs:domain pa:ObservationView ;
+    rdfs:range <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> .
+
+pa:viewRegion a owl:ObjectProperty ;
+    rdfs:label "View region"@en ;
+    rdfs:domain pa:ObservationView ;
+    rdfs:range ac:EntitySpecification .
+
+pa:viewpoint a owl:ObjectProperty ;
+    rdfs:label "Viewpoint"@en ;
+    rdfs:domain pa:ObservationView ;
+    rdfs:range ac:EntitySpecification .
+
+pa:visibilityState a owl:ObjectProperty ;
+    rdfs:label "Visibility state"@en ;
+    rdfs:domain pa:PerceptionResultRecord ;
+    rdfs:range pa:VisibilityState .
+
+pa:AttentionDirectedArgument1 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "observer"@en ;
+    ns1:argumentPosition "1"^^xsd:positiveInteger .
+
+pa:AttentionDirectedArgument2 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    ns1:argumentPosition "2"^^xsd:positiveInteger .
+
+pa:CandidateReportedArgument1 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "observer"@en ;
+    ns1:argumentPosition "1"^^xsd:positiveInteger .
+
+pa:CandidateReportedArgument2 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    ns1:argumentPosition "2"^^xsd:positiveInteger .
+
+pa:CandidateReportedArgument3 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "region"@en ;
+    ns1:argumentPosition "3"^^xsd:positiveInteger .
+
+pa:IdentityResolvedArgument1 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "observer"@en ;
+    ns1:argumentPosition "1"^^xsd:positiveInteger .
+
+pa:IdentityResolvedArgument2 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    ns1:argumentPosition "2"^^xsd:positiveInteger .
+
+pa:IdentityResolvedArgument3 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "region"@en ;
+    ns1:argumentPosition "3"^^xsd:positiveInteger .
+
+pa:ObservationReadyArgument1 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "observer"@en ;
+    ns1:argumentPosition "1"^^xsd:positiveInteger .
+
+pa:ObservationReadyArgument2 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    ns1:argumentPosition "2"^^xsd:positiveInteger .
+
+pa:ObservationReadyArgument3 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "region"@en ;
+    ns1:argumentPosition "3"^^xsd:positiveInteger .
+
+pa:PerceptionCapabilityAvailableArgument1 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "observer"@en ;
+    ns1:argumentPosition "1"^^xsd:positiveInteger .
+
+pa:PerceptionFaultArgument1 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "observer"@en ;
+    ns1:argumentPosition "1"^^xsd:positiveInteger .
+
+pa:PerceptionFaultArgument2 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    ns1:argumentPosition "2"^^xsd:positiveInteger .
+
+pa:SearchDescription a owl:Class ;
+    rdfs:label "Search description"@en ;
+    rdfs:comment "Bounded, ordered observation-view search; exhaustion is local to the declared scope."@en ;
+    rdfs:subClassOf pa:PerceptionAttentionDescription .
+
+pa:SearchExhaustedArgument1 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "observer"@en ;
+    ns1:argumentPosition "1"^^xsd:positiveInteger .
+
+pa:SearchExhaustedArgument2 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    ns1:argumentPosition "2"^^xsd:positiveInteger .
+
+pa:SearchExhaustedArgument3 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "region"@en ;
+    ns1:argumentPosition "3"^^xsd:positiveInteger .
+
+pa:SearchSucceededArgument1 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "observer"@en ;
+    ns1:argumentPosition "1"^^xsd:positiveInteger .
+
+pa:SearchSucceededArgument2 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    ns1:argumentPosition "2"^^xsd:positiveInteger .
+
+pa:SearchSucceededArgument3 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "region"@en ;
+    ns1:argumentPosition "3"^^xsd:positiveInteger .
+
+pa:VisibilityResolvedArgument1 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "observer"@en ;
+    ns1:argumentPosition "1"^^xsd:positiveInteger .
+
+pa:VisibilityResolvedArgument2 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "target"@en ;
+    ns1:argumentPosition "2"^^xsd:positiveInteger .
+
+pa:VisibilityResolvedArgument3 a owl:NamedIndividual, ns1:ArgumentDefinition ;
+    rdfs:label "region"@en ;
+    ns1:argumentPosition "3"^^xsd:positiveInteger .
+
+pa:SearchSpecification a owl:Class ;
+    rdfs:label "Search specification"@en ;
+    rdfs:comment "Ordered observation views and an explicit attempt budget."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+pa:AttentionState a owl:Class ;
+    rdfs:label "Attention state"@en ;
+    rdfs:comment "Reported attention state, independent of target detection."@en ;
+    rdfs:subClassOf <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Concept> .
+
+pa:BeliefUpdateProposal a owl:Class ;
+    rdfs:label "Belief update proposal"@en ;
+    rdfs:comment "Proposed exact claim based on a result; acceptance and publication are separate operations."@en ;
+    rdfs:subClassOf <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#InformationObject> .
+
+pa:CandidateHypothesis a owl:Class ;
+    rdfs:label "Candidate hypothesis"@en ;
+    rdfs:comment "Candidate description and target-match assessment; not an identified physical object."@en ;
+    rdfs:subClassOf <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#InformationObject> .
+
+pa:MatchAssessment a owl:Class ;
+    rdfs:label "Match assessment"@en ;
+    rdfs:comment "Externally supplied candidate/target match classification."@en ;
+    rdfs:subClassOf <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Concept> .
+
+pa:ResultOutcome a owl:Class ;
+    rdfs:label "Result outcome"@en ;
+    rdfs:comment "Completion outcome of the acquisition/analysis operation."@en ;
+    rdfs:subClassOf <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Concept> .
+
+pa:VisibilityState a owl:Class ;
+    rdfs:label "Visibility state"@en ;
+    rdfs:comment "Reported visibility state, independent of object existence."@en ;
+    rdfs:subClassOf <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Concept> .
+
+pa:OrientationEstimate a owl:Class ;
+    rdfs:label "Orientation estimate"@en ;
+    rdfs:comment "Quaternion XYZW estimate description; normalization and uncertainty validation are external."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+pa:ObservationQuery a owl:Class ;
+    rdfs:label "Observation query"@en ;
+    rdfs:comment "Target, region, frame and modality describing a scoped observation request."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+pa:ObservationView a owl:Class ;
+    rdfs:label "Observation view"@en ;
+    rdfs:comment "One indexed observation viewpoint; movement is a separate requirement."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+pa:PoseEstimate a owl:Class ;
+    rdfs:label "Pose estimate"@en ;
+    rdfs:comment "Description of an estimated pose; separate from a desired robot-motion pose target and from an accepted world pose."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+pa:PerceptionResultRecord a owl:Class ;
+    rdfs:label "Perception result record"@en ;
+    rdfs:comment "Externally supplied, timestamped result record; not a physical event or accepted belief."@en ;
+    rdfs:subClassOf kc:ObservationEvidence .
+
+pa:PerceptionAttentionDescription a owl:Class ;
+    rdfs:label "Perception attention description"@en ;
+    rdfs:comment "Description of intended attention/perception, independent of a sensing backend."@en ;
+    rdfs:subClassOf ac:ActionDescription .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/perception-attention.owl#answersQuery> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#attemptBudget> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#attentionState> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#basedOnResult> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#candidateEntity> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#estimateFrame> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#forView> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#matchAssessment> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#modality> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#orientationEstimate> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#outcome> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#poseEstimate> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#proposalContext> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#proposalRecord> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#proposedClaim> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#query> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#queryFrame> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#queryRegion> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#queryTarget> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#region> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#resultFrame> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#searchSpecification> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#viewFrame> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#viewRegion> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#viewpoint> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/perception-attention.owl#visibilityState> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+pa:BeliefUpdateProposal rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pa:basedOnResult ; owl:someValuesFrom pa:PerceptionResultRecord ] ,
+    [ a owl:Restriction ; owl:onProperty pa:proposalRecord ; owl:someValuesFrom ac:KnowledgeRecord ] ,
+    [ a owl:Restriction ; owl:onProperty pa:proposalContext ; owl:someValuesFrom kc:KnowledgeContext ] ,
+    [ a owl:Restriction ; owl:onProperty pa:proposedClaim ; owl:someValuesFrom ac:KnowledgeClaim ] .
+pa:CandidateHypothesis rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pa:candidateEntity ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pa:matchAssessment ; owl:someValuesFrom pa:MatchAssessment ] .
+pa:ObservationQuery rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pa:queryTarget ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pa:queryFrame ; owl:someValuesFrom <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty pa:modality ; owl:someValuesFrom <http://aicor.knowledge/ontologies/sensorimotor-events.owl#SensoryModality> ] ,
+    [ a owl:Restriction ; owl:onProperty pa:queryRegion ; owl:someValuesFrom ac:EntitySpecification ] .
+pa:ObservationView rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pa:viewFrame ; owl:someValuesFrom <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty pa:viewpoint ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#positionIndex> ; owl:someValuesFrom xsd:positiveInteger ] ,
+    [ a owl:Restriction ; owl:onProperty pa:viewRegion ; owl:someValuesFrom ac:EntitySpecification ] .
+pa:OrientationEstimate rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#qyParameter> ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#qzParameter> ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#qwParameter> ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#qxParameter> ; owl:someValuesFrom ac:ParameterSpecification ] .
+pa:PerceptionAttentionDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasPrecondition ; owl:someValuesFrom ac:PreconditionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#referenceFrame> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty pa:query ; owl:someValuesFrom pa:ObservationQuery ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasGoal ; owl:someValuesFrom ac:GoalSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/participants-relations.owl#InstrumentRole> ] ] ,
+    [ a owl:Restriction ; owl:onProperty pa:region ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole> ; owl:someValuesFrom <http://aicor.knowledge/ontologies/participants-relations.owl#ThemeRole> ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasFailureCriterion ; owl:someValuesFrom ac:FailureCriterion ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasSuccessCriterion ; owl:someValuesFrom ac:SuccessCriterion ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasCapabilityRequirement ; owl:someValuesFrom ac:CapabilityRequirement ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/knowledge-context.owl#evaluationContext> ; owl:someValuesFrom kc:KnowledgeContext ] .
+pa:PerceptionResultRecord rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pa:resultFrame ; owl:someValuesFrom <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty pa:outcome ; owl:someValuesFrom pa:ResultOutcome ] ,
+    [ a owl:Restriction ; owl:onProperty ac:sourceIRI ; owl:someValuesFrom xsd:anyURI ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/knowledge-context.owl#inContext> ; owl:someValuesFrom kc:KnowledgeContext ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/knowledge-context.owl#inRecord> ; owl:someValuesFrom ac:KnowledgeRecord ] ,
+    [ a owl:Restriction ; owl:onProperty pa:answersQuery ; owl:someValuesFrom pa:ObservationQuery ] .
+pa:PoseEstimate rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#yParameter> ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#zParameter> ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pa:estimateFrame ; owl:someValuesFrom <http://aicor.knowledge/ontologies/robot-motion.owl#FrameSpecification> ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/robot-motion.owl#xParameter> ; owl:someValuesFrom ac:ParameterSpecification ] .
+pa:SearchDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pa:searchSpecification ; owl:someValuesFrom pa:SearchSpecification ] .
+pa:SearchSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pa:attemptBudget ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pa:hasView ; owl:someValuesFrom pa:ObservationView ] .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( pa:AttentionUnknown pa:Directed pa:NotDirected ) .
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( pa:DoesNotMatch pa:MatchUnknown pa:Matches ) .
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( pa:Completed pa:Failed pa:Undetermined ) .
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( pa:Occluded pa:VisibilityUnknown pa:Visible ) .
+
+# %% The kind each description is of.
+
+pa:AttentionDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue pa:DirectingAttention ] .
+pa:DetectionDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue pa:Detecting ] .
+pa:SearchDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue pa:Searching ] .
+
+# %% The quantities of perceiving that the robot is given as settings of its perception.
+
+pa:DetectedObjectType a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Detected object type"@en ;
+    rdfs:comment "The type of the objects a detection looks for, such as cups; a name of a type, so without a unit."@en ;
+    ac:requiredOrigin ac:TaskRequest .
+
+# %% The images a perception result was found in: each captured by one camera at one time, with regions of it showing
+# the things the result reports.
+
+pa:Image a owl:Class ;
+    rdfs:label "Image"@en ;
+    rdfs:comment "What one camera captured at one time, as information; the file or message holding it realizes it."@en ;
+    rdfs:subClassOf dul:InformationObject ,
+        [ a owl:Restriction ; owl:onProperty pa:capturedBy ; owl:someValuesFrom ac:EntitySpecification ] .
+
+pa:ImageRegion a owl:Class ;
+    rdfs:label "Image region"@en ;
+    rdfs:comment "A box of an image, in pixels from its top left corner, showing one thing."@en ;
+    rdfs:subClassOf dul:InformationObject ,
+        [ a owl:Restriction ; owl:onProperty pa:inImage ; owl:someValuesFrom pa:Image ] ,
+        [ a owl:Restriction ; owl:onProperty pa:showsEntity ; owl:someValuesFrom ac:EntitySpecification ] .
+
+pa:hasImage a owl:ObjectProperty ;
+    rdfs:label "Has image"@en ;
+    rdfs:comment "An image the perception result was found in."@en ;
+    rdfs:domain pa:PerceptionResultRecord ;
+    rdfs:range pa:Image .
+
+pa:capturedBy a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Captured by"@en ;
+    rdfs:comment "The camera that captured the image, by the specification a record binds to the scene's camera."@en ;
+    rdfs:domain pa:Image ;
+    rdfs:range ac:EntitySpecification .
+
+pa:capturedAt a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "Captured at"@en ;
+    rdfs:comment "When the camera captured the image."@en ;
+    rdfs:domain pa:Image ;
+    rdfs:range xsd:dateTime .
+
+pa:inImage a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "In image"@en ;
+    rdfs:comment "The image the region is a box of."@en ;
+    rdfs:subPropertyOf dul:isPartOf ;
+    rdfs:domain pa:ImageRegion ;
+    rdfs:range pa:Image .
+
+pa:showsEntity a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Shows entity"@en ;
+    rdfs:comment "The thing the region shows, by its specification."@en ;
+    rdfs:domain pa:ImageRegion ;
+    rdfs:range ac:EntitySpecification .
+
+pa:pixelLeft a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "Pixel left"@en ;
+    rdfs:comment "The column of the region's left edge, counted in pixels from the image's left edge."@en ;
+    rdfs:domain pa:ImageRegion ;
+    rdfs:range xsd:nonNegativeInteger .
+
+pa:pixelTop a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "Pixel top"@en ;
+    rdfs:comment "The row of the region's top edge, counted in pixels from the image's top edge."@en ;
+    rdfs:domain pa:ImageRegion ;
+    rdfs:range xsd:nonNegativeInteger .
+
+pa:pixelWidth a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "Pixel width"@en ;
+    rdfs:comment "How many pixels the region spans from left to right."@en ;
+    rdfs:domain pa:ImageRegion ;
+    rdfs:range xsd:positiveInteger .
+
+pa:pixelHeight a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "Pixel height"@en ;
+    rdfs:comment "How many pixels the region spans from top to bottom."@en ;
+    rdfs:domain pa:ImageRegion ;
+    rdfs:range xsd:positiveInteger .
+
+# Who answers each relation
+pa:VisibilityResolved ac:answeredBy ac:WorldComputation .

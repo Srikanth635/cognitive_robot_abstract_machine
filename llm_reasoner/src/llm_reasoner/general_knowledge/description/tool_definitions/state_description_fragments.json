@@ -1,0 +1,36 @@
+{
+  "name": "state_description_fragments",
+  "description": {
+    "purpose": "States the fragments that make up one view of the action's description.",
+    "returns": "Whether what you stated was accepted; a refusal lists every problem to correct.",
+    "use_when": "You have decided every fragment the view needs and how the fragments refer to one another.",
+    "avoid": "Do not state a fragment you were given, use a type or a field you were not told of, nest one fragment inside another, or state a value that holds only of one scene."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "fragments": {
+        "type": "array",
+        "description": "Every fragment you state, as a flat list.",
+        "items": {
+          "type": "object",
+          "description": "One fragment: its id, its type, and the fields of that type you give a value.",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+              "description": "A short name of your own for the fragment, which other fragments refer to it by: letters, digits and underscores, starting with a letter."
+            },
+            "type": {
+              "type": "string",
+              "description": "The name of the fragment's type, exactly as you were told it."
+            }
+          },
+          "required": ["id", "type"]
+        }
+      }
+    },
+    "required": ["fragments"],
+    "additionalProperties": false
+  }
+}

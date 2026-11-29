@@ -1,0 +1,223 @@
+"""
+{{ module.comment | docstring }}
+
+Generated from ``{{ module.source_file }}`` by ``python -m {{ generating_package }}``. Regenerate rather than edit.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+{% if module.value_partitions | rejectattr("is_open") | list %}
+from enum import StrEnum
+{% endif %}
+
+{% if names_class_properties %}
+from krrood.patterns.classproperty import classproperty
+{% endif %}
+{% if module.annotation_only_modules %}
+from typing_extensions import TYPE_CHECKING
+{% endif %}
+
+{% for referenced in module.imported_modules %}
+from {{ packages[referenced] }} import {{ referenced }}
+{% endfor %}
+{% if module.descriptors %}
+from llm_reasoner.ontology.vocabulary.properties import ObjectPropertyDescriptor
+{% endif %}
+from llm_reasoner.ontology.vocabulary.terms import (
+    ClassTerm,
+    ComplementOf,
+    ConceptReference,
+    DescriptionEntity,
+    EnumeratedClass,
+    ExecutedActionClass,
+    ExecutedActionField,
+    ExternalIndividual,
+    FieldExclusion,
+    FieldLink,
+    FieldLinkKind,
+    IntersectionOf,
+    NamedClass,
+{% if names_partition_base %}
+    OpenValuePartition,
+{% endif %}
+    PropertyRestriction,
+    PropertyTerm,
+    Quantifier,
+    UnionOf,
+)
+{% if module.annotation_only_modules %}
+
+if TYPE_CHECKING:
+{% for referenced in module.annotation_only_modules %}
+    from {{ packages[referenced] }} import {{ referenced }}
+{% endfor %}
+{% endif %}
+{% if module.value_partitions %}
+
+# %% value partitions
+{% for partition in module.value_partitions %}
+
+
+class {{ partition.python_name.name }}({{ "OpenValuePartition" if partition.is_open else "StrEnum" }}):
+    """
+    {{ partition.comment | docstring }}
+    """
+{% for member in partition.members %}
+
+    {{ member.name }} = {{ member.iri | python_string }}
+    """
+    {{ member.comment | docstring }}
+    """
+{% endfor %}
+{% for member_property in partition.member_properties %}
+
+    @property
+{% if member_property.functional and member_property.is_stated_of_every_member %}
+    def {{ member_property.name }}(self) -> {{ reference(name=member_property.value_type) }}:
+{% elif member_property.functional %}
+    def {{ member_property.name }}(self) -> {{ reference(name=member_property.value_type) }} | None:
+{% else %}
+    def {{ member_property.name }}(self) -> tuple[{{ reference(name=member_property.value_type) }}, ...]:
+{% endif %}
+        """
+        {{ member_property.comment | docstring }}
+        """
+        return {
+{% for value in member_property.values %}
+{% if member_property.functional and value.values %}
+            {{ partition.python_name.name }}.{{ value.member }}: {{ reference(name=value.values[0]) }},
+{% elif not member_property.functional %}
+            {{ partition.python_name.name }}.{{ value.member }}: ({% for held in value.values %}{{ reference(name=held) }}, {% endfor %}),
+{% endif %}
+{% endfor %}
+{% if member_property.functional and not member_property.is_stated_of_every_member %}
+        }.get(self)
+{% else %}
+        }[self]
+{% endif %}
+{% endfor %}
+{% if partition.field_links %}
+
+    @property
+    def field_links(self) -> tuple[FieldLink, ...]:
+        """
+        The fields of the executed action the ontologies tie the member to.
+        """
+        return {
+{% for stated in partition.field_links %}
+            {{ partition.python_name.name }}.{{ stated.member }}: {{ stated.field_links | field_link_tuple }},
+{% endfor %}
+        }.get(self, ())
+{% endif %}
+{% if partition.executing_classes %}
+
+    @property
+    def executing_classes(self) -> tuple[ExecutedActionClass, ...]:
+        """
+        The classes of executed action the ontologies state to carry out the member.
+        """
+        return {
+{% for stated in partition.executing_classes %}
+            {{ partition.python_name.name }}.{{ stated.member }}: {{ stated.executing_classes | executed_action_class_tuple }},
+{% endfor %}
+        }.get(self, ())
+{% endif %}
+{% if partition.is_open %}
+
+    @property
+    def declaring_ontology_iri(self) -> str:
+        """
+        Unlike :attr:`OpenValuePartition.declaring_ontology_iri`, names the ontology
+        declaring each member.
+        """
+        return {
+{% for member in partition.members %}
+            {{ partition.python_name.name }}.{{ member.name }}: {{ member.declaring_ontology_iri | python_string }},
+{% endfor %}
+        }[self]
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if module.classes %}
+
+# %% classes
+{% for cls in module.classes %}
+
+
+@dataclass(eq=False, kw_only=True)
+class {{ cls.python_name.name }}({{ bases(cls=cls) }}):
+    """
+    {{ cls.comment | docstring }}
+    """
+
+    @classproperty
+    def term(cls) -> ClassTerm:
+        return ClassTerm(
+            iri={{ cls.iri | python_string }},
+            linked_terms={{ cls.linked_terms | python_tuple }},
+            restrictions={{ cls.restrictions | expression_tuple }},
+            definition={{ cls.definition | optional_expression }},
+{% if cls.field_links %}
+            field_links={{ cls.field_links | field_link_tuple }},
+{% endif %}
+{% if cls.excluded_fields %}
+            excluded_fields={{ cls.excluded_fields | field_exclusion_tuple }},
+{% endif %}
+        )
+{% for declared in cls.fields %}
+
+    {{ declared.name }}: {{ annotation(declared=declared) }} = field(
+        {{ default(declared=declared) }},
+        metadata=PropertyTerm(
+            iri={{ declared.property_iri | python_string }},
+            functional={{ declared.functional }},
+{% if declared.range_iri %}
+            range_iri={{ declared.range_iri | python_string }},
+{% endif %}
+{% if declared.linked_range_iri %}
+            linked_range_iri={{ declared.linked_range_iri | python_string }},
+{% endif %}
+{% if declared.datatype_iri %}
+            datatype_iri={{ declared.datatype_iri | python_string }},
+{% endif %}
+        ).as_dict(),
+    )
+    """
+    {{ declared.comment | docstring }}
+    """
+{% endfor %}
+{% endfor %}
+{% endif %}
+{% if module.descriptors %}
+
+# %% property descriptors
+{% for descriptor in module.descriptors %}
+
+
+@dataclass(kw_only=True, eq=False)
+class {{ descriptor.python_name.name }}({{ super_descriptors(descriptor=descriptor) }}):
+    """
+    {{ descriptor.comment | docstring }}
+    """
+{% if descriptor.symmetric %}
+
+    @classproperty
+    def is_symmetric(cls) -> bool:
+        """
+        Unlike :attr:`ObjectPropertyDescriptor.is_symmetric`, the property is symmetric.
+        """
+        return True
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if module.attachments %}
+
+# %% descriptor attachments
+
+{% for attachment in module.attachments %}
+{{ reference(name=attachment.host) }}.{{ attachment.field_name }} = {{ reference(name=attachment.descriptor) }}(
+    domain={{ reference(name=attachment.host) }}, field_name={{ attachment.field_name | python_string }}
+)
+{% endfor %}
+{% endif %}

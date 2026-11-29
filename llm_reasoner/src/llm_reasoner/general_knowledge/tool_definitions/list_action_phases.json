@@ -1,0 +1,22 @@
+{
+  "name": "list_action_phases",
+  "description": {
+    "purpose": "Lists the phases an action goes through, in order, each with the mechanical event it ends at, which is its sub-goal, as a language model stated them.",
+    "returns": "Under \"phases\", each phase in order with its name as \"value\", the \"grade\" Generated, its \"label\" and under \"ends_at\" the event it ends at: the kind of event as \"value\", the \"grade\", what it \"happens_to\", what else it \"involves\", its \"label\" and the phase it leads on to under \"next\"; \"ends_at\" is null for a phase no event leads on from. Under \"final_phases\", the phases the action ends in, a given-up one included. Under \"stated_by\", the model that stated them.",
+    "use_when": "You need to know how an action unfolds: which phases, in which order, and what event marks the end of each.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. It gives no value of any quantity."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

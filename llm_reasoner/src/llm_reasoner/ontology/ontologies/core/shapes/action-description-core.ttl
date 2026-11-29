@@ -1,0 +1,62 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ac:RecordShape a sh:NodeShape;
+ rdfs:comment "An annotation of a knowledge record targets the description the record expresses and contributes only claims the record has."@en; sh:targetClass ac:KnowledgeRecord.
+
+ac:ClaimShape a sh:NodeShape;
+ rdfs:comment "The status of a claim is proposed, supported, disputed, rejected or unknown, and a supported claim gives at least one piece of evidence."@en; sh:targetClass ac:Claim;
+ sh:property [sh:path ac:hasStatus; sh:in (ac:Proposed ac:Supported ac:Disputed ac:Rejected ac:Unknown)];
+ sh:or (
+  [sh:property [sh:path ac:hasStatus; sh:in (ac:Proposed ac:Disputed ac:Rejected ac:Unknown)]]
+  [sh:property [sh:path ac:hasEvidence; sh:minCount 1]]
+ ).
+
+ac:StatementShape a sh:NodeShape;
+ rdfs:comment "The subject of a statement is named by an IRI, its predicate is given as an IRI, and its object is given either as exactly one entity named by an IRI or as exactly one literal, never both."@en; sh:targetClass ac:Statement;
+ sh:property [sh:path ac:statementSubject; sh:nodeKind sh:IRI];
+ sh:property [sh:path ac:statementPredicateIRI; sh:pattern "^[A-Za-z][A-Za-z0-9+.-]*:"];
+ sh:xone (
+  [sh:property [sh:path ac:statementObject; sh:minCount 1; sh:maxCount 1; sh:nodeKind sh:IRI]; sh:property [sh:path ac:statementLiteral; sh:maxCount 0]]
+  [sh:property [sh:path ac:statementLiteral; sh:minCount 1; sh:maxCount 1; sh:nodeKind sh:Literal]; sh:property [sh:path ac:statementObject; sh:maxCount 0]]
+ ).
+
+ac:EvidenceShape a sh:NodeShape;
+ rdfs:comment "An evidence record gives a source IRI or an evidence text."@en; sh:targetClass ac:EvidenceRecord;
+ sh:or ([sh:property [sh:path ac:sourceIRI; sh:minCount 1; sh:datatype xsd:anyURI]] [sh:property [sh:path ac:evidenceText; sh:minCount 1; sh:datatype xsd:string]]).
+
+ac:ParameterShape a sh:NodeShape;
+ rdfs:comment "The lower bound of a parameter does not exceed its upper bound, a parameter giving a value or a bound gives a unit, that unit measures the kind of quantity its definition's canonical unit measures, and a value is obtained by the origin its definition requires."@en; sh:targetClass ac:ParameterSpecification;
+ sh:property [sh:path ac:lowerBound; sh:lessThanOrEquals ac:upperBound];
+ sh:or ([sh:property [sh:path ac:numericValue; sh:maxCount 0]; sh:property [sh:path ac:lowerBound; sh:maxCount 0]; sh:property [sh:path ac:upperBound; sh:maxCount 0]] [sh:property [sh:path ac:unitIRI; sh:minCount 1]]).
+
+ac:RecordShape sh:sparql [sh:message "An annotation must target this record's description and contribute claims present in this record.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ SELECT $this WHERE {
+  $this ac:hasAnnotation ?a; ac:expressesDescription ?d .
+  { ?a ac:annotatesDescription ?other . FILTER (?other != ?d) }
+  UNION { ?a ac:contributesClaim ?c . FILTER NOT EXISTS { $this ac:hasClaim ?c } }
+ }
+ """].
+
+ac:ParameterShape sh:sparql [sh:message "A parameter's value must be obtained by the origin its definition requires.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ SELECT $this WHERE {
+  $this ac:hasParameterDefinition ?definition; ac:hasValueEvidence ?evidence .
+  ?definition ac:requiredOrigin ?origin .
+  FILTER NOT EXISTS { ?evidence ac:evidenceKind ?origin }
+ }
+ """].
+
+ac:ParameterShape sh:sparql [sh:message "A parameter's unit must be a unit of the kind of quantity its definition's canonical unit measures.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ SELECT $this WHERE {
+  $this ac:hasParameterDefinition/ac:canonicalUnit/ac:hasQuantityKind ?kind; ac:unitIRI ?given .
+  FILTER NOT EXISTS { ?unit ac:hasQuantityKind ?kind . FILTER (STR(?unit) = STR(?given)) }
+ }
+ """].

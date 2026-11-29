@@ -1,0 +1,45 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix ca: <http://aicor.knowledge/ontologies/composite-actions.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix facing-and-looking-at: <http://aicor.knowledge/ontologies/facing-and-looking-at-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/facing-and-looking-at-action.owl> a owl:Ontology ;
+    rdfs:label "Facing and looking at action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for facing and looking at descriptions. Reuses the composite-actions FacingAndLookingAtDescription and FacingAndLookingAt action kind. States the steps a facing and looking at is carried out by, each a plan carrying out a task of its own, the order they are taken in, and names the face and look at action of coraplex as a plan defining the facing and looking at kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso ca:FacingAndLookingAtDescription,
+        ca:FacingAndLookingAt ;
+    owl:imports <http://aicor.knowledge/ontologies/composite-actions.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The steps of a facing and looking at: plans, each defining the task its step carries out, each directly preceding the next one.
+
+facing-and-looking-at:FacingAndLookingAtFacingStep a owl:Class ;
+    rdfs:label "Facing and looking at facing step"@en ;
+    rdfs:comment "The turn of the robot's base towards the target."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue mn:FacingTarget ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom facing-and-looking-at:FacingAndLookingAtLookingStep ] ;
+    ac:filledByValueOf coraplex:hasFaceAt .
+
+facing-and-looking-at:FacingAndLookingAtLookingStep a owl:Class ;
+    rdfs:label "Facing and looking at looking step"@en ;
+    rdfs:comment "The look of the camera at the target, once the base faces it."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue pa:DirectingAttention ] ;
+    ac:filledByValueOf coraplex:hasLookAt .
+
+# %% The face and look at action of coraplex: a plan defining the kind a facing and looking at description fixes, each step being the plan its field holds.
+
+coraplex:FaceAndLookAtAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:FacingAndLookingAt ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasFaceAt ; owl:someValuesFrom facing-and-looking-at:FacingAndLookingAtFacingStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasLookAt ; owl:someValuesFrom facing-and-looking-at:FacingAndLookingAtLookingStep ] .

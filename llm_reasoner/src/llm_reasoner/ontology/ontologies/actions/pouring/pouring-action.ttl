@@ -1,0 +1,490 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix ae: <http://aicor.knowledge/ontologies/action-execution.owl#> .
+@prefix cm: <http://aicor.knowledge/ontologies/causal-mechanisms.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix co: <http://aicor.knowledge/ontologies/conditions-outcomes.owl#> .
+@prefix cs: <http://aicor.knowledge/ontologies/capabilities-strategies.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#> .
+@prefix fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#> .
+@prefix fo: <http://aicor.knowledge/ontologies/force-dynamics.owl#> .
+@prefix giskard: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/giskardpy#> .
+@prefix is: <http://aicor.knowledge/ontologies/image-schemas.owl#> .
+@prefix mr: <http://aicor.knowledge/ontologies/monitoring-requirements.owl#> .
+@prefix mt: <http://aicor.knowledge/ontologies/material-transfer.owl#> .
+@prefix ot: <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl#> .
+@prefix pm: <http://aicor.knowledge/ontologies/physical-models.owl#> .
+@prefix pour: <http://aicor.knowledge/ontologies/pouring-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix pt: <http://aicor.knowledge/ontologies/phases-transitions.owl#> .
+@prefix rm: <http://aicor.knowledge/ontologies/robot-motion.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix se: <http://aicor.knowledge/ontologies/sensorimotor-events.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/pouring-action.owl> a owl:Ontology ;
+    rdfs:label "Pouring action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for comprehensive pouring descriptions. Reuses the existing material-transfer PouringDescription and Pouring action kind. States which parts and which named quantities every pouring description gives, and the origin each quantity must have. Pickup and tool contact stay optional. It also names the pouring action of coraplex as a plan step defining the pouring kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso <http://aicor.knowledge/ontologies/material-transfer.owl#PouringDescription>,
+        <http://aicor.knowledge/ontologies/material-transfer.owl#Pouring> ;
+    owl:imports <http://aicor.knowledge/ontologies/all-action-aspects.owl>,
+        <http://aicor.knowledge/ontologies/material-transfer.owl>,
+        <http://aicor.knowledge/ontologies/object-manipulation.owl> ;
+    owl:versionInfo "0.41.0" .
+
+# %% The quantities a pouring gives a value for, each with the origin its value must have and its canonical unit.
+
+pour:TargetAmount a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Target amount"@en ;
+    rdfs:comment "The amount of material the pouring is asked to deliver to the destination."@en ;
+    ac:requiredOrigin ac:TaskRequest ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M3> .
+
+pour:DeliveredAmount a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Delivered amount"@en ;
+    rdfs:comment "The amount of material that ends up in the destination."@en ;
+    ac:requiredOrigin ac:PhysicsSimulationResult ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M3> .
+
+pour:SpillAmount a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Spill amount"@en ;
+    rdfs:comment "The amount of material that leaves the source and misses the destination."@en ;
+    ac:requiredOrigin ac:PhysicsSimulationResult ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M3> .
+
+pour:SpillTolerance a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Spill tolerance"@en ;
+    rdfs:comment "The largest spill amount the pouring still counts as a success with."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M3> .
+
+pour:FlowOnsetTiltAngle a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Flow onset tilt angle"@en ;
+    rdfs:comment "The tilt of the source at which material starts to leave it."@en ;
+    ac:requiredOrigin ac:PhysicsSimulationResult ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/RAD> .
+
+pour:MaximumTiltAngle a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Maximum tilt angle"@en ;
+    rdfs:comment "The largest tilt of the source reached during the pouring."@en ;
+    ac:requiredOrigin ac:PhysicsSimulationResult ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/RAD> .
+
+pour:TiltRate a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Tilt rate"@en ;
+    rdfs:comment "How fast the tilt of the source changes while tilting."@en ;
+    ac:requiredOrigin ac:PhysicsSimulationResult ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/RAD-PER-SEC> .
+
+pour:PourDuration a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Pour duration"@en ;
+    rdfs:comment "The time from the first to the last material leaving the source."@en ;
+    ac:requiredOrigin ac:PhysicsSimulationResult ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/SEC> .
+
+pour:FlowRate a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Flow rate"@en ;
+    rdfs:comment "The amount of material leaving the source per unit of time during steady flow."@en ;
+    ac:requiredOrigin ac:PhysicsSimulationResult ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M3-PER-SEC> .
+
+pour:GripForce a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Grip force"@en ;
+    rdfs:comment "The force the manipulator holds the source with."@en ;
+    ac:requiredOrigin ac:LogicalDerivation ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/N> .
+
+pour:WristTorque a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Wrist torque"@en ;
+    rdfs:comment "The torque at the wrist when the source is at its maximum tilt."@en ;
+    ac:requiredOrigin ac:LogicalDerivation ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/N-M> .
+
+pour:SpoutHeightAboveRim a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Spout height above rim"@en ;
+    rdfs:comment "The vertical distance from the outlet of the source to the rim of the destination."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+pour:SpoutHorizontalOffset a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Spout horizontal offset"@en ;
+    rdfs:comment "The horizontal distance from the outlet of the source to the centre of the destination opening."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+pour:ReachDistance a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Reach distance"@en ;
+    rdfs:comment "The distance from the base of the manipulator to the pouring pose."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+pour:MinimumClearance a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Minimum clearance"@en ;
+    rdfs:comment "The smallest distance kept between the source and everything it must not touch."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+pour:SourceCapacity a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Source capacity"@en ;
+    rdfs:comment "The amount of material the source can hold."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M3> .
+
+pour:DestinationCapacity a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Destination capacity"@en ;
+    rdfs:comment "The amount of material the destination can hold."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M3> .
+
+pour:SourceInitialFill a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Source initial fill"@en ;
+    rdfs:comment "The amount of material in the source before the pouring."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M3> .
+
+pour:MaterialDensity a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Material density"@en ;
+    rdfs:comment "The density of the poured material."@en ;
+    ac:requiredOrigin ac:DocumentSource ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/KiloGM-PER-M3> .
+
+pour:MaterialViscosity a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Material viscosity"@en ;
+    rdfs:comment "The viscosity of the poured material."@en ;
+    ac:requiredOrigin ac:DocumentSource ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/PA-SEC> .
+
+pour:SourceEmptyMass a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Source empty mass"@en ;
+    rdfs:comment "The mass of the source without material."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/KiloGM> .
+
+pour:ContactFriction a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Contact friction"@en ;
+    rdfs:comment "The friction coefficient between the manipulator and the source where it is held."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/UNITLESS> .
+
+pour:ObjectiveWeight a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Objective weight"@en ;
+    rdfs:comment "The weight an objective has against the other objectives of the pouring."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/UNITLESS> .
+
+pour:RetryBudget a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Retry budget"@en ;
+    rdfs:comment "How many times a recovery may be attempted."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/NUM> .
+
+pour:PouringTiltAngle a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Pouring tilt angle"@en ;
+    rdfs:comment "The angle the gripper turns the held source by, from its upright pre-pour pose to the pour pose, about the horizontal axis across the line from the gripper to the destination's origin, so that the source leans toward the destination."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/RAD> ;
+    ac:dependsOnParameter pour:SourceCapacity,
+        pour:SourceHeight,
+        pour:SourceInitialFill,
+        pour:TargetAmount .
+
+pour:HoldingHeightAboveDestination a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Holding height above destination"@en ;
+    rdfs:comment "The height of the gripper's tool frame above the destination's origin, the same in the pre-pour pose and while the source is tilted."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> ;
+    ac:dependsOnParameter pour:SourceHeight,
+        pour:DestinationRimHeight,
+        pour:SourceMouthHeightAboveHand .
+
+pour:PourPointSideOffset a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Pour point side offset"@en ;
+    rdfs:comment "The sideways distance of the gripper's tool frame from the destination's origin, toward the pour side and across the direction from the robot to the destination, beyond the distance the tilt itself requires: the sine of the tilt angle times the height of the source's mouth above the tool frame."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+pour:PourPointApproachOffset a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Pour point approach offset"@en ;
+    rdfs:comment "The distance the gripper's tool frame lies back from the destination's origin toward the robot, along the direction from the robot to the destination turned to the destination's nearest horizontal axis."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+pour:SourceHeight a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Source height"@en ;
+    rdfs:comment "The height of the source from its base to its mouth."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+pour:DestinationRimHeight a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Destination rim height"@en ;
+    rdfs:comment "The height of the destination's rim above the surface it stands on."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+pour:SourceMouthHeightAboveHand a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Source mouth height above hand"@en ;
+    rdfs:comment "How far the source's mouth lies above the point the hand holds it at."@en ;
+    ac:requiredOrigin ac:GeometricMeasurement ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+# %% What a pouring description consists of: the parts every pouring states.
+
+mt:PouringDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom ac:RoleSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasConstraint ; owl:someValuesFrom ac:ConstraintSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasCapabilityRequirement ; owl:someValuesFrom ac:CapabilityRequirement ] ,
+    [ a owl:Restriction ; owl:onProperty cs:hasCapabilityProfile ; owl:someValuesFrom cs:CapabilityProfile ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasPhase ; owl:someValuesFrom ac:PhaseSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pt:hasPhaseStructure ; owl:someValuesFrom pt:PhaseStructure ] ,
+    [ a owl:Restriction ; owl:onProperty co:hasOutcome ; owl:someValuesFrom co:OutcomeSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasPhysicalModel ; owl:someValuesFrom pm:PhysicalModelSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pm:hasPhysicalProperty ; owl:someValuesFrom pm:PhysicalPropertySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pm:hasSimulationStudy ; owl:someValuesFrom pm:SimulationStudySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasControl ; owl:someValuesFrom ac:ControlSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasCausalModel ; owl:someValuesFrom cm:CausalModel ] ,
+    [ a owl:Restriction ; owl:onProperty ot:hasObjectiveSet ; owl:someValuesFrom ot:ObjectiveSet ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasPerspective ; owl:someValuesFrom is:ContainmentSchema ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasPerspective ; owl:someValuesFrom is:SourcePathGoalSchema ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasPerspective ; owl:someValuesFrom fo:ForceDynamicDescription ] ,
+    [ a owl:Restriction ; owl:onProperty fd:hasFailureProfile ; owl:someValuesFrom fd:FailureProfile ] ,
+    [ a owl:Restriction ; owl:onProperty cs:hasStrategy ; owl:someValuesFrom cs:ExecutionStrategy ] ,
+    [ a owl:Restriction ; owl:onProperty pr:hasRelationPattern ; owl:someValuesFrom pr:RelationPattern ] ,
+    [ a owl:Restriction ; owl:onProperty se:hasEventBoundary ; owl:someValuesFrom se:EventBoundarySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty se:hasControlPoint ; owl:someValuesFrom se:ControlPointSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasPhase ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty mr:hasMonitoringRequirement ; owl:someValuesFrom mr:MonitoringRequirement ] ] ,
+    [ a owl:Restriction ; owl:onProperty fd:hasFailureProfile ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty fd:hasFailure ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty fd:failureKind ; owl:hasValue fd:Spillage ] ] ] .
+
+# %% The quantities every pouring states.
+
+mt:PouringDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:TargetAmount ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:DeliveredAmount ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SpillAmount ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SpillTolerance ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:FlowOnsetTiltAngle ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:MaximumTiltAngle ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:TiltRate ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:PourDuration ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:FlowRate ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:GripForce ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:WristTorque ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SpoutHeightAboveRim ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SpoutHorizontalOffset ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:ReachDistance ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:MinimumClearance ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SourceCapacity ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:DestinationCapacity ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SourceInitialFill ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:MaterialDensity ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:MaterialViscosity ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SourceEmptyMass ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:ContactFriction ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:ObjectiveWeight ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:RetryBudget ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:PouringTiltAngle ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:HoldingHeightAboveDestination ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:PourPointSideOffset ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:PourPointApproachOffset ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SourceHeight ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:DestinationRimHeight ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SourceMouthHeightAboveHand ] ] .
+
+# %% The quantities that are a physical property of one participant: each is held by a
+# physical property of its kind, which the profile's shape ties to the participant's role.
+
+mt:PouringDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pm:hasPhysicalProperty ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( [ a owl:Restriction ; owl:onProperty pm:propertyKind ; owl:hasValue pm:Capacity ] [ a owl:Restriction ; owl:onProperty pm:valueParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SourceCapacity ] ] ) ] ] ,
+    [ a owl:Restriction ; owl:onProperty pm:hasPhysicalProperty ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( [ a owl:Restriction ; owl:onProperty pm:propertyKind ; owl:hasValue pm:Capacity ] [ a owl:Restriction ; owl:onProperty pm:valueParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:DestinationCapacity ] ] ) ] ] ,
+    [ a owl:Restriction ; owl:onProperty pm:hasPhysicalProperty ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( [ a owl:Restriction ; owl:onProperty pm:propertyKind ; owl:hasValue pm:Mass ] [ a owl:Restriction ; owl:onProperty pm:valueParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SourceEmptyMass ] ] ) ] ] ,
+    [ a owl:Restriction ; owl:onProperty pm:hasPhysicalProperty ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( [ a owl:Restriction ; owl:onProperty pm:propertyKind ; owl:hasValue pm:Height ] [ a owl:Restriction ; owl:onProperty pm:valueParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:SourceHeight ] ] ) ] ] ,
+    [ a owl:Restriction ; owl:onProperty pm:hasPhysicalProperty ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( [ a owl:Restriction ; owl:onProperty pm:propertyKind ; owl:hasValue pm:Density ] [ a owl:Restriction ; owl:onProperty pm:valueParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:MaterialDensity ] ] ) ] ] ,
+    [ a owl:Restriction ; owl:onProperty pm:hasPhysicalProperty ; owl:someValuesFrom [ a owl:Class ; owl:intersectionOf ( [ a owl:Restriction ; owl:onProperty pm:propertyKind ; owl:hasValue pm:Viscosity ] [ a owl:Restriction ; owl:onProperty pm:valueParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue pour:MaterialViscosity ] ] ) ] ] .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( pour:TargetAmount pour:DeliveredAmount pour:SpillAmount pour:SpillTolerance pour:FlowOnsetTiltAngle pour:MaximumTiltAngle pour:TiltRate pour:PourDuration pour:FlowRate pour:GripForce pour:WristTorque pour:SpoutHeightAboveRim pour:SpoutHorizontalOffset pour:ReachDistance pour:MinimumClearance pour:SourceCapacity pour:DestinationCapacity pour:SourceInitialFill pour:MaterialDensity pour:MaterialViscosity pour:SourceEmptyMass pour:ContactFriction pour:ObjectiveWeight pour:RetryBudget pour:PouringTiltAngle pour:HoldingHeightAboveDestination pour:PourPointSideOffset pour:PourPointApproachOffset pour:SourceHeight pour:DestinationRimHeight pour:SourceMouthHeightAboveHand ) .
+
+# %% The roles of a pouring: the roles of every transfer, each classifying only what coraplex holds in the field its filler is the value of.
+
+pour:PouringSourceRole a owl:Class ;
+    rdfs:label "Pouring source role"@en ;
+    rdfs:comment "The source of a pouring: the held container the material is poured from."@en ;
+    rdfs:subClassOf pr:SourceRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Tool ] ;
+    ac:filledByValueOf coraplex:hasSourceContainer .
+
+pour:PouringDestinationRole a owl:Class ;
+    rdfs:label "Pouring destination role"@en ;
+    rdfs:comment "The destination of a pouring: the container the material is poured into."@en ;
+    rdfs:subClassOf pr:DestinationRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Body ] ;
+    ac:filledByValueOf coraplex:hasTargetContainer .
+
+pour:PouringManipulatorRole a owl:Class ;
+    rdfs:label "Pouring manipulator role"@en ;
+    rdfs:comment "The manipulator of a pouring: the arm holding and tilting the source."@en ;
+    rdfs:subClassOf pr:ManipulatorRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Arm ] ;
+    ac:filledByValueOf coraplex:hasArm .
+
+pour:PouringThemeRole a owl:Class ;
+    rdfs:label "Pouring theme role"@en ;
+    rdfs:comment "The theme of a pouring: the portion of liquid that is poured."@en ;
+    rdfs:subClassOf pr:ThemeRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom ema:LiquidPortion ] .
+
+# A pouring names its manipulator, and each of its participants by the pouring's own role.
+mt:PouringDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pour:PouringManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:SourceRole ] pour:PouringSourceRole ) ] ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:DestinationRole ] pour:PouringDestinationRole ) ] ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ManipulatorRole ] pour:PouringManipulatorRole ) ] ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ThemeRole ] pour:PouringThemeRole ) ] ] ] .
+
+# %% The kinds of phase of a pouring, which a phase of a pouring may name.
+
+pour:Approach a pt:PhaseKind,
+        owl:NamedIndividual ;
+    rdfs:label "Approach"@en ;
+    rdfs:comment "Bringing the held source upright beside the destination, at the height it pours from."@en .
+
+pour:TiltToFlowOnset a pt:PhaseKind,
+        owl:NamedIndividual ;
+    rdfs:label "Tilt to flow onset"@en ;
+    rdfs:comment "Tilting the source until its content starts to flow out of it."@en .
+
+pour:SteadyPour a pt:PhaseKind,
+        owl:NamedIndividual ;
+    rdfs:label "Steady pour"@en ;
+    rdfs:comment "Keeping the source tilted while its content flows into the destination."@en .
+
+pour:ReturnUpright a pt:PhaseKind,
+        owl:NamedIndividual ;
+    rdfs:label "Return upright"@en ;
+    rdfs:comment "Tilting the source back upright, so its content stops flowing."@en .
+
+pour:Withdraw a pt:PhaseKind,
+        owl:NamedIndividual ;
+    rdfs:label "Withdraw"@en ;
+    rdfs:comment "Moving the source away from the destination."@en .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( pour:Approach pour:TiltToFlowOnset pour:SteadyPour pour:ReturnUpright pour:Withdraw ) .
+
+# %% The motion carrying out each kind of phase of a pouring, as coraplex's pouring action runs it: two Cartesian pose
+# goals moving the arm's tool frame, first beside the destination, then tilted. The steady pour holds the tilt's goal,
+# and coraplex's pouring moves in neither the return upright nor the withdrawal.
+
+pour:Approach rm:carriedOutByMotion giskard:CartesianPose ;
+    rm:rootLink rm:ControlledRoot ;
+    rm:tipLink rm:ToolFrame ;
+    rm:goalReferenceFrame rm:WorldRoot ;
+    rm:controlledFeature pour:SourceMouth ;
+    rm:referenceFeature pour:DestinationOpening .
+
+pour:TiltToFlowOnset rm:carriedOutByMotion giskard:CartesianPose ;
+    rm:rootLink rm:ControlledRoot ;
+    rm:tipLink rm:ToolFrame ;
+    rm:goalReferenceFrame rm:WorldRoot ;
+    rm:controlledFeature pour:SourceMouth ;
+    rm:referenceFeature pour:DestinationOpening .
+
+pour:SteadyPour rm:continuesMotionOf pour:TiltToFlowOnset .
+
+# %% The events each kind of phase of a pouring begins and ends at, all of them happening to the source: it starts to
+# move, starts to tilt, its content starts and stops to flow, it stands upright again and stops moving.
+
+pour:Approach pt:beginningEventKind ae:TranslationStarted ;
+    pt:beginningEventRole pour:PouringSourceRole ;
+    pt:endingEventKind ae:TiltStarted ;
+    pt:endingEventRole pour:PouringSourceRole .
+
+pour:TiltToFlowOnset pt:beginningEventKind ae:TiltStarted ;
+    pt:beginningEventRole pour:PouringSourceRole ;
+    pt:endingEventKind ae:FlowStarted ;
+    pt:endingEventRole pour:PouringSourceRole .
+
+pour:SteadyPour pt:beginningEventKind ae:FlowStarted ;
+    pt:beginningEventRole pour:PouringSourceRole ;
+    pt:endingEventKind ae:FlowEnded ;
+    pt:endingEventRole pour:PouringSourceRole .
+
+pour:ReturnUpright pt:beginningEventKind ae:FlowEnded ;
+    pt:beginningEventRole pour:PouringSourceRole ;
+    pt:endingEventKind ae:TiltEnded ;
+    pt:endingEventRole pour:PouringSourceRole .
+
+pour:Withdraw pt:beginningEventKind ae:TiltEnded ;
+    pt:beginningEventRole pour:PouringSourceRole ;
+    pt:endingEventKind ae:TranslationEnded ;
+    pt:endingEventRole pour:PouringSourceRole .
+
+# %% The features of a pouring's participants its motions place or refer to: the goal pose puts the source's mouth
+# over the destination's opening.
+
+pour:SourceMouth a rm:FeatureKind,
+        owl:NamedIndividual ;
+    rdfs:label "Source mouth"@en ;
+    rdfs:comment "The opening the source's content flows out of, its frame at the opening's centre."@en ;
+    rm:featureOfRole pour:PouringSourceRole ;
+    rm:featureClass ema:Opening .
+
+pour:DestinationOpening a rm:FeatureKind,
+        owl:NamedIndividual ;
+    rdfs:label "Destination opening"@en ;
+    rdfs:comment "The opening the content flows into the destination through, its frame at the opening's centre."@en ;
+    rm:featureOfRole pour:PouringDestinationRole ;
+    rm:featureClass ema:Opening .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( pour:SourceMouth pour:DestinationOpening ) .
+
+# %% The pouring action of coraplex: a plan step defining the kind a pouring description fixes.
+
+coraplex:PouringAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue mt:Pouring ] .
+
+# %% The fields of the pouring action of coraplex that take a quantity's value.
+
+pour:PouringTiltAngle ac:givesValueFor coraplex:hasTiltAngle .
+pour:HoldingHeightAboveDestination ac:givesValueFor coraplex:hasPourHeight .
+pour:PourPointSideOffset ac:givesValueFor coraplex:hasPourSideOffset .
+pour:PourPointApproachOffset ac:givesValueFor coraplex:hasPourApproachOffset .
+
+# %% The fields of the pouring action of coraplex that no pouring description describes.
+
+mt:PouringDescription ac:excludesField coraplex:hasPourSide ,
+    coraplex:hasPositionThreshold ,
+    coraplex:hasOrientationThreshold .

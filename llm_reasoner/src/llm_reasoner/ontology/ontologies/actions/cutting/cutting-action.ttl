@@ -1,0 +1,74 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#> .
+@prefix cutting: <http://aicor.knowledge/ontologies/cutting-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix ti: <http://aicor.knowledge/ontologies/tool-interaction.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/cutting-action.owl> a owl:Ontology ;
+    rdfs:label "Cutting action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for cutting descriptions. Reuses the tool-interaction CuttingDescription and Cutting action kind. States the roles a cutting names and the quantities every cutting description gives, and names the cutting action of coraplex as a plan step defining the cutting kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso ti:CuttingDescription,
+        ti:Cutting ;
+    owl:imports <http://aicor.knowledge/ontologies/tool-interaction.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The quantities every cutting states.
+
+ti:CuttingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue ti:SliceThickness ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue ti:NumberOfCuts ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue ac:ActionTechnique ] ] .
+
+# %% The roles of a cutting, each classifying only what coraplex holds in the field its filler is the value of.
+
+cutting:CuttingManipulatorRole a owl:Class ;
+    rdfs:label "Cutting manipulator role"@en ;
+    rdfs:comment "The manipulator of a cutting: the arm holding the blade."@en ;
+    rdfs:subClassOf pr:ManipulatorRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Arm ] ;
+    ac:filledByValueOf coraplex:hasArm .
+
+cutting:CuttingInstrumentRole a owl:Class ;
+    rdfs:label "Cutting instrument role"@en ;
+    rdfs:comment "The instrument of a cutting: the tool whose blade cuts."@en ;
+    rdfs:subClassOf pr:InstrumentRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Tool ] ;
+    ac:filledByValueOf coraplex:hasTool .
+
+cutting:CuttingThemeRole a owl:Class ;
+    rdfs:label "Cutting theme role"@en ;
+    rdfs:comment "The theme of a cutting: the object that is cut."@en ;
+    rdfs:subClassOf pr:ThemeRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Body ] ;
+    ac:filledByValueOf coraplex:hasObjectToCut .
+
+# A cutting names its manipulator, and each of its participants by the cutting's own role.
+ti:CuttingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom cutting:CuttingManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ManipulatorRole ] cutting:CuttingManipulatorRole ) ] ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:InstrumentRole ] cutting:CuttingInstrumentRole ) ] ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ThemeRole ] cutting:CuttingThemeRole ) ] ] ] .
+
+# %% The cutting action of coraplex: a plan step defining the kind a cutting description fixes.
+
+coraplex:CuttingAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ti:Cutting ] .
+
+# %% The fields of the cutting action of coraplex that take a quantity's value.
+
+ti:SliceThickness ac:givesValueFor coraplex:hasSliceThickness .
+ti:NumberOfCuts ac:givesValueFor coraplex:hasNumberOfCutsOnLocalXAxis .
+
+# %% The fields of the cutting action of coraplex that no cutting description describes.
+
+ti:CuttingDescription ac:excludesField coraplex:hasMaximumSkipAhead ,
+    coraplex:hasOrientationThreshold ,
+    coraplex:hasPointerStride ,
+    coraplex:hasPositionThreshold ,
+    coraplex:hasSlicingPriority .

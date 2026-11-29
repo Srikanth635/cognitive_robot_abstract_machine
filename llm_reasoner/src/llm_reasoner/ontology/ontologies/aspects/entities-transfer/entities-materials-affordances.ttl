@@ -1,0 +1,264 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pm: <http://aicor.knowledge/ontologies/physical-models.owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/entities-materials-affordances.owl> a owl:Ontology ;
+    rdfs:label "Entities materials affordances"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/physical-models.owl> ;
+    owl:versionInfo "0.19.0" .
+
+ema:Gas a ema:MaterialState,
+        owl:NamedIndividual ;
+    rdfs:label "Gas"@en .
+
+ema:Granular a ema:MaterialState,
+        owl:NamedIndividual ;
+    rdfs:label "Granular"@en .
+
+ema:Liquid a ema:MaterialState,
+        owl:NamedIndividual ;
+    rdfs:label "Liquid"@en .
+
+ema:Solid a ema:MaterialState,
+        owl:NamedIndividual ;
+    rdfs:label "Solid"@en .
+
+ema:UnknownState a ema:MaterialState,
+        owl:NamedIndividual ;
+    rdfs:label "Unknown State"@en .
+
+ema:affordsActionKind a owl:ObjectProperty ;
+    rdfs:label "Affords Action Kind"@en ;
+    rdfs:domain ema:AffordanceSpecification ;
+    rdfs:range ac:ActionKind .
+
+ema:constituent a owl:ObjectProperty ;
+    rdfs:label "Constituent"@en ;
+    rdfs:domain ema:MaterialSpecification ;
+    rdfs:range ema:MaterialSpecification .
+
+ema:dimensionParameter a owl:ObjectProperty ;
+    rdfs:label "Dimension Parameter"@en ;
+    rdfs:domain ema:GeometrySpecification ;
+    rdfs:range ac:ParameterSpecification .
+
+ema:handleOf a owl:ObjectProperty ;
+    rdfs:label "Handle of"@en ;
+    rdfs:domain ac:EntitySpecification ;
+    rdfs:range ac:EntitySpecification .
+
+ema:hasAffordance a owl:ObjectProperty ;
+    rdfs:label "Has Affordance"@en ;
+    rdfs:domain ema:EntityDescription ;
+    rdfs:range ema:AffordanceSpecification .
+
+ema:hasGeometry a owl:ObjectProperty ;
+    rdfs:label "Has Geometry"@en ;
+    rdfs:domain ema:EntityDescription ;
+    rdfs:range ema:GeometrySpecification .
+
+ema:hasMaterial a owl:ObjectProperty ;
+    rdfs:label "Has Material"@en ;
+    rdfs:domain ema:EntityDescription ;
+    rdfs:range ema:MaterialSpecification .
+
+ema:hasOpening a owl:ObjectProperty ;
+    rdfs:label "Has Opening"@en ;
+    rdfs:domain ema:GeometrySpecification ;
+    rdfs:range ema:OpeningSpecification .
+
+ema:manipulatorOf a owl:ObjectProperty ;
+    rdfs:label "Manipulator of"@en ;
+    rdfs:domain ac:EntitySpecification ;
+    rdfs:range ac:EntitySpecification .
+
+ema:materialState a owl:ObjectProperty ;
+    rdfs:label "Material State"@en ;
+    rdfs:domain ema:MaterialSpecification ;
+    rdfs:range ema:MaterialState .
+
+ema:physicalProperty a owl:ObjectProperty ;
+    rdfs:label "Physical Property"@en ;
+    rdfs:domain ema:EntityDescription ;
+    rdfs:range pm:PhysicalPropertySpecification .
+
+ema:OpeningSpecification a owl:Class ;
+    rdfs:label "Opening Specification"@en ;
+    rdfs:comment "Opening geometry; dimensions remain unspecified until provided."@en ;
+    rdfs:subClassOf ema:GeometrySpecification .
+
+ema:AffordanceSpecification a owl:Class ;
+    rdfs:label "Affordance Specification"@en ;
+    rdfs:comment "Conditional action possibility relative to capability requirements and context."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ema:MaterialSpecification a owl:Class ;
+    rdfs:label "Material Specification"@en ;
+    rdfs:comment "Intensional material/composition description; no actual material instance."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ema:EntityDescription a owl:Class ;
+    rdfs:label "Entity Description"@en ;
+    rdfs:comment "Record-scoped descriptive facet referencing a shared entity specification."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ema:GeometrySpecification a owl:Class ;
+    rdfs:label "Geometry Specification"@en ;
+    rdfs:comment "Geometry description of an entity; a world entity's own geometry comes from the world."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ema:MaterialState a owl:Class ;
+    rdfs:label "Material State"@en ;
+    rdfs:comment "Described material state category."@en ;
+    rdfs:subClassOf dul:Concept .
+
+# %% The things of a pouring themselves: what they are able to do, their openings and the portions of material they hold.
+
+ema:affordsTask a owl:ObjectProperty ;
+    rdfs:label "Affords Task"@en ;
+    rdfs:comment "A kind of action a thing with this disposition can take part in."@en ;
+    rdfs:domain ema:Disposition ;
+    rdfs:range ac:ActionKind .
+
+ema:Disposition a owl:Class ;
+    rdfs:label "Disposition"@en ;
+    rdfs:comment "A quality of a thing that is its ability to take part in some kind of action, such as holding material or flowing; the thing has it whether or not it ever does so."@en ;
+    rdfs:subClassOf dul:Quality .
+
+ema:Perishability a owl:Class ;
+    rdfs:label "Perishability"@en ;
+    rdfs:comment "The ability of a thing to spoil, such as food that goes bad unless it is kept cool."@en ;
+    rdfs:subClassOf ema:Disposition .
+
+ema:Containment a owl:Class ;
+    rdfs:label "Containment"@en ;
+    rdfs:comment "The ability of a thing to hold material inside it."@en ;
+    rdfs:subClassOf ema:Disposition .
+
+ema:Flowability a owl:Class ;
+    rdfs:label "Flowability"@en ;
+    rdfs:comment "The ability of a material to flow, taking the shape of what holds it."@en ;
+    rdfs:subClassOf ema:Disposition .
+
+ema:Opening a owl:Class ;
+    rdfs:label "Opening"@en ;
+    rdfs:comment "The place on a thing that material goes in and out through, such as the mouth of a cup."@en ;
+    rdfs:subClassOf dul:PhysicalPlace .
+
+ema:MaterialPortion a owl:Class ;
+    rdfs:label "Material Portion"@en ;
+    rdfs:comment "An amount of a material without boundaries of its own design, such as the milk in a cup."@en ;
+    rdfs:subClassOf dul:Substance ,
+        [ a owl:Restriction ; owl:onProperty dul:hasQuality ; owl:someValuesFrom pm:DensityQuality ] ;
+    owl:disjointWith dul:DesignedArtifact .
+
+ema:LiquidPortion a owl:Class ;
+    rdfs:label "Liquid Portion"@en ;
+    rdfs:comment "A portion of a liquid material, such as the liquid a pouring transfers."@en ;
+    rdfs:subClassOf ema:MaterialPortion ,
+        [ a owl:Restriction ; owl:onProperty dul:isClassifiedBy ; owl:hasValue ema:Liquid ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasQuality ; owl:someValuesFrom ema:Flowability ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasQuality ; owl:someValuesFrom pm:ViscosityQuality ] .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/entities-materials-affordances.owl#affordsActionKind> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/entities-materials-affordances.owl#materialState> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+ema:AffordanceSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/conditions-outcomes.owl#validWhen> ; owl:someValuesFrom ac:ConditionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ema:affordsActionKind ; owl:someValuesFrom ac:ActionKind ] ,
+    [ a owl:Restriction ; owl:onProperty ac:requiresCapability ; owl:someValuesFrom ac:CapabilityRequirement ] .
+ema:EntityDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pm:describesEntity ; owl:someValuesFrom ac:EntitySpecification ] .
+ema:MaterialSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ema:materialState ; owl:someValuesFrom ema:MaterialState ] .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ema:Gas ema:Granular ema:Liquid ema:Solid ema:UnknownState ) .
+
+# %% The parts of a robot.
+
+ema:bearsEndEffector a owl:ObjectProperty ;
+    rdfs:label "Bears End Effector"@en ;
+    rdfs:comment "Relates a thing an end effector is mounted on to itself, so that its end effector can be stated to be its component and nothing else's."@en .
+
+# %% What things afford beyond holding and flowing, and what they are made of. Which kind of thing has which
+# disposition, and what a thing is made of, are answered by a language model in these terms.
+
+ema:Graspability a owl:Class ;
+    rdfs:label "Graspability"@en ;
+    rdfs:comment "The ability of a thing to be held by a hand or a gripper closing on it."@en ;
+    rdfs:subClassOf ema:Disposition .
+
+ema:Openability a owl:Class ;
+    rdfs:label "Openability"@en ;
+    rdfs:comment "The ability of a thing to be moved from closed to open, uncovering what it closes off."@en ;
+    rdfs:subClassOf ema:Disposition .
+
+ema:Cuttability a owl:Class ;
+    rdfs:label "Cuttability"@en ;
+    rdfs:comment "The ability of a thing to be divided by a blade pressed or drawn through it."@en ;
+    rdfs:subClassOf ema:Disposition .
+
+ema:Wipeability a owl:Class ;
+    rdfs:label "Wipeability"@en ;
+    rdfs:comment "The ability of a surface to be cleaned by a cloth or sponge moved over it."@en ;
+    rdfs:subClassOf ema:Disposition .
+
+ema:Support a owl:Class ;
+    rdfs:label "Support"@en ;
+    rdfs:comment "The ability of a thing to bear other things placed on it, such as a table top or a shelf."@en ;
+    rdfs:subClassOf ema:Disposition .
+
+ema:MaterialKind a owl:Class ;
+    rdfs:label "Material Kind"@en ;
+    rdfs:comment "A kind of material a thing is made of, such as glass or wood."@en ;
+    rdfs:subClassOf dul:Concept .
+
+ema:madeOf a owl:ObjectProperty ;
+    rdfs:label "Made of"@en ;
+    rdfs:comment "Relates a physical object to a kind of material it is made of; a thing of several materials is made of each."@en ;
+    rdfs:subPropertyOf dul:isClassifiedBy ;
+    rdfs:range ema:MaterialKind .
+
+ema:belongsIn a owl:ObjectProperty ;
+    rdfs:label "Belongs in"@en ;
+    rdfs:comment "Relates a thing to the one place of its scene where it is put away, such as milk to the refrigerator; the thing need not be there now."@en ;
+    rdfs:domain dul:PhysicalObject ;
+    rdfs:range dul:PhysicalObject .
+
+ema:Glass a ema:MaterialKind, owl:NamedIndividual ;
+    rdfs:label "Glass"@en .
+
+ema:Ceramic a ema:MaterialKind, owl:NamedIndividual ;
+    rdfs:label "Ceramic"@en .
+
+ema:Metal a ema:MaterialKind, owl:NamedIndividual ;
+    rdfs:label "Metal"@en .
+
+ema:Plastic a ema:MaterialKind, owl:NamedIndividual ;
+    rdfs:label "Plastic"@en .
+
+ema:Wood a ema:MaterialKind, owl:NamedIndividual ;
+    rdfs:label "Wood"@en .
+
+ema:Paper a ema:MaterialKind, owl:NamedIndividual ;
+    rdfs:label "Paper"@en .
+
+ema:Textile a ema:MaterialKind, owl:NamedIndividual ;
+    rdfs:label "Textile"@en .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ema:Glass ema:Ceramic ema:Metal ema:Plastic ema:Wood ema:Paper ema:Textile ) .
+
+# Who answers each relation
+ema:madeOf ac:answeredBy ac:ModelQuestion .
+ema:affordsTask ac:answeredBy ac:ModelQuestion .
+ema:belongsIn ac:answeredBy ac:ModelQuestion .
+ema:belongsIn ac:candidateDisposition ema:Containment, ema:Support .

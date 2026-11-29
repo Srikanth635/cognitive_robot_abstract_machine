@@ -1,0 +1,17 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+om:PrimaryManipulationConsistencyShape a sh:NodeShape ;
+ rdfs:comment "In an object manipulation description the manipulator and the object are different entities, and an evaluation context it gives is a knowledge context whose scoped description is that same description."@en;
+ sh:targetClass om:ObjectManipulationDescription ;
+ sh:sparql [ sh:message "The manipulator and the object must be different entities." ;
+ sh:select """SELECT $this WHERE { $this <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ?manipulator . ?manipulator <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole>/<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://aicor.knowledge/ontologies/participants-relations.owl#ManipulatorRole> ; <http://aicor.knowledge/ontologies/action-description-core.owl#hasEntitySpecification> ?entity . $this <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ?object . ?object <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole>/<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://aicor.knowledge/ontologies/participants-relations.owl#ThemeRole> ; <http://aicor.knowledge/ontologies/action-description-core.owl#hasEntitySpecification> ?entity . }""" ] ;
+ sh:sparql [ sh:message "A supplied manipulation context must describe this action." ;
+ sh:select """SELECT $this WHERE { $this <http://aicor.knowledge/ontologies/knowledge-context.owl#evaluationContext> ?context . FILTER NOT EXISTS { ?context <http://aicor.knowledge/ontologies/knowledge-context.owl#scopedDescription> $this } }""" ] .
+
+om:PrimarySupportConsistencyShape a sh:NodeShape ;
+ rdfs:comment "In a pickup or placement description the support is neither the object nor the manipulator."@en;
+ sh:targetClass om:PickupDescription, om:PlacementDescription ;
+ sh:sparql [ sh:message "The support must be neither the object nor the manipulator." ;
+ sh:select """SELECT $this WHERE { { BIND(<http://aicor.knowledge/ontologies/participants-relations.owl#ThemeRole> AS ?role) } UNION { BIND(<http://aicor.knowledge/ontologies/participants-relations.owl#ManipulatorRole> AS ?role) } $this <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ?support . ?support <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole>/<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* <http://aicor.knowledge/ontologies/participants-relations.owl#SupportRole> ; <http://aicor.knowledge/ontologies/action-description-core.owl#hasEntitySpecification> ?entity . $this <http://aicor.knowledge/ontologies/action-description-core.owl#hasRoleSpecification> ?other . ?other <http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole>/<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* ?role ; <http://aicor.knowledge/ontologies/action-description-core.owl#hasEntitySpecification> ?entity . }""" ] .

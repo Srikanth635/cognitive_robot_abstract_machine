@@ -1,0 +1,17 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ae: <http://aicor.knowledge/ontologies/action-execution.owl#> .
+@prefix fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+fd:FailureKindShape a sh:NodeShape;
+ rdfs:comment "A run or an episode that failed names the kind of failure it ended in, and one that did not fail names none."@en; sh:targetClass ae:Execution.
+
+fd:FailureKindShape sh:sparql [sh:message "A run or an episode names a kind of failure exactly when it failed.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#>
+ SELECT $this WHERE {
+  FILTER ((EXISTS { $this ae:endedAs ae:Failed } && NOT EXISTS { $this fd:failedWith ?kind })
+   || (NOT EXISTS { $this ae:endedAs ae:Failed } && EXISTS { $this fd:failedWith ?kind }))
+ }
+ """].

@@ -1,0 +1,45 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix ca: <http://aicor.knowledge/ontologies/composite-actions.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix transporting: <http://aicor.knowledge/ontologies/transporting-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/transporting-action.owl> a owl:Ontology ;
+    rdfs:label "Transporting action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for transporting descriptions. Reuses the composite-actions TransportingDescription and Transporting action kind. States the steps a transporting is carried out by, each a plan carrying out a task of its own, the order they are taken in, and names the transport action of coraplex as a plan defining the transporting kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso ca:TransportingDescription,
+        ca:Transporting ;
+    owl:imports <http://aicor.knowledge/ontologies/composite-actions.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The steps of a transporting: plans, each defining the task its step carries out, each directly preceding the next one.
+
+transporting:TransportingMovingAndPickingUpStep a owl:Class ;
+    rdfs:label "Transporting moving and picking up step"@en ;
+    rdfs:comment "The move to the object and its pick up."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:MovingAndPickingUp ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom transporting:TransportingMovingAndPlacingStep ] ;
+    ac:filledByValueOf coraplex:hasPickUp .
+
+transporting:TransportingMovingAndPlacingStep a owl:Class ;
+    rdfs:label "Transporting moving and placing step"@en ;
+    rdfs:comment "The move to the target and the placing of the object there."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:MovingAndPlacing ] ;
+    ac:filledByValueOf coraplex:hasPlace .
+
+# %% The transport action of coraplex: a plan defining the kind a transporting description fixes, each step being the plan its field holds.
+
+coraplex:TransportAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:Transporting ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasPickUp ; owl:someValuesFrom transporting:TransportingMovingAndPickingUpStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasPlace ; owl:someValuesFrom transporting:TransportingMovingAndPlacingStep ] .

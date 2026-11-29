@@ -1,0 +1,230 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix kc: <http://aicor.knowledge/ontologies/knowledge-context.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/knowledge-context.owl> a owl:Ontology ;
+    rdfs:label "Knowledge provenance and context"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
+    owl:versionInfo "0.15.0" .
+
+kc:assessedAt a owl:DatatypeProperty ;
+    rdfs:label "Assessed At"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( kc:ClaimAssessment kc:ConditionAssessment ) ] ;
+    rdfs:range xsd:dateTime .
+
+kc:assessedStatus a owl:ObjectProperty ;
+    rdfs:label "Assessed Status"@en ;
+    rdfs:domain kc:ClaimAssessment ;
+    rdfs:range ac:EpistemicStatus .
+
+kc:assessesCondition a owl:ObjectProperty ;
+    rdfs:label "Assesses Condition"@en ;
+    rdfs:comment "The condition assessed."@en ;
+    rdfs:domain kc:ConditionAssessment ;
+    rdfs:range ac:ConditionSpecification .
+
+kc:assessesClaim a owl:ObjectProperty ;
+    rdfs:label "Assesses Claim"@en ;
+    rdfs:domain kc:ClaimAssessment ;
+    rdfs:range ac:KnowledgeClaim .
+
+kc:contextKey a owl:DatatypeProperty ;
+    rdfs:label "Context Key"@en ;
+    rdfs:domain kc:KnowledgeContext ;
+    rdfs:range xsd:string .
+
+kc:exactExcerpt a owl:DatatypeProperty ;
+    rdfs:label "Exact Excerpt"@en ;
+    rdfs:domain kc:SourceSnapshot ;
+    rdfs:range xsd:string .
+
+kc:externalContextIRI a owl:DatatypeProperty ;
+    rdfs:label "External Context I R I"@en ;
+    rdfs:domain kc:KnowledgeContext ;
+    rdfs:range xsd:anyURI .
+
+kc:evaluationContext a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Evaluation context"@en ;
+    rdfs:comment "The context in which the conditions and quantities of a description are evaluated."@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range kc:KnowledgeContext .
+
+kc:inContext a owl:ObjectProperty ;
+    rdfs:label "In Context"@en ;
+    rdfs:range kc:KnowledgeContext .
+
+kc:inRecord a owl:ObjectProperty ;
+    rdfs:label "In Record"@en ;
+    rdfs:range ac:KnowledgeRecord .
+
+kc:observedAt a owl:DatatypeProperty ;
+    rdfs:label "Observed At"@en ;
+    rdfs:domain kc:ObservationEvidence ;
+    rdfs:range xsd:dateTime .
+
+kc:revisesAssessment a owl:ObjectProperty ;
+    rdfs:label "Revises Assessment"@en ;
+    rdfs:domain kc:ClaimAssessment ;
+    rdfs:range kc:ClaimAssessment .
+
+kc:scopedDescription a owl:ObjectProperty ;
+    rdfs:label "Scoped Description"@en ;
+    rdfs:domain kc:KnowledgeContext ;
+    rdfs:range ac:ActionDescription .
+
+kc:selector a owl:DatatypeProperty ;
+    rdfs:label "Selector"@en ;
+    rdfs:domain kc:SourceSnapshot ;
+    rdfs:range xsd:string .
+
+kc:serializationProfile a owl:DatatypeProperty ;
+    rdfs:label "Serialization Profile"@en ;
+    rdfs:domain kc:RecordSnapshot ;
+    rdfs:range xsd:string .
+
+kc:sha256 a owl:DatatypeProperty ;
+    rdfs:label "Sha256"@en ;
+    rdfs:domain dul:InformationObject ;
+    rdfs:range xsd:string .
+
+kc:snapshotOf a owl:ObjectProperty ;
+    rdfs:label "Snapshot Of"@en ;
+    rdfs:domain kc:RecordSnapshot ;
+    rdfs:range ac:KnowledgeRecord .
+
+kc:sourceSnapshot a owl:ObjectProperty ;
+    rdfs:label "Source Snapshot"@en ;
+    rdfs:domain ac:EvidenceRecord ;
+    rdfs:range kc:SourceSnapshot .
+
+kc:sourceVersion a owl:DatatypeProperty ;
+    rdfs:label "Source Version"@en ;
+    rdfs:domain kc:SourceSnapshot ;
+    rdfs:range xsd:string .
+
+kc:usesEvidence a owl:ObjectProperty ;
+    rdfs:label "Uses Evidence"@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( kc:ClaimAssessment kc:ConditionAssessment ) ] ;
+    rdfs:range ac:EvidenceRecord .
+
+kc:validFrom a owl:DatatypeProperty ;
+    rdfs:label "Valid From"@en ;
+    rdfs:domain kc:ClaimAssessment ;
+    rdfs:range xsd:dateTime .
+
+kc:validUntil a owl:DatatypeProperty ;
+    rdfs:label "Valid Until"@en ;
+    rdfs:domain kc:ClaimAssessment ;
+    rdfs:range xsd:dateTime .
+
+kc:ObservationEvidence a owl:Class ;
+    rdfs:label "Observation Evidence"@en ;
+    rdfs:comment "Externally supplied observation evidence with a timestamp, not an occurring event."@en ;
+    rdfs:subClassOf ac:EvidenceRecord .
+
+kc:RecordSnapshot a owl:Class ;
+    rdfs:label "Record Snapshot"@en ;
+    rdfs:comment "Digest of exact record dataset bytes under a named serialization profile; storage enforcement is external."@en ;
+    rdfs:subClassOf dul:InformationObject .
+
+kc:KnowledgeContext a owl:Class ;
+    rdfs:label "Knowledge Context"@en ;
+    rdfs:comment "An explicit evaluation scope. Distinct contexts do not share truth or values automatically."@en ;
+    rdfs:subClassOf dul:Description .
+
+kc:SourceSnapshot a owl:Class ;
+    rdfs:label "Source Snapshot"@en ;
+    rdfs:comment "Versioned source content locator and optional exact supporting excerpt."@en ;
+    rdfs:subClassOf dul:InformationObject .
+
+kc:ClaimAssessment a owl:Class ;
+    rdfs:label "Claim Assessment"@en ;
+    rdfs:comment "Immutable-by-contract assessment of one claim in one record and context; does not replace the original claim status."@en ;
+    rdfs:subClassOf dul:InformationObject .
+
+kc:ConditionAssessment a owl:Class ;
+    rdfs:label "Condition Assessment"@en ;
+    rdfs:comment "Whether one condition holds in one context; it does not change the condition."@en ;
+    rdfs:subClassOf dul:InformationObject .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/knowledge-context.owl#assessedAt> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#assessedStatus> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#assessesClaim> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#assessesCondition> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#contextKey> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#inContext> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#inRecord> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#observedAt> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#scopedDescription> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#selector> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#serializationProfile> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#snapshotOf> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#sourceVersion> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#validFrom> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/knowledge-context.owl#validUntil> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+kc:ClaimAssessment rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty kc:inRecord ; owl:someValuesFrom ac:KnowledgeRecord ] ,
+    [ a owl:Restriction ; owl:onProperty kc:assessesClaim ; owl:someValuesFrom ac:KnowledgeClaim ] ,
+    [ a owl:Restriction ; owl:onProperty kc:inContext ; owl:someValuesFrom kc:KnowledgeContext ] ,
+    [ a owl:Restriction ; owl:onProperty kc:assessedStatus ; owl:someValuesFrom ac:EpistemicStatus ] ,
+    [ a owl:Restriction ; owl:onProperty kc:assessedAt ; owl:someValuesFrom xsd:dateTime ] ,
+    [ a owl:Restriction ; owl:onProperty kc:validFrom ; owl:someValuesFrom xsd:dateTime ] ,
+    [ a owl:Restriction ; owl:onProperty kc:validUntil ; owl:someValuesFrom xsd:dateTime ] .
+kc:ConditionAssessment rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty kc:assessesCondition ; owl:someValuesFrom ac:ConditionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty kc:inContext ; owl:someValuesFrom kc:KnowledgeContext ] ,
+    [ a owl:Restriction ; owl:onProperty kc:assessedAt ; owl:someValuesFrom xsd:dateTime ] .
+kc:KnowledgeContext rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty kc:contextKey ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty kc:scopedDescription ; owl:someValuesFrom ac:ActionDescription ] .
+kc:ObservationEvidence rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty kc:observedAt ; owl:someValuesFrom xsd:dateTime ] .
+kc:RecordSnapshot rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty kc:snapshotOf ; owl:someValuesFrom ac:KnowledgeRecord ] ,
+    [ a owl:Restriction ; owl:onProperty kc:sha256 ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty kc:serializationProfile ; owl:someValuesFrom xsd:string ] .
+kc:SourceSnapshot rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:sourceIRI ; owl:someValuesFrom xsd:anyURI ] ,
+    [ a owl:Restriction ; owl:onProperty kc:sourceVersion ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty kc:selector ; owl:someValuesFrom xsd:string ] .
+
+# %% The outcome of an assessment (moved from capabilities-strategies and the condition
+# assessment bridge).
+
+kc:AssessmentOutcome a owl:Class ;
+    rdfs:label "Assessment Outcome"@en ;
+    rdfs:comment "Met, unmet or undetermined under a stated context."@en ;
+    rdfs:subClassOf dul:Concept .
+
+kc:Met a kc:AssessmentOutcome,
+        owl:NamedIndividual ;
+    rdfs:label "Met"@en .
+
+kc:Undetermined a kc:AssessmentOutcome,
+        owl:NamedIndividual ;
+    rdfs:label "Undetermined"@en .
+
+kc:Unmet a kc:AssessmentOutcome,
+        owl:NamedIndividual ;
+    rdfs:label "Unmet"@en .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( kc:Met kc:Undetermined kc:Unmet ) .
+
+kc:conditionOutcome a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Condition Outcome"@en ;
+    rdfs:comment "Whether the assessed condition is met, unmet or undetermined in the context."@en ;
+    rdfs:domain kc:ConditionAssessment ;
+    rdfs:range kc:AssessmentOutcome .
+
+kc:ConditionAssessment rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty kc:conditionOutcome ; owl:someValuesFrom kc:AssessmentOutcome ] .
+
+<http://aicor.knowledge/ontologies/knowledge-context.owl#SourceSnapshot> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#sourceIRI> ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .

@@ -1,0 +1,27 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+pr:RelationArgumentsShape a sh:NodeShape;
+ rdfs:comment "A relation pattern binds each argument of the relation it uses exactly once, and no argument of another relation."@en; sh:targetClass pr:RelationPattern.
+
+pr:RelationArgumentsShape sh:sparql [sh:message "A relation pattern must bind every argument of its relation once and no other argument.";
+ sh:select """
+ PREFIX pr: <http://aicor.knowledge/ontologies/participants-relations.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this pr:usesRelation ?relation .
+  {
+   $this pr:hasArgumentBinding ?binding .
+   ?binding pr:bindsArgument ?argument .
+   FILTER NOT EXISTS { ?relation pr:hasArgumentDefinition ?argument }
+  } UNION {
+   ?relation pr:hasArgumentDefinition ?argument .
+   FILTER NOT EXISTS { $this pr:hasArgumentBinding ?bound . ?bound pr:bindsArgument ?argument }
+  } UNION {
+   $this pr:hasArgumentBinding ?first, ?second .
+   ?first pr:bindsArgument ?argument .
+   ?second pr:bindsArgument ?argument .
+   FILTER (?first != ?second)
+  }
+ }
+ """].

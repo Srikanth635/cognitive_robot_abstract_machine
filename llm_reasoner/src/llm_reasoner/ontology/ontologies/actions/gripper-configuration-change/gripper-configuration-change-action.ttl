@@ -1,0 +1,53 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix configuration: <http://aicor.knowledge/ontologies/gripper-configuration-change-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix rm: <http://aicor.knowledge/ontologies/robot-motion.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/gripper-configuration-change-action.owl> a owl:Ontology ;
+    rdfs:label "Gripper configuration change action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for gripper configuration change descriptions. Reuses the robot-motion GripperConfigurationChangeDescription and GripperConfigurationChange action kind. States the role a gripper configuration change names, the goal it moves toward, and names the set gripper action of coraplex as a plan step defining the gripper configuration change kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso rm:GripperConfigurationChangeDescription,
+        rm:GripperConfigurationChange ;
+    owl:imports <http://aicor.knowledge/ontologies/robot-motion.owl> ;
+    owl:versionInfo "0.1.0" .
+
+# %% The manipulator of a gripper configuration change, classifying only what coraplex holds in the field its filler is the value of.
+
+configuration:GripperConfigurationChangeManipulatorRole a owl:Class ;
+    rdfs:label "Gripper configuration change manipulator role"@en ;
+    rdfs:comment "The manipulator of a gripper configuration change: the end effector the target configuration configures."@en ;
+    rdfs:subClassOf pr:ManipulatorRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:EndEffector ] .
+
+# A gripper configuration change names its manipulator, and only by the gripper configuration change's own manipulator role.
+rm:GripperConfigurationChangeDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom configuration:GripperConfigurationChangeManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ManipulatorRole ] configuration:GripperConfigurationChangeManipulatorRole ) ] ] ] .
+
+# %% The goal of a gripper configuration change: a region, so a parameter of the gripper configuration change and no role.
+
+configuration:GripperTargetConfiguration a owl:Class ;
+    rdfs:label "Gripper target configuration"@en ;
+    rdfs:comment "The configuration the gripper is brought into: its end effector and the joint positions to reach."@en ;
+    rdfs:subClassOf ac:ParameterDefinition ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:GripperConfiguration ] ;
+    ac:filledByValueOf coraplex:hasConfiguration .
+
+rm:GripperConfigurationChangeDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:someValuesFrom configuration:GripperTargetConfiguration ] ] .
+
+# %% The set gripper action of coraplex: a plan step defining the kind a gripper configuration change description fixes.
+
+coraplex:SetGripperAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue rm:GripperConfigurationChange ] .
+
+# %% The fields of the set gripper action of coraplex that no gripper configuration change description describes.
+
+rm:GripperConfigurationChangeDescription ac:excludesField coraplex:hasGoal ,
+    coraplex:hasGripperGoalType .

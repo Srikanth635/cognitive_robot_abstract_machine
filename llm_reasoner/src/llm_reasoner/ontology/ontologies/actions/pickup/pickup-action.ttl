@@ -1,0 +1,65 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pickup: <http://aicor.knowledge/ontologies/pickup-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/pickup-action.owl> a owl:Ontology ;
+    rdfs:label "Pickup action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for pickup descriptions. Reuses the object-manipulation PickupDescription and PickingUp action kind. States the roles a pickup names and the quantities every pickup description gives, and names the pick-up action of coraplex as a plan step defining the pickup kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso om:PickupDescription,
+        om:PickingUp ;
+    owl:imports <http://aicor.knowledge/ontologies/object-manipulation.owl> ;
+    owl:versionInfo "0.1.0" .
+
+# %% The quantities every pickup states.
+
+om:PickupDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue om:ApproachClearance ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue om:RetreatDistance ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue om:MaximumPreApproachSpeed ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue om:MaximumFinalApproachSpeed ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue om:MaximumGraspClosingSpeed ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue om:MaximumLiftSpeed ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue om:ObjectSlidingFriction ] ] .
+
+# %% The roles of a pickup, each classifying only what coraplex holds in the field its filler is given by.
+
+pickup:PickupManipulatorRole a owl:Class ;
+    rdfs:label "Pickup manipulator role"@en ;
+    rdfs:comment "The manipulator of a pickup: the arm grasping and lifting the object."@en ;
+    rdfs:subClassOf pr:ManipulatorRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Arm ] ;
+    ac:filledByValueOf coraplex:hasArm .
+
+pickup:PickupThemeRole a owl:Class ;
+    rdfs:label "Pickup theme role"@en ;
+    rdfs:comment "The theme of a pickup: the object picked up, which offers the grasp the pickup is given."@en ;
+    rdfs:subClassOf pr:ThemeRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:HasGraspCandidates ] ;
+    ac:filledByObjectOf coraplex:hasGrasp .
+
+# A pickup names its manipulator, and each of its participants by the pickup's own role.
+om:PickupDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pickup:PickupManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ManipulatorRole ] pickup:PickupManipulatorRole ) ] ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ThemeRole ] pickup:PickupThemeRole ) ] ] ] .
+
+# %% The pick-up action of coraplex: a plan step defining the kind a pickup description fixes.
+
+coraplex:PickUpAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue om:PickingUp ] .
+
+# %% The fields of the pick-up action of coraplex that no pickup description describes.
+
+om:PickupDescription ac:excludesField coraplex:hasGraspDetectionThreshold ,
+    coraplex:hasGraspStallMinimumTime ,
+    coraplex:hasOrientationThreshold ,
+    coraplex:hasPositionThreshold ,
+    coraplex:hasReattachesInWorldModel ,
+    coraplex:hasTolerateGraspStall .

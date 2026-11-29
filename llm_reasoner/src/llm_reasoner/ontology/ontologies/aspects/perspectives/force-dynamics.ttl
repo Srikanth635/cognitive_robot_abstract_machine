@@ -1,0 +1,139 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix fo: <http://aicor.knowledge/ontologies/force-dynamics.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/force-dynamics.owl> a owl:Ontology ;
+    rdfs:label "Force dynamics"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
+    owl:versionInfo "0.10.0" .
+
+fo:AgonistStronger a fo:StrengthRelation,
+        owl:NamedIndividual ;
+    rdfs:label "Agonist Stronger"@en .
+
+fo:AntagonistStronger a fo:StrengthRelation,
+        owl:NamedIndividual ;
+    rdfs:label "Antagonist Stronger"@en .
+
+fo:Balanced a fo:StrengthRelation,
+        owl:NamedIndividual ;
+    rdfs:label "Balanced"@en .
+
+fo:Motion a fo:Resultant,
+        owl:NamedIndividual ;
+    rdfs:label "Motion"@en .
+
+fo:Rest a fo:Resultant,
+        owl:NamedIndividual ;
+    rdfs:label "Rest"@en .
+
+fo:TowardMotion a fo:Tendency,
+        owl:NamedIndividual ;
+    rdfs:label "Toward Motion"@en .
+
+fo:TowardRest a fo:Tendency,
+        owl:NamedIndividual ;
+    rdfs:label "Toward Rest"@en .
+
+fo:UnknownResult a fo:Resultant,
+        owl:NamedIndividual ;
+    rdfs:label "Unknown Result"@en .
+
+fo:UnknownStrength a fo:StrengthRelation,
+        owl:NamedIndividual ;
+    rdfs:label "Unknown Strength"@en .
+
+fo:UnknownTendency a fo:Tendency,
+        owl:NamedIndividual ;
+    rdfs:label "Unknown Tendency"@en .
+
+fo:agonist a owl:ObjectProperty ;
+    rdfs:label "Agonist"@en ;
+    rdfs:domain fo:ForceDynamicDescription ;
+    rdfs:range fo:ForceParticipant .
+
+fo:antagonist a owl:ObjectProperty ;
+    rdfs:label "Antagonist"@en ;
+    rdfs:domain fo:ForceDynamicDescription ;
+    rdfs:range fo:ForceParticipant .
+
+fo:atPhase a owl:ObjectProperty ;
+    rdfs:label "At Phase"@en ;
+    rdfs:domain fo:ForceDynamicDescription ;
+    rdfs:range ac:PhaseSpecification .
+
+fo:describedResult a owl:ObjectProperty ;
+    rdfs:label "Described Result"@en ;
+    rdfs:domain fo:ForceDynamicDescription ;
+    rdfs:range fo:Resultant .
+
+fo:entity a owl:ObjectProperty ;
+    rdfs:label "Entity"@en ;
+    rdfs:domain fo:ForceParticipant ;
+    rdfs:range ac:EntitySpecification .
+
+fo:relativeStrength a owl:ObjectProperty ;
+    rdfs:label "Relative Strength"@en ;
+    rdfs:domain fo:ForceDynamicDescription ;
+    rdfs:range fo:StrengthRelation .
+
+fo:tendency a owl:ObjectProperty ;
+    rdfs:label "Tendency"@en ;
+    rdfs:domain fo:ForceParticipant ;
+    rdfs:range fo:Tendency .
+
+fo:ForceParticipant a owl:Class ;
+    rdfs:label "Force Participant"@en ;
+    rdfs:comment "Entity specification in a qualitative force role."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+fo:Resultant a owl:Class ;
+    rdfs:label "Resultant"@en ;
+    rdfs:comment "Described resultant motion/rest/unknown; never inferred from a force magnitude."@en ;
+    rdfs:subClassOf dul:Concept .
+
+fo:Tendency a owl:Class ;
+    rdfs:label "Tendency"@en ;
+    rdfs:comment "Qualitative tendency toward motion or rest."@en ;
+    rdfs:subClassOf dul:Concept .
+
+fo:StrengthRelation a owl:Class ;
+    rdfs:label "Strength Relation"@en ;
+    rdfs:comment "Qualitative relative strength, with unknown explicitly representable."@en ;
+    rdfs:subClassOf dul:Concept .
+
+fo:ForceDynamicDescription a owl:Class ;
+    rdfs:label "Force Dynamic Description"@en ;
+    rdfs:comment "Qualitative opposing-force pattern; no measured force or physical prediction."@en ;
+    rdfs:subClassOf ac:PerspectiveDescription .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/force-dynamics.owl#agonist> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/force-dynamics.owl#antagonist> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/force-dynamics.owl#describedResult> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/force-dynamics.owl#entity> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/force-dynamics.owl#relativeStrength> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/force-dynamics.owl#tendency> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+fo:ForceDynamicDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty fo:agonist ; owl:someValuesFrom fo:ForceParticipant ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasApplicability ; owl:someValuesFrom ac:ApplicabilitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty fo:relativeStrength ; owl:someValuesFrom fo:StrengthRelation ] ,
+    [ a owl:Restriction ; owl:onProperty fo:antagonist ; owl:someValuesFrom fo:ForceParticipant ] ,
+    [ a owl:Restriction ; owl:onProperty fo:describedResult ; owl:someValuesFrom fo:Resultant ] .
+fo:ForceParticipant rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty fo:entity ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty fo:tendency ; owl:someValuesFrom fo:Tendency ] .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( fo:Motion fo:Rest fo:UnknownResult ) .
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( fo:AgonistStronger fo:AntagonistStronger fo:Balanced fo:UnknownStrength ) .
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( fo:TowardMotion fo:TowardRest fo:UnknownTendency ) .
+
+<http://aicor.knowledge/ontologies/force-dynamics.owl#ForceDynamicDescription> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasApplicability> ; owl:maxCardinality "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> ] .

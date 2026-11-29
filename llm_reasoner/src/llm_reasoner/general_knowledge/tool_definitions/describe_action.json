@@ -1,0 +1,21 @@
+{
+  "name": "describe_action",
+  "description": {
+    "purpose": "Gives an overview of what the ontologies state of one action.",
+    "returns": "Its \"name\", the \"task\" it carries out with the \"task_definition\", the \"profile_version\", the names of its \"roles\" and \"phase_kinds\", its \"quantity_count\", and under \"excluded_fields\" (each with its \"field\" and \"python_field\" name) the fields of the executed action that no description covers because the executing system chooses them.",
+    "use_when": "You need what an action is and how much is stated of it, before asking for its roles or quantities."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,44 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix dcb: <http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl> a owl:Ontology ;
+    rdfs:label "Diagnostic Causal Bridge"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/causal-mechanisms.owl>,
+        <http://aicor.knowledge/ontologies/failure-diagnosis.owl> ;
+    owl:versionInfo "0.13.0" .
+
+dcb:causalLink a owl:ObjectProperty ;
+    rdfs:label "Causal link"@en ;
+    rdfs:domain dcb:DiagnosticCausalAssociation ;
+    rdfs:range <http://aicor.knowledge/ontologies/causal-mechanisms.owl#CausalLink> .
+
+dcb:causeCondition a owl:ObjectProperty ;
+    rdfs:label "Cause condition"@en ;
+    rdfs:domain dcb:DiagnosticCausalAssociation ;
+    rdfs:range ac:ConditionSpecification .
+
+dcb:hypothesis a owl:ObjectProperty ;
+    rdfs:label "Hypothesis"@en ;
+    rdfs:domain dcb:DiagnosticCausalAssociation ;
+    rdfs:range <http://aicor.knowledge/ontologies/failure-diagnosis.owl#DiagnosticHypothesis> .
+
+dcb:DiagnosticCausalAssociation a owl:Class ;
+    rdfs:label "Diagnostic Causal Association"@en ;
+    rdfs:comment "Proposed association of a diagnostic hypothesis with an explanatory causal link; never a proof of root cause."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#causalLink> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#causeCondition> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#hypothesis> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+dcb:DiagnosticCausalAssociation rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty dcb:hypothesis ; owl:someValuesFrom <http://aicor.knowledge/ontologies/failure-diagnosis.owl#DiagnosticHypothesis> ] ,
+    [ a owl:Restriction ; owl:onProperty dcb:causalLink ; owl:someValuesFrom <http://aicor.knowledge/ontologies/causal-mechanisms.owl#CausalLink> ] ,
+    [ a owl:Restriction ; owl:onProperty dcb:causeCondition ; owl:someValuesFrom ac:ConditionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasApplicability ; owl:someValuesFrom ac:ApplicabilitySpecification ] .
+
+<http://aicor.knowledge/ontologies/diagnostic-causal-bridge.owl#DiagnosticCausalAssociation> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasApplicability> ; owl:maxCardinality "1"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> ] .

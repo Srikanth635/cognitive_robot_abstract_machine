@@ -1,0 +1,336 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pm: <http://aicor.knowledge/ontologies/physical-models.owl#> .
+@prefix qk: <http://qudt.org/vocab/quantitykind/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix cm: <http://aicor.knowledge/ontologies/causal-mechanisms.owl#> .
+@prefix co: <http://aicor.knowledge/ontologies/conditions-outcomes.owl#> .
+
+<http://aicor.knowledge/ontologies/physical-models.owl> a owl:Ontology ;
+    rdfs:label "Physical properties and model specifications"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl>,
+        <http://aicor.knowledge/ontologies/causal-mechanisms.owl>,
+        <http://aicor.knowledge/ontologies/conditions-outcomes.owl> ;
+    owl:versionInfo "0.11.0" .
+
+pm:Capacity a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Capacity"@en .
+
+pm:Density a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Density"@en .
+
+pm:FrictionCoefficient a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Friction Coefficient"@en .
+
+pm:Geometry a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Geometry"@en .
+
+pm:Height a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Height"@en .
+
+pm:LowerPositionLimit a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Lower Position Limit"@en .
+
+pm:Mass a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Mass"@en .
+
+pm:OpeningWidth a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Opening Width"@en .
+
+pm:UpperPositionLimit a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Upper Position Limit"@en .
+
+pm:Viscosity a pm:PropertyKind,
+        owl:NamedIndividual ;
+    rdfs:label "Viscosity"@en .
+
+pm:artifactIRI a owl:DatatypeProperty ;
+    rdfs:label "Artifact IRI"@en ;
+    rdfs:comment "External artifact identifier."@en ;
+    rdfs:domain pm:ModelArtifact ;
+    rdfs:range xsd:anyURI .
+
+pm:artifactVersion a owl:DatatypeProperty ;
+    rdfs:label "Artifact Version"@en ;
+    rdfs:comment "Version or content digest."@en ;
+    rdfs:domain pm:ModelArtifact ;
+    rdfs:range xsd:string .
+
+pm:describesEntity a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Describes Entity"@en ;
+    rdfs:comment "Conceptual entity described."@en ;
+    rdfs:range ac:EntitySpecification .
+
+pm:expressionText a owl:DatatypeProperty ;
+    rdfs:label "Expression Text"@en ;
+    rdfs:comment "Equation text; no symbolic execution."@en ;
+    rdfs:domain pm:ModelEquation ;
+    rdfs:range xsd:string .
+
+pm:hasArtifact a owl:ObjectProperty ;
+    rdfs:label "Has Artifact"@en ;
+    rdfs:comment "External implementation or geometry artifact."@en ;
+    rdfs:domain pm:PhysicalModelSpecification ;
+    rdfs:range pm:ModelArtifact .
+
+pm:hasEquation a owl:ObjectProperty ;
+    rdfs:label "Has Equation"@en ;
+    rdfs:comment "Equation specifications."@en ;
+    rdfs:domain pm:PhysicalModelSpecification ;
+    rdfs:range pm:ModelEquation .
+
+pm:hasSimulationStudy a owl:ObjectProperty ;
+    rdfs:label "Has Simulation Study"@en ;
+    rdfs:comment "A simulation study proposed to obtain or test values of this action."@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range pm:SimulationStudySpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+pm:hasPhysicalProperty a owl:ObjectProperty ;
+    rdfs:label "Has Physical Property"@en ;
+    rdfs:comment "Property descriptions available to this action."@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range pm:PhysicalPropertySpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+pm:hasVariable a owl:ObjectProperty ;
+    rdfs:label "Has Variable"@en ;
+    rdfs:comment "Declared model variables."@en ;
+    rdfs:domain pm:PhysicalModelSpecification ;
+    rdfs:range pm:ModelVariable .
+
+pm:propertyKind a owl:ObjectProperty ;
+    rdfs:label "Property Kind"@en ;
+    rdfs:comment "Property concept."@en ;
+    rdfs:domain pm:PhysicalPropertySpecification ;
+    rdfs:range pm:PropertyKind .
+
+pm:studiesModel a owl:ObjectProperty ;
+    rdfs:label "Studies Model"@en ;
+    rdfs:comment "Model proposed for study."@en ;
+    rdfs:domain pm:SimulationStudySpecification ;
+    rdfs:range pm:PhysicalModelSpecification .
+
+pm:symbol a owl:DatatypeProperty ;
+    rdfs:label "Symbol"@en ;
+    rdfs:comment "Variable symbol, unique within a model."@en ;
+    rdfs:domain pm:ModelVariable ;
+    rdfs:range xsd:string .
+
+pm:usesVariable a owl:ObjectProperty ;
+    rdfs:label "Uses Variable"@en ;
+    rdfs:comment "Declared variables used by an equation."@en ;
+    rdfs:domain pm:ModelEquation ;
+    rdfs:range pm:ModelVariable .
+
+pm:validatesModel a owl:ObjectProperty ;
+    rdfs:label "Validates Model"@en ;
+    rdfs:comment "Model evaluated by the external artifact."@en ;
+    rdfs:domain pm:ModelValidationRecord ;
+    rdfs:range pm:PhysicalModelSpecification .
+
+pm:validationArtifactIRI a owl:DatatypeProperty ;
+    rdfs:label "Validation Artifact IRI"@en ;
+    rdfs:comment "External validation record or run identifier."@en ;
+    rdfs:domain pm:ModelValidationRecord ;
+    rdfs:range xsd:anyURI .
+
+pm:validationScope a owl:ObjectProperty ;
+    rdfs:label "Validation Scope"@en ;
+    rdfs:comment "Scope of the recorded evaluation."@en ;
+    rdfs:domain pm:ModelValidationRecord ;
+    rdfs:range ac:ApplicabilitySpecification .
+
+pm:valueParameter a owl:ObjectProperty ;
+    rdfs:label "Value Parameter"@en ;
+    rdfs:comment "Parameter containing optional values, bounds and units."@en ;
+    rdfs:domain pm:PhysicalPropertySpecification ;
+    rdfs:range ac:ParameterSpecification .
+
+pm:SimulationStudySpecification a owl:Class ;
+    rdfs:label "Simulation Study Specification"@en ;
+    rdfs:comment "Description of a proposed simulation study, separate from evidence of an actual run."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+pm:ModelArtifact a owl:Class ;
+    rdfs:label "Model Artifact"@en ;
+    rdfs:comment "Reference to a solver, geometry asset or other external artifact; no download or execution is implied."@en ;
+    rdfs:subClassOf dul:InformationObject .
+
+pm:ModelValidationRecord a owl:Class ;
+    rdfs:label "Model Validation Record"@en ;
+    rdfs:comment "Record linking a model to an external validation artifact and its stated scope. Not automatic acceptance."@en ;
+    rdfs:subClassOf ac:EvidenceRecord .
+
+pm:ModelEquation a owl:Class ;
+    rdfs:label "Model Equation"@en ;
+    rdfs:comment "Equation text with declared language and variable bindings; not evaluated by OWL."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+pm:ModelVariable a owl:Class ;
+    rdfs:label "Model Variable"@en ;
+    rdfs:comment "Variable bound to a reusable parameter specification."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+pm:PhysicalPropertySpecification a owl:Class ;
+    rdfs:label "Physical Property Specification"@en ;
+    rdfs:comment "Description of a physical property of an entity specification; no measured object is implied."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+pm:PhysicalModelSpecification a owl:Class ;
+    rdfs:label "Physical Model Specification"@en ;
+    rdfs:comment "Model description with variables, assumptions, applicability and external artifacts."@en ;
+    rdfs:subClassOf ac:PhysicalModelSpecification .
+
+pm:PropertyKind a owl:Class ;
+    rdfs:label "Property Kind"@en ;
+    rdfs:comment "Concept identifying a physical property kind."@en ;
+    rdfs:subClassOf dul:Concept .
+
+# %% The qualities of the things a pouring involves, each classified by its property kind and valued in a unit of its kind of quantity.
+
+pm:CapacityQuality a owl:Class ;
+    rdfs:label "Capacity Quality"@en ;
+    rdfs:comment "The capacity of a thing: how much material a container can hold."@en ;
+    rdfs:subClassOf dul:Quality ,
+        [ a owl:Restriction ; owl:onProperty dul:isClassifiedBy ; owl:hasValue pm:Capacity ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasRegion ; owl:allValuesFrom
+            [ a owl:Restriction ; owl:onProperty ac:hasUnit ; owl:someValuesFrom
+                [ a owl:Restriction ; owl:onProperty ac:hasQuantityKind ; owl:hasValue qk:Volume ] ] ] .
+
+pm:MassQuality a owl:Class ;
+    rdfs:label "Mass Quality"@en ;
+    rdfs:comment "The mass of a thing: how much matter a thing has."@en ;
+    rdfs:subClassOf dul:Quality ,
+        [ a owl:Restriction ; owl:onProperty dul:isClassifiedBy ; owl:hasValue pm:Mass ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasRegion ; owl:allValuesFrom
+            [ a owl:Restriction ; owl:onProperty ac:hasUnit ; owl:someValuesFrom
+                [ a owl:Restriction ; owl:onProperty ac:hasQuantityKind ; owl:hasValue qk:Mass ] ] ] .
+
+pm:HeightQuality a owl:Class ;
+    rdfs:label "Height Quality"@en ;
+    rdfs:comment "The height of a thing: how tall a thing is, from its base to its top."@en ;
+    rdfs:subClassOf dul:Quality ,
+        [ a owl:Restriction ; owl:onProperty dul:isClassifiedBy ; owl:hasValue pm:Height ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasRegion ; owl:allValuesFrom
+            [ a owl:Restriction ; owl:onProperty ac:hasUnit ; owl:someValuesFrom
+                [ a owl:Restriction ; owl:onProperty ac:hasQuantityKind ; owl:hasValue qk:Length ] ] ] .
+
+pm:DensityQuality a owl:Class ;
+    rdfs:label "Density Quality"@en ;
+    rdfs:comment "The density of a thing: how much mass a material has per volume."@en ;
+    rdfs:subClassOf dul:Quality ,
+        [ a owl:Restriction ; owl:onProperty dul:isClassifiedBy ; owl:hasValue pm:Density ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasRegion ; owl:allValuesFrom
+            [ a owl:Restriction ; owl:onProperty ac:hasUnit ; owl:someValuesFrom
+                [ a owl:Restriction ; owl:onProperty ac:hasQuantityKind ; owl:hasValue qk:Density ] ] ] .
+
+pm:ViscosityQuality a owl:Class ;
+    rdfs:label "Viscosity Quality"@en ;
+    rdfs:comment "The viscosity of a thing: how much a fluid resists flowing."@en ;
+    rdfs:subClassOf dul:Quality ,
+        [ a owl:Restriction ; owl:onProperty dul:isClassifiedBy ; owl:hasValue pm:Viscosity ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasRegion ; owl:allValuesFrom
+            [ a owl:Restriction ; owl:onProperty ac:hasUnit ; owl:someValuesFrom
+                [ a owl:Restriction ; owl:onProperty ac:hasQuantityKind ; owl:hasValue qk:DynamicViscosity ] ] ] .
+
+# %% The qualities of a robot's parts that bound what the robot can do, valued from the world it is modelled in.
+
+pm:OpeningWidthQuality a owl:Class ;
+    rdfs:label "Opening Width Quality"@en ;
+    rdfs:comment "The opening width of a gripper: how far apart its fingers are when it is fully open."@en ;
+    rdfs:subClassOf dul:Quality ,
+        [ a owl:Restriction ; owl:onProperty dul:isClassifiedBy ; owl:hasValue pm:OpeningWidth ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasRegion ; owl:allValuesFrom
+            [ a owl:Restriction ; owl:onProperty ac:hasUnit ; owl:someValuesFrom
+                [ a owl:Restriction ; owl:onProperty ac:hasQuantityKind ; owl:hasValue qk:Length ] ] ] .
+
+pm:LowerPositionLimitQuality a owl:Class ;
+    rdfs:label "Lower Position Limit Quality"@en ;
+    rdfs:comment "The lower position limit of a joint: the smallest angle a revolute joint, or the shortest extension a prismatic joint, can reach."@en ;
+    rdfs:subClassOf dul:Quality ,
+        [ a owl:Restriction ; owl:onProperty dul:isClassifiedBy ; owl:hasValue pm:LowerPositionLimit ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasRegion ; owl:allValuesFrom
+            [ a owl:Restriction ; owl:onProperty ac:hasUnit ; owl:someValuesFrom
+                [ a owl:Restriction ; owl:onProperty ac:hasQuantityKind ; owl:someValuesFrom
+                    [ a owl:Class ; owl:oneOf ( qk:PlaneAngle qk:Length ) ] ] ] ] .
+
+pm:UpperPositionLimitQuality a owl:Class ;
+    rdfs:label "Upper Position Limit Quality"@en ;
+    rdfs:comment "The upper position limit of a joint: the largest angle a revolute joint, or the longest extension a prismatic joint, can reach."@en ;
+    rdfs:subClassOf dul:Quality ,
+        [ a owl:Restriction ; owl:onProperty dul:isClassifiedBy ; owl:hasValue pm:UpperPositionLimit ] ,
+        [ a owl:Restriction ; owl:onProperty dul:hasRegion ; owl:allValuesFrom
+            [ a owl:Restriction ; owl:onProperty ac:hasUnit ; owl:someValuesFrom
+                [ a owl:Restriction ; owl:onProperty ac:hasQuantityKind ; owl:someValuesFrom
+                    [ a owl:Class ; owl:oneOf ( qk:PlaneAngle qk:Length ) ] ] ] ] .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/physical-models.owl#artifactIRI> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/physical-models.owl#artifactVersion> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/physical-models.owl#expressionText> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/physical-models.owl#propertyKind> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/physical-models.owl#studiesModel> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/physical-models.owl#symbol> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/physical-models.owl#validatesModel> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/physical-models.owl#validationArtifactIRI> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/physical-models.owl#valueParameter> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+pm:ModelArtifact rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pm:artifactIRI ; owl:someValuesFrom xsd:anyURI ] ,
+    [ a owl:Restriction ; owl:onProperty pm:artifactVersion ; owl:someValuesFrom xsd:string ] .
+pm:ModelEquation rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pm:expressionText ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty ac:expressionLanguage ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty pm:usesVariable ; owl:someValuesFrom pm:ModelVariable ] .
+pm:ModelValidationRecord rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pm:validatesModel ; owl:someValuesFrom pm:PhysicalModelSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pm:validationScope ; owl:someValuesFrom ac:ApplicabilitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pm:validationArtifactIRI ; owl:someValuesFrom xsd:anyURI ] .
+pm:ModelVariable rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pm:symbol ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty co:parameter ; owl:someValuesFrom ac:ParameterSpecification ] .
+pm:PhysicalModelSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pm:hasVariable ; owl:someValuesFrom pm:ModelVariable ] ,
+    [ a owl:Restriction ; owl:onProperty cm:assumption ; owl:someValuesFrom ac:ConditionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasApplicability ; owl:someValuesFrom ac:ApplicabilitySpecification ] .
+pm:PhysicalPropertySpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pm:describesEntity ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pm:propertyKind ; owl:someValuesFrom pm:PropertyKind ] ,
+    [ a owl:Restriction ; owl:onProperty pm:valueParameter ; owl:someValuesFrom ac:ParameterSpecification ] .
+pm:SimulationStudySpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty pm:studiesModel ; owl:someValuesFrom pm:PhysicalModelSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty pm:testsOutcome ; owl:someValuesFrom <http://aicor.knowledge/ontologies/conditions-outcomes.owl#OutcomeSpecification> ] .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( pm:Capacity pm:Density pm:FrictionCoefficient pm:Geometry pm:Height pm:LowerPositionLimit pm:Mass pm:OpeningWidth pm:UpperPositionLimit pm:Viscosity ) .
+
+# %% The mechanism a model represents and the outcome a study tests (moved from the causal
+# physical and physical outcome bridges).
+
+pm:realizesMechanism a owl:ObjectProperty ;
+    rdfs:label "Realizes Mechanism"@en ;
+    rdfs:comment "Model intended to represent this mechanism; not a proof."@en ;
+    rdfs:domain pm:PhysicalModelSpecification ;
+    rdfs:range cm:MechanismSpecification .
+
+pm:testsOutcome a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Tests Outcome"@en ;
+    rdfs:comment "Outcome to investigate."@en ;
+    rdfs:domain pm:SimulationStudySpecification ;
+    rdfs:range co:OutcomeSpecification .
+
+<http://aicor.knowledge/ontologies/physical-models.owl#ModelEquation> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#expressionLanguage> ; owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .

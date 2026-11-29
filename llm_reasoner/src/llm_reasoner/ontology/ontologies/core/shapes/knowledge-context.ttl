@@ -1,0 +1,36 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix kc: <http://aicor.knowledge/ontologies/knowledge-context.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+kc:AssessmentShape a sh:NodeShape;
+ rdfs:comment "The status of a claim assessment is proposed, supported, disputed, rejected or unknown; its times carry a time zone and its validity starts before it ends; the claim assessed belongs to the assessment's record, whose description its context describes; and a supported assessment uses evidence."@en; sh:targetClass kc:ClaimAssessment;
+ sh:property [sh:path kc:assessedStatus; sh:in (ac:Proposed ac:Supported ac:Disputed ac:Rejected ac:Unknown)];
+ sh:property [sh:path kc:assessedAt; sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$"];
+ sh:property [sh:path kc:validFrom; sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$"; sh:lessThan kc:validUntil];
+ sh:property [sh:path kc:validUntil; sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$"];
+ sh:sparql [sh:message "Assessment claim must belong to its record and context must describe that record's action."; sh:select """
+ PREFIX kc: <http://aicor.knowledge/ontologies/knowledge-context.owl#>
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ SELECT $this WHERE {$this kc:inRecord ?r; kc:assessesClaim ?c; kc:inContext ?ctx .
+ {FILTER NOT EXISTS {?r ac:hasClaim ?c}} UNION
+ {?ctx kc:scopedDescription ?d . FILTER NOT EXISTS {?r ac:expressesDescription ?d}}}
+ """];
+ sh:sparql [sh:message "Supported assessment requires explicit evidence."; sh:select """
+ PREFIX kc: <http://aicor.knowledge/ontologies/knowledge-context.owl#>
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ SELECT $this WHERE {$this kc:assessedStatus ac:Supported . FILTER NOT EXISTS {$this kc:usesEvidence ?e}}
+ """].
+
+kc:ObservationShape a sh:NodeShape;
+ rdfs:comment "The time of an observation carries a time zone."@en; sh:targetClass kc:ObservationEvidence;
+ sh:property [sh:path kc:observedAt; sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$"].
+
+kc:DigestShape a sh:NodeShape;
+ rdfs:comment "A SHA-256 digest is given once, as 64 lowercase hexadecimal digits."@en; sh:targetSubjectsOf kc:sha256;
+ sh:property [sh:path kc:sha256; sh:minCount 1; sh:maxCount 1; sh:datatype xsd:string; sh:pattern "^[0-9a-f]{64}$"].
+
+kc:SnapshotShape a sh:NodeShape;
+ rdfs:comment "A record snapshot has at most one SHA-256 digest."@en; sh:targetClass kc:RecordSnapshot;
+ sh:property [sh:path kc:sha256; sh:maxCount 1].

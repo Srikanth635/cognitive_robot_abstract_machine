@@ -1,0 +1,995 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix qk: <http://qudt.org/vocab/quantitykind/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/action-description-core.owl> a owl:Ontology ;
+    rdfs:label "Action description core"@en ;
+    rdfs:comment "World-independent action descriptions and versioned evidence-bearing records; no executable semantics is supplied by this ontology." ;
+    owl:imports <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
+    owl:versionInfo "0.30.0" .
+
+ac:aboutComponent a owl:ObjectProperty ;
+    rdfs:label "About Component"@en ;
+    rdfs:domain ac:KnowledgeClaim ;
+    rdfs:range ac:ActionComponent ;
+    rdfs:subPropertyOf dul:isAbout .
+
+ac:annotatesDescription a owl:ObjectProperty ;
+    rdfs:label "Annotates Description"@en ;
+    rdfs:domain ac:AnnotationRecord ;
+    rdfs:range ac:ActionDescription ;
+    rdfs:subPropertyOf dul:isAbout .
+
+ac:appliesDuring a owl:ObjectProperty ;
+    rdfs:label "Applies During"@en ;
+    rdfs:comment "Optional phase it applies during."@en ;
+    rdfs:range ac:PhaseSpecification .
+
+ac:bindingContextIRI a owl:DatatypeProperty ;
+    rdfs:label "Binding Context IRI"@en ;
+    rdfs:domain ac:BindingRecord ;
+    rdfs:range xsd:anyURI .
+
+ac:bindingTarget a owl:ObjectProperty ;
+    rdfs:label "Binding Target"@en ;
+    rdfs:comment "The world individual filling the bound entity specification, named by the IRI the world's own ontology gives it." ;
+    rdfs:domain ac:BindingRecord ;
+    rdfs:range dul:Entity .
+
+ac:bindsSpecification a owl:ObjectProperty ;
+    rdfs:label "Binds Specification"@en ;
+    rdfs:domain ac:BindingRecord ;
+    rdfs:range ac:EntitySpecification .
+
+ac:contributesClaim a owl:ObjectProperty ;
+    rdfs:label "Contributes Claim"@en ;
+    rdfs:domain ac:AnnotationRecord ;
+    rdfs:range ac:KnowledgeClaim .
+
+ac:createdAt a owl:DatatypeProperty ;
+    rdfs:label "Created At"@en ;
+    rdfs:domain ac:AnnotationRecord ;
+    rdfs:range xsd:dateTime .
+
+ac:describesAction a owl:ObjectProperty ;
+    rdfs:label "Describes Action"@en ;
+    rdfs:comment "An executed or planned action this description describes, named by the IRI its own ontology gives it."@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range dul:Action ;
+    rdfs:subPropertyOf dul:describes .
+
+ac:evidenceKind a owl:ObjectProperty ;
+    rdfs:label "Evidence Kind"@en ;
+    rdfs:domain ac:EvidenceRecord ;
+    rdfs:range ac:EvidenceKind .
+
+ac:evidenceText a owl:DatatypeProperty ;
+    rdfs:label "Evidence Text"@en ;
+    rdfs:domain ac:EvidenceRecord ;
+    rdfs:range xsd:string .
+
+ac:expressesDescription a owl:ObjectProperty ;
+    rdfs:label "Expresses Description"@en ;
+    rdfs:domain ac:KnowledgeRecord ;
+    rdfs:range ac:ActionDescription ;
+    rdfs:subPropertyOf dul:expresses .
+
+ac:expressionLanguage a owl:DatatypeProperty ;
+    rdfs:label "Expression Language"@en ;
+    rdfs:comment "Language the expression or equation is written in."@en ;
+    rdfs:range xsd:string .
+
+ac:givesValueFor a owl:AnnotationProperty ;
+    rdfs:label "Gives Value For"@en ;
+    rdfs:comment "The property of an executed action that takes this quantity's value."@en ;
+    rdfs:domain ac:ParameterDefinition .
+
+ac:filledByValueOf a owl:AnnotationProperty ;
+    rdfs:label "Filled By Value Of"@en ;
+    rdfs:comment "The property of an executed action whose value fills this role, is the region this parameter classifies, is the plan carrying out this step, or is the entity the specification this property names stands for."@en .
+
+ac:filledByObjectOf a owl:AnnotationProperty ;
+    rdfs:label "Filled By Object Of"@en ;
+    rdfs:comment "The property of an executed action whose value is a grasp, and the object offering that grasp fills this role."@en .
+
+ac:answeredBy a owl:AnnotationProperty ;
+    rdfs:label "Answered By"@en ;
+    rdfs:comment "Who answers whether this relation holds of given things: a computation over the world, or a question to a language model."@en .
+
+ac:candidateDisposition a owl:AnnotationProperty ;
+    rdfs:label "Candidate Disposition"@en ;
+    rdfs:comment "A disposition the kind of a thing must state for the thing to be offered as what this relation relates to; a relation stating none offers what its range holds."@en .
+
+ac:excludesField a owl:AnnotationProperty ;
+    rdfs:label "Excludes Field"@en ;
+    rdfs:comment "A property of an executed action that no description of this kind describes: a setting the executing system chooses."@en .
+
+ac:hasActionKind a owl:ObjectProperty ;
+    rdfs:comment "The kind of action this description describes."@en ;
+    rdfs:label "Has Action Kind"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:ActionKind ;
+    rdfs:subPropertyOf dul:definesTask .
+
+ac:hasAnnotation a owl:ObjectProperty ;
+    rdfs:label "Has Annotation"@en ;
+    rdfs:domain ac:KnowledgeRecord ;
+    rdfs:range ac:AnnotationRecord .
+
+ac:hasApplicability a owl:ObjectProperty ;
+    rdfs:label "Has Applicability"@en ;
+    rdfs:comment "Domain of applicability, not a universal guarantee."@en ;
+    rdfs:range ac:ApplicabilitySpecification .
+
+ac:hasBinding a owl:ObjectProperty ;
+    rdfs:label "Has Binding"@en ;
+    rdfs:domain ac:KnowledgeRecord ;
+    rdfs:range ac:BindingRecord .
+
+ac:hasCapabilityRequirement a owl:ObjectProperty ;
+    rdfs:comment "An ability the action requires of whoever carries it out; no robot or implementation is named."@en ;
+    rdfs:label "Has Capability Requirement"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:CapabilityRequirement ;
+    rdfs:subPropertyOf ac:hasComponent,
+        ac:requiresCapability .
+
+ac:hasCausalModel a owl:ObjectProperty ;
+    rdfs:comment "A proposed explanation of how the action brings about its outcome."@en ;
+    rdfs:label "Has Causal Model"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:CausalSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasClaim a owl:ObjectProperty ;
+    rdfs:label "Has Claim"@en ;
+    rdfs:domain ac:KnowledgeRecord ;
+    rdfs:range ac:KnowledgeClaim .
+
+ac:hasConstraint a owl:ObjectProperty ;
+    rdfs:comment "A requirement restricting the actions, states or parameter values permitted while the action is carried out."@en ;
+    rdfs:label "Has Constraint"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:ConstraintSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasControl a owl:ObjectProperty ;
+    rdfs:comment "An abstract specification of how the action is controlled."@en ;
+    rdfs:label "Has Control"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:ControlSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasEntitySpecification a owl:ObjectProperty ;
+    rdfs:label "Has Entity Specification"@en ;
+    rdfs:domain ac:RoleSpecification ;
+    rdfs:range ac:EntitySpecification .
+
+ac:hasEvidence a owl:ObjectProperty ;
+    rdfs:label "Has Evidence"@en ;
+    rdfs:domain ac:Claim ;
+    rdfs:range ac:EvidenceRecord .
+
+ac:hasParameterDefinition a owl:ObjectProperty ;
+    rdfs:label "Has Parameter Definition"@en ;
+    rdfs:comment "The named quantity the parameter gives a value for."@en ;
+    rdfs:domain ac:ParameterSpecification ;
+    rdfs:range ac:ParameterDefinition .
+
+ac:hasValueEvidence a owl:ObjectProperty ;
+    rdfs:label "Has Value Evidence"@en ;
+    rdfs:comment "The record of how the parameter's value was obtained."@en ;
+    rdfs:domain ac:ParameterSpecification ;
+    rdfs:range ac:EvidenceRecord .
+
+ac:requiredOrigin a owl:ObjectProperty ;
+    rdfs:label "Required Origin"@en ;
+    rdfs:comment "The kind of evidence the value a description gives of this quantity must be obtained by."@en ;
+    rdfs:domain ac:ParameterDefinition ;
+    rdfs:range ac:EvidenceKind .
+
+ac:canonicalUnit a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Canonical Unit"@en ;
+    rdfs:comment "The unit a value of this quantity is given in by default; a value may be given in any other unit of the same kind of quantity."@en ;
+    rdfs:domain ac:ParameterDefinition ;
+    rdfs:range ac:Unit .
+
+ac:hasUnit a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Has Unit"@en ;
+    rdfs:comment "The unit the number of a quantity value is given in."@en ;
+    rdfs:domain ac:QuantityValue ;
+    rdfs:range ac:Unit .
+
+ac:hasQuantityKind a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Has Quantity Kind"@en ;
+    rdfs:comment "The kind of quantity the unit measures; units of one kind convert into each other."@en ;
+    rdfs:domain ac:Unit ;
+    rdfs:range ac:QuantityKind .
+
+ac:dependsOnParameter a owl:ObjectProperty ;
+    rdfs:label "Depends On Parameter"@en ;
+    rdfs:comment "The value of this quantity follows from the value of that one."@en ;
+    rdfs:domain ac:ParameterDefinition ;
+    rdfs:range ac:ParameterDefinition .
+
+ac:hasFailureCriterion a owl:ObjectProperty ;
+    rdfs:comment "The criterion by which failure of the action is recognized."@en ;
+    rdfs:label "Has Failure Criterion"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:FailureCriterion ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasGoal a owl:ObjectProperty ;
+    rdfs:comment "The outcome the action is meant to bring about."@en ;
+    rdfs:label "Has Goal"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:GoalSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasObjective a owl:ObjectProperty ;
+    rdfs:comment "A preference to optimize while carrying out the action; unlike a constraint it may be traded off."@en ;
+    rdfs:label "Has Objective"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:ObjectiveSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasParameter a owl:ObjectProperty ;
+    rdfs:comment "A parameter of the action, with an optional value, unit and bounds."@en ;
+    rdfs:label "Has Parameter"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:ParameterSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasPerspective a owl:ObjectProperty ;
+    rdfs:comment "A view of the action, such as a frame, an image schema or a force-dynamic description."@en ;
+    rdfs:label "Has Perspective"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:PerspectiveDescription ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasPhase a owl:ObjectProperty ;
+    rdfs:comment "A phase the action is described to go through."@en ;
+    rdfs:label "Has Phase"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:PhaseSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasPhysicalModel a owl:ObjectProperty ;
+    rdfs:comment "A physical model said to apply to the action, with its assumptions and applicability."@en ;
+    rdfs:label "Has Physical Model"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:PhysicalModelSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasPrecondition a owl:ObjectProperty ;
+    rdfs:comment "The condition required to hold before the action starts."@en ;
+    rdfs:label "Has Precondition"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:PreconditionSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasRecovery a owl:ObjectProperty ;
+    rdfs:comment "A response described for a failure condition of the action."@en ;
+    rdfs:label "Has Recovery"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:RecoverySpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasRoleSpecification a owl:ObjectProperty ;
+    rdfs:comment "The assignment of a participant role of the action to an entity specification."@en ;
+    rdfs:label "Has Role Specification"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:RoleSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:hasStatement a owl:ObjectProperty ;
+    rdfs:label "Has Statement"@en ;
+    rdfs:domain ac:Claim ;
+    rdfs:range ac:Statement .
+
+ac:hasStatus a owl:ObjectProperty ;
+    rdfs:label "Has Status"@en ;
+    rdfs:domain ac:Claim ;
+    rdfs:range ac:EpistemicStatus .
+
+ac:hasSubActionDescription a owl:ObjectProperty ;
+    rdfs:comment "The description of an action that is part of this action."@en ;
+    rdfs:label "Has Sub Action Description"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:ActionDescription .
+
+ac:hasSuccessCriterion a owl:ObjectProperty ;
+    rdfs:comment "The criterion by which success of the action is judged."@en ;
+    rdfs:label "Has Success Criterion"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:SuccessCriterion ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:lexicalExpression a owl:DatatypeProperty ;
+    rdfs:label "Lexical Expression"@en ;
+    rdfs:domain ac:ConditionSpecification ;
+    rdfs:range xsd:string .
+
+ac:lowerBound a owl:DatatypeProperty ;
+    rdfs:label "Lower Bound"@en ;
+    rdfs:domain ac:ParameterSpecification ;
+    rdfs:range xsd:decimal .
+
+ac:numericValue a owl:DatatypeProperty ;
+    rdfs:label "Numeric Value"@en ;
+    rdfs:domain ac:ParameterSpecification ;
+    rdfs:range xsd:decimal .
+
+ac:objectiveDirection a owl:DatatypeProperty ;
+    rdfs:label "Objective Direction"@en ;
+    rdfs:domain ac:ObjectiveSpecification ;
+    rdfs:range xsd:string .
+
+ac:previousVersion a owl:ObjectProperty ;
+    rdfs:label "Previous Version"@en ;
+    rdfs:domain ac:KnowledgeRecord ;
+    rdfs:range ac:KnowledgeRecord .
+
+ac:priority a owl:DatatypeProperty ;
+    rdfs:label "Priority"@en ;
+    rdfs:domain ac:ObjectiveSpecification ;
+    rdfs:range xsd:integer .
+
+ac:producerIdentifier a owl:DatatypeProperty ;
+    rdfs:label "Producer Identifier"@en ;
+    rdfs:domain ac:AnnotationRecord ;
+    rdfs:range xsd:string .
+
+ac:recordVersion a owl:DatatypeProperty ;
+    rdfs:label "Record Version"@en ;
+    rdfs:domain ac:KnowledgeRecord ;
+    rdfs:range xsd:string .
+
+ac:sourceIRI a owl:DatatypeProperty ;
+    rdfs:label "Source IRI"@en ;
+    rdfs:range xsd:anyURI .
+
+ac:specifiesRole a owl:ObjectProperty ;
+    rdfs:label "Specifies Role"@en ;
+    rdfs:domain ac:RoleSpecification ;
+    rdfs:range ac:ParticipantRole .
+
+ac:statementLiteral a owl:DatatypeProperty ;
+    rdfs:label "Statement Literal"@en ;
+    rdfs:domain ac:Statement ;
+    rdfs:range rdfs:Literal .
+
+ac:statementObject a owl:ObjectProperty ;
+    rdfs:label "Statement Object"@en ;
+    rdfs:domain ac:Statement ;
+    rdfs:range dul:Entity .
+
+ac:statementPredicateIRI a owl:DatatypeProperty ;
+    rdfs:label "Statement Predicate IRI"@en ;
+    rdfs:domain ac:Statement ;
+    rdfs:range xsd:anyURI .
+
+ac:statementSubject a owl:ObjectProperty ;
+    rdfs:label "Statement Subject"@en ;
+    rdfs:domain ac:Statement ;
+    rdfs:range dul:Entity .
+
+ac:unitIRI a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "Unit IRI"@en ;
+    rdfs:comment "Unit identifier. No implicit conversion."@en ;
+    rdfs:range xsd:anyURI .
+
+ac:upperBound a owl:DatatypeProperty ;
+    rdfs:label "Upper Bound"@en ;
+    rdfs:domain ac:ParameterSpecification ;
+    rdfs:range xsd:decimal .
+
+ac:ActionKind a owl:Class ;
+    rdfs:label "Action Kind"@en ;
+    rdfs:comment "A task concept identifying the kind of action described. No actual action occurrence is required." ;
+    rdfs:subClassOf dul:Task .
+
+ac:ApplicabilitySpecification a owl:Class ;
+    rdfs:label "Applicability Specification"@en ;
+    rdfs:comment "Conditions limiting the scope of a claim or model." ;
+    rdfs:subClassOf ac:ConditionSpecification .
+
+ac:CausalSpecification a owl:Class ;
+    rdfs:label "Causal Specification"@en ;
+    rdfs:comment "Proposed explanatory or causal model, whose support is recorded in claims." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:ConstraintSpecification a owl:Class ;
+    rdfs:label "Constraint Specification"@en ;
+    rdfs:comment "Requirement restricting permissible actions, states or parameters." ;
+    rdfs:subClassOf ac:ConditionSpecification .
+
+ac:ControlSpecification a owl:Class ;
+    rdfs:label "Control Specification"@en ;
+    rdfs:comment "Optional abstract control specification without mandatory robot joints or actuators." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:CuratedExample a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "Curated Example"@en .
+
+ac:Disputed a ac:EpistemicStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Disputed"@en .
+
+ac:DocumentSource a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "Document Source"@en .
+
+ac:FailureCriterion a owl:Class ;
+    rdfs:label "Failure Criterion"@en ;
+    rdfs:comment "Criterion used to recognize failure." ;
+    rdfs:subClassOf ac:ConditionSpecification .
+
+ac:GoalSpecification a owl:Class ;
+    rdfs:label "Goal Specification"@en ;
+    rdfs:comment "Desired outcome specification; does not imply an actual agent or achieved state." ;
+    rdfs:subClassOf ac:ConditionSpecification .
+
+ac:LLMGeneration a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "LLM Generation"@en .
+
+ac:LogicalDerivation a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "Logical Derivation"@en .
+
+ac:Observation a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "Observation"@en .
+
+ac:ParticipantRole a owl:Class ;
+    rdfs:label "Participant Role"@en ;
+    rdfs:comment "Role defined by an action description, such as source, destination or manipulated object." ;
+    rdfs:subClassOf dul:Role .
+
+ac:PerspectiveDescription a owl:Class ;
+    rdfs:label "Perspective Description"@en ;
+    rdfs:comment "Extension point for frames, image schemas, force dynamics and other views." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:PhysicalModelSpecification a owl:Class ;
+    rdfs:label "Physical Model Specification"@en ;
+    rdfs:comment "Description of a physical model with assumptions and applicability; not physics validation." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:PreconditionSpecification a owl:Class ;
+    rdfs:label "Precondition Specification"@en ;
+    rdfs:comment "Condition required before an action or phase." ;
+    rdfs:subClassOf ac:ConditionSpecification .
+
+ac:Proposed a ac:EpistemicStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Proposed"@en .
+
+ac:RecoverySpecification a owl:Class ;
+    rdfs:label "Recovery Specification"@en ;
+    rdfs:comment "Description of a response to a failure condition." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:Rejected a ac:EpistemicStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Rejected"@en .
+
+ac:GeometricMeasurement a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "Geometric Measurement"@en ;
+    rdfs:comment "Measured on shapes, poses and kinematics alone, without forces or material behaviour."@en .
+
+ac:PhysicsSimulationResult a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "Physics Simulation Result"@en ;
+    rdfs:comment "Computed by simulating forces, contact and material behaviour over time."@en .
+
+ac:MotionTrialResult a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "Motion Trial Result"@en ;
+    rdfs:comment "The outcome of performing the action in a simulation of the plan without physics."@en .
+
+ac:LearnedPrediction a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "Learned Prediction"@en ;
+    rdfs:comment "Predicted from recorded runs of other cases by a relation fitted to them."@en .
+
+ac:TaskRequest a ac:EvidenceKind,
+        owl:NamedIndividual ;
+    rdfs:label "Task Request"@en ;
+    rdfs:comment "Stated in the request the action is described for."@en .
+
+# %% Units and the kinds of quantity they measure, named by their QUDT IRIs without importing QUDT.
+
+ac:QuantityKind a owl:Class ;
+    rdfs:label "Quantity Kind"@en ;
+    rdfs:comment "A kind of quantity, such as volume or plane angle, that values given in units of it can be compared and converted in."@en ;
+    rdfs:subClassOf dul:Concept .
+
+ac:Unit a owl:Class ;
+    rdfs:label "Unit"@en ;
+    rdfs:comment "A unit of measurement the value of a quantity is given in."@en ;
+    rdfs:subClassOf dul:Concept .
+
+ac:QuantityValue a owl:Class ;
+    rdfs:label "Quantity Value"@en ;
+    rdfs:comment "The value a quality of a thing has: a number, its data value, in a unit."@en ;
+    rdfs:subClassOf dul:Region ,
+        [ a owl:Restriction ; owl:onProperty ac:hasUnit ; owl:someValuesFrom ac:Unit ] .
+
+qk:Volume a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "volume"@en .
+
+qk:Length a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "length"@en .
+
+qk:PlaneAngle a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "plane angle"@en .
+
+qk:AngularVelocity a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "angular velocity"@en .
+
+qk:AngularAcceleration a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "angular acceleration"@en .
+
+qk:Mass a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "mass"@en .
+
+qk:Density a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "density"@en .
+
+qk:DynamicViscosity a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "dynamic viscosity"@en .
+
+qk:Force a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "force"@en .
+
+qk:Torque a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "torque"@en .
+
+qk:Time a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "time"@en .
+
+qk:VolumeFlowRate a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "volume flow rate"@en .
+
+qk:Speed a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "speed"@en .
+
+qk:LinearAcceleration a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "linear acceleration"@en .
+
+qk:Dimensionless a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "dimensionless"@en .
+
+qk:Count a ac:QuantityKind,
+        owl:NamedIndividual ;
+    rdfs:label "count"@en .
+
+unit:M3 a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "cubic metre"@en ;
+    ac:hasQuantityKind qk:Volume .
+
+unit:L a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "litre"@en ;
+    ac:hasQuantityKind qk:Volume .
+
+unit:MilliL a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "millilitre"@en ;
+    ac:hasQuantityKind qk:Volume .
+
+unit:M a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "metre"@en ;
+    ac:hasQuantityKind qk:Length .
+
+unit:CentiM a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "centimetre"@en ;
+    ac:hasQuantityKind qk:Length .
+
+unit:MilliM a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "millimetre"@en ;
+    ac:hasQuantityKind qk:Length .
+
+unit:RAD a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "radian"@en ;
+    ac:hasQuantityKind qk:PlaneAngle .
+
+unit:DEG a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "degree"@en ;
+    ac:hasQuantityKind qk:PlaneAngle .
+
+<http://qudt.org/vocab/unit/RAD-PER-SEC> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "radian per second"@en ;
+    ac:hasQuantityKind qk:AngularVelocity .
+
+<http://qudt.org/vocab/unit/DEG-PER-SEC> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "degree per second"@en ;
+    ac:hasQuantityKind qk:AngularVelocity .
+
+<http://qudt.org/vocab/unit/RAD-PER-SEC2> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "radian per second squared"@en ;
+    ac:hasQuantityKind qk:AngularAcceleration .
+
+unit:KiloGM a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "kilogram"@en ;
+    ac:hasQuantityKind qk:Mass .
+
+unit:GM a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "gram"@en ;
+    ac:hasQuantityKind qk:Mass .
+
+<http://qudt.org/vocab/unit/KiloGM-PER-M3> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "kilogram per cubic metre"@en ;
+    ac:hasQuantityKind qk:Density .
+
+<http://qudt.org/vocab/unit/GM-PER-CentiM3> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "gram per cubic centimetre"@en ;
+    ac:hasQuantityKind qk:Density .
+
+<http://qudt.org/vocab/unit/GM-PER-MilliL> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "gram per millilitre"@en ;
+    ac:hasQuantityKind qk:Density .
+
+<http://qudt.org/vocab/unit/KiloGM-PER-L> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "kilogram per litre"@en ;
+    ac:hasQuantityKind qk:Density .
+
+<http://qudt.org/vocab/unit/PA-SEC> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "pascal second"@en ;
+    ac:hasQuantityKind qk:DynamicViscosity .
+
+<http://qudt.org/vocab/unit/MilliPA-SEC> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "millipascal second"@en ;
+    ac:hasQuantityKind qk:DynamicViscosity .
+
+unit:CentiPOISE a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "centipoise"@en ;
+    ac:hasQuantityKind qk:DynamicViscosity .
+
+unit:N a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "newton"@en ;
+    ac:hasQuantityKind qk:Force .
+
+unit:MilliN a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "millinewton"@en ;
+    ac:hasQuantityKind qk:Force .
+
+<http://qudt.org/vocab/unit/N-M> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "newton metre"@en ;
+    ac:hasQuantityKind qk:Torque .
+
+<http://qudt.org/vocab/unit/N-CentiM> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "newton centimetre"@en ;
+    ac:hasQuantityKind qk:Torque .
+
+unit:SEC a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "second"@en ;
+    ac:hasQuantityKind qk:Time .
+
+<http://qudt.org/vocab/unit/M3-PER-SEC> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "cubic metre per second"@en ;
+    ac:hasQuantityKind qk:VolumeFlowRate .
+
+<http://qudt.org/vocab/unit/L-PER-SEC> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "litre per second"@en ;
+    ac:hasQuantityKind qk:VolumeFlowRate .
+
+<http://qudt.org/vocab/unit/MilliL-PER-SEC> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "millilitre per second"@en ;
+    ac:hasQuantityKind qk:VolumeFlowRate .
+
+<http://qudt.org/vocab/unit/M-PER-SEC> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "metre per second"@en ;
+    ac:hasQuantityKind qk:Speed .
+
+<http://qudt.org/vocab/unit/M-PER-SEC2> a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "metre per second squared"@en ;
+    ac:hasQuantityKind qk:LinearAcceleration .
+
+unit:UNITLESS a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "unitless"@en ;
+    ac:hasQuantityKind qk:Dimensionless .
+
+unit:NUM a ac:Unit,
+        owl:NamedIndividual ;
+    rdfs:label "number"@en ;
+    ac:hasQuantityKind qk:Count .
+
+ac:SuccessCriterion a owl:Class ;
+    rdfs:label "Success Criterion"@en ;
+    rdfs:comment "Criterion used to judge success; not a report of success." ;
+    rdfs:subClassOf ac:ConditionSpecification .
+
+ac:Supported a ac:EpistemicStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Supported"@en .
+
+ac:Unknown a ac:EpistemicStatus,
+        owl:NamedIndividual ;
+    rdfs:label "Unknown"@en .
+
+ac:requiresCapability a owl:ObjectProperty ;
+    rdfs:label "Requires Capability"@en ;
+    rdfs:comment "Abstract capability required by a description. This relation states a requirement, not satisfaction, provider availability or execution readiness. Specialized properties retain the kind of requiring description."@en ;
+    rdfs:domain dul:Description ;
+    rdfs:range ac:CapabilityRequirement .
+
+ac:CapabilityRequirement a owl:Class ;
+    rdfs:label "Capability Requirement"@en ;
+    rdfs:comment "Abstract required ability; no robot or implementation is required." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:EntitySpecification a owl:Class ;
+    rdfs:label "Entity Specification"@en ;
+    rdfs:comment "Intensional specification of the entity filling a role, by the kinds of entity that may fill it; a binding record names the world individual filling it in a scene." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:ObjectiveSpecification a owl:Class ;
+    rdfs:label "Objective Specification"@en ;
+    rdfs:comment "Optimization preference; distinct from a hard constraint." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:PhaseSpecification a owl:Class ;
+    rdfs:label "Phase Specification"@en ;
+    rdfs:comment "Description of a phase; not an event occurrence." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:RoleSpecification a owl:Class ;
+    rdfs:label "Role Specification"@en ;
+    rdfs:comment "Associates a conceptual participant role with an entity specification in this description." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:BindingRecord a owl:Class ;
+    rdfs:label "Binding Record"@en ;
+    rdfs:comment "Binding of an entity specification to the world individual filling it, within one knowledge context." ;
+    rdfs:subClassOf dul:InformationObject .
+
+ac:EvidenceRecord a owl:Class ;
+    rdfs:label "Evidence Record"@en ;
+    rdfs:comment "Record of a source or result supporting or challenging a claim." ;
+    rdfs:subClassOf dul:InformationObject .
+
+ac:AnnotationRecord a owl:Class ;
+    rdfs:label "Annotation Record"@en ;
+    rdfs:comment "Record of an annotator contribution; an information record, not the computation event." ;
+    rdfs:subClassOf dul:InformationObject .
+
+ac:Statement a owl:Class ;
+    rdfs:label "Statement"@en ;
+    rdfs:comment "Reified subject/predicate/object statement. The predicate is encoded as an IRI literal; no RDF assertion is implied." ;
+    rdfs:subClassOf dul:InformationObject .
+
+ac:EpistemicStatus a owl:Class ;
+    rdfs:label "Epistemic Status"@en ;
+    rdfs:comment "Workflow status of a claim, distinct from probability or physical truth." ;
+    rdfs:subClassOf dul:Concept .
+
+ac:ParameterSpecification a owl:Class ;
+    rdfs:label "Parameter Specification"@en ;
+    rdfs:comment "Description of a parameter, including an optional value, unit and bounds. Absence means unspecified." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:ParameterDefinition a owl:Class ;
+    rdfs:label "Parameter Definition"@en ;
+    rdfs:comment "A named quantity an action description gives a value for, with the origin that value must have; it classifies the values of that quantity."@en ;
+    rdfs:subClassOf dul:Parameter .
+
+ac:DefinedParameter a owl:Class ;
+    rdfs:label "Defined Parameter"@en ;
+    rdfs:comment "A parameter giving a value for a named quantity: it states the value, its bounds, its unit and how the value was obtained."@en ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ac:ParameterSpecification
+        [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:someValuesFrom ac:ParameterDefinition ] ) ] .
+
+ac:RelationAnswerer a owl:Class ;
+    rdfs:label "Relation Answerer"@en ;
+    rdfs:comment "Who answers whether a relation holds: a computation over the world or a question to a language model."@en ;
+    rdfs:subClassOf dul:Concept .
+
+ac:WorldComputation a ac:RelationAnswerer,
+        owl:NamedIndividual ;
+    rdfs:label "World Computation"@en ;
+    rdfs:comment "Whether the relation holds is computed from the world, such as by inverse kinematics or a camera's view."@en .
+
+ac:ModelQuestion a ac:RelationAnswerer,
+        owl:NamedIndividual ;
+    rdfs:label "Model Question"@en ;
+    rdfs:comment "Whether the relation holds is asked of a language model, and its checked answer kept as a hypothesis."@en .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ac:WorldComputation ac:ModelQuestion ) .
+
+ac:EvidenceKind a owl:Class ;
+    rdfs:label "Evidence Kind"@en ;
+    rdfs:comment "Kind of evidence, not a guarantee of correctness." ;
+    rdfs:subClassOf dul:Concept .
+
+ac:ConditionSpecification a owl:Class ;
+    rdfs:label "Condition Specification"@en ;
+    rdfs:comment "A condition described symbolically. Does not assert that the condition holds." ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:Claim a owl:Class ;
+    rdfs:label "Claim"@en ;
+    rdfs:comment "Evidence-bearing assertion of a statement about anything, such as an individual of a world; its statement is not automatically asserted as a fact."@en ;
+    rdfs:subClassOf dul:InformationObject .
+
+ac:KnowledgeClaim a owl:Class ;
+    rdfs:label "Knowledge Claim"@en ;
+    rdfs:comment "Evidence-bearing assertion about descriptive content; its statement is not automatically asserted as a world fact." ;
+    rdfs:subClassOf ac:Claim .
+
+ac:KnowledgeRecord a owl:Class ;
+    rdfs:label "Knowledge Record"@en ;
+    rdfs:comment "Versioned information artifact expressing a shared action description, with claims and annotation history." ;
+    rdfs:subClassOf dul:InformationObject ;
+    owl:disjointWith dul:Event,
+        dul:PhysicalObject .
+
+ac:ActionComponent a owl:Class ;
+    rdfs:label "Action Component"@en ;
+    rdfs:comment "Reusable descriptive component of action knowledge." ;
+    rdfs:subClassOf dul:Description ;
+    owl:disjointWith dul:Event,
+        dul:PhysicalObject .
+
+ac:hasComponent a owl:ObjectProperty ;
+    rdfs:comment "A reusable component of knowledge that belongs to this description."@en ;
+    rdfs:label "Has Component"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:ActionComponent ;
+    rdfs:subPropertyOf dul:hasComponent .
+
+ac:ActionDescription a owl:Class ;
+    rdfs:label "Action Description"@en ;
+    rdfs:comment "Conceptual description of an action, not an occurring action. Partial descriptions are permitted." ;
+    rdfs:subClassOf dul:Description ;
+    owl:disjointWith dul:Event,
+        dul:PhysicalObject .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ac:Proposed ac:Supported ac:Disputed ac:Rejected ac:Unknown ) .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( ac:CuratedExample ac:LLMGeneration ac:DocumentSource ac:LogicalDerivation ac:GeometricMeasurement ac:PhysicsSimulationResult ac:MotionTrialResult ac:LearnedPrediction ac:TaskRequest ac:Observation ) .
+
+# Single-valued links of an action description (every shape limited them to one value)
+ac:hasActionKind a owl:FunctionalProperty .
+ac:hasGoal a owl:FunctionalProperty .
+ac:hasPrecondition a owl:FunctionalProperty .
+ac:hasSuccessCriterion a owl:FunctionalProperty .
+ac:hasFailureCriterion a owl:FunctionalProperty .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/action-description-core.owl#annotatesDescription> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#bindingContextIRI> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#bindingTarget> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#bindsSpecification> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#createdAt> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#evidenceKind> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#expressesDescription> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#hasEntitySpecification> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#hasStatement> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#hasStatus> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#lowerBound> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#numericValue> a owl:FunctionalProperty .
+ac:hasParameterDefinition a owl:FunctionalProperty .
+ac:hasValueEvidence a owl:FunctionalProperty .
+ac:requiredOrigin a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#producerIdentifier> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#recordVersion> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#specifiesRole> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#statementPredicateIRI> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#statementSubject> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/action-description-core.owl#upperBound> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+ac:ActionDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:someValuesFrom ac:ActionKind ] .
+ac:AnnotationRecord rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:producerIdentifier ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty ac:annotatesDescription ; owl:someValuesFrom ac:ActionDescription ] ,
+    [ a owl:Restriction ; owl:onProperty ac:contributesClaim ; owl:someValuesFrom ac:KnowledgeClaim ] .
+ac:BindingRecord rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:bindsSpecification ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:bindingTarget ; owl:someValuesFrom dul:Entity ] ,
+    [ a owl:Restriction ; owl:onProperty ac:bindingContextIRI ; owl:someValuesFrom xsd:anyURI ] .
+ac:EvidenceRecord rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:evidenceKind ; owl:someValuesFrom ac:EvidenceKind ] .
+ac:Claim rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasStatus ; owl:someValuesFrom ac:EpistemicStatus ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasStatement ; owl:someValuesFrom ac:Statement ] .
+ac:KnowledgeClaim rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:aboutComponent ; owl:someValuesFrom ac:ActionComponent ] .
+ac:KnowledgeRecord rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:expressesDescription ; owl:someValuesFrom ac:ActionDescription ] ,
+    [ a owl:Restriction ; owl:onProperty ac:recordVersion ; owl:someValuesFrom xsd:string ] .
+ac:DefinedParameter rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:numericValue ; owl:someValuesFrom xsd:decimal ] ,
+    [ a owl:Restriction ; owl:onProperty ac:lowerBound ; owl:someValuesFrom xsd:decimal ] ,
+    [ a owl:Restriction ; owl:onProperty ac:upperBound ; owl:someValuesFrom xsd:decimal ] ,
+    [ a owl:Restriction ; owl:onProperty ac:unitIRI ; owl:someValuesFrom xsd:anyURI ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasValueEvidence ; owl:someValuesFrom ac:EvidenceRecord ] .
+ac:RoleSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom ac:ParticipantRole ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasEntitySpecification ; owl:someValuesFrom ac:EntitySpecification ] .
+ac:Statement rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:statementSubject ; owl:someValuesFrom dul:Entity ] ,
+    [ a owl:Restriction ; owl:onProperty ac:statementPredicateIRI ; owl:someValuesFrom xsd:anyURI ] .
+
+<http://aicor.knowledge/ontologies/action-description-core.owl#ParameterSpecification> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#unitIRI> ; owl:allValuesFrom <http://www.w3.org/2001/XMLSchema#anyURI> ] .
+
+<http://aicor.knowledge/ontologies/action-description-core.owl#ConditionSpecification> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#expressionLanguage> ; owl:allValuesFrom <http://www.w3.org/2001/XMLSchema#string> ] .
+
+<http://aicor.knowledge/ontologies/action-description-core.owl#EvidenceRecord> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#sourceIRI> ; owl:allValuesFrom <http://www.w3.org/2001/XMLSchema#anyURI> ] .
+
+<http://aicor.knowledge/ontologies/action-description-core.owl#KnowledgeClaim> rdfs:subClassOf [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/action-description-core.owl#hasApplicability> ; owl:allValuesFrom <http://aicor.knowledge/ontologies/action-description-core.owl#ApplicabilitySpecification> ] .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( qk:Volume qk:Length qk:PlaneAngle qk:AngularVelocity qk:AngularAcceleration qk:Mass qk:Density qk:DynamicViscosity qk:Force qk:Torque qk:Time qk:VolumeFlowRate qk:Speed qk:LinearAcceleration qk:Dimensionless qk:Count ) .
+
+# %% What an action description defines: the task its kind is, the roles its role specifications name and the quantities its parameters give values for.
+# The roles go under dul:defines, not dul:definesRole: DUL restricts definesRole by cardinality, which a property built from a chain cannot carry.
+
+dul:defines owl:propertyChainAxiom ( ac:hasRoleSpecification ac:specifiesRole ) .
+dul:defines owl:propertyChainAxiom ( ac:hasParameter ac:hasParameterDefinition ) .
+
+# %% The technique an action is carried out with, a quantity of every kind of action given one.
+
+ac:ActionTechnique a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Action technique"@en ;
+    rdfs:comment "The named way an action is carried out, such as slicing, sawing or halving for a cut, or looking for every object or for objects of one type for a detection; a name, so without a unit."@en ;
+    ac:requiredOrigin ac:TaskRequest .

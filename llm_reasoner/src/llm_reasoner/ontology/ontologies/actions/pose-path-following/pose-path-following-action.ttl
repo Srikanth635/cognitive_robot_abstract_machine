@@ -1,0 +1,54 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix pathfollowing: <http://aicor.knowledge/ontologies/pose-path-following-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix rm: <http://aicor.knowledge/ontologies/robot-motion.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/pose-path-following-action.owl> a owl:Ontology ;
+    rdfs:label "Pose path following action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for pose path following descriptions. Reuses the robot-motion PathFollowingDescription and PosePathFollowing action kind. States the role a pose path following names, the goal it moves toward, and names the follow tool center point path action of coraplex as a plan step defining the pose path following kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso rm:PathFollowingDescription,
+        rm:PosePathFollowing ;
+    owl:imports <http://aicor.knowledge/ontologies/robot-motion.owl> ;
+    owl:versionInfo "0.1.0" .
+
+# %% The manipulator of a pose path following, classifying only what coraplex holds in the field its filler is the value of.
+
+pathfollowing:PosePathFollowingManipulatorRole a owl:Class ;
+    rdfs:label "Pose path following manipulator role"@en ;
+    rdfs:comment "The manipulator of a pose path following: the arm whose tool center point follows the path."@en ;
+    rdfs:subClassOf pr:ManipulatorRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Arm ] ;
+    ac:filledByValueOf coraplex:hasArm .
+
+# A pose path following names its manipulator, and only by the pose path following's own manipulator role.
+rm:PathFollowingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pathfollowing:PosePathFollowingManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ManipulatorRole ] pathfollowing:PosePathFollowingManipulatorRole ) ] ] ] .
+
+# %% The goal of a pose path following: a region, so a parameter of the pose path following and no role.
+
+pathfollowing:FollowedPosePath a owl:Class ;
+    rdfs:label "Followed pose path"@en ;
+    rdfs:comment "The sequence of waypoint poses the tool center point passes through."@en ;
+    rdfs:subClassOf ac:ParameterDefinition ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom coraplex:PoseTrajectory ] ;
+    ac:filledByValueOf coraplex:hasTargetLocations .
+
+rm:PathFollowingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:someValuesFrom pathfollowing:FollowedPosePath ] ] .
+
+# %% The follow tool center point path action of coraplex: a plan step defining the kind a pose path following description fixes.
+
+coraplex:FollowToolCenterPointPathAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue rm:PosePathFollowing ] .
+
+# %% The fields of the follow tool center point path action of coraplex that no pose path following description describes.
+
+rm:PathFollowingDescription ac:excludesField coraplex:hasOrientationThreshold ,
+    coraplex:hasPositionThreshold .

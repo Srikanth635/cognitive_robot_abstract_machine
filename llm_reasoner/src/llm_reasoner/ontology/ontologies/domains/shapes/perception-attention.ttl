@@ -1,0 +1,56 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+pa:CandidateHypothesisShape a sh:NodeShape ;
+ rdfs:comment "The match assessment of a candidate hypothesis is matches, does not match or match unknown."@en;
+    sh:property [ sh:in ( pa:Matches pa:DoesNotMatch pa:MatchUnknown ) ;
+            sh:path pa:matchAssessment ] ;
+    sh:targetClass pa:CandidateHypothesis .
+
+pa:PerceptionResultRecordShape a sh:NodeShape ;
+ rdfs:comment "The outcome of a perception result record is completed, failed or undetermined, its attention state is directed, not directed or unknown, its visibility state is visible, occluded or unknown, and it gives at most one source IRI."@en;
+    sh:property [ sh:in ( pa:Completed pa:Failed pa:Undetermined ) ;
+            sh:path pa:outcome ],
+        [ sh:in ( pa:Directed pa:NotDirected pa:AttentionUnknown ) ;
+            sh:path pa:attentionState ],
+        [ sh:maxCount 1 ;
+            sh:path <http://aicor.knowledge/ontologies/action-description-core.owl#sourceIRI> ],
+        [ sh:in ( pa:Visible pa:Occluded pa:VisibilityUnknown ) ;
+            sh:path pa:visibilityState ] ;
+    sh:targetClass pa:PerceptionResultRecord .
+
+pa:ImageRegionShape a sh:NodeShape ;
+ rdfs:comment "A region of an image showing a thing lies in an image of a perception result reporting that thing as a candidate."@en ;
+ sh:targetSubjectsOf pa:showsEntity ;
+ sh:sparql [ sh:message "A region must lie in an image of a perception result reporting the thing it shows." ;
+  sh:select """
+  PREFIX pa: <http://aicor.knowledge/ontologies/perception-attention.owl#>
+  SELECT DISTINCT $this ?value WHERE {
+   $this pa:showsEntity ?entity .
+   FILTER NOT EXISTS {
+    $this pa:inImage ?image .
+    ?result pa:hasImage ?image ;
+     pa:hasCandidate/pa:candidateEntity ?entity .
+   }
+   BIND ($this AS ?value)
+  }
+  """ ] .
+
+pa:ImageCameraShape a sh:NodeShape ;
+ rdfs:comment "Each image of a perception result names the one camera that captured it."@en ;
+ sh:targetObjectsOf pa:hasImage ;
+ sh:sparql [ sh:message "An image must name exactly one camera that captured it." ;
+  sh:select """
+  PREFIX pa: <http://aicor.knowledge/ontologies/perception-attention.owl#>
+  SELECT DISTINCT $this ?value WHERE {
+   ?result pa:hasImage $this .
+   {
+    FILTER NOT EXISTS { $this pa:capturedBy ?camera }
+   } UNION {
+    $this pa:capturedBy ?camera, ?otherCamera .
+    FILTER (?camera != ?otherCamera)
+   }
+   BIND ($this AS ?value)
+  }
+  """ ] .

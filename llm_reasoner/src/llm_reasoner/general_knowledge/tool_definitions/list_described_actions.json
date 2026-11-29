@@ -1,0 +1,15 @@
+{
+  "name": "list_described_actions",
+  "description": {
+    "purpose": "Lists the actions the ontologies describe.",
+    "returns": "Under \"actions\", each with the \"name\" of its class and the \"task\" it carries out.",
+    "use_when": "You do not know by which name to ask about an action.",
+    "avoid": "Do not call it again within one question; the described actions do not change while you answer."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+  }
+}

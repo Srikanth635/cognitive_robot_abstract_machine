@@ -31,6 +31,11 @@ class SubAgentName(StrEnum):
     The world as the robot believes it now.
     """
 
+    GENERAL_KNOWLEDGE = "general_knowledge"
+    """
+    What an action of a kind needs, whatever the scene.
+    """
+
 
 class SubAgentInputKey(StrEnum):
     """

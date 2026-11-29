@@ -1,0 +1,41 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix stowing: <http://aicor.knowledge/ontologies/stowing-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix rm: <http://aicor.knowledge/ontologies/robot-motion.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/stowing-action.owl> a owl:Ontology ;
+    rdfs:label "Stowing action knowledge profile"@en ;
+    rdfs:comment "Entry ontology for stowing descriptions: their role, and coraplex's park arms action as a plan step defining the Stowing kind."@en ;
+    rdfs:seeAlso rm:StowingDescription,
+        rm:Stowing ;
+    owl:imports <http://aicor.knowledge/ontologies/robot-motion.owl> ;
+    owl:versionInfo "0.1.0" .
+
+# %% The manipulator of a stowing, classifying only what coraplex holds in the field its filler is the value of.
+
+stowing:StowingManipulatorRole a owl:Class ;
+    rdfs:label "Stowing manipulator role"@en ;
+    rdfs:comment "The manipulator of a stowing: each arm brought into its parking configuration."@en ;
+    rdfs:subClassOf pr:ManipulatorRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Arm ] ;
+    ac:filledByValueOf coraplex:hasArms .
+
+# A stowing names its manipulator, and only by the stowing's own manipulator role.
+rm:StowingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom stowing:StowingManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ManipulatorRole ] stowing:StowingManipulatorRole ) ] ] ] .
+
+# %% The park arms action of coraplex: a plan step defining the kind a stowing description fixes.
+
+coraplex:ParkArmsAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue rm:Stowing ] .
+
+# %% The fields of the park arms action of coraplex that no stowing description describes.
+
+rm:StowingDescription ac:excludesField coraplex:hasMaxJointVelocity .

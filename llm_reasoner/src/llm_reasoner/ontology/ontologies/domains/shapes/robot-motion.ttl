@@ -1,0 +1,22 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rm: <http://aicor.knowledge/ontologies/robot-motion.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+rm:PhaseMotionShape a sh:NodeShape;
+ rdfs:comment "A kind of phase is carried out by a motion task or a composite of motion tasks, never by a monitor, and names the frames its motion moves and refers to."@en; sh:targetSubjectsOf rm:carriedOutByMotion.
+
+rm:PhaseMotionShape sh:sparql [sh:message "A kind of phase must be carried out by a motion task or a composite, and name its motion's root link, tip link and goal reference frame.";
+ sh:select """
+ PREFIX cramph: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/cramph#>
+ PREFIX giskard: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/giskardpy#>
+ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+ PREFIX rm: <http://aicor.knowledge/ontologies/robot-motion.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this rm:carriedOutByMotion ?motion .
+  FILTER (
+   (NOT EXISTS { ?motion rdfs:subClassOf* giskard:Task } && NOT EXISTS { ?motion rdfs:subClassOf* cramph:CompositeNode })
+   || NOT EXISTS { $this rm:rootLink ?root ; rm:tipLink ?tip ; rm:goalReferenceFrame ?frame }
+  )
+  BIND ($this AS ?value)
+ }
+ """].

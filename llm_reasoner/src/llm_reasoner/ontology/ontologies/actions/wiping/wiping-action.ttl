@@ -1,0 +1,84 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix ema: <http://aicor.knowledge/ontologies/entities-materials-affordances.owl#> .
+@prefix wiping: <http://aicor.knowledge/ontologies/wiping-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix ti: <http://aicor.knowledge/ontologies/tool-interaction.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/wiping-action.owl> a owl:Ontology ;
+    rdfs:label "Wiping action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for wiping descriptions. Reuses the tool-interaction WipingDescription and Wiping action kind. States the roles a wiping names and the quantities every wiping description gives, and names the wiping action of coraplex as a plan step defining the wiping kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso ti:WipingDescription,
+        ti:Wiping ;
+    owl:imports <http://aicor.knowledge/ontologies/tool-interaction.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The quantities every wiping states.
+
+ti:WipingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue ti:SweepLength ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue ti:SweepCycleCount ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue ac:ActionTechnique ] ] .
+
+# %% The roles of a wiping, each classifying only what coraplex holds in the field its filler is the value of.
+
+wiping:WipingManipulatorRole a owl:Class ;
+    rdfs:label "Wiping manipulator role"@en ;
+    rdfs:comment "The manipulator of a wiping: the arm moving the tool over the surface."@en ;
+    rdfs:subClassOf pr:ManipulatorRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Arm ] ;
+    ac:filledByValueOf coraplex:hasArm .
+
+wiping:WipingInstrumentRole a owl:Class ;
+    rdfs:label "Wiping instrument role"@en ;
+    rdfs:comment "The instrument of a wiping: the tool moved over the surface."@en ;
+    rdfs:subClassOf pr:InstrumentRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Tool ] ;
+    ac:filledByValueOf coraplex:hasTool .
+
+wiping:WipingThemeRole a owl:Class ;
+    rdfs:label "Wiping theme role"@en ;
+    rdfs:comment "The theme of a wiping: the surface that is wiped."@en ;
+    rdfs:subClassOf pr:ThemeRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Body ] ;
+    ac:filledByValueOf coraplex:hasSurface .
+
+# A wiping names its manipulator, and each of its participants by the wiping's own role.
+ti:WipingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom wiping:WipingManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ManipulatorRole ] wiping:WipingManipulatorRole ) ] ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:InstrumentRole ] wiping:WipingInstrumentRole ) ] ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:ThemeRole ] wiping:WipingThemeRole ) ] ] ] .
+
+# %% The pose a wiping moves its tool to when it is given no surface: a region, so a parameter and no role.
+
+wiping:WipingTargetPose a owl:Class ;
+    rdfs:label "Wiping target pose"@en ;
+    rdfs:comment "The pose a wiping moves its tool to when it is given no surface."@en ;
+    rdfs:subClassOf ac:ParameterDefinition ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom spatial:Pose ] ;
+    ac:filledByValueOf coraplex:hasTargetPose .
+
+# %% The wiping action of coraplex: a plan step defining the kind a wiping description fixes.
+
+coraplex:WipingAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ti:Wiping ] .
+
+# %% The fields of the wiping action of coraplex that take a quantity's value.
+
+ti:SweepLength ac:givesValueFor coraplex:hasLength .
+ti:SweepCycleCount ac:givesValueFor coraplex:hasCycles .
+
+# %% The fields of the wiping action of coraplex that no wiping description describes.
+
+ti:WipingDescription ac:excludesField coraplex:hasFinalWaypointSuccessTolerance ,
+    coraplex:hasMaximumSkipAhead ,
+    coraplex:hasOrientationThreshold ,
+    coraplex:hasPointerStride ,
+    coraplex:hasPositionThreshold ,
+    coraplex:hasStallTimeout .

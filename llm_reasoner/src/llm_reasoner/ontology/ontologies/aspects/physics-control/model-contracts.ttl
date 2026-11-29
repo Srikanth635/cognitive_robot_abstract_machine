@@ -1,0 +1,82 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix mc: <http://aicor.knowledge/ontologies/model-contracts.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/model-contracts.owl> a owl:Ontology ;
+    rdfs:label "Model Contracts"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/dynamics-control.owl> ;
+    owl:versionInfo "0.13.0" .
+
+mc:coefficient a owl:DatatypeProperty ;
+    rdfs:label "Coefficient"@en ;
+    rdfs:domain mc:EquationTerm ;
+    rdfs:range xsd:decimal .
+
+mc:dimensionVector a owl:DatatypeProperty ;
+    rdfs:label "Dimension vector"@en ;
+    rdfs:domain mc:QuantityContract ;
+    rdfs:range xsd:string .
+
+mc:equation a owl:ObjectProperty ;
+    rdfs:label "Equation"@en ;
+    rdfs:domain mc:AdditiveEquationContract ;
+    rdfs:range <http://aicor.knowledge/ontologies/physical-models.owl#ModelEquation> .
+
+mc:hasTerm a owl:ObjectProperty ;
+    rdfs:label "Has term"@en ;
+    rdfs:domain mc:AdditiveEquationContract ;
+    rdfs:range mc:EquationTerm .
+
+mc:resultParameter a owl:ObjectProperty ;
+    rdfs:label "Result parameter"@en ;
+    rdfs:domain mc:AdditiveEquationContract ;
+    rdfs:range ac:ParameterSpecification .
+
+mc:scope a owl:ObjectProperty ;
+    rdfs:label "Scope"@en ;
+    rdfs:domain mc:AdditiveEquationContract ;
+    rdfs:range ac:ApplicabilitySpecification .
+
+mc:termParameter a owl:ObjectProperty ;
+    rdfs:label "Term parameter"@en ;
+    rdfs:domain mc:EquationTerm ;
+    rdfs:range ac:ParameterSpecification .
+
+mc:EquationTerm a owl:Class ;
+    rdfs:label "Equation Term"@en ;
+    rdfs:comment "One signed scalar term in a bounded additive equation."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+mc:QuantityContract a owl:Class ;
+    rdfs:label "Quantity Contract"@en ;
+    rdfs:comment "Explicit dimension vector and exact unit identifier for a scalar parameter. SI basis order: length,mass,time,current,temperature,amount,luminous intensity."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+mc:AdditiveEquationContract a owl:Class ;
+    rdfs:label "Additive Equation Contract"@en ;
+    rdfs:comment "A bounded scalar additive equation: result equals signed sum of terms. No general equation parser or physical validity inference."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/model-contracts.owl#coefficient> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/model-contracts.owl#dimensionVector> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/model-contracts.owl#equation> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/model-contracts.owl#resultParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/model-contracts.owl#scope> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/model-contracts.owl#termParameter> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+mc:AdditiveEquationContract rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mc:equation ; owl:someValuesFrom <http://aicor.knowledge/ontologies/physical-models.owl#ModelEquation> ] ,
+    [ a owl:Restriction ; owl:onProperty mc:scope ; owl:someValuesFrom ac:ApplicabilitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mc:resultParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mc:hasTerm ; owl:someValuesFrom mc:EquationTerm ] .
+mc:EquationTerm rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mc:termParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mc:coefficient ; owl:someValuesFrom xsd:decimal ] .
+mc:QuantityContract rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/conditions-outcomes.owl#parameter> ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty mc:dimensionVector ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty ac:unitIRI ; owl:someValuesFrom xsd:anyURI ] .

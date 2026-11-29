@@ -1,0 +1,11 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ot: <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ot:SetShape a sh:NodeShape;
+ rdfs:comment "The aggregation policy of an objective set is weighted sum, lexicographic or Pareto."@en; sh:targetClass ot:ObjectiveSet;
+ sh:property [sh:path ot:aggregationPolicy; sh:in (ot:WeightedSum ot:Lexicographic ot:Pareto)].
+
+ot:TermShape a sh:NodeShape;
+ rdfs:comment "The direction of an objective term is minimize or maximize."@en; sh:targetClass ot:ObjectiveTerm;
+ sh:property [sh:path ot:direction; sh:in (ot:Minimize ot:Maximize)].

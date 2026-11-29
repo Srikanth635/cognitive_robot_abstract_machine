@@ -1,0 +1,40 @@
+{
+  "name": "state_quantity_dependencies",
+  "description": {
+    "purpose": "States, for every quantity of the action, which other quantities of the action its value follows from.",
+    "returns": "Whether what you stated was accepted; a refusal lists every problem to correct.",
+    "use_when": "You have decided for every quantity you were given what it depends on.",
+    "avoid": "Do not leave a quantity out, name a quantity you were not given, state that a quantity depends on itself, or state dependencies that lead back to where they started."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "quantities": {
+        "type": "array",
+        "description": "One entry for every quantity you were given.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "string",
+              "description": "The name of the quantity, exactly as you were given it."
+            },
+            "depends_on": {
+              "type": "array",
+              "description": "The names of the quantities its value directly follows from, exactly as you were given them; empty when it follows from none of them.",
+              "items": {"type": "string"}
+            },
+            "reason": {
+              "type": "string",
+              "description": "Why the quantity follows from those quantities, or why from none, in one sentence."
+            }
+          },
+          "required": ["quantity", "depends_on", "reason"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["quantities"],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,45 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix ca: <http://aicor.knowledge/ontologies/composite-actions.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix looking-and-detecting: <http://aicor.knowledge/ontologies/looking-and-detecting-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/looking-and-detecting-action.owl> a owl:Ontology ;
+    rdfs:label "Looking and detecting action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for looking and detecting descriptions. Reuses the composite-actions LookingAndDetectingDescription and LookingAndDetecting action kind. States the steps a looking and detecting is carried out by, each a plan carrying out a task of its own, the order they are taken in, and names the look at and detect action of coraplex as a plan defining the looking and detecting kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso ca:LookingAndDetectingDescription,
+        ca:LookingAndDetecting ;
+    owl:imports <http://aicor.knowledge/ontologies/composite-actions.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The steps of a looking and detecting: plans, each defining the task its step carries out, each directly preceding the next one.
+
+looking-and-detecting:LookingAndDetectingLookingStep a owl:Class ;
+    rdfs:label "Looking and detecting looking step"@en ;
+    rdfs:comment "The look of the camera at the place the object is to be detected in."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue pa:DirectingAttention ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom looking-and-detecting:LookingAndDetectingDetectingStep ] ;
+    ac:filledByValueOf coraplex:hasLookAt .
+
+looking-and-detecting:LookingAndDetectingDetectingStep a owl:Class ;
+    rdfs:label "Looking and detecting detecting step"@en ;
+    rdfs:comment "The detection of the object once the camera looks at the place."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue pa:Detecting ] ;
+    ac:filledByValueOf coraplex:hasDetect .
+
+# %% The look at and detect action of coraplex: a plan defining the kind a looking and detecting description fixes, each step being the plan its field holds.
+
+coraplex:LookAtAndDetectAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:LookingAndDetecting ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasLookAt ; owl:someValuesFrom looking-and-detecting:LookingAndDetectingLookingStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasDetect ; owl:someValuesFrom looking-and-detecting:LookingAndDetectingDetectingStep ] .

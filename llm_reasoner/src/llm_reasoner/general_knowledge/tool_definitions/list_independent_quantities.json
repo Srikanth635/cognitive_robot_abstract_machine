@@ -1,0 +1,22 @@
+{
+  "name": "list_independent_quantities",
+  "description": {
+    "purpose": "Lists the quantities of an action that follow from no other quantity of the action, as a language model stated it.",
+    "returns": "Under \"independent_quantities\", each such quantity with its name as \"value\" and the \"grade\" Generated. Under \"stated_by\", the model that stated it; null for an action whose profile states no quantity.",
+    "use_when": "You need to know which quantities have to be obtained first, before any other can be worked out.",
+    "avoid": "These are a model's hypotheses, not measurements and not statements of the ontologies; say so when you answer from them. Where each value has to come from is answered by list_action_quantities."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

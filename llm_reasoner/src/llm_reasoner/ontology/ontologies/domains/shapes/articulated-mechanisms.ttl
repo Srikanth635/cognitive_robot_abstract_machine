@@ -1,0 +1,9 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+am:ArticulatedMechanismDescriptionShape a sh:NodeShape ;
+ rdfs:comment "An articulated mechanism description has at most one phase structure."@en;
+    sh:property [ sh:maxCount 1 ;
+            sh:path <http://aicor.knowledge/ontologies/phases-transitions.owl#hasPhaseStructure> ] ;
+    sh:targetClass am:ArticulatedMechanismDescription .

@@ -17,8 +17,11 @@ dependencies = [
     "typing_extensions",
     "krrood-core>=26.10.0",
     "krrood-eql>=26.10.0",
+    "krrood-code-generation>=26.10.0",
     "semantic_digital_twin>=26.10.0",
     "jsonschema",
+    "rdflib",
+    "pyshacl",
     "anthropic>=0.122.0",
     "numpy",
     "scipy",
@@ -36,6 +39,14 @@ llm_reasoner = [
     "belief_state/tool_definitions/*.json",
     "belief_state/prompts/*.md",
     "prompts/*.md",
+    "ontology/ontologies/**/*",
+    "general_knowledge/tool_definitions/*.json",
+    "general_knowledge/prompts/*.md",
+    "general_knowledge/generation/tool_definitions/*.json",
+    "general_knowledge/generation/prompts/*.md",
+    "general_knowledge/description/tool_definitions/*.json",
+    "general_knowledge/description/prompts/*.md",
+    "ontology/vocabulary/translation/templates/*.jinja",
 ]
 
 [tool.setuptools.dynamic]
@@ -51,6 +62,8 @@ core = [
     "llm_reasoner.clients",
     "llm_reasoner.evidence",
     "llm_reasoner.exceptions",
+    "llm_reasoner.general_knowledge",
+    "llm_reasoner.ontology",
     "llm_reasoner.orchestrator",
     "llm_reasoner.prompt_structure",
     "llm_reasoner.rejection",
@@ -62,7 +75,10 @@ core = [
 dependencies = [
     "krrood-core",
     "krrood-eql",
+    "krrood-code-generation",
     "jsonschema",
+    "rdflib",
+    "pyshacl",
     "anthropic",
     "typing-extensions",
 ]

@@ -1,0 +1,14 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix co: <http://aicor.knowledge/ontologies/conditions-outcomes.owl#> .
+@prefix dc: <http://aicor.knowledge/ontologies/dynamics-control.owl#> .
+@prefix ot: <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+dc:AssignmentShape a sh:NodeShape;
+ rdfs:comment "The role of a variable assignment is state, input, output or disturbance."@en; sh:targetClass dc:VariableAssignment;
+ sh:property [sh:path dc:role; sh:in (dc:State dc:Input dc:Output dc:Disturbance)].
+
+ot:HardConditionShape a sh:NodeShape;
+ rdfs:comment "A condition used as a hard constraint, a state constraint or an input constraint states exactly one expression, which is a boolean expression."@en;
+ sh:targetObjectsOf ot:hardConstraint, dc:stateConstraint, dc:inputConstraint;
+ sh:property [sh:path co:hasExpression; sh:minCount 1; sh:maxCount 1; sh:class co:BooleanExpression].

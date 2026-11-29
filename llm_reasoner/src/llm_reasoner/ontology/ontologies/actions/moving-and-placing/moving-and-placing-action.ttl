@@ -1,0 +1,54 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix ca: <http://aicor.knowledge/ontologies/composite-actions.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix moving-and-placing: <http://aicor.knowledge/ontologies/moving-and-placing-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/moving-and-placing-action.owl> a owl:Ontology ;
+    rdfs:label "Moving and placing action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for moving and placing descriptions. Reuses the composite-actions MovingAndPlacingDescription and MovingAndPlacing action kind. States the steps a moving and placing is carried out by, each a plan carrying out a task of its own, the order they are taken in, and names the move and place action of coraplex as a plan defining the moving and placing kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso ca:MovingAndPlacingDescription,
+        ca:MovingAndPlacing ;
+    owl:imports <http://aicor.knowledge/ontologies/composite-actions.owl> ;
+    owl:versionInfo "0.2.0" .
+
+# %% The steps of a moving and placing: plans, each defining the task its step carries out, each directly preceding the next one.
+
+moving-and-placing:MovingAndPlacingCarryingStep a owl:Class ;
+    rdfs:label "Moving and placing carrying step"@en ;
+    rdfs:comment "The carry of the held object, upright, to where the robot stands to place it."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:Carrying ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom moving-and-placing:MovingAndPlacingFacingAndLookingAtStep ] ;
+    ac:filledByValueOf coraplex:hasCarry .
+
+moving-and-placing:MovingAndPlacingFacingAndLookingAtStep a owl:Class ;
+    rdfs:label "Moving and placing facing and looking at step"@en ;
+    rdfs:comment "The turn towards the target and the look at it."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:FacingAndLookingAt ] ,
+        [ a owl:Restriction ; owl:onProperty dul:directlyPrecedes ; owl:someValuesFrom moving-and-placing:MovingAndPlacingPlacingStep ] ;
+    ac:filledByValueOf coraplex:hasFaceAndLookAt .
+
+moving-and-placing:MovingAndPlacingPlacingStep a owl:Class ;
+    rdfs:label "Moving and placing placing step"@en ;
+    rdfs:comment "The placing of the object at the target from where the robot stands."@en ;
+    rdfs:subClassOf ca:CompositeActionStep ,
+        [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue om:Placing ] ;
+    ac:filledByValueOf coraplex:hasPlace .
+
+# %% The move and place action of coraplex: a plan defining the kind a moving and placing description fixes, each step being the plan its field holds.
+
+coraplex:MoveAndPlaceAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue ca:MovingAndPlacing ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasCarry ; owl:someValuesFrom moving-and-placing:MovingAndPlacingCarryingStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasFaceAndLookAt ; owl:someValuesFrom moving-and-placing:MovingAndPlacingFacingAndLookingAtStep ] ,
+        [ a owl:Restriction ; owl:onProperty coraplex:hasPlace ; owl:someValuesFrom moving-and-placing:MovingAndPlacingPlacingStep ] .

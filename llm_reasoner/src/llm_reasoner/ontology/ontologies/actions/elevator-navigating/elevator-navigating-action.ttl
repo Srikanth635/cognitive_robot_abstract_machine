@@ -1,0 +1,63 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix elevator-navigating: <http://aicor.knowledge/ontologies/elevator-navigating-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/elevator-navigating-action.owl> a owl:Ontology ;
+    rdfs:label "Elevator navigating action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for elevator navigating descriptions. Reuses the mobility-navigation ElevatorNavigationDescription and Navigating action kind. States the roles a elevator navigating names, the regions it is given and the quantities every elevator navigating description gives, and names the elevator navigation action of coraplex as a plan step defining the elevator navigating kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso mn:ElevatorNavigationDescription,
+        mn:Navigating ;
+    owl:imports <http://aicor.knowledge/ontologies/mobility-navigation.owl> ;
+    owl:versionInfo "0.1.0" .
+
+# %% The quantities every elevator navigating states.
+
+mn:ElevatorNavigationDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:hasValue mn:ExitClearance ] ] .
+
+# %% The roles of a elevator navigating, each classifying only what coraplex holds in the field its filler is the value of, or the object offering the grasp it holds.
+
+elevator-navigating:ElevatorNavigatingInstrumentRole a owl:Class ;
+    rdfs:label "Elevator navigating instrument role"@en ;
+    rdfs:comment "The instrument of an elevator navigating: the elevator the robot rides."@en ;
+    rdfs:subClassOf pr:InstrumentRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Elevator ] ;
+    ac:filledByValueOf coraplex:hasElevator .
+
+elevator-navigating:ElevatorNavigatingDestinationRole a owl:Class ;
+    rdfs:label "Elevator navigating destination role"@en ;
+    rdfs:comment "The destination of an elevator navigating: the level of the building the robot is to end up on."@en ;
+    rdfs:subClassOf pr:DestinationRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Level ] ;
+    ac:filledByValueOf coraplex:hasTargetFloor .
+
+# A elevator navigating names its instrument and its destination, and each of its participants by the elevator navigating's own role.
+mn:ElevatorNavigationDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom elevator-navigating:ElevatorNavigatingInstrumentRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom elevator-navigating:ElevatorNavigatingDestinationRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:InstrumentRole ] elevator-navigating:ElevatorNavigatingInstrumentRole ) ] ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:DestinationRole ] elevator-navigating:ElevatorNavigatingDestinationRole ) ] ] ] .
+
+# %% The elevator navigation action of coraplex: a plan step defining the kind a elevator navigating description fixes.
+
+coraplex:ElevatorNavigation a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue mn:Navigating ] .
+
+# %% The fields of the elevator navigation action of coraplex that take a quantity's value.
+
+mn:ExitClearance ac:givesValueFor coraplex:hasExitClearance .
+
+# %% The fields of the elevator navigation action of coraplex that no elevator navigating description describes.
+
+mn:ElevatorNavigationDescription ac:excludesField coraplex:hasArrivalThreshold ,
+    coraplex:hasReattachesInWorldModel .

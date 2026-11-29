@@ -1,0 +1,21 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix fr: <http://aicor.knowledge/ontologies/frame-perspective.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+fr:ContractShape a sh:NodeShape;
+ rdfs:comment "The evidence policy of a frame projection specification is \"retain-with-status\" or \"require-allowed-claim\", and its missing-information policy is \"omit-and-report\", \"reject\" or \"retain-unknown\"."@en; sh:targetClass fr:FrameProjectionSpecification;
+ sh:property [sh:path fr:evidencePolicy; sh:in ("retain-with-status" "require-allowed-claim")];
+ sh:property [sh:path fr:missingInformationPolicy; sh:in ("omit-and-report" "reject" "retain-unknown")].
+
+fr:ProjectionShape a sh:NodeShape;
+ rdfs:comment "A frame view includes only claims its source record has."@en; sh:targetClass fr:FrameProjectionArtifact;
+ sh:sparql [sh:message "A frame view may include only claims present in its source record."; sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX fr: <http://aicor.knowledge/ontologies/frame-perspective.owl#>
+ SELECT $this WHERE { $this fr:derivedFromRecord ?r; fr:includesClaim ?c . FILTER NOT EXISTS { ?r ac:hasClaim ?c } }
+ """].
+
+fr:ValueShape a sh:NodeShape;
+ rdfs:comment "The origin of a frame slot value is \"source\" or \"default\", and the value is given either as exactly one entity or as exactly one literal, never both."@en; sh:targetClass fr:FrameSlotValue;
+ sh:property [sh:path fr:valueOrigin; sh:in ("source" "default")];
+ sh:xone ([sh:property [sh:path fr:entityValue; sh:minCount 1; sh:maxCount 1]; sh:property [sh:path fr:literalValue; sh:maxCount 0]] [sh:property [sh:path fr:literalValue; sh:minCount 1; sh:maxCount 1]; sh:property [sh:path fr:entityValue; sh:maxCount 0]]).

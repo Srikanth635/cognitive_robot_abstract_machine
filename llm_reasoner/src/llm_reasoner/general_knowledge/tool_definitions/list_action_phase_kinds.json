@@ -1,0 +1,22 @@
+{
+  "name": "list_action_phase_kinds",
+  "description": {
+    "purpose": "Lists the kinds of phase an action goes through.",
+    "returns": "Under \"phase_kinds\", each with its \"name\" and its \"definition\". The list is empty for an action whose profile states no kind of phase.",
+    "use_when": "You need the stages an action passes through.",
+    "avoid": "The list is in the order of the names, not in the order the phases happen; do not read an order from it."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

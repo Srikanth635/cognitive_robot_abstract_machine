@@ -1,0 +1,22 @@
+{
+  "name": "list_phase_sensing",
+  "description": {
+    "purpose": "Lists what an action is expected to sense at the events its phases end at, what each expectation is predicted from, and what a mismatch leads to, as a language model stated them.",
+    "returns": "Under \"events\", each event a phase ends at, with the phase it ends under \"phase\" and the kind of event under \"event\"; under \"expectations\", what is expected to be sensed there, each with the expected condition as \"value\", the \"grade\" Generated, its \"modalities\", its \"label\" and under \"predicted_from\" the quantities the expectation is predicted from; under \"mismatch\", what counts as one under \"criteria\" and under \"leads_to\" the transition taken, with its \"kind\", the phase it leads to as \"value\", its \"guard\" and its \"label\". Under \"unmonitored_events\", the events nothing is expected to be sensed at. Under \"stated_by\", the model that stated them.",
+    "use_when": "You need to know what the robot has to perceive to tell that a phase attained its sub-goal, which object properties those predictions rest on, or what happens when what is sensed is not what was expected.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. It gives no value of any quantity."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

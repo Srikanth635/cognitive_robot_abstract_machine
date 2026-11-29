@@ -1,0 +1,40 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix co: <http://aicor.knowledge/ontologies/conditions-outcomes.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+co:ConditionShape a sh:NodeShape;
+ rdfs:comment "Whatever states an expression states exactly one, which is a boolean expression."@en; sh:targetSubjectsOf co:hasExpression;
+ sh:property [sh:path co:hasExpression; sh:minCount 1; sh:maxCount 1; sh:class co:BooleanExpression].
+
+co:ExpressionShape a sh:NodeShape;
+ rdfs:comment "An expression is exactly one of an atomic condition, a conjunction, a disjunction, a negation, a comparison, a parameter reference or a quantity constant."@en; sh:targetClass co:Expression;
+ sh:xone ([sh:class co:AtomicCondition] [sh:class co:Conjunction] [sh:class co:Disjunction] [sh:class co:Negation] [sh:class co:Comparison] [sh:class co:ParameterReference] [sh:class co:QuantityConstant]).
+
+co:AtomicShape a sh:NodeShape;
+ rdfs:comment "An atomic condition has at most one scope: the pre-state, the post-state, the current state or the task context."@en; sh:targetClass co:AtomicCondition;
+ sh:property [sh:path co:inScope; sh:maxCount 1; sh:in (co:PreState co:PostState co:CurrentState co:TaskContext)].
+
+co:NegationShape a sh:NodeShape;
+ rdfs:comment "A negation has at most one operand."@en; sh:targetClass co:Negation;
+ sh:property [sh:path co:hasOperand; sh:maxCount 1].
+
+co:ComparisonShape a sh:NodeShape;
+ rdfs:comment "The operator of a comparison is equal, not equal, less than, less or equal, greater than or greater or equal."@en; sh:targetClass co:Comparison;
+ sh:property [sh:path co:operator; sh:in (co:Equal co:NotEqual co:LessThan co:LessOrEqual co:GreaterThan co:GreaterOrEqual)].
+
+co:ParameterShape a sh:NodeShape;
+ rdfs:comment "A parameter reference has at most one scope: the pre-state, the post-state, the current state or the task context."@en; sh:targetClass co:ParameterReference;
+ sh:property [sh:path co:inScope; sh:maxCount 1; sh:in (co:PreState co:PostState co:CurrentState co:TaskContext)].
+
+co:ConstantShape a sh:NodeShape;
+ rdfs:comment "The unit of a quantity constant is given as an IRI."@en; sh:targetClass co:QuantityConstant;
+ sh:property [sh:path <http://aicor.knowledge/ontologies/action-description-core.owl#unitIRI>; sh:pattern "^[A-Za-z][A-Za-z0-9+.-]*:"].
+
+# RDFS range inference can otherwise hide a boolean supplied as a numeric operand.
+co:BooleanTypeShape a sh:NodeShape;
+ rdfs:comment "A boolean expression is never also a value expression."@en; sh:targetClass co:BooleanExpression;
+ sh:not [sh:class co:ValueExpression].
+
+co:ValueTypeShape a sh:NodeShape;
+ rdfs:comment "A value expression is never also a boolean expression."@en; sh:targetClass co:ValueExpression;
+ sh:not [sh:class co:BooleanExpression].

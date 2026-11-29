@@ -1,0 +1,27 @@
+{
+  "name": "describe_phase",
+  "description": {
+    "purpose": "Describes one phase of an action: what holds on entering it, throughout it and for leaving it, what it is expected to bring about, the events it begins and ends at, and every way out of it, as a language model stated them.",
+    "returns": "The \"phase\" asked about, its \"label\", and under \"entry_condition\", \"invariant_conditions\" and \"exit_condition\" what holds, each condition written as the relation or comparison it states with the \"grade\" Generated; null or empty where none is stated. Under \"expected_outcomes\", each with what holds \"before\" and \"after\". Under \"begins_at\" and \"ends_at\", the events, each as in list_action_phases. Under \"ways_out\", every transition leaving the phase with its \"kind\" (EventBoundarySpecification for the ordinary progression, RecoveryTransition or FailureTransition), the phase it leads to as \"value\", its \"guard\" and its \"label\". Under \"stated_by\", the model that stated them.",
+    "use_when": "You need the conditions of one phase, or to know how an action recovers from or gives up in that phase.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. It gives no value of any quantity. A condition names things by the roles they fill and quantities by their names, as list_action_roles and list_action_quantities write them."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "phase": {
+        "type": "string",
+        "description": "The name of the phase, exactly as list_action_phases writes it, such as TiltToFlowOnset."
+      }
+    },
+    "required": [
+      "action",
+      "phase"
+    ],
+    "additionalProperties": false
+  }
+}

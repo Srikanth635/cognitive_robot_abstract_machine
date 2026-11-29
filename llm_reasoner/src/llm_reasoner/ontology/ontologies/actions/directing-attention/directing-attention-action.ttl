@@ -1,0 +1,53 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix directing-attention: <http://aicor.knowledge/ontologies/directing-attention-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/directing-attention-action.owl> a owl:Ontology ;
+    rdfs:label "Directing attention action knowledge profile"@en ;
+    rdfs:comment "Action-specific entry ontology for directing attention descriptions. Reuses the perception-attention AttentionDescription and DirectingAttention action kind. States the roles a directing attention names, the regions it is given and the quantities every directing attention description gives, and names the look at action of coraplex as a plan step defining the directing attention kind; the rest of the profile is world-independent."@en ;
+    rdfs:seeAlso pa:AttentionDescription,
+        pa:DirectingAttention ;
+    owl:imports <http://aicor.knowledge/ontologies/perception-attention.owl> ;
+    owl:versionInfo "0.1.0" .
+
+# %% The roles of a directing attention, each classifying only what coraplex holds in the field its filler is the value of, or the object offering the grasp it holds.
+
+directing-attention:DirectingAttentionInstrumentRole a owl:Class ;
+    rdfs:label "Directing attention instrument role"@en ;
+    rdfs:comment "The instrument of a directing attention: the camera that is to look at the target."@en ;
+    rdfs:subClassOf pr:InstrumentRole ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom sdt:Camera ] ;
+    ac:filledByValueOf coraplex:hasCamera .
+
+# A directing attention names its instrument, and each of its participants by the directing attention's own role.
+pa:AttentionDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom directing-attention:DirectingAttentionInstrumentRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:allValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:allValuesFrom [ a owl:Class ; owl:unionOf ( [ a owl:Class ; owl:complementOf pr:InstrumentRole ] directing-attention:DirectingAttentionInstrumentRole ) ] ] ] .
+
+# %% The regions a directing attention is given: regions, so parameters and no roles.
+
+directing-attention:DirectingAttentionTargetPose a owl:Class ;
+    rdfs:label "Directing attention target pose"@en ;
+    rdfs:comment "The pose the camera is to look at."@en ;
+    rdfs:subClassOf ac:ParameterDefinition ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom spatial:Pose ] ;
+    ac:filledByValueOf coraplex:hasTarget .
+
+# A directing attention is given its directing attention target pose.
+pa:AttentionDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:someValuesFrom directing-attention:DirectingAttentionTargetPose ] ] .
+
+# %% The look at action of coraplex: a plan step defining the kind a directing attention description fixes.
+
+coraplex:LookAtAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue pa:DirectingAttention ] .

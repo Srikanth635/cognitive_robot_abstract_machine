@@ -1,0 +1,27 @@
+{
+  "name": "list_dependent_quantities",
+  "description": {
+    "purpose": "Lists the quantities of an action whose value follows directly from one quantity, as a language model stated them.",
+    "returns": "Under \"dependents\", each quantity that follows from it directly, with its name as \"value\", the \"grade\" Generated and the \"reason\" stated. Under \"stated_by\", the model that stated them. The list is empty when nothing follows from it.",
+    "use_when": "You need to know what is affected when a quantity's value changes.",
+    "avoid": "These are a model's hypotheses, not measurements and not statements of the ontologies; say so when you answer from them. It gives no value of any quantity."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "quantity": {
+        "type": "string",
+        "description": "The name of the quantity, exactly as list_action_quantities writes it, such as PouringTiltAngle."
+      }
+    },
+    "required": [
+      "action",
+      "quantity"
+    ],
+    "additionalProperties": false
+  }
+}

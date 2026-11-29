@@ -1,0 +1,178 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix ca: <http://aicor.knowledge/ontologies/composite-actions.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/composite-actions.owl> a owl:Ontology ;
+    rdfs:label "Composite actions"@en ;
+    rdfs:comment "The kinds of action carried out by carrying out actions of other kinds as steps: each kind has the kinds of its steps as parts. Which plan carries out which step, and in which order, is stated by the profile of each composite action. An activity, such as clearing the table, is described by its goal and its steps, each a plan of a kind the robot has an action for, in one order."@en ;
+    owl:imports <http://aicor.knowledge/ontologies/articulated-mechanisms.owl>,
+        <http://aicor.knowledge/ontologies/mobility-navigation.owl>,
+        <http://aicor.knowledge/ontologies/perception-attention.owl> ;
+    owl:versionInfo "0.4.0" .
+
+# %% The description every composite action builds on.
+
+ca:CompositeActionDescription a owl:Class ;
+    rdfs:label "Composite action description"@en ;
+    rdfs:comment "Describes an action carried out by carrying out actions of other kinds as its steps."@en ;
+    rdfs:subClassOf ac:ActionDescription .
+
+# %% The plans carrying out the steps of a composite action.
+
+ca:CompositeActionStep a owl:Class ;
+    rdfs:label "Composite action step"@en ;
+    rdfs:comment "A plan carrying out one step of a composite action, defining the task of that step."@en ;
+    rdfs:subClassOf dul:Plan .
+
+# %% The kinds of composite action, each with the kinds of its steps as parts.
+
+ca:FacingAndLookingAt a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Facing and looking at"@en ;
+    rdfs:comment "Turning the robot's base towards a target, then directing the camera at it."@en ;
+    dul:hasPart mn:FacingTarget,
+        pa:DirectingAttention .
+
+ca:LookingAndDetecting a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Looking and detecting"@en ;
+    rdfs:comment "Directing the camera at a place, then detecting an object while looking there."@en ;
+    dul:hasPart pa:DirectingAttention,
+        pa:Detecting .
+
+pa:Searching dul:hasPart mn:Navigating,
+        ca:LookingAndDetecting .
+
+ca:Carrying a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Carrying"@en ;
+    rdfs:comment "Driving the robot's base to a pose while the objects held keep upright."@en ;
+    dul:hasPart mn:Navigating,
+        om:Holding .
+
+ca:MovingAndPickingUp a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Moving and picking up"@en ;
+    rdfs:comment "Driving to where the robot stands to pick an object up, facing and looking at it, then picking it up."@en ;
+    dul:hasPart mn:Navigating,
+        ca:FacingAndLookingAt,
+        om:PickingUp .
+
+ca:MovingAndPlacing a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Moving and placing"@en ;
+    rdfs:comment "Carrying a held object to where the robot stands to place it, facing and looking at the target, then placing the object there."@en ;
+    dul:hasPart ca:Carrying,
+        ca:FacingAndLookingAt,
+        om:Placing .
+
+ca:MovingAndOpening a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Moving and opening"@en ;
+    rdfs:comment "Driving to where the robot stands to open a container, facing and looking at its handle, then opening it."@en ;
+    dul:hasPart mn:Navigating,
+        ca:FacingAndLookingAt,
+        am:OpeningMechanism .
+
+ca:Transporting a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Transporting"@en ;
+    rdfs:comment "Moving to an object and picking it up, then moving to a target and placing the object there."@en ;
+    dul:hasPart ca:MovingAndPickingUp,
+        ca:MovingAndPlacing .
+
+ca:PickingAndPlacing a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Picking and placing"@en ;
+    rdfs:comment "Picking an object up, then placing it, without moving the robot's base."@en ;
+    dul:hasPart om:PickingUp,
+        om:Placing .
+
+# %% The descriptions of the composite actions, each fixing its kind.
+
+ca:FacingAndLookingAtDescription a owl:Class ;
+    rdfs:label "Facing and looking at description"@en ;
+    rdfs:comment "Describes turning the robot's base towards a target and then looking at it."@en ;
+    rdfs:subClassOf ca:CompositeActionDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ca:FacingAndLookingAt ] .
+
+ca:LookingAndDetectingDescription a owl:Class ;
+    rdfs:label "Looking and detecting description"@en ;
+    rdfs:comment "Describes looking at a place and then detecting an object there."@en ;
+    rdfs:subClassOf ca:CompositeActionDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ca:LookingAndDetecting ] .
+
+ca:CarryingDescription a owl:Class ;
+    rdfs:label "Carrying description"@en ;
+    rdfs:comment "Describes driving with held objects kept upright and the other arms parked."@en ;
+    rdfs:subClassOf ca:CompositeActionDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ca:Carrying ] .
+
+ca:MovingAndPickingUpDescription a owl:Class ;
+    rdfs:label "Moving and picking up description"@en ;
+    rdfs:comment "Describes driving to an object, facing it and picking it up."@en ;
+    rdfs:subClassOf ca:CompositeActionDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ca:MovingAndPickingUp ] .
+
+ca:MovingAndPlacingDescription a owl:Class ;
+    rdfs:label "Moving and placing description"@en ;
+    rdfs:comment "Describes carrying a held object to a target, facing the target and placing the object there."@en ;
+    rdfs:subClassOf ca:CompositeActionDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ca:MovingAndPlacing ] .
+
+ca:MovingAndOpeningDescription a owl:Class ;
+    rdfs:label "Moving and opening description"@en ;
+    rdfs:comment "Describes driving to a container, facing its handle and opening it."@en ;
+    rdfs:subClassOf ca:CompositeActionDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ca:MovingAndOpening ] .
+
+ca:TransportingDescription a owl:Class ;
+    rdfs:label "Transporting description"@en ;
+    rdfs:comment "Describes moving an object from where it is to a target, the robot driving as needed."@en ;
+    rdfs:subClassOf ca:CompositeActionDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ca:Transporting ] .
+
+ca:PickingAndPlacingDescription a owl:Class ;
+    rdfs:label "Picking and placing description"@en ;
+    rdfs:comment "Describes picking an object up and placing it within reach, the robot's base staying where it is."@en ;
+    rdfs:subClassOf ca:CompositeActionDescription ,
+        [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue ca:PickingAndPlacing ] .
+
+# %% Activities: a goal reached by steps of kinds the robot has actions for, one after the other.
+
+ca:ActivityDescription a owl:Class ;
+    rdfs:label "Activity description"@en ;
+    rdfs:comment "Describes an activity named in the caller's words, such as clearing the table, by the states its goal brings about and the steps carrying it out, each directly preceding the next. No kind of action is declared for an activity."@en ;
+    rdfs:subClassOf ca:CompositeActionDescription ,
+        dul:Workflow .
+
+ca:ActivityStep a owl:Class ;
+    rdfs:label "Activity step"@en ;
+    rdfs:comment "A plan carrying out one kind of action within an activity, naming the things it acts on in the roles of that kind."@en ;
+    rdfs:subClassOf ac:ActionDescription ,
+        dul:Plan .
+
+ca:hasStep a owl:ObjectProperty ;
+    rdfs:label "has step"@en ;
+    rdfs:comment "A step the activity is carried out by; the steps' order is stated by which step directly precedes which."@en ;
+    rdfs:domain ca:ActivityDescription ;
+    rdfs:range ca:ActivityStep ;
+    rdfs:subPropertyOf ac:hasSubActionDescription .
+
+# %% The quantities composite actions state of their own.
+
+ca:UprightTolerance a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Upright tolerance"@en ;
+    rdfs:comment "The largest angle between a carried object's vertical axis and the world's vertical axis at which the object still counts as upright."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/RAD> .
+
+# Who answers each relation
+ca:hasStep ac:answeredBy ac:ModelQuestion .

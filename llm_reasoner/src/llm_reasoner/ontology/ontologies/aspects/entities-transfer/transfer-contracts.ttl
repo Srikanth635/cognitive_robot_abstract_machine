@@ -1,0 +1,69 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix tc: <http://aicor.knowledge/ontologies/transfer-contracts.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/transfer-contracts.owl> a owl:Ontology ;
+    rdfs:label "Transfer Contracts"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/conditions-outcomes.owl> ;
+    owl:versionInfo "0.14.0" .
+
+tc:deliveredAmount a owl:ObjectProperty ;
+    rdfs:label "Delivered amount"@en ;
+    rdfs:domain tc:TransferContract ;
+    rdfs:range ac:ParameterSpecification .
+
+tc:hasTransferContract a owl:ObjectProperty ;
+    rdfs:comment "The contract binding the transferred quantities to the source, destination and substance the description's roles name."@en ;
+    rdfs:label "Has transfer contract"@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range tc:TransferContract ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+tc:spillAmount a owl:ObjectProperty ;
+    rdfs:label "Spill amount"@en ;
+    rdfs:domain tc:TransferContract ;
+    rdfs:range ac:ParameterSpecification .
+
+tc:spillTolerance a owl:ObjectProperty ;
+    rdfs:label "Spill tolerance"@en ;
+    rdfs:domain tc:TransferContract ;
+    rdfs:range ac:ParameterSpecification .
+
+tc:targetAmount a owl:ObjectProperty ;
+    rdfs:label "Target amount"@en ;
+    rdfs:domain tc:TransferContract ;
+    rdfs:range ac:ParameterSpecification .
+
+tc:transferMode a owl:DatatypeProperty ;
+    rdfs:label "Transfer mode"@en ;
+    rdfs:domain tc:TransferContract ;
+    rdfs:range xsd:string .
+
+tc:transferredPortion a owl:ObjectProperty ;
+    rdfs:label "Transferred portion"@en ;
+    rdfs:domain tc:TransferContract ;
+    rdfs:range ac:EntitySpecification .
+
+tc:TransferContract a owl:Class ;
+    rdfs:label "Transfer Contract"@en ;
+    rdfs:comment "Binds transfer quantities to the source, destination and substance its description's roles name; intended transfer only."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+# Structure of a transfer contract (moved from validation/contract-shapes.ttl):
+# every link is single-valued, and a contract states each of them.
+tc:transferredPortion a owl:FunctionalProperty .
+tc:deliveredAmount a owl:FunctionalProperty .
+tc:targetAmount a owl:FunctionalProperty .
+tc:spillAmount a owl:FunctionalProperty .
+tc:spillTolerance a owl:FunctionalProperty .
+tc:transferMode a owl:FunctionalProperty .
+tc:hasTransferContract a owl:FunctionalProperty .
+tc:TransferContract rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty tc:transferredPortion ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty tc:deliveredAmount ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty tc:targetAmount ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty tc:spillAmount ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty tc:spillTolerance ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty tc:transferMode ; owl:someValuesFrom xsd:string ] .

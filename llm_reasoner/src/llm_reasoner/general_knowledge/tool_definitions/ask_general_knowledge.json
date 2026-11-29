@@ -1,0 +1,22 @@
+{
+  "name": "ask_general_knowledge",
+  "description": {
+    "purpose": "Asks the general knowledge, which is what an action of a kind needs whatever the scene, a question in plain words.",
+    "returns": "Its \"answer\" in words; under \"findings\" every term the answer rests on, each with a \"statement\" and the \"value\": the name of a role, a quantity, a kind of phase, a required origin or a field; under \"unknown\" what the ontologies do not state.",
+    "use_when": "You need what an action involves before asking about the scene: its roles and the kind of thing that fills each, the quantities it depends on and where each value has to come from (a measurement of geometry, a physics simulation, a published source, a derivation, the request or a language model), its kinds of phase, and which field of the executed action each role and quantity belongs to, by the field's Python name. Where it holds them, it also tells which quantities follow from which others, and how the action is controlled through its phases: the phases in order, the event each ends at as its sub-goal, what is sensed at those events and from which quantities that is predicted, and what a mismatch leads to; those are a language model's hypotheses, graded Generated. It can also say which parts of an action's description are not written yet.",
+    "avoid": "Do not ask it which things are in the scene or what a quantity's value is; it never reads a world and never gives a value. Name the action by the name of its class."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The question, in plain words, naming the action by the name of its class."
+      }
+    },
+    "required": [
+      "question"
+    ],
+    "additionalProperties": false
+  }
+}

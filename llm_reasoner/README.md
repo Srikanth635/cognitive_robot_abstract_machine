@@ -7,7 +7,9 @@ value rests on a subsystem rather than on a model's guess.
 
 It is built up one feature at a time. The orchestrator and its sub-agents are agents: each
 is a language model with a role, tools and a conversation of its own. So far the belief
-state is the only sub-agent, so only what the believed world tells can fill a slot. A slot
+state and the general knowledge are the sub-agents so far: the first tells what the believed
+world holds, the second what an action of a kind needs. Only the belief state gives values
+that can fill a slot. A slot
 no sub-agent gives a value for is refused with `OpenSlotsUnresolved`. `AnthropicClient` asks a
 live model; the tests script the models' turns, and two tests ask a live model where a key
 is given.
@@ -77,7 +79,7 @@ orchestrator's model what it knows, and it says which individuals it holds and n
 | Sub-agent | Reasons by | State |
 |---|---|---|
 | `BeliefStateSubAgent` | Lookups and algorithms on the believed world | Built |
-| General knowledge | A language model held to the ontologies: what a kind of action needs | Planned |
+| `GeneralKnowledgeSubAgent` | What the ontologies state of a kind of action; later also what a model writes, held to them | Built for what the ontologies state |
 | Inner world | A simulator | Planned |
 | Episodic memory | Recorded runs | Planned |
 | Documents | Published sources | Planned |
@@ -222,6 +224,395 @@ data: its name, what is wrong and how to correct the call.
 
 The loads of holding a container (grip force, wrist torque) have no tool: they need a
 density, a friction and a way of holding that the world does not give.
+
+## The ontologies
+
+`llm_reasoner.ontology` holds the terms every subsystem speaks: 65 ontologies in
+`ontology/ontologies/`, all under DOLCE+DnS Ultralite (`DUL.owl`).
+
+| Directory | Holds |
+| --- | --- |
+| `core/` | what the description of an action contains, where knowledge comes from, what a run is |
+| `aspects/` | 17 aspects of an action, such as phases, conditions, physical models, failure diagnosis |
+| `domains/` | 7 domains, such as object manipulation and material transfer |
+| `actions/` | one profile for each of 33 actions: its roles, its quantities and the field each fills |
+| `compositions/`, `integrations/` | composite actions, and modules joining the others |
+| `*/shapes/` | SHACL shapes stating the structural rules of the modules beside them |
+
+`OntologyRegistry.from_shipped_files()` names the file of every ontology by its IRI, read
+from `ontology-registry.json`, so an import is resolved to a shipped file and nothing is
+fetched. `OntologyGraph.from_ontology(registry=, ontology_iri=)` reads an ontology with
+everything it imports into one `rdflib` graph, as stated and with nothing inferred, and
+gives the IRIs read and a `version` that changes whenever one of the files does. The
+pouring profile, `ShippedOntology.POURING_ACTION`, reads as 28 ontologies.
+
+Not shipped here: the OWL generated from the Python classes of the workspace packages, and
+the alignment that imports it.
+
+### The control of an action through its phases
+
+`sensorimotor-events.ttl` describes how an action is controlled through its phases, after
+Flanagan, Bowman and Johansson (2006): a phase ends at a mechanical event that is its
+sub-goal, what is sensed at that event is predicted and compared with what is sensed, and
+a mismatch leads away from the ordinary progression.
+
+- An `EventBoundarySpecification` is the transition from one phase to the next, and states
+  the event it is: its `eventKind` (a kind such as `FlowStarted`, `TiltEnded`,
+  `ContactStarted` or `ContactEnded`), what it `happensTo`, and what else it `involves`.
+  The first two are required. The sub-goal of a phase is the event of the one boundary
+  leaving it; a shape refuses two boundaries leaving one phase.
+- A `ControlPointSpecification` sits at a boundary and holds what is expected to be
+  sensed there, each expectation with its modality and, under `predictionBasis`, the
+  quantities it is predicted from. Its `mismatchTransition` is the transition a mismatch
+  leads to, which a shape requires to be a recovery or a failure.
+- The kinds of event are those of `action-execution.ttl`, so that an event a description
+  expects and an event detected in a run are of the same kinds.
+
+The pouring profile already states, for each of its kinds of phase, the kind of event a
+phase of the kind begins and ends at and the role it happens to; these are annotations,
+which the generated vocabulary does not carry yet.
+
+## The generated vocabulary
+
+`llm_reasoner.ontology.vocabulary` holds the ontologies' classes as Python, so that what
+the ontologies describe is queried through the entity query language like the believed
+world.
+
+- `generated/` holds 64 modules, one per ontology, in one package per family
+  (`generated/pouring/pouring_action.py`). An ontology class is a dataclass carrying its
+  ontology class, its restrictions and one field per property; a class whose members are
+  named individuals, such as the named quantities, is an enumeration. The modules are
+  generated, never edited: `python -m llm_reasoner.ontology.vocabulary.translation` writes
+  them, and a test fails when one differs from what its ontology generates now.
+- The generated terms also carry how they are tied to the action the robot executes. A
+  quantity has `field_links` (the fields that take its value), a role class has
+  `term.field_links` (the field whose value fills it), a description class has
+  `term.excluded_fields`, and a task of `ActionKind` has `executing_classes` (the classes
+  of executed action that carry it out). Each names the ontology stating it.
+- `terms.py` and `properties.py` are what the generated classes stand on. A field's
+  descriptor applies what the ontology entails of its property: the values of a
+  sub-property are values of its super-property, and a symmetric property holds both ways.
+- `modules.py` derives the modules and their order from the registry: each ontology comes
+  after those it imports.
+- `lookup.py` finds things by IRI: `Vocabulary.from_shipped_ontologies()` gives the class
+  or enumeration of a term (`definition_named`), the member of an individual (`members`),
+  and the values a class entails (`entailed_values`).
+- `linked.py` reads the classes the foundational ontology declares and the hierarchy the
+  classes are told to form.
+
+`llm_reasoner.ontology.representation` moves between objects and graphs. A set of
+vocabulary objects is a `DecodedHypothesis`; `GraphWriter(namespace=...).write(hypothesis=)`
+writes each object as an individual of its ontology class with its property values, and
+`GraphReader().read(graph=)` reads such a graph back into objects of the most specific
+class, keeping the statements no field stands for. A concept of a linked ontology is
+written as an anonymous instance of its class.
+
+```python
+definitions = vocabulary.partition_named(name="ParameterDefinition")
+quantity = variable(definitions, domain=list(definitions))
+an(entity(quantity).where(
+    quantity.declaring_ontology_iri == ShippedOntology.POURING_ACTION,
+    quantity.required_origin == published_source,
+)).evaluate()   # the density and the viscosity of the poured material
+```
+
+## Checking a description
+
+`llm_reasoner.ontology.acceptance` holds the rules a description has to pass before it
+is kept. A description is a set of fragments, instances of the generated vocabulary.
+`OntologyRulesSuite.from_vocabulary(vocabulary=...).violations(fragments=[...])` checks
+three rules and returns a `Violation` for each failure, naming the rule, the fragment at
+fault, the reason in words and a severity:
+
+| Rule | What it checks |
+| --- | --- |
+| `RestrictionsHold` | every fragment meets the restrictions and definitions its ontology classes state, read closed-world: a value that is absent counts as missing |
+| `RangesHold` | every value is of the type its property allows |
+| `ShapesHold` | the SHACL shapes in the `shapes/` directories beside the ontologies, validated with `pyshacl`, for rules relating several fragments |
+
+`ClosedWorldMembership(vocabulary=...)` decides which entities belong to a class
+expression, with queries in the entity query language. A shape result about a term of the
+ontologies themselves, not about a fragment, is left out. One shape, `PhaseMotionShape`,
+needs the class hierarchy of the motion tasks, which is in the ontologies generated from
+the Python classes and not shipped here, so it cannot judge a motion yet.
+
+## General knowledge: the profile of an action
+
+`llm_reasoner.general_knowledge` holds what an action of a kind needs, whatever the scene.
+So far it reads what the ontologies already state; no model is asked.
+
+`ActionProfiles(registry=...).profile_of(action_class_name="PouringAction")` finds the
+profile of an executed action by the name of its class and returns an `ActionProfile`:
+
+- `roles`: each with its definition, the more general role it specialises, the kind of
+  thing that may fill it, and the field of the executed action its filler is given through,
+- `quantities`: each with its definition, its unit, where its value has to come from (a
+  measurement of geometry, a physics simulation, a published source, a derivation, the
+  request, or a language model) and the field that takes its value,
+- `phase_kinds`: the kinds of phase the action goes through,
+- `excluded_fields`: the fields no description covers, which the executing system chooses.
+
+The roles, quantities and kinds of phase are found by predefined queries in the entity
+query language over the generated vocabulary, the same way the belief state is queried.
+`ProfileQueries(vocabulary=...)` holds them: `declared_members(partition=, ontology_iri=)`
+answers the members of an enumeration, such as `ParameterDefinition` or `PhaseKind`, one
+ontology declares, and `declared_specialisations(general_iri=, ontology_iri=)` the
+generated classes it declares under a class, such as the roles. A quantity's unit and
+required origin, and what may fill a role, come from those members and classes.
+
+The executed action is queried the same way: `executing_classes(ontology_iri=)` and
+`described_executing_classes()` answer the classes of executed action carrying out a task,
+`task_carried_out(executing_class=)` the task, `stated_field_links(field_links=,
+ontology_iri=)` the ties to fields one ontology states of a role or a quantity, and
+`excluded_fields(ontology_iri=)` the fields left aside. Only the texts explaining a term
+(labels and definitions) and a profile's version are still read from the ontology files.
+
+All 33 actions have a profile with their roles and fields. Only pouring states quantities
+(31) and phase kinds (5) so far. A field is named by its IRI in the ontologies, such as
+`hasTiltAngle`; the Python field it stands for is not resolved here.
+
+`llm_reasoner.general_knowledge.tools` gives a model these lookups as five tools, each
+defined by a JSON file in `general_knowledge/tool_definitions/` and built by
+`GeneralKnowledgeToolCatalogue(profiles=...).tools()`:
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `list_described_actions` | nothing | the actions the ontologies describe, each with its task |
+| `describe_action` | an action | its task, the names of its roles and phase kinds, how many quantities, the excluded fields |
+| `list_action_roles` | an action | each role with its definition, what may fill it and the field it is given through |
+| `list_action_quantities` | an action | each quantity with its definition, unit, required origin and field |
+| `list_action_phase_kinds` | an action | each kind of phase with its definition |
+
+An action is named by the name of its class, such as `PouringAction`; a name no profile
+describes is answered with the described actions, as data. A term is answered by its name
+within its ontology, a unit by its IRI. A field is answered twice: as the ontologies name it
+(`hasTiltAngle`) and as the class of the executed action names it (`tilt_angle`), derived by
+the rule the ontologies of the Python classes are written with. No tool gives a value.
+
+`GeneralKnowledgeSubAgent(profiles=..., client=...)` is the sub-agent over these tools,
+offered to the orchestrator as `ask_general_knowledge`. Its role is read from
+`general_knowledge/prompts/role.md`, and it adds three rules to every agent's: an action is
+named by its class, it answers only what the ontologies state and lists scene facts and
+values as unknown, and it writes terms exactly as its tools return them. It holds and names
+no individual.
+
+With both sub-agents, an orchestrator resolving a `PouringAction` asks the general
+knowledge what the action's fields stand for and where a value has to come from, and the
+belief state which things there are. A value whose required origin no sub-agent serves yet,
+such as the tilt angle, is left open and the query refused with `OpenSlotsUnresolved`.
+
+## General knowledge a model writes
+
+`llm_reasoner.general_knowledge.generation` holds what a language model writes of a kind
+of action, in slices. Each slice is checked and kept as a hypothesis graded `Generated`.
+The first slice is the dependencies between an action's quantities: which quantity's
+value follows from which others.
+
+`DependencyWriter(profiles=..., client=...).write(action_class_name="PouringAction")`
+tells the model the action, its task and every quantity of its profile, and has it state
+the dependencies through one tool, `state_quantity_dependencies`. `DependencyJudge` reads
+the statement and refuses it, with every problem at once, when
+
+- a name names none of the quantities,
+- a quantity has no entry or two,
+- a quantity follows from itself, or
+- the dependencies lead back to where they started.
+
+A refused statement is sent back up to `max_repairs` times. An accepted one comes back as
+`GeneratedDependencies`: a `QuantityDependencies` of `QuantityDependency(quantity,
+depends_on, reason)` objects over the generated `ParameterDefinition` members, with a
+`HypothesisRecord` (the action, the ontology and its version, the model, the repairs, the
+grade). `HypothesisStore(directory=...)` keeps each in a directory of its own, as
+`hypothesis.ttl` in the ontologies' terms (`ac:dependsOnParameter`, each with its reason)
+and `record.json`. The directory is given by the caller; nothing is stored in the package.
+
+Whether a stated dependency is true is not checked here: it stays a hypothesis.
+
+### Reading the dependencies
+
+`DependencyKnowledge(writer=..., store=...).current_hypothesis(action_class_name=...)`
+gives the dependencies of an action: the newest hypothesis kept for the action and the
+version its profile states now, or, when none is kept, one the model is asked for and
+that is then kept. So a model is asked once per action and profile version.
+
+`DependencyQueries(dependencies=...)` holds the predefined queries, in the entity query
+language over the `QuantityDependency` objects: `input_dependencies(quantity=)`,
+`output_dependencies(quantity=)`, `independent_quantities(quantities=)` and
+`indirect_inputs(quantity=)`.
+
+`GeneralKnowledgeSubAgent(profiles=..., client=..., dependency_knowledge=...)` gives its
+model three more tools over them, defined in `general_knowledge/tool_definitions/`:
+
+| Tool | Answers |
+| --- | --- |
+| `list_quantity_inputs` | what a quantity follows from directly, each with the reason stated, and what it follows from only through those |
+| `list_dependent_quantities` | what follows directly from a quantity |
+| `list_independent_quantities` | the quantities following from no other |
+
+Every quantity in an answer carries the grade `Generated` and the answer names the model
+that stated it, so a finding resting on it is graded `Generated` and the sub-agent says it
+is a hypothesis. A quantity the action does not declare is an error the model can
+correct, and no model is asked about an action without quantities. Without
+`dependency_knowledge` the sub-agent has only the lookups of what the ontologies state.
+
+## The description of an action
+
+`llm_reasoner.general_knowledge.description` holds the description of a kind of action as
+one object: an instance of the generated description class of the action's task, such as
+`PouringDescription`, with the fragments it is made of. It is a stereotype, holding for
+every scene, and it is where every view of the action is stated: its phases, the events
+ending them, its forces, its causal model and so on.
+
+`ActionStereotypes(profiles=...).stated_stereotype(action_class_name="PouringAction")`
+builds it from what the action's profile declares, without asking a model: the task, one
+`RoleSpecification` per role, one `ParameterSpecification` per quantity, naming the
+quantity and giving no value, and one `PhaseSpecification` per kind of phase. The class to
+instantiate is found by `ProfileQueries.description_class(task=)`, the generated class
+whose own ontology class fixes the task. `to_hypothesis()` gives the stereotype as a
+hypothesis, which is written as a graph and read back like any other.
+
+`StereotypeSuite.from_vocabulary(vocabulary=...).assess(stereotype=)` checks it against
+the ontologies' rules and returns a `StereotypeAssessment`:
+
+- `open_parts`: what the ontologies require of the description that it does not state
+  yet, each an `OpenPart` naming the fragment, the field, the generated class required
+  and the requirement in words. For pouring there are 34, such as a phase structure,
+  event boundaries, control points, a force-dynamic description, a causal model and a
+  failure profile. These are what a model is to write.
+- `faults`: what it states against a rule. A named quantity given a value is one
+  (`QuantitiesLeftOpen`), since a value belongs to a measurement or a simulation; a
+  quantity without a value is neither a fault nor an open part.
+
+`StereotypeQueries(stereotype=...)` finds, in the entity query language, the fragment
+stated for a declared term: `parameter_naming(quantity=)`, `phase_of_kind(phase_kind=)`
+and `role_specification(role_class=)`.
+
+All 33 described actions give a stereotype without a fault. Nothing reads the stereotype
+at run time yet.
+
+### A model writing one view
+
+A view of an action is written as a slice. A `DescriptionSlice` names the fields of the
+description it fills, each with the classes the field has to hold a fragment of
+(`SlicePart`), a brief telling the model what the view is, and every class the model may
+state. Naming the classes keeps a slice small: every class of the vocabulary is reachable
+from every other, so a field holding fragments of a class the slice does not name is left
+out of what the model is shown.
+
+`SliceWriter(profiles=..., client=..., suite=...).write(stereotype=, description_slice=)`
+asks a model for the slice and returns a `WrittenSlice` with the fragments stated, the
+model and the number of repairs; the stereotype then holds the fragments.
+
+- `AnswerFormat` reads the format from the generated classes: per class its fields, what
+  each takes (a fragment of which classes, an enumeration member, a concept, a number, a
+  truth value or text), whether it takes several, and what the ontologies require of the
+  class. An open value partition offers only the members the action's ontology and those
+  it imports declare.
+- The model states a flat list of fragments through the tool
+  `state_description_fragments`, each with an id, a type and its fields. A fragment
+  refers to another by id, and to a fragment the stereotype holds already by that
+  fragment's name, such as `PouringSourceRole_filler` or `PouringTiltAngle`; it is told
+  those under `<given>` and never states them again.
+- `FragmentDecoder` reads the statement into linked instances, and `SliceJudge` puts
+  them into the description and assesses the extended stereotype. A statement is refused,
+  with every problem named by fragment, when it cannot be read, leaves out a required
+  class, states a fragment nothing refers to, leaves a stated fragment incomplete, or
+  breaks a rule. A refused statement leaves the stereotype as it was.
+- `StatementDialogue` is the loop of stating, refusing and repairing, shared with the
+  writer of the quantity dependencies.
+
+A slice may also give fields to fragments the stereotype holds already
+(`ExtendedFields`), such as the conditions of its phases: the model states an entry with
+the given fragment's id and type and only those fields, and a field stated already may not
+be stated anew. A fragment nothing else refers to may be written in place inside the field
+holding it, without an id; it is then named after the fragment and the field. The model is
+also told, under `<members>`, what each member of an enumeration it may use means and what
+the ontologies tie it to, such as the arguments of a relation. A slice names the fields
+left out of what the model is shown (`left_out_fields`), which a class requiring one still
+gets.
+
+`DescriptionViews.phases` is the slice of the phase view (`views.py`, brief in
+`prompts/phase_view_brief.md`): a phase structure, the event boundaries and the control
+points, stated with 20 classes, and the conditions and expected outcome of the given
+phases. A shape now requires a relation pattern to bind each argument of its relation
+once and no other. Asked live, Sonnet 5.5 wrote the phase view of a pouring in one
+statement that needed no repair: 68 fragments, the five phases in order, an event with
+what it happens to at each boundary, what is sensed there in which modality and from which
+quantities it is predicted, and a recovery or a failure for each mismatch.
+
+### Keeping a description
+
+`DescriptionStore(directory=..., vocabulary=...)` keeps a description on disk: the
+stereotype with every slice written into it as a graph in the ontologies' terms, beside a
+`DescriptionRecord` naming the action, the version of its profile and, per slice, the model
+that wrote it and the repairs it took. `get(record_id=)` reads it back as a
+`KeptDescription`, every fragment under the name it was stored by. The directory is given
+by the caller; the package holds none. `RecordStore` is the part shared with the store of
+the quantity dependencies.
+
+`DescriptionKnowledge(writer=..., store=...).current_description(action_class_name=,
+description_slices=)` gives the description with the slices asked for. It reads the newest
+description kept for the action and the version its profile states now, asks a model only
+for a slice that description lacks, and keeps the description anew after each slice
+written, under a new record, so earlier ones stay. Asked for no slice with nothing kept,
+it gives what the ontologies state and keeps nothing.
+
+### The phase view and its questions
+
+`PhaseQueries(stereotype=...)` answers, in the entity query language, how an action is
+controlled through its phases, once a phase view is stated in the stereotype:
+
+| Question | Query |
+| --- | --- |
+| Which phases does the action go through, in which order? | `phases_in_order()` |
+| Where does it end, succeeded or given up? | `final_phases()` |
+| Which event ends a phase, and so is its sub-goal? | `subgoal_boundary(phase=)` |
+| Which event does a phase begin at? | `boundaries_entering(phase=)` |
+| Which boundaries are events of a kind? | `boundaries_of_kind(event_kind=)` |
+| Which events happen to a thing or involve it? | `boundaries_concerning(concerned=)` |
+| What is expected to be sensed at an event? | `expectations(boundary=)`, `control_points(boundary=)` |
+| Which events are sensed in a modality? | `boundaries_sensed_by(modality=)` |
+| Which events are not sensed at all? | `unmonitored_boundaries()` |
+| Which quantities is what is sensed predicted from? | `prediction_quantities(boundary=)` |
+| Which events does a quantity help to predict? | `boundaries_predicted_from(quantity=)` |
+| What does a mismatch at an event lead to? | `mismatch_transitions(boundary=)` |
+| Which recoveries or failures leave a phase? | `transitions_leaving(phase=, transition_type=)` |
+
+What has to hold on entering, during and for leaving a phase, and what a phase is
+expected to bring about, are the phase's own fields. A query that needs the phase
+structure raises `ViewNotStated` on a stereotype without one.
+
+`material-transfer.ttl` has two relations for material in flow, `FlowingOutOf` and
+`FlowingInto`, which the conditions of a pouring's phases need.
+
+The tests ask a view of a pouring written by hand
+(`test/llm_reasoner_test/general_knowledge_test/pouring_phase_view.py`), which the
+ontologies' rules accept, and replay it as a model's statement.
+
+### The sub-agent reading the phase view
+
+`GeneralKnowledgeSubAgent(..., description_knowledge=DescriptionKnowledge(...))` also has
+the tools of `PhaseToolCatalogue(knowledge=...)`, each defined by a JSON file in
+`general_knowledge/tool_definitions/`:
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `list_action_phases` | an action | the phases in order, each with the event it ends at, what that happens to and involves, and the phase it leads on to; the phases the action ends in |
+| `describe_phase` | an action, a phase | what holds on entering, throughout and for leaving the phase, its expected outcomes, the events it begins and ends at, and every way out of it |
+| `list_phase_sensing` | an action | per event: what is expected to be sensed, in which modalities, from which quantities it is predicted, what counts as a mismatch and what it leads to; the events nothing is sensed at |
+| `compare_phase_events` | an action | per phase: the event the ontologies state for its kind, the event the model stated, and whether they agree |
+| `list_open_description_parts` | an action | the views written so far and the parts of the description still open |
+
+The first four have the phase view written on their first call for an action and read it
+from the store afterwards; the last asks no model. What a model stated is answered with
+the grade `Generated` and the model's name. `DescriptionWording` puts a condition into
+words: a thing by the role it fills, a quantity by its name, as in
+`FlowingOutOf(material: PouringThemeRole, source: PouringSourceRole)` or
+`DeliveredAmount >= TargetAmount`.
+
+The events the ontologies state by hand for a kind of phase (`PhaseKind.ending_event_kind`,
+`beginning_event_kind`) are for comparison only: they are never given to the model that
+writes the view and never checked as a rule.
 
 ## Parts not connected yet
 

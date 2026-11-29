@@ -1,0 +1,204 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix dc: <http://aicor.knowledge/ontologies/dynamics-control.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix ot: <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pm: <http://aicor.knowledge/ontologies/physical-models.owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/dynamics-control.owl> a owl:Ontology ;
+    rdfs:label "Dynamics and control specifications"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl>,
+        <http://aicor.knowledge/ontologies/physical-models.owl> ;
+    owl:versionInfo "0.7.0" .
+
+dc:Disturbance a dc:VariableRole,
+        owl:NamedIndividual ;
+    rdfs:label "Disturbance"@en .
+
+dc:FeedbackControl a dc:ControllerKind,
+        owl:NamedIndividual ;
+    rdfs:label "Feedback Control"@en .
+
+dc:Input a dc:VariableRole,
+        owl:NamedIndividual ;
+    rdfs:label "Input"@en .
+
+dc:ModelPredictiveControl a dc:ControllerKind,
+        owl:NamedIndividual ;
+    rdfs:label "Model Predictive Control"@en .
+
+dc:Output a dc:VariableRole,
+        owl:NamedIndividual ;
+    rdfs:label "Output"@en .
+
+dc:State a dc:VariableRole,
+        owl:NamedIndividual ;
+    rdfs:label "State"@en .
+
+dc:controllerKind a owl:ObjectProperty ;
+    rdfs:label "Controller Kind"@en ;
+    rdfs:comment "Declared controller family."@en ;
+    rdfs:domain dc:ControllerSpecification ;
+    rdfs:range dc:ControllerKind .
+
+dc:controlsModel a owl:ObjectProperty ;
+    rdfs:label "Controls Model"@en ;
+    rdfs:comment "Model used by this proposed controller."@en ;
+    rdfs:domain dc:ControllerSpecification ;
+    rdfs:range dc:DynamicalModelSpecification .
+
+dc:describesPlant a owl:ObjectProperty ;
+    rdfs:label "Describes Plant"@en ;
+    rdfs:comment "Existing physical model refined by this dynamic specification."@en ;
+    rdfs:domain dc:DynamicalModelSpecification ;
+    rdfs:range pm:PhysicalModelSpecification .
+
+dc:dimension a owl:DatatypeProperty ;
+    rdfs:label "Dimension"@en ;
+    rdfs:comment "Number of scalar components in this entry."@en ;
+    rdfs:domain dc:VariableAssignment ;
+    rdfs:range xsd:positiveInteger .
+
+dc:evolutionEquation a owl:ObjectProperty ;
+    rdfs:label "Evolution Equation"@en ;
+    rdfs:comment "State-evolution equation, also declared as a model equation."@en ;
+    rdfs:domain dc:DynamicalModelSpecification ;
+    rdfs:range pm:ModelEquation .
+
+dc:hasAdaptation a owl:ObjectProperty ;
+    rdfs:label "Has Adaptation"@en ;
+    rdfs:comment "Proposed parameter adaptation."@en ;
+    rdfs:domain dc:ControllerSpecification ;
+    rdfs:range dc:AdaptationSpecification .
+
+dc:hasAssignment a owl:ObjectProperty ;
+    rdfs:label "Has Assignment"@en ;
+    rdfs:comment "Vector entries of this model."@en ;
+    rdfs:domain dc:DynamicalModelSpecification ;
+    rdfs:range dc:VariableAssignment .
+
+dc:inputConstraint a owl:ObjectProperty ;
+    rdfs:label "Input Constraint"@en ;
+    rdfs:comment "Input constraint specification."@en ;
+    rdfs:domain dc:ControllerSpecification ;
+    rdfs:range ac:ConstraintSpecification .
+
+dc:objectiveSet a owl:ObjectProperty ;
+    rdfs:label "Objective Set"@en ;
+    rdfs:comment "Objective and hard-constraint configuration."@en ;
+    rdfs:domain dc:ControllerSpecification ;
+    rdfs:range ot:ObjectiveSet .
+
+dc:outputEquation a owl:ObjectProperty ;
+    rdfs:label "Output Equation"@en ;
+    rdfs:comment "Output equation, also declared as a model equation."@en ;
+    rdfs:domain dc:DynamicalModelSpecification ;
+    rdfs:range pm:ModelEquation .
+
+dc:position a owl:DatatypeProperty ;
+    rdfs:label "Position"@en ;
+    rdfs:comment "One-based position among vector entries."@en ;
+    rdfs:domain dc:VariableAssignment ;
+    rdfs:range xsd:positiveInteger .
+
+dc:predictionHorizon a owl:ObjectProperty ;
+    rdfs:label "Prediction Horizon"@en ;
+    rdfs:comment "Optional time parameter."@en ;
+    rdfs:domain dc:ControllerSpecification ;
+    rdfs:range ac:ParameterSpecification .
+
+dc:role a owl:ObjectProperty ;
+    rdfs:label "Role"@en ;
+    rdfs:comment "Role of the vector entry."@en ;
+    rdfs:domain dc:VariableAssignment ;
+    rdfs:range dc:VariableRole .
+
+dc:samplingPeriod a owl:ObjectProperty ;
+    rdfs:label "Sampling Period"@en ;
+    rdfs:comment "Time parameter; no numeric default."@en ;
+    rdfs:domain dc:ControllerSpecification ;
+    rdfs:range ac:ParameterSpecification .
+
+dc:stateConstraint a owl:ObjectProperty ;
+    rdfs:label "State Constraint"@en ;
+    rdfs:comment "State constraint specification."@en ;
+    rdfs:domain dc:ControllerSpecification ;
+    rdfs:range ac:ConstraintSpecification .
+
+dc:updatesParameter a owl:ObjectProperty ;
+    rdfs:label "Updates Parameter"@en ;
+    rdfs:comment "Parameter to estimate or update."@en ;
+    rdfs:domain dc:AdaptationSpecification ;
+    rdfs:range ac:ParameterSpecification .
+
+dc:variable a owl:ObjectProperty ;
+    rdfs:label "Variable"@en ;
+    rdfs:comment "Variable reused from the physical-model vocabulary."@en ;
+    rdfs:domain dc:VariableAssignment ;
+    rdfs:range pm:ModelVariable .
+
+dc:AdaptationSpecification a owl:Class ;
+    rdfs:label "Adaptation Specification"@en ;
+    rdfs:comment "Proposal for updating an existing model parameter under a validity condition."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+dc:ControllerKind a owl:Class ;
+    rdfs:label "Controller Kind"@en ;
+    rdfs:comment "Conceptual controller family."@en ;
+    rdfs:subClassOf dul:Concept .
+
+dc:DynamicalModelSpecification a owl:Class ;
+    rdfs:label "Dynamical Model Specification"@en ;
+    rdfs:comment "Partial state/input/output description of a physical model; does not establish controllability or dynamics fidelity."@en ;
+    rdfs:subClassOf pm:PhysicalModelSpecification .
+
+dc:VariableAssignment a owl:Class ;
+    rdfs:label "Variable Assignment"@en ;
+    rdfs:comment "Position and dimension of a model variable in a declared vector role."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+dc:VariableRole a owl:Class ;
+    rdfs:label "Variable Role"@en ;
+    rdfs:comment "State, input, output or disturbance role."@en ;
+    rdfs:subClassOf dul:Concept .
+
+dc:ControllerSpecification a owl:Class ;
+    rdfs:label "Controller Specification"@en ;
+    rdfs:comment "Controller design description; no executable controller or stability guarantee."@en ;
+    rdfs:subClassOf ac:ControlSpecification .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/dynamics-control.owl#controllerKind> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/dynamics-control.owl#controlsModel> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/dynamics-control.owl#dimension> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/dynamics-control.owl#objectiveSet> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/dynamics-control.owl#position> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/dynamics-control.owl#role> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/dynamics-control.owl#samplingPeriod> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/dynamics-control.owl#updatesParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/dynamics-control.owl#variable> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+dc:AdaptationSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty dc:updatesParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty <http://aicor.knowledge/ontologies/conditions-outcomes.owl#validWhen> ; owl:someValuesFrom ac:ConditionSpecification ] .
+dc:ControllerSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty dc:controlsModel ; owl:someValuesFrom dc:DynamicalModelSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty dc:controllerKind ; owl:someValuesFrom dc:ControllerKind ] ,
+    [ a owl:Restriction ; owl:onProperty dc:samplingPeriod ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty dc:objectiveSet ; owl:someValuesFrom ot:ObjectiveSet ] .
+dc:DynamicalModelSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty dc:hasAssignment ; owl:someValuesFrom dc:VariableAssignment ] .
+dc:VariableAssignment rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty dc:variable ; owl:someValuesFrom pm:ModelVariable ] ,
+    [ a owl:Restriction ; owl:onProperty dc:role ; owl:someValuesFrom dc:VariableRole ] ,
+    [ a owl:Restriction ; owl:onProperty dc:position ; owl:someValuesFrom xsd:positiveInteger ] ,
+    [ a owl:Restriction ; owl:onProperty dc:dimension ; owl:someValuesFrom xsd:positiveInteger ] .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( dc:FeedbackControl dc:ModelPredictiveControl ) .
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( dc:Disturbance dc:Input dc:Output dc:State ) .

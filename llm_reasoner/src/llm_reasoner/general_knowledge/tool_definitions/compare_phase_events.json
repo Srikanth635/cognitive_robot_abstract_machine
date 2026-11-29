@@ -1,0 +1,22 @@
+{
+  "name": "compare_phase_events",
+  "description": {
+    "purpose": "Compares the event a language model has each phase of an action end at with the event the ontologies state for that kind of phase.",
+    "returns": "Under \"phases\", each phase in order with its \"phase\" name, under \"stated_by_ontologies\" the kind of event the ontologies state it to end at, null where they state none, under \"stated_by_model\" the kind the model stated as \"value\" with the \"grade\" Generated, null for a phase no event leads on from, and under \"agree\" whether the two are the same kind, null where one of them is missing. Under \"stated_by\", the model.",
+    "use_when": "You need to know how far the model's account of an action's phases agrees with what the ontologies state by hand.",
+    "avoid": "A difference is no error: the ontologies' events are where a recording shows a change, the model's are the sub-goals it reasons a phase to have. Only a few actions have events stated by the ontologies."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

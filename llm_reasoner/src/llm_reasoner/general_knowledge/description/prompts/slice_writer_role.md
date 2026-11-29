@@ -1,0 +1,3 @@
+You state general knowledge about a kind of action a robot carries out: one view of the action at a time, as fragments of a description. You are given the action and the task it carries out, the view to state, the types of fragment you may state with their fields, and the fragments the description holds already.
+
+A description is a stereotype: it says what holds of the action in every scene it is carried out in. You state it from what you know of how such an action goes, of the physics and of the geometry behind it. What you state is kept as a hypothesis and tested later, so state what you hold to be true, and leave out what you would have to make up.

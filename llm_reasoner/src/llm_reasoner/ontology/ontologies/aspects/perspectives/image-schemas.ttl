@@ -1,0 +1,131 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix is: <http://aicor.knowledge/ontologies/image-schemas.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/image-schemas.owl> a owl:Ontology ;
+    rdfs:label "Image schemas"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
+    owl:versionInfo "0.9.0" .
+
+is:container a owl:ObjectProperty ;
+    rdfs:label "Container"@en ;
+    rdfs:domain is:ContainmentSchema ;
+    rdfs:range ac:EntitySpecification .
+
+is:content a owl:ObjectProperty ;
+    rdfs:label "Content"@en ;
+    rdfs:domain is:ContainmentSchema ;
+    rdfs:range ac:EntitySpecification .
+
+is:firstContactEntity a owl:ObjectProperty ;
+    rdfs:label "First Contact Entity"@en ;
+    rdfs:domain is:ContactSchema ;
+    rdfs:range ac:EntitySpecification .
+
+is:goal a owl:ObjectProperty ;
+    rdfs:label "Goal"@en ;
+    rdfs:domain is:SourcePathGoalSchema ;
+    rdfs:range ac:EntitySpecification .
+
+is:hasPathElement a owl:ObjectProperty ;
+    rdfs:label "Has Path Element"@en ;
+    rdfs:domain is:SourcePathGoalSchema ;
+    rdfs:range is:PathElement .
+
+is:location a owl:ObjectProperty ;
+    rdfs:label "Location"@en ;
+    rdfs:domain is:PathElement ;
+    rdfs:range ac:EntitySpecification .
+
+is:position a owl:DatatypeProperty ;
+    rdfs:label "Position"@en ;
+    rdfs:domain is:PathElement ;
+    rdfs:range xsd:positiveInteger .
+
+is:secondContactEntity a owl:ObjectProperty ;
+    rdfs:label "Second Contact Entity"@en ;
+    rdfs:domain is:ContactSchema ;
+    rdfs:range ac:EntitySpecification .
+
+is:source a owl:ObjectProperty ;
+    rdfs:label "Source"@en ;
+    rdfs:domain is:SourcePathGoalSchema ;
+    rdfs:range ac:EntitySpecification .
+
+is:supported a owl:ObjectProperty ;
+    rdfs:label "Supported"@en ;
+    rdfs:domain is:SupportSchema ;
+    rdfs:range ac:EntitySpecification .
+
+is:supporter a owl:ObjectProperty ;
+    rdfs:label "Supporter"@en ;
+    rdfs:domain is:SupportSchema ;
+    rdfs:range ac:EntitySpecification .
+
+is:theme a owl:ObjectProperty ;
+    rdfs:label "Theme"@en ;
+    rdfs:domain is:SourcePathGoalSchema ;
+    rdfs:range ac:EntitySpecification .
+
+is:ContactSchema a owl:Class ;
+    rdfs:label "Contact Schema"@en ;
+    rdfs:comment "Contact pattern without inferred force."@en ;
+    rdfs:subClassOf is:ImageSchemaDescription .
+
+is:ContainmentSchema a owl:Class ;
+    rdfs:label "Containment Schema"@en ;
+    rdfs:comment "Content/container pattern."@en ;
+    rdfs:subClassOf is:ImageSchemaDescription .
+
+is:SupportSchema a owl:Class ;
+    rdfs:label "Support Schema"@en ;
+    rdfs:comment "Support/supportee pattern without inferred physical stability."@en ;
+    rdfs:subClassOf is:ImageSchemaDescription .
+
+is:PathElement a owl:Class ;
+    rdfs:label "Path Element"@en ;
+    rdfs:comment "Ordered symbolic location specification, not a measured pose."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+is:ImageSchemaDescription a owl:Class ;
+    rdfs:label "Image Schema Description"@en ;
+    rdfs:comment "Relational schematic perspective; geometric truth is externally grounded."@en ;
+    rdfs:subClassOf ac:PerspectiveDescription .
+
+is:SourcePathGoalSchema a owl:Class ;
+    rdfs:label "Source Path Goal Schema"@en ;
+    rdfs:comment "Theme moving from source through ordered path elements to goal."@en ;
+    rdfs:subClassOf is:ImageSchemaDescription .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/image-schemas.owl#container> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#content> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#firstContactEntity> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#goal> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#location> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#position> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#secondContactEntity> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#source> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#supported> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#supporter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/image-schemas.owl#theme> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+is:ContactSchema rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty is:secondContactEntity ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty is:firstContactEntity ; owl:someValuesFrom ac:EntitySpecification ] .
+is:ContainmentSchema rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty is:content ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty is:container ; owl:someValuesFrom ac:EntitySpecification ] .
+is:PathElement rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty is:location ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty is:position ; owl:someValuesFrom xsd:positiveInteger ] .
+is:SourcePathGoalSchema rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty is:goal ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty is:source ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty is:theme ; owl:someValuesFrom ac:EntitySpecification ] .
+is:SupportSchema rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty is:supporter ; owl:someValuesFrom ac:EntitySpecification ] ,
+    [ a owl:Restriction ; owl:onProperty is:supported ; owl:someValuesFrom ac:EntitySpecification ] .

@@ -1,0 +1,324 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ae: <http://aicor.knowledge/ontologies/action-execution.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ae:RoleFieldShape a sh:NodeShape;
+ rdfs:comment "In the situation of a run, a role of the satisfied description whose class names a field of the plan step classifies exactly the individual the satisfied plan step holds in that field."@en; sh:targetClass ae:ExecutionSituation.
+
+ae:RoleFieldShape sh:sparql [sh:message "A role must classify exactly the individual the plan step holds in the field its class names.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this dul:satisfies ?description, ?step .
+  ?description ac:hasRoleSpecification/ac:specifiesRole ?value .
+  ?value rdf:type/rdfs:subClassOf* ?roleClass .
+  ?roleClass ac:filledByValueOf ?field .
+  ?step ?field ?held .
+  FILTER (NOT EXISTS { ?value dul:classifies ?held }
+   || EXISTS { ?value dul:classifies ?other . FILTER (?other != ?held) })
+ }
+ """].
+
+ae:PhaseOfRunShape a sh:NodeShape;
+ rdfs:comment "Every phase occurrence that is part of the run occurs as a phase of a description the situation satisfies."@en; sh:targetClass ae:ExecutionSituation.
+
+ae:PhaseOfRunShape sh:sparql [sh:message "A phase of a run must be a phase of a description its situation satisfies.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this dul:includesAction ?run .
+  ?value dul:isPartOf ?run ; ae:occursAs ?phase .
+  FILTER NOT EXISTS { $this dul:satisfies ?description . ?description ac:hasPhase ?phase }
+ }
+ """].
+
+ae:TimingShape a sh:NodeShape;
+ rdfs:comment "The run and each of its phase occurrences end no earlier than they start, each phase lies within the run, and a phase ends no later than the phase it directly precedes starts."@en; sh:targetClass ae:ExecutionSituation.
+
+ae:TimingShape sh:sparql [sh:message "A run or phase must end no earlier than it starts, lie within its run and end before the next phase starts.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this dul:includesAction ?run .
+  {
+   ?run dul:hasTimeInterval/ae:intervalStart ?runStart ; dul:hasTimeInterval/ae:intervalEnd ?runEnd .
+   BIND (?run AS ?value)
+   FILTER (?runEnd < ?runStart)
+  } UNION {
+   ?run dul:hasTimeInterval/ae:intervalStart ?runStart ; dul:hasTimeInterval/ae:intervalEnd ?runEnd .
+   ?value dul:isPartOf ?run ;
+    dul:hasTimeInterval/ae:intervalStart ?start ; dul:hasTimeInterval/ae:intervalEnd ?end .
+   OPTIONAL { ?value dul:directlyPrecedes/dul:hasTimeInterval/ae:intervalStart ?nextStart }
+   FILTER (?end < ?start || ?start < ?runStart || ?end > ?runEnd
+    || (BOUND(?nextStart) && ?end > ?nextStart))
+  }
+ }
+ """].
+
+ae:RunValueShape a sh:NodeShape;
+ rdfs:comment "A value given to or measured in a run is of one quantity and has one number in one unit, a unit of the kind of quantity its quantity's canonical unit measures."@en; sh:targetObjectsOf ae:hasGivenValue, ae:hasMeasuredValue.
+
+ae:RunValueShape sh:sparql [sh:message "A value of a run must be of one quantity and have one number in one unit.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this WHERE {
+  ?event ae:hasGivenValue|ae:hasMeasuredValue $this .
+  FILTER (NOT EXISTS { $this dul:isParametrizedBy ?quantity }
+   || EXISTS { $this dul:isParametrizedBy ?quantity, ?otherQuantity . FILTER (?quantity != ?otherQuantity) }
+   || NOT EXISTS { $this dul:hasDataValue ?number }
+   || EXISTS { $this dul:hasDataValue ?number, ?otherNumber . FILTER (?number != ?otherNumber) }
+   || NOT EXISTS { $this ac:hasUnit ?unit }
+   || EXISTS { $this ac:hasUnit ?unit, ?otherUnit . FILTER (?unit != ?otherUnit) })
+ }
+ """].
+
+ae:RunValueShape sh:sparql [sh:message "A value of a run must be in a unit of the kind of quantity its quantity's canonical unit measures.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this dul:isParametrizedBy/ac:canonicalUnit/ac:hasQuantityKind ?kind ; ac:hasUnit ?unit .
+  FILTER NOT EXISTS { ?unit ac:hasQuantityKind ?kind }
+ }
+ """].
+
+ae:ValueQuantityShape a sh:NodeShape;
+ rdfs:comment "Every value given to or measured in the run or one of its phases is of a quantity a description the situation satisfies has as a parameter."@en; sh:targetClass ae:ExecutionSituation.
+
+ae:ValueQuantityShape sh:sparql [sh:message "A value of a run must be of a quantity a description its situation satisfies has as a parameter.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this dul:includesAction ?run .
+  ?run ae:hasGivenValue|ae:hasMeasuredValue|^dul:isPartOf/ae:hasMeasuredValue ?value .
+  ?value dul:isParametrizedBy ?quantity .
+  FILTER NOT EXISTS { $this dul:satisfies/ac:hasParameter/ac:hasParameterDefinition ?quantity }
+ }
+ """].
+
+ae:GivenValueShape a sh:NodeShape;
+ rdfs:comment "The run is given exactly one value of each quantity of the satisfied description that names a field the satisfied plan step holds, in the quantity's canonical unit and equal to the field, and no value of any other quantity."@en; sh:targetClass ae:ExecutionSituation.
+
+ae:GivenValueShape sh:sparql [sh:message "A run must be given exactly one value of each quantity naming a field its plan step holds, in the quantity's canonical unit and equal to that field.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this dul:includesAction ?run ; dul:satisfies ?description, ?step .
+  ?description ac:hasParameter/ac:hasParameterDefinition ?quantity .
+  ?quantity ac:givesValueFor ?field ; ac:canonicalUnit ?unit .
+  ?step ?field ?number .
+  BIND (?run AS ?value)
+  FILTER (NOT EXISTS {
+    ?run ae:hasGivenValue ?given .
+    ?given dul:isParametrizedBy ?quantity ; ac:hasUnit ?unit ; dul:hasDataValue ?held .
+    FILTER (?held = ?number) }
+   || EXISTS {
+    ?run ae:hasGivenValue ?one, ?other .
+    ?one dul:isParametrizedBy ?quantity . ?other dul:isParametrizedBy ?quantity .
+    FILTER (?one != ?other) })
+ }
+ """].
+
+ae:GivenValueShape sh:sparql [sh:message "A run is given values only of quantities naming a field its plan step holds.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this dul:includesAction ?run .
+  ?run ae:hasGivenValue ?value .
+  FILTER NOT EXISTS {
+   ?value dul:isParametrizedBy/ac:givesValueFor ?field .
+   $this dul:satisfies ?step .
+   ?step ?field ?number }
+ }
+ """].
+
+ae:ExecutionEvidenceShape a sh:NodeShape;
+ rdfs:comment "A run or an episode is recorded by evidence, every record of it obtained by a simulation, with or without physics, or by an observation of the run, or written as a curated example of a run, and pointing at the run's recording."@en; sh:targetClass ae:Execution.
+
+ae:ExecutionEvidenceShape sh:sparql [sh:message "A run must have a record of how it was obtained.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ SELECT $this WHERE {
+  FILTER NOT EXISTS { $this ae:isRecordedBy ?record }
+ }
+ """].
+
+ae:ExecutionEvidenceShape sh:sparql [sh:message "A record of a run must come from a simulation or an observation of the run, or be a curated example of one, and point at its recording.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this ae:isRecordedBy ?value .
+  FILTER (NOT EXISTS {
+    ?value ac:evidenceKind ?kind .
+    FILTER (?kind IN (ac:MotionTrialResult, ac:PhysicsSimulationResult, ac:Observation, ac:CuratedExample)) }
+   || EXISTS {
+    ?value ac:evidenceKind ?other .
+    FILTER (?other NOT IN (ac:MotionTrialResult, ac:PhysicsSimulationResult, ac:Observation, ac:CuratedExample)) }
+   || NOT EXISTS { ?value ac:sourceIRI ?recording })
+ }
+ """].
+
+ae:OutcomeShape a sh:NodeShape;
+ rdfs:comment "A run or an episode has one outcome; the criteria that held are criteria of a satisfied description; it did not succeed when a failure criterion of a satisfied description held, and did not fail when a success criterion held and no failure criterion did. A criterion nobody evaluated is not stated as held."@en; sh:targetClass ae:Execution.
+
+ae:OutcomeShape sh:sparql [sh:message "A run must have exactly one outcome.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ SELECT $this WHERE {
+  FILTER (NOT EXISTS { $this ae:endedAs ?outcome }
+   || EXISTS { $this ae:endedAs ?outcome, ?other . FILTER (?outcome != ?other) })
+ }
+ """].
+
+ae:OutcomeShape sh:sparql [sh:message "A criterion that held in a run must be a criterion of a description its situation satisfies.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this ae:heldCriterion ?value .
+  FILTER NOT EXISTS {
+   $this dul:satisfies ?description .
+   ?description ac:hasSuccessCriterion|ac:hasFailureCriterion ?value }
+ }
+ """].
+
+ae:OutcomeShape sh:sparql [sh:message "A run did not succeed when a failure criterion held, and did not fail when a success criterion held and no failure criterion did.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this ae:endedAs ?outcome .
+  FILTER ((?outcome = ae:Succeeded
+     && EXISTS { $this dul:satisfies/ac:hasFailureCriterion ?criterion ; ae:heldCriterion ?criterion })
+   || (?outcome = ae:Failed
+     && EXISTS { $this dul:satisfies/ac:hasSuccessCriterion ?criterion ; ae:heldCriterion ?criterion }
+     && NOT EXISTS { $this dul:satisfies/ac:hasFailureCriterion ?failure ; ae:heldCriterion ?failure }))
+ }
+ """].
+
+ae:EpisodeShape a sh:NodeShape;
+ rdfs:comment "An episode has exactly one date and time it started at."@en; sh:targetClass ae:Episode.
+
+ae:EpisodeShape sh:sparql [sh:message "An episode must state exactly one date and time it started at.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ SELECT DISTINCT $this WHERE {
+  FILTER (NOT EXISTS { $this ae:startedAt ?start }
+   || EXISTS { $this ae:startedAt ?start, ?other . FILTER (?start != ?other) })
+ }
+ """].
+
+ae:TrialShape a sh:NodeShape;
+ rdfs:comment "A trial is recorded only by evidence of a simulation, with or without physics: what was observed took place in the world itself."@en; sh:targetClass ae:Trial.
+
+ae:TrialShape sh:sparql [sh:message "A record of a trial must come from a simulation.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this ae:isRecordedBy ?value .
+  ?value ac:evidenceKind ?kind .
+  FILTER (?kind NOT IN (ac:MotionTrialResult, ac:PhysicsSimulationResult))
+ }
+ """].
+
+ae:RecordingShape a sh:NodeShape;
+ rdfs:comment "A recording is of exactly one kind and of at least one individual."@en; sh:targetClass ae:Recording.
+
+ae:RecordingShape sh:sparql [sh:message "A recording must be of exactly one kind and of at least one individual.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ SELECT DISTINCT $this WHERE {
+  FILTER (NOT EXISTS { $this ae:recordsEntity ?entity }
+   || NOT EXISTS { $this ae:recordingKind ?kind }
+   || EXISTS { $this ae:recordingKind ?kind, ?otherKind . FILTER (?kind != ?otherKind) })
+ }
+ """].
+
+ae:StateTimingShape a sh:NodeShape;
+ rdfs:comment "A state's time interval ends no earlier than it starts."@en; sh:targetClass ae:State.
+
+ae:StateTimingShape sh:sparql [sh:message "A state must end no earlier than it starts.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this dul:includesTime ?time .
+  ?time ae:intervalStart ?start ; ae:intervalEnd ?end .
+  FILTER (?end < ?start)
+  BIND ($this AS ?value)
+ }
+ """].
+
+ae:StateArgumentShape a sh:NodeShape;
+ rdfs:comment "A state fills only arguments of its own relation, and each of them exactly once."@en; sh:targetClass ae:State.
+
+ae:StateArgumentShape sh:sparql [sh:message "A state must fill each argument of its relation exactly once, and no other argument.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX pr: <http://aicor.knowledge/ontologies/participants-relations.owl#>
+ SELECT DISTINCT $this ?value WHERE {
+  $this ae:holdingRelation ?relation .
+  {
+   $this ae:hasArgumentFiller/ae:fillsArgument ?argument .
+   FILTER NOT EXISTS { ?relation pr:hasArgumentDefinition ?argument }
+  } UNION {
+   ?relation pr:hasArgumentDefinition ?argument .
+   FILTER NOT EXISTS { $this ae:hasArgumentFiller/ae:fillsArgument ?argument }
+  } UNION {
+   $this ae:hasArgumentFiller ?filler , ?otherFiller .
+   ?filler ae:fillsArgument ?argument .
+   ?otherFiller ae:fillsArgument ?argument .
+   FILTER (?filler != ?otherFiller)
+  }
+  BIND ($this AS ?value)
+ }
+ """].
+
+ae:DetectedEventShape a sh:NodeShape;
+ rdfs:comment "A detected event is of exactly one kind, happened to exactly one object and was detected at one moment."@en; sh:targetClass ae:DetectedEvent.
+
+ae:DetectedEventShape sh:sparql [sh:message "A detected event must be of exactly one kind, have happened to exactly one object and have one moment it was detected at.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ PREFIX dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#>
+ SELECT DISTINCT $this WHERE {
+  FILTER (NOT EXISTS { $this ae:detectedEventKind ?kind }
+   || EXISTS { $this ae:detectedEventKind ?kind, ?otherKind . FILTER (?kind != ?otherKind) }
+   || NOT EXISTS { $this ae:happenedTo ?object }
+   || EXISTS { $this ae:happenedTo ?object, ?otherObject . FILTER (?object != ?otherObject) }
+   || NOT EXISTS { $this dul:hasTimeInterval ?time . ?time ae:intervalStart ?start ; ae:intervalEnd ?end }
+   || EXISTS { $this dul:hasTimeInterval ?time, ?otherTime . ?time ae:intervalStart ?start . ?otherTime ae:intervalEnd ?end . FILTER (?start != ?end) })
+ }
+ """].
+
+ae:DetectedEventDestinationShape a sh:NodeShape;
+ rdfs:comment "Exactly a placing and an insertion say what their object was brought to."@en; sh:targetClass ae:DetectedEvent.
+
+ae:DetectedEventDestinationShape sh:sparql [sh:message "A detected event must say what its object was brought to exactly when it is a placing or an insertion.";
+ sh:select """
+ PREFIX ae: <http://aicor.knowledge/ontologies/action-execution.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this ae:detectedEventKind ?kind .
+  BIND (?kind IN (ae:Placed, ae:Inserted) AS ?isBrought)
+  BIND (EXISTS { $this ae:hasDestination ?destination } AS ?hasDestination)
+  FILTER (?isBrought != ?hasDestination)
+ }
+ """].

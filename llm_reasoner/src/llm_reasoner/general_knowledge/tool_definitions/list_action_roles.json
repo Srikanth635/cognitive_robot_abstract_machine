@@ -1,0 +1,22 @@
+{
+  "name": "list_action_roles",
+  "description": {
+    "purpose": "Lists the roles of an action: the parts things play in it.",
+    "returns": "Under \"roles\", each with its \"name\", its \"definition\", under \"specialises\" the more general roles it is one of, under \"filled_by_kinds\" the kinds of thing that alone may fill it. Under \"fields\", each field of the executed action it is tied to, with the \"field\" as the ontologies name it, the \"python_field\" as the class of the executed action names it, and the \"link\": GIVES_VALUE (the field takes the quantity's value), FILLED_BY_VALUE (the field's value fills the role) or FILLED_BY_OBJECT (the field's value is a grasp, and the object offering it fills the role).",
+    "use_when": "You need which participants an action has, what may fill each, and through which field each is given.",
+    "avoid": "It says what kind of thing fills a role, never which individual does; that depends on the scene, which you do not know."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

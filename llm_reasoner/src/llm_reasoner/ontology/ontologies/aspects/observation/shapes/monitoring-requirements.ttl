@@ -1,0 +1,30 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix co: <http://aicor.knowledge/ontologies/conditions-outcomes.owl#> .
+@prefix mr: <http://aicor.knowledge/ontologies/monitoring-requirements.owl#> .
+@prefix pt: <http://aicor.knowledge/ontologies/phases-transitions.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+pt:ConditionReferenceShape a sh:NodeShape;
+ rdfs:comment "A condition used as a guard, entry, exit or invariant condition, or monitored by a monitoring requirement, states exactly one expression, which is a boolean expression."@en;
+ sh:targetObjectsOf pt:guardCondition, pt:entryCondition, pt:exitCondition, pt:invariantCondition, mr:monitorsCondition;
+ sh:property [sh:path co:hasExpression; sh:minCount 1; sh:maxCount 1; sh:class co:BooleanExpression].
+
+mr:MonitorShape a sh:NodeShape;
+ rdfs:comment "A monitoring requirement is checked at phase entry, during the phase, at phase exit or at a transition check, and when its condition cannot be determined it requests evidence, requests suspension or reports unknown."@en; sh:targetClass mr:MonitoringRequirement;
+ sh:property [sh:path mr:atPoint; sh:in (mr:PhaseEntry mr:DuringPhase mr:PhaseExit mr:TransitionCheck)];
+ sh:property [sh:path mr:whenUnknown; sh:in (mr:RequestEvidence mr:RequestSuspension mr:ReportUnknown)].
+
+mr:ObservationShape a sh:NodeShape;
+ rdfs:comment "An observation requirement is either a relation observation or a quantity observation, never both, and its scope is the pre-state, the post-state, the current state or the task context."@en; sh:targetClass mr:ObservationRequirement;
+ sh:xone ([sh:class mr:RelationObservation] [sh:class mr:QuantityObservation]);
+ sh:property [sh:path co:inScope; sh:in (co:PreState co:PostState co:CurrentState co:TaskContext)].
+
+mr:RelationObservationShape a sh:NodeShape;
+ rdfs:comment "A relation observation observes at most one relation pattern and no parameter."@en; sh:targetClass mr:RelationObservation;
+ sh:property [sh:path mr:observesPattern; sh:maxCount 1];
+ sh:property [sh:path mr:observesParameter; sh:maxCount 0].
+
+mr:QuantityObservationShape a sh:NodeShape;
+ rdfs:comment "A quantity observation observes at most one parameter and no relation pattern."@en; sh:targetClass mr:QuantityObservation;
+ sh:property [sh:path mr:observesParameter; sh:maxCount 1];
+ sh:property [sh:path mr:observesPattern; sh:maxCount 0].

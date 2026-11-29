@@ -1,0 +1,39 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix am: <http://aicor.knowledge/ontologies/articulated-mechanisms.owl#> .
+@prefix coraplex: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/coraplex#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix mn: <http://aicor.knowledge/ontologies/mobility-navigation.owl#> .
+@prefix om: <http://aicor.knowledge/ontologies/object-manipulation.owl#> .
+@prefix pa: <http://aicor.knowledge/ontologies/perception-attention.owl#> .
+@prefix facing: <http://aicor.knowledge/ontologies/facing-action.owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix sdt: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/semantic_digital_twin#> .
+@prefix spatial: <https://cram2.github.io/cognitive_robot_abstract_machine/ontology/krrood_spatial_math#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://aicor.knowledge/ontologies/facing-action.owl> a owl:Ontology ;
+    rdfs:label "Facing action knowledge profile"@en ;
+    rdfs:comment "Entry ontology for facing descriptions: their roles, regions and quantities, and coraplex's face at action as a plan step defining the FacingTarget kind."@en ;
+    rdfs:seeAlso mn:FacingDescription,
+        mn:FacingTarget ;
+    owl:imports <http://aicor.knowledge/ontologies/mobility-navigation.owl> ;
+    owl:versionInfo "0.1.0" .
+
+# %% The regions a facing is given: regions, so parameters and no roles.
+
+facing:FacingTargetPose a owl:Class ;
+    rdfs:label "Facing target pose"@en ;
+    rdfs:comment "The pose the robot's base is to turn towards."@en ;
+    rdfs:subClassOf ac:ParameterDefinition ,
+        [ a owl:Restriction ; owl:onProperty dul:classifies ; owl:allValuesFrom spatial:Pose ] ;
+    ac:filledByValueOf coraplex:hasTarget .
+
+# A facing is given its facing target pose.
+mn:FacingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasParameter ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:hasParameterDefinition ; owl:someValuesFrom facing:FacingTargetPose ] ] .
+
+# %% The face at action of coraplex: a plan step defining the kind a facing description fixes.
+
+coraplex:FaceAtAction a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty dul:definesTask ; owl:hasValue mn:FacingTarget ] .

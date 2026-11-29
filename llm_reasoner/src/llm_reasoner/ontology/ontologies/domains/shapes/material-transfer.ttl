@@ -1,0 +1,18 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix mt: <http://aicor.knowledge/ontologies/material-transfer.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/material-transfer.owl#CompleteTransferDescriptionShape> a sh:NodeShape ;
+ rdfs:comment "A complete transfer description has at most one residual amount and at most one residual tolerance."@en;
+    sh:property [ sh:maxCount 1 ;
+            sh:path <http://aicor.knowledge/ontologies/material-transfer.owl#residualTolerance> ],
+        [ sh:maxCount 1 ;
+            sh:path <http://aicor.knowledge/ontologies/material-transfer.owl#residualAmount> ] ;
+    sh:targetClass <http://aicor.knowledge/ontologies/material-transfer.owl#CompleteTransferDescription> .
+
+mt:PrimaryTransferConsistencyShape a sh:NodeShape ;
+ rdfs:comment "The quantity basis of a material transfer description is \"volume\" or \"mass\", and its evaluation context is a knowledge context whose scoped description is that same description."@en; sh:targetClass mt:MaterialTransferDescription ;
+ sh:property [ sh:path mt:quantityBasis ; sh:in ( "volume" "mass" "volume"^^xsd:string "mass"^^xsd:string ) ] ;
+ sh:sparql [ sh:message "The transfer context must describe this action." ;
+ sh:select """SELECT $this WHERE { $this <http://aicor.knowledge/ontologies/knowledge-context.owl#evaluationContext> ?context . FILTER NOT EXISTS { ?context <http://aicor.knowledge/ontologies/knowledge-context.owl#scopedDescription> $this } }""" ] .

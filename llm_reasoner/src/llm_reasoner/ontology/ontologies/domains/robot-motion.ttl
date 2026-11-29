@@ -1,0 +1,478 @@
+@prefix ac: <http://aicor.knowledge/ontologies/action-description-core.owl#> .
+@prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pr: <http://aicor.knowledge/ontologies/participants-relations.owl#> .
+@prefix pt: <http://aicor.knowledge/ontologies/phases-transitions.owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rm: <http://aicor.knowledge/ontologies/robot-motion.owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://aicor.knowledge/ontologies/robot-motion.owl> a owl:Ontology ;
+    rdfs:label "Robot motion domain"@en ;
+    owl:imports <http://aicor.knowledge/ontologies/conditions-outcomes.owl>,
+        <http://aicor.knowledge/ontologies/model-contracts.owl>,
+        <http://aicor.knowledge/ontologies/monitoring-requirements.owl>,
+        <http://aicor.knowledge/ontologies/phases-transitions.owl> ;
+    owl:versionInfo "0.20.0" .
+
+rm:CartesianPositioning a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Cartesian positioning"@en .
+
+rm:GripperApertureChange a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Gripper aperture change"@en .
+
+rm:GripperConfigurationChange a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Gripper configuration change"@en .
+
+rm:JointRepositioning a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Joint repositioning"@en .
+
+rm:PosePathFollowing a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Pose path following"@en .
+
+rm:Stowing a ac:ActionKind,
+        owl:NamedIndividual ;
+    rdfs:label "Stowing"@en .
+
+rm:accelerationLimit a owl:ObjectProperty ;
+    rdfs:label "Acceleration limit"@en ;
+    rdfs:domain rm:MotionBounds ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:bounds a owl:ObjectProperty ;
+    rdfs:label "Bounds"@en ;
+    rdfs:domain rm:RobotMotionDescription ;
+    rdfs:range rm:MotionBounds ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+rm:configurationTarget a owl:ObjectProperty ;
+    rdfs:label "Configuration target"@en ;
+    rdfs:domain rm:ConfigurationMotionDescription ;
+    rdfs:range rm:ConfigurationTarget ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+rm:coordinate a owl:ObjectProperty ;
+    rdfs:label "Coordinate"@en ;
+    rdfs:range rm:CoordinateSpecification .
+
+rm:coordinateKey a owl:DatatypeProperty ;
+    rdfs:label "Coordinate key"@en ;
+    rdfs:domain rm:CoordinateSpecification ;
+    rdfs:range xsd:string .
+
+rm:coordinateKind a owl:DatatypeProperty ;
+    rdfs:label "Coordinate kind"@en ;
+    rdfs:domain rm:CoordinateSpecification ;
+    rdfs:range xsd:string .
+
+rm:endpointErrorParameter a owl:ObjectProperty ;
+    rdfs:label "Endpoint error parameter"@en ;
+    rdfs:domain rm:RobotMotionDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:endpointToleranceParameter a owl:ObjectProperty ;
+    rdfs:label "Endpoint tolerance parameter"@en ;
+    rdfs:domain rm:RobotMotionDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:errorParameter a owl:ObjectProperty ;
+    rdfs:label "Error parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:hasCoordinateTarget a owl:ObjectProperty ;
+    rdfs:label "Has coordinate target"@en ;
+    rdfs:domain rm:ConfigurationTarget ;
+    rdfs:range rm:CoordinateTarget .
+
+rm:hasWaypoint a owl:ObjectProperty ;
+    rdfs:label "Has waypoint"@en ;
+    rdfs:domain rm:PathSpecification ;
+    rdfs:range rm:WaypointSpecification .
+
+rm:orientation a owl:ObjectProperty ;
+    rdfs:label "Orientation"@en ;
+    rdfs:domain rm:PoseTarget ;
+    rdfs:range rm:OrientationTarget .
+
+rm:orientationConvention a owl:DatatypeProperty ;
+    rdfs:label "Orientation convention"@en ;
+    rdfs:domain rm:OrientationTarget ;
+    rdfs:range xsd:string .
+
+rm:orientationErrorParameter a owl:ObjectProperty ;
+    rdfs:label "Orientation error parameter"@en ;
+    rdfs:domain rm:RobotMotionDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:orientationToleranceParameter a owl:ObjectProperty ;
+    rdfs:label "Orientation tolerance parameter"@en ;
+    rdfs:domain rm:RobotMotionDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:pathTarget a owl:ObjectProperty ;
+    rdfs:label "Path target"@en ;
+    rdfs:domain rm:PathFollowingDescription ;
+    rdfs:range rm:PathSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+rm:poseTarget a owl:ObjectProperty ;
+    rdfs:label "Pose target"@en ;
+    rdfs:domain rm:CartesianMotionDescription ;
+    rdfs:range rm:PoseTarget ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+rm:position a owl:ObjectProperty ;
+    rdfs:label "Position"@en ;
+    rdfs:domain rm:PoseTarget ;
+    rdfs:range rm:PositionTarget .
+
+rm:positionIndex a owl:DatatypeProperty ;
+    rdfs:label "Position index"@en ;
+    rdfs:range xsd:positiveInteger .
+
+rm:qwParameter a owl:ObjectProperty ;
+    rdfs:label "Qw parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:qxParameter a owl:ObjectProperty ;
+    rdfs:label "Qx parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:qyParameter a owl:ObjectProperty ;
+    rdfs:label "Qy parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:qzParameter a owl:ObjectProperty ;
+    rdfs:label "Qz parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:referenceFrame a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Reference frame"@en ;
+    rdfs:range rm:FrameSpecification .
+
+rm:speedLimit a owl:ObjectProperty ;
+    rdfs:label "Speed limit"@en ;
+    rdfs:domain rm:MotionBounds ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:targetParameter a owl:ObjectProperty ;
+    rdfs:label "Target parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:toleranceParameter a owl:ObjectProperty ;
+    rdfs:label "Tolerance parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:trackingErrorParameter a owl:ObjectProperty ;
+    rdfs:label "Tracking error parameter"@en ;
+    rdfs:domain rm:RobotMotionDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:trackingToleranceParameter a owl:ObjectProperty ;
+    rdfs:label "Tracking tolerance parameter"@en ;
+    rdfs:domain rm:RobotMotionDescription ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:waypointPose a owl:ObjectProperty ;
+    rdfs:label "Waypoint pose"@en ;
+    rdfs:domain rm:WaypointSpecification ;
+    rdfs:range rm:PoseTarget .
+
+rm:xParameter a owl:ObjectProperty ;
+    rdfs:label "X parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:yParameter a owl:ObjectProperty ;
+    rdfs:label "Y parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:zParameter a owl:ObjectProperty ;
+    rdfs:label "Z parameter"@en ;
+    rdfs:range ac:ParameterSpecification .
+
+rm:CartesianMotionDescription a owl:Class ;
+    rdfs:label "Cartesian motion description"@en ;
+    rdfs:comment "Motion toward a pose specification in an explicit reference frame."@en ;
+    rdfs:subClassOf rm:RobotMotionDescription .
+
+rm:ConfigurationMotionDescription a owl:Class ;
+    rdfs:label "Configuration motion description"@en ;
+    rdfs:comment "Motion toward a configuration of explicitly identified coordinates."@en ;
+    rdfs:subClassOf rm:RobotMotionDescription .
+
+rm:FrameSpecification a owl:Class ;
+    rdfs:label "Frame specification"@en ;
+    rdfs:comment "Description of a reference frame; no world transform is asserted."@en ;
+    rdfs:subClassOf ac:EntitySpecification .
+
+rm:PathFollowingDescription a owl:Class ;
+    rdfs:label "Path following description"@en ;
+    rdfs:comment "Motion following ordered pose waypoints; endpoint arrival alone does not establish tracking."@en ;
+    rdfs:subClassOf rm:RobotMotionDescription .
+
+rm:StowingDescription a owl:Class ;
+    rdfs:label "Stowing description"@en ;
+    rdfs:comment "Bringing arms into a configuration that keeps them out of the way, such as for driving."@en ;
+    rdfs:subClassOf rm:ConfigurationMotionDescription .
+
+rm:JointRepositioningDescription a owl:Class ;
+    rdfs:label "Joint repositioning description"@en ;
+    rdfs:comment "Bringing joints, such as a torso's, into a named configuration."@en ;
+    rdfs:subClassOf rm:ConfigurationMotionDescription .
+
+rm:GripperConfigurationChangeDescription a owl:Class ;
+    rdfs:label "Gripper configuration change description"@en ;
+    rdfs:comment "Bringing a gripper's joints into a commanded configuration, such as open or closed."@en ;
+    rdfs:subClassOf rm:ConfigurationMotionDescription .
+
+rm:GripperApertureChangeDescription a owl:Class ;
+    rdfs:label "Gripper aperture change description"@en ;
+    rdfs:comment "Bringing a two-fingered gripper's fingertips to a given distance apart."@en ;
+    rdfs:subClassOf rm:ConfigurationMotionDescription .
+
+rm:ConfigurationTarget a owl:Class ;
+    rdfs:label "Configuration target"@en ;
+    rdfs:comment "Descriptive configuration entries, without actual robot joint references."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+rm:PathSpecification a owl:Class ;
+    rdfs:label "Path specification"@en ;
+    rdfs:comment "Ordered waypoint specifications without a timing or interpolation default."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+rm:CoordinateSpecification a owl:Class ;
+    rdfs:label "Coordinate specification"@en ;
+    rdfs:comment "Abstract coordinate identity and linear or angular kind; grounding is injected."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+rm:MotionBounds a owl:Class ;
+    rdfs:label "Motion bounds"@en ;
+    rdfs:comment "Descriptive speed and acceleration bounds, not proof of trajectory feasibility."@en ;
+    rdfs:subClassOf ac:ConstraintSpecification .
+
+rm:WaypointSpecification a owl:Class ;
+    rdfs:label "Waypoint specification"@en ;
+    rdfs:comment "An indexed pose target in a path."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+rm:PositionTarget a owl:Class ;
+    rdfs:label "Position target"@en ;
+    rdfs:comment "Three scalar position parameters in the containing pose reference frame."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+rm:CoordinateTarget a owl:Class ;
+    rdfs:label "Coordinate target"@en ;
+    rdfs:comment "Target parameter and error/tolerance parameters for one coordinate."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+rm:PoseTarget a owl:Class ;
+    rdfs:label "Pose target"@en ;
+    rdfs:comment "Desired position and optional orientation, relative to an explicit frame specification."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+rm:OrientationTarget a owl:Class ;
+    rdfs:label "Orientation target"@en ;
+    rdfs:comment "Quaternion XYZW parameter descriptions; no actual orientation measurement."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+rm:RobotMotionDescription a owl:Class ;
+    rdfs:label "Robot motion description"@en ;
+    rdfs:comment "Intended robot-part motion; no occurring motion or robot model asserted."@en ;
+    rdfs:subClassOf ac:ActionDescription .
+
+# Single-valued links: every shape limited them to one value on their own domain.
+<http://aicor.knowledge/ontologies/robot-motion.owl#accelerationLimit> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#configurationTarget> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#coordinate> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#coordinateKey> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#coordinateKind> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#errorParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#orientation> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#orientationConvention> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#pathTarget> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#poseTarget> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#position> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#positionIndex> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#qwParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#qxParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#qyParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#qzParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#speedLimit> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#targetParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#toleranceParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#waypointPose> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#xParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#yParameter> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/robot-motion.owl#zParameter> a owl:FunctionalProperty .
+
+# What each class consists of: the parts every instance states.
+rm:CartesianMotionDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:poseTarget ; owl:someValuesFrom rm:PoseTarget ] .
+rm:ConfigurationMotionDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:configurationTarget ; owl:someValuesFrom rm:ConfigurationTarget ] .
+rm:ConfigurationTarget rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:hasCoordinateTarget ; owl:someValuesFrom rm:CoordinateTarget ] .
+rm:CoordinateSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:coordinateKey ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty rm:coordinateKind ; owl:someValuesFrom xsd:string ] .
+rm:CoordinateTarget rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:toleranceParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty rm:targetParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty rm:errorParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty rm:coordinate ; owl:someValuesFrom rm:CoordinateSpecification ] .
+rm:OrientationTarget rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:orientationConvention ; owl:someValuesFrom xsd:string ] ,
+    [ a owl:Restriction ; owl:onProperty rm:qxParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty rm:qwParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty rm:qyParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty rm:qzParameter ; owl:someValuesFrom ac:ParameterSpecification ] .
+rm:PathFollowingDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:pathTarget ; owl:someValuesFrom rm:PathSpecification ] .
+rm:PathSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:hasWaypoint ; owl:minQualifiedCardinality "2"^^<http://www.w3.org/2001/XMLSchema#nonNegativeInteger> ; owl:onClass rm:WaypointSpecification ] .
+rm:PoseTarget rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:position ; owl:someValuesFrom rm:PositionTarget ] ,
+    [ a owl:Restriction ; owl:onProperty rm:referenceFrame ; owl:someValuesFrom rm:FrameSpecification ] .
+rm:PositionTarget rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:zParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty rm:xParameter ; owl:someValuesFrom ac:ParameterSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty rm:yParameter ; owl:someValuesFrom ac:ParameterSpecification ] .
+rm:RobotMotionDescription rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:hasRoleSpecification ; owl:someValuesFrom [ a owl:Restriction ; owl:onProperty ac:specifiesRole ; owl:someValuesFrom pr:ManipulatorRole ] ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasPrecondition ; owl:someValuesFrom ac:PreconditionSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasGoal ; owl:someValuesFrom ac:GoalSpecification ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasCapabilityRequirement ; owl:someValuesFrom ac:CapabilityRequirement ] ,
+    [ a owl:Restriction ; owl:onProperty ac:hasSuccessCriterion ; owl:someValuesFrom ac:SuccessCriterion ] .
+rm:WaypointSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty rm:positionIndex ; owl:someValuesFrom xsd:positiveInteger ] ,
+    [ a owl:Restriction ; owl:onProperty rm:waypointPose ; owl:someValuesFrom rm:PoseTarget ] .
+
+# %% The kind each description is of.
+
+rm:CartesianMotionDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue rm:CartesianPositioning ] .
+rm:PathFollowingDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue rm:PosePathFollowing ] .
+rm:StowingDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue rm:Stowing ] .
+rm:JointRepositioningDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue rm:JointRepositioning ] .
+rm:GripperConfigurationChangeDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue rm:GripperConfigurationChange ] .
+rm:GripperApertureChangeDescription rdfs:subClassOf [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:hasValue rm:GripperApertureChange ] .
+
+# %% The quantities of a robot's body motions that the robot is given as settings of its motion.
+
+rm:FingertipSeparation a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Fingertip separation"@en ;
+    rdfs:comment "How far apart the facing surfaces of a gripper's fingertips are to stand."@en ;
+    ac:requiredOrigin ac:TaskRequest ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+rm:FingertipSqueezeDepth a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Fingertip squeeze depth"@en ;
+    rdfs:comment "How far past the fingertip separation each fingertip is sent, so the fingers press into an object rather than merely touch it."@en ;
+    ac:requiredOrigin ac:LLMGeneration ;
+    ac:canonicalUnit <http://qudt.org/vocab/unit/M> .
+
+rm:TorsoHeightSetting a ac:ParameterDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Torso height setting"@en ;
+    rdfs:comment "The named height a robot's torso is to be brought to, such as high, middle or low; a name, so without a unit."@en ;
+    ac:requiredOrigin ac:TaskRequest .
+
+# Members stated different, so that a single-valued link cannot hold two of them.
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( rm:FingertipSeparation rm:FingertipSqueezeDepth rm:TorsoHeightSetting ) .
+
+# %% Monitors: the nodes of a motion statechart that observe its motion.
+
+rm:MotionMonitor a owl:Class ;
+    rdfs:label "Motion monitor"@en ;
+    rdfs:comment "A node of a motion statechart that observes whether a condition of the robot's motion holds, such as a pose being reached, and moves nothing itself."@en ;
+    rdfs:subClassOf dul:Description .
+
+# %% The motion carrying out a kind of phase: the motion statechart node class, the frames it moves and refers to.
+
+rm:carriedOutByMotion a owl:AnnotationProperty ;
+    rdfs:label "Carried Out By Motion"@en ;
+    rdfs:comment "The class of motion statechart node, a task or a composite of tasks, whose node carries out a phase of this kind."@en ;
+    rdfs:domain pt:PhaseKind .
+
+rm:continuesMotionOf a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Continues Motion Of"@en ;
+    rdfs:comment "The kind of phase whose motion a phase of this kind keeps running, instead of starting a motion of its own."@en ;
+    rdfs:domain pt:PhaseKind ;
+    rdfs:range pt:PhaseKind .
+
+rm:rootLink a owl:AnnotationProperty ;
+    rdfs:label "Root Link"@en ;
+    rdfs:comment "The frame the motion of a phase of this kind moves its tip link relative to."@en ;
+    rdfs:domain pt:PhaseKind ;
+    rdfs:range rm:FrameKind .
+
+rm:tipLink a owl:AnnotationProperty ;
+    rdfs:label "Tip Link"@en ;
+    rdfs:comment "The frame the motion of a phase of this kind moves."@en ;
+    rdfs:domain pt:PhaseKind ;
+    rdfs:range rm:FrameKind .
+
+rm:goalReferenceFrame a owl:AnnotationProperty ;
+    rdfs:label "Goal Reference Frame"@en ;
+    rdfs:comment "The frame the goal of the motion of a phase of this kind is given in."@en ;
+    rdfs:domain pt:PhaseKind ;
+    rdfs:range rm:FrameKind .
+
+rm:FrameKind a owl:Class ;
+    rdfs:label "Frame Kind"@en ;
+    rdfs:comment "A frame of a world named by what it belongs to rather than by its body, such as the tool frame of the arm carrying out a motion."@en ;
+    rdfs:subClassOf dul:Concept .
+
+rm:ControlledRoot a rm:FrameKind,
+        owl:NamedIndividual ;
+    rdfs:label "Controlled root"@en ;
+    rdfs:comment "The topmost frame the robot may move relative to: the world's root for a robot with a mobile base, the robot's own root otherwise."@en .
+
+rm:ToolFrame a rm:FrameKind,
+        owl:NamedIndividual ;
+    rdfs:label "Tool frame"@en ;
+    rdfs:comment "The tool frame of the end effector of the arm carrying out the motion."@en .
+
+rm:WorldRoot a rm:FrameKind,
+        owl:NamedIndividual ;
+    rdfs:label "World root"@en ;
+    rdfs:comment "The root frame of the world."@en .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( rm:ControlledRoot rm:ToolFrame rm:WorldRoot ) .
+
+# %% Control features: the parts of the participants a motion places or places its goal relative to, named by kind.
+
+rm:FeatureKind a owl:Class ;
+    rdfs:label "Feature Kind"@en ;
+    rdfs:comment "A kind of part of a participant, with a frame of its own, that a motion places or computes its goal from, such as the mouth of a container."@en ;
+    rdfs:subClassOf dul:Concept .
+
+rm:controlledFeature a owl:AnnotationProperty ;
+    rdfs:label "Controlled Feature"@en ;
+    rdfs:comment "A feature whose place the motion of a phase of this kind sets, by moving the tip link that holds it."@en ;
+    rdfs:domain pt:PhaseKind ;
+    rdfs:range rm:FeatureKind .
+
+rm:referenceFeature a owl:AnnotationProperty ;
+    rdfs:label "Reference Feature"@en ;
+    rdfs:comment "A feature the goal of the motion of a phase of this kind is placed relative to."@en ;
+    rdfs:domain pt:PhaseKind ;
+    rdfs:range rm:FeatureKind .
+
+rm:featureOfRole a owl:AnnotationProperty ;
+    rdfs:label "Feature Of Role"@en ;
+    rdfs:comment "The role whose filler a feature of this kind is a part of."@en ;
+    rdfs:domain rm:FeatureKind .
+
+rm:featureClass a owl:AnnotationProperty ;
+    rdfs:label "Feature Class"@en ;
+    rdfs:comment "The class whose members are the features of this kind in a world."@en ;
+    rdfs:domain rm:FeatureKind .
