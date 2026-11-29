@@ -45,7 +45,8 @@ class DescriptionKnowledge:
         :param description_slices: The slices the description has to hold.
         :return: The newest description kept for the action and the version its
             profile states now, with every slice asked for; a slice it lacks is
-            written by a model and the description then kept anew.
+            written by a model and the description then kept under a record of its
+            own, so that the description before each slice stays kept.
         :raises ActionWithoutProfile: When no shipped profile describes the action.
         :raises AnswerRepairsExhausted: When a model's statement of a slice is
             refused after the repairs allowed.
@@ -58,25 +59,20 @@ class DescriptionKnowledge:
         ]
         if not lacking:
             return kept
-        extended = KeptDescription(
-            record=DescriptionRecord(
-                action_class_name=action_class_name,
-                ontology_iri=kept.record.ontology_iri,
-                ontology_version=kept.record.ontology_version,
-                slices=list(kept.record.slices),
-            ),
-            stereotype=kept.stereotype,
-        )
+        extended = kept
         for asked in lacking:
             written = self.writer.write(
                 stereotype=extended.stereotype, description_slice=asked
             )
-            extended.record.slices.append(
-                SliceRecord(
-                    slice_name=str(written.slice_name),
-                    client_identity=written.client_identity,
-                    repairs=written.repairs,
-                )
+            extended = KeptDescription(
+                record=extended.record.extended_by(
+                    written=SliceRecord(
+                        slice_name=str(written.slice_name),
+                        client_identity=written.client_identity,
+                        repairs=written.repairs,
+                    )
+                ),
+                stereotype=extended.stereotype,
             )
             self.store.put(description=extended)
         return extended

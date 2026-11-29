@@ -40,6 +40,65 @@ class TermNotStatedInStereotype(LLMReasonerError):
 
 
 @dataclass(kw_only=True)
+class AskingBaseNotKept(LLMReasonerError):
+    """
+    A view was to be asked for a second time, but the description as it stood before the
+    view was first written is not kept, so there is nothing to write it into.
+    """
+
+    slice_name: str
+    """
+    The name of the slice to be written again.
+    """
+
+    action_class_name: str
+    """
+    The name of the class of the action the description is of.
+    """
+
+    slice_names_before: list[str]
+    """
+    The names of the slices the description held before the slice, in order.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"no description of {self.action_class_name} is kept that holds exactly "
+            f"the slices written before {self.slice_name}: "
+            + ", ".join(self.slice_names_before)
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "have the slices written one after the other through the description "
+            "knowledge, which keeps the description before each"
+        )
+
+
+@dataclass(kw_only=True)
+class ViewNotKnown(LLMReasonerError):
+    """
+    A view was named that is none of the views a description is written in.
+    """
+
+    view_name: str
+    """
+    The name given.
+    """
+
+    view_names: list[str]
+    """
+    The names of the views a description is written in.
+    """
+
+    def error_message(self) -> str:
+        return f"no view of a description is named {self.view_name}"
+
+    def suggest_correction(self) -> str:
+        return "name one of the views: " + ", ".join(self.view_names)
+
+
+@dataclass(kw_only=True)
 class ViewNotStated(LLMReasonerError):
     """
     A stereotype was asked about a view of its action that it does not state yet.

@@ -1,0 +1,27 @@
+{
+  "name": "compare_view_askings",
+  "description": {
+    "purpose": "Compares two askings of one view of an action: the view as it is kept, and the same view written once more into the description as it stood before, by the same language model or another. It tells what both state alike and what only one of them states.",
+    "returns": "The \"view\", under \"first_stated_by\" the model that wrote the kept view and under \"second_stated_by\" the one that wrote it again. Under \"agreement\", the share of the parts either asking states that both state whole, from 0 to 1, null where neither states anything. Under \"statement_agreement\", the share of the single statements either asking makes that both make, a single statement being what some part of a type holds in one field, such as a causal link having a certain effect; under \"statements\", how many of those are \"stated_by_both\", \"only_in_first\" and \"only_in_second\". Under \"stated_by_both\", how many parts of each type both state alike. Under \"only_in_first\" and \"only_in_second\", the parts only the kept asking or only the second one states, each with its \"part\" name, its \"type\", its \"label\" and, for a condition, what it \"says\". Parts are compared by what they state, not by the names or the words a model chose; a part stating nothing but a label is compared by that label.",
+    "use_when": "You need to know how far a view can be relied on: what a model states the same way when asked again is firmer than what it states only once.",
+    "avoid": "It asks a model for the second asking where none is kept, which takes time; the kept description is not changed by it. Agreement between two askings makes a hypothesis firmer, not true: both stay hypotheses, graded Generated. A part is counted as different when anything it states, or anything a part it refers to states, differs, so \"agreement\" is strict; \"statement_agreement\" is the finer figure and is usually higher."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "view": {
+        "type": "string",
+        "description": "The name of the view: phases, force_dynamics, image_schemas, causal_model, goals_and_objectives, failure_and_recovery, dynamical_model or frame."
+      }
+    },
+    "required": [
+      "action",
+      "view"
+    ],
+    "additionalProperties": false
+  }
+}

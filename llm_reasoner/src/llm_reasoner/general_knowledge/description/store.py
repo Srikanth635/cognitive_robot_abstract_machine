@@ -8,6 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+from krrood.entity_query_language.factories import an, entity, variable
+
 from llm_reasoner.general_knowledge.description.stereotype import (
     ActionStereotype,
     StereotypeIdentifier,
@@ -63,6 +65,19 @@ class DescriptionRecord(StoredRecord):
     The slices written into the description, in the order they were written.
     """
 
+    def extended_by(self, *, written: SliceRecord) -> DescriptionRecord:
+        """
+        :param written: Where a further slice comes from.
+        :return: A new record of the same action and profile version, naming this
+            record's slices and then the further one.
+        """
+        return DescriptionRecord(
+            action_class_name=self.action_class_name,
+            ontology_iri=self.ontology_iri,
+            ontology_version=self.ontology_version,
+            slices=[*self.slices, written],
+        )
+
     def holds_slice(self, *, slice_name: str) -> bool:
         """
         :param slice_name: The name of a slice.
@@ -99,6 +114,34 @@ class DescriptionStore(RecordStore):
     """
     The generated vocabulary a stored description is read back into.
     """
+
+    def latest_record_holding(
+        self,
+        *,
+        action_class_name: str,
+        ontology_version: str | None,
+        slice_names: list[str],
+    ) -> DescriptionRecord | None:
+        """
+        :param action_class_name: The name of the class of an executed action.
+        :param ontology_version: A version of the ontology stating its profile.
+        :param slice_names: The names of slices, in the order they were written.
+        :return: The record of the newest description of the action written for that
+            version that holds exactly those slices in that order, ``None`` when
+            none is stored.
+        """
+        record = variable(DescriptionRecord, domain=self.records())
+        matching = [
+            found
+            for found in an(
+                entity(record).where(
+                    record.action_class_name == action_class_name,
+                    record.ontology_version == ontology_version,
+                )
+            ).evaluate()
+            if [written.slice_name for written in found.slices] == list(slice_names)
+        ]
+        return max(matching, key=lambda found: found.created_at, default=None)
 
     def put(self, *, description: KeptDescription) -> None:
         """

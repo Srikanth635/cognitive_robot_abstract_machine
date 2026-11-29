@@ -6,7 +6,7 @@ and the side a comparison is written from.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Hashable, Iterable
 from dataclasses import dataclass
 
 from krrood.entity_query_language.factories import an, entity
@@ -64,6 +64,14 @@ class ExpressionMeaning:
 class ConditionMeaning:
     """
     Tells what conditions say and whether two say the same.
+    """
+
+    identified_by: Callable[[Any], Hashable] = id
+    """
+    Gives what an entity or a quantity a condition is about is told apart by.
+
+    Within one description that is the fragment itself; across two descriptions it has
+    to be something both share, such as the fragment's name.
     """
 
     def says_the_same(
@@ -188,7 +196,7 @@ class ConditionMeaning:
         if isinstance(stated, ParameterReference):
             return ExpressionMeaning(
                 expression_class=ParameterReference,
-                subject=id(stated.parameter),
+                subject=self.identified_by(stated.parameter),
                 parts=None,
                 states=self._states(stated=stated),
             )
@@ -219,7 +227,7 @@ class ConditionMeaning:
                 frozenset()
                 if pattern is None
                 else frozenset(
-                    (binding.binds_argument, id(binding.binds_entity))
+                    (binding.binds_argument, self.identified_by(binding.binds_entity))
                     for binding in pattern.has_argument_binding
                 )
             ),

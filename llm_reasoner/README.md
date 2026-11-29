@@ -813,6 +813,33 @@ holds the queries no single view owns: `conditions_about_quantity(parameter=)` a
 `conditions_about_entity(involved=)`, which give each condition once however many
 fragments state it, `links_depending_on(parameter=)` and `disagreements_about(phase=)`.
 
+### Asking for a view twice
+
+A view is a hypothesis of one asking; asking again shows how firm it is.
+`ViewAskings(knowledge=..., second_writer=..., second_store=...)` has a view written a
+second time, by the same model or another, into the description as it stood just before
+the view was first written, and keeps that second asking in a store of its own: the
+description everyone reads is not changed. For this, `DescriptionKnowledge` keeps every
+written view under a record of its own, so the description before each view stays kept;
+where it is not, `AskingBaseNotKept` is raised.
+
+`comparison(action_class_name=, description_slice=)` returns an `AskingComparison`. What
+the askings state is compared by content, never by the names or labels a model chose:
+
+- `FragmentContent` reads a fragment as its class and what its fields hold, a given
+  fragment by its name, a condition by what it says, and a fragment it refers to one step
+  deep, so a difference further away does not make it differ. A fragment stating nothing
+  but a label is compared by that label.
+- `stated_by_both`, `only_in_first` and `only_in_second` list whole fragments, and
+  `agreement` is the share stated by both. This is strict: one differing detail makes a
+  fragment, and what refers to it, count as stated by one asking only.
+- `statements` is the finer figure: a `SingleStatement` says that some fragment of a class
+  holds a value in one field, whichever fragment it is, and `statements.share` is the
+  share of those both askings make.
+
+The tool `compare_view_askings` (an action and a view) gives both figures with the parts
+only one asking states. A sub-agent is offered it when given `view_askings`.
+
 A model states a view by calling its tool once in a turn. A turn holding several calls is
 refused whole (`SeveralStatementsInOneTurn`) and none of them is judged, so nothing of a
 refused turn stays in the description.

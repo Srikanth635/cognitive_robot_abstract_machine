@@ -404,6 +404,23 @@ class DescriptionViews:
     """
 
     @classproperty
+    def every_view(cls) -> tuple[DescriptionSlice, ...]:
+        """
+        Every view a description is written in, in the order :class:`ViewName` lists
+        them.
+        """
+        return (
+            cls.phases,
+            cls.force_dynamics,
+            cls.image_schemas,
+            cls.causal_model,
+            cls.goals_and_objectives,
+            cls.failure_and_recovery,
+            cls.dynamical_model,
+            cls.frame,
+        )
+
+    @classproperty
     def condition_classes(cls) -> tuple[type, ...]:
         """
         The classes a condition is written out in: relations that hold of entities,

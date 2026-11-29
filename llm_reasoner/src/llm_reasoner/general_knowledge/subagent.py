@@ -17,10 +17,12 @@ from typing_extensions import Any
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
+from llm_reasoner.general_knowledge.description.view_askings import ViewAskings
 from llm_reasoner.general_knowledge.description_tool_catalogue import (
     DescriptionToolCatalogue,
 )
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
+from llm_reasoner.general_knowledge.view_asking_tools import CompareViewAskings
 from llm_reasoner.general_knowledge.tools import (
     GeneralKnowledgeToolCatalogue,
     GeneralKnowledgeToolFile,
@@ -92,6 +94,12 @@ class GeneralKnowledgeSubAgent(SubAgent):
     The profiles of the described actions.
     """
 
+    view_askings: ViewAskings | None = None
+    """
+    Has a view written a second time and compares the two askings; ``None`` for a
+    sub-agent that does not compare askings.
+    """
+
     description_knowledge: DescriptionKnowledge | None = None
     """
     Gives the description of an action with the views a model writes of it, such as
@@ -105,8 +113,9 @@ class GeneralKnowledgeSubAgent(SubAgent):
 
     tools: list[Tool] = field(init=False)
     """
-    The tools of the general knowledge's catalogue over :attr:`profiles`, and those
-    reading the views of a description when :attr:`description_knowledge` is given.
+    The tools of the general knowledge's catalogue over :attr:`profiles`, those
+    reading the views of a description when :attr:`description_knowledge` is given,
+    and the tool comparing two askings of a view when :attr:`view_askings` is.
     """
 
     def __post_init__(self) -> None:
@@ -118,6 +127,10 @@ class GeneralKnowledgeSubAgent(SubAgent):
         if self.description_knowledge is not None:
             self.tools.extend(
                 DescriptionToolCatalogue(knowledge=self.description_knowledge).tools()
+            )
+        if self.view_askings is not None:
+            self.tools.append(
+                CompareViewAskings(profiles=self.profiles, askings=self.view_askings)
             )
         super().__post_init__()
 
