@@ -278,6 +278,11 @@ class DescriptionFieldOfView(StrEnum):
     The models of what happens physically in the action.
     """
 
+    NARROWING = "has_narrowing"
+    """
+    What a description sets aside of the description of the action in general.
+    """
+
     ENTRY_CONDITION = "entry_condition"
     """
     What holds on entering a phase.
@@ -393,6 +398,12 @@ class FieldOutsideView(StrEnum):
     DEFAULT_LITERAL = "default_literal"
     """
     A plain value assumed for a slot, which would be a guessed number.
+    """
+
+    REPLACEMENT_LITERAL = "replacement_literal"
+    """
+    A plain value a frame assumes in place of its parent's, which would be a guessed
+    number.
     """
 
 

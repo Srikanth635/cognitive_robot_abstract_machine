@@ -109,8 +109,11 @@ class SliceJudge:
     def _missing_classes(self, *, decoded: StatedFragments) -> list[str]:
         """
         :return: For every class the slice requires in a field of the description
-            that no stated fragment is of, that it is missing.
+            that no stated fragment is of, that it is missing; nothing for a slice
+            that may state nothing.
         """
+        if self.description_slice.may_state_nothing:
+            return []
         vocabulary = self.decoder.answer_format.vocabulary
         return [
             f"the description's {part.description_field} needs a fragment of type "
@@ -257,6 +260,8 @@ class SliceJudge:
         description = self.stereotype.description
         for part in self.description_slice.parts:
             stated = self._fragments_of_part(part=part, decoded=decoded)
+            if not stated:
+                continue
             term = PropertyTerm.of_field(
                 clazz=type(description), field_name=part.description_field
             )

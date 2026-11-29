@@ -17,9 +17,22 @@ from typing_extensions import Any
 
 from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
+from llm_reasoner.general_knowledge.description.narrowed_reading import (
+    NarrowedReading,
+)
+from llm_reasoner.general_knowledge.description.requested_kinds import RequestedKinds
 from llm_reasoner.general_knowledge.description.slices import DescriptionSlice
+from llm_reasoner.general_knowledge.description.specialisation import Specialisations
+from llm_reasoner.general_knowledge.description.specialisation_views import (
+    SpecialisationViews,
+)
 from llm_reasoner.general_knowledge.description.store import KeptDescription
 from llm_reasoner.general_knowledge.description.wording import DescriptionWording
+from llm_reasoner.general_knowledge.exceptions import (
+    KindsNotAnswered,
+    RoleNotOfAction,
+)
+from llm_reasoner.general_knowledge.profiles import ActionProfile
 from llm_reasoner.general_knowledge.tools import (
     GeneralKnowledgeInputKey,
     GeneralKnowledgeTool,
@@ -43,6 +56,18 @@ class DescriptionToolFile(PathEnumeration):
     )
     """
     What the description does not state yet.
+    """
+
+
+class SpecialisationInputKey(StrEnum):
+    """
+    The key of the input by which a tool is asked about an action for the kinds a
+    request names.
+    """
+
+    KINDS = "kinds"
+    """
+    The kind a request names for a role, by the name of the role.
     """
 
 
@@ -181,9 +206,42 @@ class ViewAnswers:
         return TermName(iri=definition.required_origin.value).local_name
 
 
+# %% asking for kinds
+@dataclass(kw_only=True)
+class KindsAsking:
+    """
+    Reads the kinds a call names for what fills roles of an action. A call naming a
+    kind for a role the action lacks is answered with that as an error the model can
+    correct.
+    """
+
+    @staticmethod
+    def kinds_asked_about(
+        *, profile: ActionProfile, arguments: Mapping[str, Any]
+    ) -> RequestedKinds | ToolOutcome:
+        """
+        :param profile: The profile of the action the call names.
+        :param arguments: The input of the call, which names kinds.
+        :return: The kinds the call names, or, where it names a kind for a role the
+            action lacks, that as an error the model can correct.
+        """
+        kinds = RequestedKinds(kind_by_role=arguments[SpecialisationInputKey.KINDS])
+        declared = [role.local_name for role in profile.roles]
+        for role_name in kinds.kind_by_role:
+            if role_name not in declared:
+                return ToolOutcome.from_exception(
+                    error=RoleNotOfAction(
+                        role_name=role_name,
+                        action_class_name=arguments[GeneralKnowledgeInputKey.ACTION],
+                        role_names=declared,
+                    )
+                )
+        return kinds
+
+
 # %% the tools' common ground
 @dataclass(kw_only=True)
-class DescriptionViewTool(GeneralKnowledgeTool, ABC):
+class DescriptionViewTool(GeneralKnowledgeTool, KindsAsking, ABC):
     """
     A tool answering from views kept for an action, which a model is asked to write
     where one is not kept.
@@ -192,6 +250,12 @@ class DescriptionViewTool(GeneralKnowledgeTool, ABC):
     knowledge: DescriptionKnowledge
     """
     Gives the description of an action with the views asked for.
+    """
+
+    specialisations: Specialisations | None = None
+    """
+    Gives the description for the kinds a request names; ``None`` for a tool
+    answering of actions in general only.
     """
 
     @classproperty
@@ -216,22 +280,98 @@ class DescriptionViewTool(GeneralKnowledgeTool, ABC):
         profile = self._profile_asked_about(arguments=arguments)
         if isinstance(profile, ToolOutcome):
             return profile
-        kept = self.knowledge.current_description(
-            action_class_name=arguments[GeneralKnowledgeInputKey.ACTION],
-            description_slices=list(self.views),
-        )
+        kept = self._description_asked_about(profile=profile, arguments=arguments)
+        if isinstance(kept, ToolOutcome):
+            return kept
         answered = self.answer_about_description(kept=kept, arguments=arguments)
         if isinstance(answered, ToolOutcome):
             return answered
-        view_names = [view.name for view in self.views]
+        slice_names = [
+            name
+            for view in self.views
+            for name in (
+                view.name,
+                SpecialisationViews.name_for_kinds(view_name=view.name),
+            )
+        ]
         writers = dict.fromkeys(
             written.client_identity
             for written in kept.record.slices
-            if written.slice_name in view_names
+            if written.slice_name in slice_names
         )
         return ToolOutcome(
             content={**answered, DescriptionResultKey.STATED_BY: ", ".join(writers)}
         )
+
+    def _description_asked_about(
+        self, *, profile: ActionProfile, arguments: Mapping[str, Any]
+    ) -> KeptDescription | ToolOutcome:
+        """
+        :param profile: The profile of the action the call names.
+        :param arguments: The input of the call.
+        :return: The description the tool answers from, with its views written: of
+            the action in general, or, where the call names kinds, of the narrower
+            action, read without what the kinds set aside. An error the model can
+            correct where the kinds cannot be answered for.
+        """
+        action_class_name = arguments[GeneralKnowledgeInputKey.ACTION]
+        if SpecialisationInputKey.KINDS not in arguments:
+            return self.knowledge.current_description(
+                action_class_name=action_class_name,
+                description_slices=list(self.views),
+            )
+        if self.specialisations is None:
+            return ToolOutcome.from_exception(
+                error=KindsNotAnswered(tool_name=self.definition.name)
+            )
+        kinds = self.kinds_asked_about(profile=profile, arguments=arguments)
+        if isinstance(kinds, ToolOutcome):
+            return kinds
+        specialised = self.specialisations.current_specialisation(
+            action_class_name=action_class_name, kinds=kinds, views=self.views
+        )
+        return NarrowedReading(
+            vocabulary=self.knowledge.writer.profiles.queries.vocabulary
+        ).narrowed(kept=specialised)
+
+
+# %% the tools of one view
+@dataclass(kw_only=True)
+class ViewToolCatalogue(ABC):
+    """
+    The tools reading one view of an action's description.
+    """
+
+    knowledge: DescriptionKnowledge
+    """
+    Gives the descriptions the tools answer from.
+    """
+
+    specialisations: Specialisations | None = None
+    """
+    Gives the descriptions for the kinds a request names; ``None`` where the tools
+    answer of actions in general only.
+    """
+
+    @classproperty
+    @abstractmethod
+    def tool_classes(cls) -> tuple[type[DescriptionViewTool], ...]:
+        """
+        The classes of the tools, in the order of the files defining them.
+        """
+
+    def tools(self) -> list[DescriptionViewTool]:
+        """
+        :return: One tool per lookup, in the order of the files defining them.
+        """
+        return [
+            tool_class(
+                profiles=self.knowledge.writer.profiles,
+                knowledge=self.knowledge,
+                specialisations=self.specialisations,
+            )
+            for tool_class in self.tool_classes
+        ]
 
 
 # %% what is still open

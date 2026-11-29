@@ -250,10 +250,8 @@ class ViewAskings:
                 stereotype=base.stereotype, description_slice=description_slice
             )
             kept = base.record.extended_by(
-                written=SliceRecord(
-                    slice_name=str(written.slice_name),
-                    client_identity=written.client_identity,
-                    repairs=written.repairs,
+                written=SliceRecord.from_written_slice(
+                    written=written, stereotype=base.stereotype
                 )
             )
             self.second_store.put(

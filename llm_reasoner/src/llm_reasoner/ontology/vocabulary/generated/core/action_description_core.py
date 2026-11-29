@@ -2095,6 +2095,18 @@ class ActionDescription(DescriptionEntity):
     The outcome the action is meant to bring about.
     """
 
+    has_narrowing: list[NarrowingSpecification] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/action-description-core.owl#hasNarrowing",
+            functional=False,
+            range_iri="http://aicor.knowledge/ontologies/action-description-core.owl#NarrowingSpecification",
+        ).as_dict(),
+    )
+    """
+    What the description sets aside of the description of the action in general, for a narrower kind of the action.
+    """
+
     has_objective: list[ObjectiveSpecification] = field(
         default_factory=list,
         metadata=PropertyTerm(
@@ -3342,6 +3354,54 @@ class KnowledgeRecord(DescriptionEntity):
 
 
 @dataclass(eq=False, kw_only=True)
+class NarrowingSpecification(ActionComponent):
+    """
+    What the description of a narrower kind of an action says of a part of the description of the action in general: that the part does not hold for the narrower action, and what holds in its place where something does.
+    """
+
+    @classproperty
+    def term(cls) -> ClassTerm:
+        return ClassTerm(
+            iri="http://aicor.knowledge/ontologies/action-description-core.owl#NarrowingSpecification",
+            linked_terms=(),
+            restrictions=(
+                PropertyRestriction(
+                    property_iri="http://aicor.knowledge/ontologies/action-description-core.owl#setsAside",
+                    quantifier=Quantifier.SOME,
+                    filler=NamedClass(
+                        iri="http://aicor.knowledge/ontologies/action-description-core.owl#ActionComponent"
+                    ),
+                ),
+            ),
+            definition=None,
+        )
+
+    holds_instead: list[ActionComponent] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/action-description-core.owl#holdsInstead",
+            functional=False,
+            range_iri="http://aicor.knowledge/ontologies/action-description-core.owl#ActionComponent",
+        ).as_dict(),
+    )
+    """
+    A part that holds for the narrower action in place of what is set aside.
+    """
+
+    sets_aside: list[ActionComponent] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/action-description-core.owl#setsAside",
+            functional=False,
+            range_iri="http://aicor.knowledge/ontologies/action-description-core.owl#ActionComponent",
+        ).as_dict(),
+    )
+    """
+    A part of the description of the action in general that does not hold for the narrower action.
+    """
+
+
+@dataclass(eq=False, kw_only=True)
 class ObjectiveSpecification(ActionComponent):
     """
     Optimization preference; distinct from a hard constraint.
@@ -3899,6 +3959,13 @@ class HasGoalProperty(HasComponentProperty):
 
 
 @dataclass(kw_only=True, eq=False)
+class HasNarrowingProperty(HasComponentProperty):
+    """
+    What the description sets aside of the description of the action in general, for a narrower kind of the action.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
 class HasObjectiveProperty(HasComponentProperty):
     """
     A preference to optimize while carrying out the action; unlike a constraint it may be traded off.
@@ -3983,9 +4050,23 @@ class HasValueEvidenceProperty(ObjectPropertyDescriptor):
 
 
 @dataclass(kw_only=True, eq=False)
+class HoldsInsteadProperty(ObjectPropertyDescriptor):
+    """
+    A part that holds for the narrower action in place of what is set aside.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
 class PreviousVersionProperty(ObjectPropertyDescriptor):
     """
     Previous Version
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class SetsAsideProperty(ObjectPropertyDescriptor):
+    """
+    A part of the description of the action in general that does not hold for the narrower action.
     """
 
 
@@ -4050,6 +4131,9 @@ ActionDescription.has_failure_criterion = HasFailureCriterionProperty(
 ActionDescription.has_goal = HasGoalProperty(
     domain=ActionDescription, field_name="has_goal"
 )
+ActionDescription.has_narrowing = HasNarrowingProperty(
+    domain=ActionDescription, field_name="has_narrowing"
+)
 ActionDescription.has_objective = HasObjectiveProperty(
     domain=ActionDescription, field_name="has_objective"
 )
@@ -4084,6 +4168,9 @@ ActionDescription.has_success_criterion = HasSuccessCriterionProperty(
 ParameterSpecification.has_value_evidence = HasValueEvidenceProperty(
     domain=ParameterSpecification, field_name="has_value_evidence"
 )
+NarrowingSpecification.holds_instead = HoldsInsteadProperty(
+    domain=NarrowingSpecification, field_name="holds_instead"
+)
 KnowledgeRecord.previous_version = PreviousVersionProperty(
     domain=KnowledgeRecord, field_name="previous_version"
 )
@@ -4092,6 +4179,9 @@ ActionComponent.requires_capability = RequiresCapabilityProperty(
 )
 ActionDescription.requires_capability = RequiresCapabilityProperty(
     domain=ActionDescription, field_name="requires_capability"
+)
+NarrowingSpecification.sets_aside = SetsAsideProperty(
+    domain=NarrowingSpecification, field_name="sets_aside"
 )
 RoleSpecification.specifies_role = SpecifiesRoleProperty(
     domain=RoleSpecification, field_name="specifies_role"

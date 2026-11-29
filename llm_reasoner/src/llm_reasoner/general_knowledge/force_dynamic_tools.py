@@ -17,13 +17,13 @@ from typing_extensions import Any
 from llm_reasoner.general_knowledge.description.force_dynamic_queries import (
     ForceDynamicQueries,
 )
-from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description.slices import DescriptionSlice
 from llm_reasoner.general_knowledge.description.store import KeptDescription
 from llm_reasoner.general_knowledge.description.views import DescriptionViews
 from llm_reasoner.general_knowledge.description_tools import (
     DescriptionViewTool,
     ViewAnswers,
+    ViewToolCatalogue,
 )
 from llm_reasoner.ontology.vocabulary.generated.perspectives.force_dynamics import (
     ForceDynamicDescription,
@@ -286,27 +286,14 @@ class ListForceDynamicShifts(DescriptionViewTool):
 
 # %% the catalogue
 @dataclass(kw_only=True)
-class ForceDynamicToolCatalogue:
+class ForceDynamicToolCatalogue(ViewToolCatalogue):
     """
     The tools reading the force-dynamic view of an action.
     """
 
-    knowledge: DescriptionKnowledge
-    """
-    Gives the descriptions the tools answer from.
-    """
-
-    def tools(self) -> list[DescriptionViewTool]:
-        """
-        :return: One tool per lookup, in the order of the files defining them.
-        """
-        tool_classes: list[type[DescriptionViewTool]] = [
+    @classproperty
+    def tool_classes(cls) -> tuple[type[DescriptionViewTool], ...]:
+        return (
             ListForceDynamics,
             ListForceDynamicShifts,
-        ]
-        return [
-            tool_class(
-                profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
-            )
-            for tool_class in tool_classes
-        ]
+        )

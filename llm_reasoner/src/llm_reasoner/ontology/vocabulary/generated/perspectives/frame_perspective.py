@@ -46,15 +46,7 @@ class FrameDefinition(action_description_core.PerspectiveDescription):
         return ClassTerm(
             iri="http://aicor.knowledge/ontologies/frame-perspective.owl#FrameDefinition",
             linked_terms=(),
-            restrictions=(
-                PropertyRestriction(
-                    property_iri="http://aicor.knowledge/ontologies/frame-perspective.owl#hasSlot",
-                    quantifier=Quantifier.SOME,
-                    filler=NamedClass(
-                        iri="http://aicor.knowledge/ontologies/frame-perspective.owl#SlotDefinition"
-                    ),
-                ),
-            ),
+            restrictions=(),
             definition=None,
         )
 
@@ -668,7 +660,7 @@ class SlotMapping(DescriptionEntity):
 @dataclass(eq=False, kw_only=True)
 class SlotOverride(DescriptionEntity):
     """
-    Explicit replacement or suppression of an inherited default.
+    What a frame changes of a slot it takes over from its parent frame: another typical filler, another assumed value, or nothing assumed.
     """
 
     @classproperty
@@ -678,7 +670,15 @@ class SlotOverride(DescriptionEntity):
             linked_terms=(
                 "http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Description",
             ),
-            restrictions=(),
+            restrictions=(
+                PropertyRestriction(
+                    property_iri="http://aicor.knowledge/ontologies/frame-perspective.owl#overridesSlot",
+                    quantifier=Quantifier.SOME,
+                    filler=NamedClass(
+                        iri="http://aicor.knowledge/ontologies/frame-perspective.owl#SlotDefinition"
+                    ),
+                ),
+            ),
             definition=None,
         )
 
@@ -706,6 +706,20 @@ class SlotOverride(DescriptionEntity):
     The slot of the parent frame an override changes.
     """
 
+    replacement_entity: list[
+        DescriptionEntity | ConceptReference | ExternalIndividual
+    ] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/frame-perspective.owl#replacementEntity",
+            functional=False,
+            linked_range_iri="http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Entity",
+        ).as_dict(),
+    )
+    """
+    What is assumed to fill the overridden slot in this frame, in place of what the parent frame assumes: a typical filler for the narrower kind of action.
+    """
+
     replacement_literal: list[str] = field(
         default_factory=list,
         metadata=PropertyTerm(
@@ -714,19 +728,19 @@ class SlotOverride(DescriptionEntity):
         ).as_dict(),
     )
     """
-    Replacement Literal
+    The plain value assumed for the overridden slot in this frame, in place of what the parent frame assumes.
     """
 
-    suppress_default: list[bool] = field(
-        default_factory=list,
+    suppress_default: bool | None = field(
+        default=None,
         metadata=PropertyTerm(
             iri="http://aicor.knowledge/ontologies/frame-perspective.owl#suppressDefault",
-            functional=False,
+            functional=True,
             datatype_iri="http://www.w3.org/2001/XMLSchema#boolean",
         ).as_dict(),
     )
     """
-    Suppress Default
+    Whether nothing is assumed for the overridden slot in this frame, although the parent frame assumes something.
     """
 
 

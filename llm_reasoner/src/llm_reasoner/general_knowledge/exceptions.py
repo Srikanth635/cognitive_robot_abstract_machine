@@ -99,6 +99,26 @@ class QuantityNotOfAction(LLMReasonerError):
         return f"name one of the quantities the profile declares: {declared}"
 
 
+# %% kinds
+@dataclass(kw_only=True)
+class KindsNotAnswered(LLMReasonerError):
+    """
+    A tool was asked about an action for the kinds a request names, but was given
+    nothing to specialise descriptions with.
+    """
+
+    tool_name: str
+    """
+    The name of the tool asked.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.tool_name} cannot answer for requested kinds here"
+
+    def suggest_correction(self) -> str:
+        return "ask without kinds, for the action in general"
+
+
 # %% roles
 @dataclass(kw_only=True)
 class RoleNotOfAction(LLMReasonerError):

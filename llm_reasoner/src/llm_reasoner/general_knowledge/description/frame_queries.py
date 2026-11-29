@@ -20,7 +20,9 @@ from llm_reasoner.ontology.vocabulary.generated.core.action_description_core imp
 from llm_reasoner.ontology.vocabulary.generated.perspectives.frame_perspective import (
     FrameDefinition,
     SlotDefinition,
+    SlotOverride,
 )
+from llm_reasoner.ontology.vocabulary.terms import ConceptReference
 
 
 # %% the queries
@@ -37,17 +39,79 @@ class FrameQueries:
 
     def frame(self) -> FrameDefinition:
         """
-        :return: The frame of the action.
+        :return: The frame of the action in general: the one with no parent frame.
         :raises ViewNotStated: When the stereotype states none.
         """
-        stated = variable(FrameDefinition, domain=self.stereotype.fragments)
-        found = list(an(entity(stated)).evaluate())
-        if not found:
+        stated = self._frame()
+        return self._the_frame_found(
+            found=an(entity(stated).where(stated.parent_frame == None)).evaluate()
+        )
+
+    def narrower_frame(self) -> FrameDefinition:
+        """
+        :return: The frame of the narrower action the stereotype is specialised for:
+            the one whose parent is the frame of the action in general.
+        :raises ViewNotStated: When the stereotype states none.
+        """
+        stated = self._frame()
+        return self._the_frame_found(
+            found=an(
+                entity(stated).where(stated.parent_frame == self.frame())
+            ).evaluate()
+        )
+
+    def override_of(
+        self, *, frame: FrameDefinition, slot: SlotDefinition
+    ) -> SlotOverride | None:
+        """
+        :param frame: A frame.
+        :param slot: A slot the frame takes over from its parent.
+        :return: What the frame changes of the slot, ``None`` where it changes
+            nothing.
+        """
+        found = [
+            override
+            for override in frame.has_override
+            if any(overridden is slot for overridden in override.overrides_slot)
+        ]
+        return found[0] if found else None
+
+    def assumed_fillers(
+        self, *, frame: FrameDefinition, slot: SlotDefinition
+    ) -> list[ConceptReference]:
+        """
+        :param frame: A frame.
+        :param slot: A slot of the frame, its own or taken over from its parent.
+        :return: The kinds of thing assumed to fill the slot in the frame when
+            nothing is said: what the frame's override says, else what the slot
+            itself assumes.
+        """
+        override = self.override_of(frame=frame, slot=slot)
+        if override is None:
+            return list(slot.default_entity)
+        if override.suppress_default:
+            return []
+        return list(override.replacement_entity) or list(slot.default_entity)
+
+    def _the_frame_found(self, *, found: Any) -> FrameDefinition:
+        """
+        :param found: The frames a query found.
+        :return: The first of them.
+        :raises ViewNotStated: When there is none.
+        """
+        frames = list(found)
+        if not frames:
             raise ViewNotStated(
                 required_class_name=FrameDefinition.__name__,
                 action_class_name=self.stereotype.action_class_name,
             )
-        return found[0]
+        return frames[0]
+
+    def _frame(self) -> Any:
+        """
+        :return: A variable ranging over the frames of the stereotype.
+        """
+        return variable(FrameDefinition, domain=self.stereotype.fragments)
 
     def slots_standing_for_role(
         self, *, role_specification: RoleSpecification

@@ -16,6 +16,14 @@
       "quantity": {
         "type": "string",
         "description": "The name of the quantity, exactly as list_action_quantities writes it, such as PouringTiltAngle."
+      },
+      "kinds": {
+        "type": "object",
+        "description": "Optional. The kind a request names for what fills a role, by the name of the role exactly as list_action_roles writes it: for example {\"PouringThemeRole\": \"Weissbier\"}. A kind is a plain name in upper camel case, or the IRI of a class. With it, the answer is of the narrower action: what holds of the action in general together with what a language model stated those kinds add, and without what it stated they set aside. A model is asked the first time a combination of kinds is named, which takes time.",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1
       }
     },
     "required": [

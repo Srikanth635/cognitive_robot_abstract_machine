@@ -11,7 +11,7 @@
     rdfs:label "Action description core"@en ;
     rdfs:comment "World-independent action descriptions and versioned evidence-bearing records; no executable semantics is supplied by this ontology." ;
     owl:imports <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl> ;
-    owl:versionInfo "0.30.0" .
+    owl:versionInfo "0.31.0" .
 
 ac:aboutComponent a owl:ObjectProperty ;
     rdfs:label "About Component"@en ;
@@ -223,6 +223,30 @@ ac:hasFailureCriterion a owl:ObjectProperty ;
     rdfs:domain ac:ActionDescription ;
     rdfs:range ac:FailureCriterion ;
     rdfs:subPropertyOf ac:hasComponent .
+
+ac:NarrowingSpecification a owl:Class ;
+    rdfs:label "Narrowing Specification"@en ;
+    rdfs:comment "What the description of a narrower kind of an action says of a part of the description of the action in general: that the part does not hold for the narrower action, and what holds in its place where something does."@en ;
+    rdfs:subClassOf ac:ActionComponent .
+
+ac:hasNarrowing a owl:ObjectProperty ;
+    rdfs:label "Has Narrowing"@en ;
+    rdfs:comment "What the description sets aside of the description of the action in general, for a narrower kind of the action."@en ;
+    rdfs:domain ac:ActionDescription ;
+    rdfs:range ac:NarrowingSpecification ;
+    rdfs:subPropertyOf ac:hasComponent .
+
+ac:setsAside a owl:ObjectProperty ;
+    rdfs:label "Sets Aside"@en ;
+    rdfs:comment "A part of the description of the action in general that does not hold for the narrower action."@en ;
+    rdfs:domain ac:NarrowingSpecification ;
+    rdfs:range ac:ActionComponent .
+
+ac:holdsInstead a owl:ObjectProperty ;
+    rdfs:label "Holds Instead"@en ;
+    rdfs:comment "A part that holds for the narrower action in place of what is set aside."@en ;
+    rdfs:domain ac:NarrowingSpecification ;
+    rdfs:range ac:ActionComponent .
 
 ac:hasGoal a owl:ObjectProperty ;
     rdfs:comment "The outcome the action is meant to bring about."@en ;
@@ -936,6 +960,8 @@ ac:requiredOrigin a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/action-description-core.owl#upperBound> a owl:FunctionalProperty .
 
 # What each class consists of: the parts every instance states.
+ac:NarrowingSpecification rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty ac:setsAside ; owl:someValuesFrom ac:ActionComponent ] .
 ac:ActionDescription rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty ac:hasActionKind ; owl:someValuesFrom ac:ActionKind ] .
 ac:AnnotationRecord rdfs:subClassOf

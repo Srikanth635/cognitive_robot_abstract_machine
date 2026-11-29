@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from llm_reasoner.general_knowledge.causal_tools import CausalToolCatalogue
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
+from llm_reasoner.general_knowledge.description.specialisation import Specialisations
 from llm_reasoner.general_knowledge.description_tools import ListOpenDescriptionParts
 from llm_reasoner.general_knowledge.dynamical_model_tools import (
     DynamicalModelToolCatalogue,
@@ -42,6 +43,12 @@ class DescriptionToolCatalogue:
     Gives the descriptions the tools answer from.
     """
 
+    specialisations: Specialisations | None = None
+    """
+    Gives the descriptions for the kinds a request names; ``None`` where the tools
+    answer of actions in general only.
+    """
+
     def tools(self) -> list[GeneralKnowledgeTool]:
         """
         :return: The tools of the phase view, of the force-dynamic view, of the
@@ -52,15 +59,33 @@ class DescriptionToolCatalogue:
             disagree.
         """
         return [
-            *PhaseToolCatalogue(knowledge=self.knowledge).tools(),
-            *ForceDynamicToolCatalogue(knowledge=self.knowledge).tools(),
-            *ImageSchemaToolCatalogue(knowledge=self.knowledge).tools(),
-            *CausalToolCatalogue(knowledge=self.knowledge).tools(),
-            *GoalToolCatalogue(knowledge=self.knowledge).tools(),
-            *FailureToolCatalogue(knowledge=self.knowledge).tools(),
-            *DynamicalModelToolCatalogue(knowledge=self.knowledge).tools(),
-            *FrameToolCatalogue(knowledge=self.knowledge).tools(),
-            *JoinedToolCatalogue(knowledge=self.knowledge).tools(),
+            *PhaseToolCatalogue(
+                knowledge=self.knowledge, specialisations=self.specialisations
+            ).tools(),
+            *ForceDynamicToolCatalogue(
+                knowledge=self.knowledge, specialisations=self.specialisations
+            ).tools(),
+            *ImageSchemaToolCatalogue(
+                knowledge=self.knowledge, specialisations=self.specialisations
+            ).tools(),
+            *CausalToolCatalogue(
+                knowledge=self.knowledge, specialisations=self.specialisations
+            ).tools(),
+            *GoalToolCatalogue(
+                knowledge=self.knowledge, specialisations=self.specialisations
+            ).tools(),
+            *FailureToolCatalogue(
+                knowledge=self.knowledge, specialisations=self.specialisations
+            ).tools(),
+            *DynamicalModelToolCatalogue(
+                knowledge=self.knowledge, specialisations=self.specialisations
+            ).tools(),
+            *FrameToolCatalogue(
+                knowledge=self.knowledge, specialisations=self.specialisations
+            ).tools(),
+            *JoinedToolCatalogue(
+                knowledge=self.knowledge, specialisations=self.specialisations
+            ).tools(),
             ListOpenDescriptionParts(
                 profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
             ),

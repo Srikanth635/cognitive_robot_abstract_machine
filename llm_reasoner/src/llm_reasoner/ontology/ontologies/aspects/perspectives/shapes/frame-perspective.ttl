@@ -52,3 +52,36 @@ fr:SlotCountsShape sh:sparql [sh:message "The maximum count of a slot must not b
  PREFIX fr: <http://aicor.knowledge/ontologies/frame-perspective.owl#>
  SELECT $this WHERE { $this fr:minimumCount ?least ; fr:maximumCount ?most . FILTER (?most < ?least) }
  """].
+
+fr:FrameHasSlotsShape a sh:NodeShape;
+ rdfs:comment "A frame has slots: slots of its own, or a parent frame it takes them over from."@en; sh:targetClass fr:FrameDefinition.
+
+fr:FrameHasSlotsShape sh:sparql [sh:message "A frame must have a slot of its own or a parent frame.";
+ sh:select """
+ PREFIX fr: <http://aicor.knowledge/ontologies/frame-perspective.owl#>
+ SELECT $this WHERE { FILTER NOT EXISTS { $this fr:hasSlot ?slot } FILTER NOT EXISTS { $this fr:parentFrame ?parent } }
+ """].
+
+fr:FrameAncestryShape a sh:NodeShape;
+ rdfs:comment "No frame is its own ancestor."@en; sh:targetClass fr:FrameDefinition.
+
+fr:FrameAncestryShape sh:sparql [sh:message "A frame must not be a parent of itself, directly or through other frames.";
+ sh:select """
+ PREFIX fr: <http://aicor.knowledge/ontologies/frame-perspective.owl#>
+ SELECT $this WHERE { $this fr:parentFrame+ $this }
+ """].
+
+fr:OverrideOfInheritedSlotShape a sh:NodeShape;
+ rdfs:comment "A frame overrides only slots it takes over, and each at most once: what it overrides is a slot of a frame above it."@en; sh:targetClass fr:FrameDefinition.
+
+fr:OverrideOfInheritedSlotShape sh:sparql [sh:message "A frame must override only slots of the frames above it, and no slot twice.";
+ sh:select """
+ PREFIX fr: <http://aicor.knowledge/ontologies/frame-perspective.owl#>
+ SELECT DISTINCT $this WHERE {
+  { $this fr:hasOverride ?override . ?override fr:overridesSlot ?slot .
+    FILTER NOT EXISTS { $this fr:parentFrame+ ?above . ?above fr:hasSlot ?slot } }
+  UNION
+  { $this fr:hasOverride ?one, ?other . ?one fr:overridesSlot ?slot . ?other fr:overridesSlot ?slot .
+    FILTER (?one != ?other) }
+ }
+ """].

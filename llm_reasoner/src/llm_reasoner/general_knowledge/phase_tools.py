@@ -15,7 +15,6 @@ from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
-from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description.phase_queries import PhaseQueries
 from llm_reasoner.general_knowledge.description.slices import DescriptionSlice
 from llm_reasoner.general_knowledge.description.store import KeptDescription
@@ -23,6 +22,7 @@ from llm_reasoner.general_knowledge.description.views import DescriptionViews
 from llm_reasoner.general_knowledge.description_tools import (
     DescriptionViewTool,
     ViewAnswers,
+    ViewToolCatalogue,
 )
 from llm_reasoner.general_knowledge.exceptions import PhaseNotOfAction
 from llm_reasoner.general_knowledge.tools import GeneralKnowledgeInputKey
@@ -572,29 +572,16 @@ class ComparePhaseEvents(PhaseViewTool):
 
 # %% the catalogue
 @dataclass(kw_only=True)
-class PhaseToolCatalogue:
+class PhaseToolCatalogue(ViewToolCatalogue):
     """
     The tools reading the phase view of an action.
     """
 
-    knowledge: DescriptionKnowledge
-    """
-    Gives the descriptions the tools answer from.
-    """
-
-    def tools(self) -> list[PhaseViewTool]:
-        """
-        :return: One tool per lookup, in the order of the files defining them.
-        """
-        tool_classes: list[type[PhaseViewTool]] = [
+    @classproperty
+    def tool_classes(cls) -> tuple[type[DescriptionViewTool], ...]:
+        return (
             ListActionPhases,
             DescribePhase,
             ListPhaseSensing,
             ComparePhaseEvents,
-        ]
-        return [
-            tool_class(
-                profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
-            )
-            for tool_class in tool_classes
-        ]
+        )

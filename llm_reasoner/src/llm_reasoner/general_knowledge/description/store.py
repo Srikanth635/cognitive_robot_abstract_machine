@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 from krrood.entity_query_language.factories import an, entity, variable
+from typing_extensions import TYPE_CHECKING
 
 from llm_reasoner.general_knowledge.description.stereotype import (
     ActionStereotype,
@@ -21,6 +22,9 @@ from llm_reasoner.ontology.representation.rdf import (
     HypothesisNamespace,
 )
 from llm_reasoner.ontology.vocabulary.lookup import Vocabulary
+
+if TYPE_CHECKING:
+    from llm_reasoner.general_knowledge.description.slice_writer import WrittenSlice
 
 
 # %% records
@@ -52,12 +56,37 @@ class SliceRecord:
     When the slice was accepted, as an ISO 8601 timestamp.
     """
 
+    stated_names: list[str] = field(default_factory=list)
+    """
+    The names of the fragments the slice stated; empty for a slice recorded before the
+    names were kept.
+    """
+
+    @classmethod
+    def from_written_slice(
+        cls, *, written: WrittenSlice, stereotype: ActionStereotype
+    ) -> SliceRecord:
+        """
+        :param written: A slice as a model wrote it.
+        :param stereotype: The stereotype the slice was written into.
+        :return: Where the slice comes from, with the names the stereotype gives the
+            fragments it stated.
+        """
+        return cls(
+            slice_name=str(written.slice_name),
+            client_identity=written.client_identity,
+            repairs=written.repairs,
+            stated_names=[
+                stereotype.identifier(fragment=stated) for stated in written.fragments
+            ],
+        )
+
 
 @dataclass(kw_only=True)
 class DescriptionRecord(StoredRecord):
     """
-    Where a kept description comes from: the action, the version of its profile, and
-    the slices written into it.
+    Where a kept description comes from: the action, the version of its profile, and the
+    slices written into it.
     """
 
     slices: list[SliceRecord] = field(default_factory=list)

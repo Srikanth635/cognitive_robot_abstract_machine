@@ -85,3 +85,9 @@ class DescriptionSlice:
     The names of fields the model is not shown, so that a view stays about its own
     parts; a class whose ontology class requires such a field is still shown it.
     """
+
+    may_state_nothing: bool = False
+    """
+    Whether a statement may leave out the classes the parts require, as a slice stating
+    only what changes does where nothing changes.
+    """

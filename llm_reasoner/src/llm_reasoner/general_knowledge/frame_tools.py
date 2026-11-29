@@ -16,13 +16,13 @@ from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
 from llm_reasoner.general_knowledge.description.frame_queries import FrameQueries
-from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description.slices import DescriptionSlice
 from llm_reasoner.general_knowledge.description.store import KeptDescription
 from llm_reasoner.general_knowledge.description.views import DescriptionViews
 from llm_reasoner.general_knowledge.description_tools import (
     DescriptionViewTool,
     ViewAnswers,
+    ViewToolCatalogue,
 )
 from llm_reasoner.ontology.vocabulary.generated.perspectives.frame_perspective import (
     SlotDefinition,
@@ -202,22 +202,11 @@ class DescribeActionFrame(DescriptionViewTool):
 
 # %% the catalogue
 @dataclass(kw_only=True)
-class FrameToolCatalogue:
+class FrameToolCatalogue(ViewToolCatalogue):
     """
     The tools reading the frame of an action.
     """
 
-    knowledge: DescriptionKnowledge
-    """
-    Gives the descriptions the tools answer from.
-    """
-
-    def tools(self) -> list[DescriptionViewTool]:
-        """
-        :return: One tool per lookup, in the order of the files defining them.
-        """
-        return [
-            DescribeActionFrame(
-                profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
-            )
-        ]
+    @classproperty
+    def tool_classes(cls) -> tuple[type[DescriptionViewTool], ...]:
+        return (DescribeActionFrame,)

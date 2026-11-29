@@ -840,13 +840,76 @@ the askings state is compared by content, never by the names or labels a model c
 The tool `compare_view_askings` (an action and a view) gives both figures with the parts
 only one asking states. A sub-agent is offered it when given `view_askings`.
 
+### Specialising for the kinds a request names
+
+A description is of a kind of action in general. Where a request names the kind of a
+thing taking part, such as weissbier for what is poured, the description is specialised:
+the description in general stays as it is, and a specialisation holds only what the named
+kinds change.
+
+`RequestedKinds(kind_by_role=...)` holds the kind named for a role, by the name of the
+role's class: a plain name or the IRI of a class.
+`Specialisations(knowledge=..., store=...).current_specialisation(action_class_name=,
+kinds=)` gives the description in general with the frame of the narrower action written
+into a copy of it. It is kept in a store of its own under a `SpecialisationRecord` naming
+the kinds, and written by a model only where none is kept for those kinds.
+
+The narrower frame is a `FrameDefinition` whose `parentFrame` is the frame of the action.
+It states a `SlotOverride` for each slot whose assumption changes (other typical fillers
+as `replacementEntity`, or `suppressDefault`), slots of its own, and further conditions
+on the fillers. The requested kinds are told to the model and kept in the record; the
+model does not state them. Three more shapes hold frames together: a frame has slots of
+its own or a parent, no frame is its own ancestor, and a frame overrides only slots it
+takes over, each at most once. `FrameQueries` gained `narrower_frame()`,
+`override_of(frame=, slot=)` and `assumed_fillers(frame=, slot=)`; `frame()` is the frame
+with no parent.
+
+The tool `describe_frame_for_kinds` (an action and the kinds by role) gives each slot
+with the kind the request names for it, what is assumed for it now and in general, and
+whether that changed; the narrower frame's own slots and conditions. A sub-agent is
+offered it when given `specialisations`.
+
+Four views are narrowed in the same way: force dynamics, image schemas, the causal model,
+and failure and recovery, whose parts stand beside one another in a description.
+`SpecialisationViews.view_for_kinds(view=, kinds=)` is the view's own slice asked again
+for the kinds: the model states only the parts the kinds add, in the view's own types,
+and may state nothing. A part of the description in general that would be wrong for the
+narrower action is set aside by a `NarrowingSpecification` (`setsAside`, and
+`holdsInstead` for the part taking its place), which the description holds under
+`hasNarrowing`; a shape forbids naming one part as both. Every slice now records the
+names of the fragments it stated (`SliceRecord.stated_names`), which is how what the
+kinds added is told from what was there.
+`current_specialisation(..., views=[...])` gives the description holding those views, and
+has those of the four narrowed that are among them, each kept under a record of its own.
+The tool `list_changes_for_kinds` (an action, the kinds and a view) lists what was added
+and what was set aside with what holds instead. The phases, the goals and objectives and
+the dynamical model are not narrowed yet: each is read through one container, so a second
+one beside it would not be read.
+
+The description in general and what the kinds change of it are read as one description
+of the narrower action. `NarrowedReading(vocabulary=...).narrowed(kept=...)` gives a
+specialised description without the parts that do not hold for the narrower action:
+those a narrowing sets aside, what only they hold (the mechanism of a link set aside),
+and what is about one of them (a suppression of that link, which refers to it through a
+field taking one value). A description setting nothing aside reads as it is.
+
+The tools reading a view the kinds can change take the kinds as a further, optional
+input `kinds`: the nine tools of the four narrowed views and the three answering across
+views. With it a tool answers from the narrowed reading; without it, of the action in
+general as before. `DescriptionViewTool` does this for every tool building on it, given
+`specialisations`; a tool given none answers kinds with `KindsNotAnswered`.
+`Specialisations.general_views` (every view by default) is what the description in
+general holds before it is specialised, so that every tool reads one and the same
+specialisation for given kinds.
+
 A model states a view by calling its tool once in a turn. A turn holding several calls is
 refused whole (`SeveralStatementsInOneTurn`) and none of them is judged, so nothing of a
 refused turn stays in the description.
 
-`DescriptionToolCatalogue(knowledge=...)` gathers the tools of every view and
-`list_open_description_parts`; `DescriptionViewTool` is what the tools of a view build on:
-it names the views it answers from and has those written that are not kept.
+`DescriptionToolCatalogue(knowledge=..., specialisations=...)` gathers the tools of every
+view and `list_open_description_parts`; `DescriptionViewTool` is what the tools of a view
+build on: it names the views it answers from and has those written that are not kept.
+The tools of one view are listed by a `ViewToolCatalogue`, which names their classes.
 
 ## Parts not connected yet
 

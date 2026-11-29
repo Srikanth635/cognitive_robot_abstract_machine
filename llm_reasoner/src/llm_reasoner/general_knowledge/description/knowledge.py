@@ -66,10 +66,8 @@ class DescriptionKnowledge:
             )
             extended = KeptDescription(
                 record=extended.record.extended_by(
-                    written=SliceRecord(
-                        slice_name=str(written.slice_name),
-                        client_identity=written.client_identity,
-                        repairs=written.repairs,
+                    written=SliceRecord.from_written_slice(
+                        written=written, stereotype=extended.stereotype
                     )
                 ),
                 stereotype=extended.stereotype,

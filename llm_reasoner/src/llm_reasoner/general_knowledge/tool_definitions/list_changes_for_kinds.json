@@ -1,0 +1,36 @@
+{
+  "name": "list_changes_for_kinds",
+  "description": {
+    "purpose": "Lists what the kinds a request names change of one view of an action, such as what pouring weissbier adds to the causal model of pouring: the parts that hold for the narrower action beyond the action in general, and the parts of the action in general that do not hold for it, as a language model stated them.",
+    "returns": "The \"view\" and the \"requested_kinds\". Under \"added\", each part the kinds add, with its \"part\" name, its \"type\", its \"label\" and, for a condition, what it \"says\". Under \"set_aside\", each narrowing with its \"label\", under \"set_aside\" the parts of the description in general that do not hold for the narrower action and under \"holds_instead\" the parts taking their place, each named the same way. Both lists are empty where the kinds change nothing of the view. Under \"stated_by\", the model that stated them.",
+    "use_when": "A request names the kind of a thing taking part and you need to know what that changes about how the action works: further causes and effects, further ways to fail, other forces or containments.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run or scene; say so when you answer from them. A model is asked the first time a view is asked about for a combination of kinds, which takes time. Everything the view says of the action in general still holds for the narrower action unless listed here as set aside; read it with the view's own tool. Only force_dynamics, image_schemas, causal_model and failure_and_recovery can be narrowed; for the frame, use describe_frame_for_kinds."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "kinds": {
+        "type": "object",
+        "description": "The kind the request names for what fills a role, by the name of the role exactly as list_action_roles writes it: for example {\"PouringThemeRole\": \"Weissbier\"}. A kind is a plain name in upper camel case, or the IRI of a class.",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1
+      },
+      "view": {
+        "type": "string",
+        "description": "The name of the view: force_dynamics, image_schemas, causal_model or failure_and_recovery."
+      }
+    },
+    "required": [
+      "action",
+      "kinds",
+      "view"
+    ],
+    "additionalProperties": false
+  }
+}

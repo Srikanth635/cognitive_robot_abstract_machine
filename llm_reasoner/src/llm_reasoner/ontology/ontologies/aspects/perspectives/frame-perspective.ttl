@@ -9,7 +9,7 @@
     rdfs:label "Frame perspective"@en ;
     rdfs:comment "An action seen as a frame (Minsky 1974): a stereotype with slots for what takes part in it and what has to be settled about it. A slot says what it stands for, how many fillers it takes and what is assumed for it when nothing is said; a frame says which conditions the fillers have to meet together. A frame may specialise another and override what it takes over. The projection classes describe a frame view made from one knowledge record."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
-    owl:versionInfo "0.10.0" .
+    owl:versionInfo "0.11.0" .
 
 fr:conformsToSpecification a owl:ObjectProperty ;
     rdfs:label "Conforms To Specification"@en ;
@@ -67,6 +67,12 @@ fr:evidencePolicy a owl:DatatypeProperty ;
     rdfs:label "Evidence Policy"@en ;
     rdfs:domain fr:FrameProjectionSpecification ;
     rdfs:range xsd:string .
+
+fr:replacementEntity a owl:ObjectProperty ;
+    rdfs:label "Replacement Entity"@en ;
+    rdfs:comment "What is assumed to fill the overridden slot in this frame, in place of what the parent frame assumes: a typical filler for the narrower kind of action."@en ;
+    rdfs:domain fr:SlotOverride ;
+    rdfs:range dul:Entity .
 
 fr:fillerCondition a owl:ObjectProperty ;
     rdfs:label "Filler Condition"@en ;
@@ -170,6 +176,7 @@ fr:projectedFrame a owl:ObjectProperty ;
 
 fr:replacementLiteral a owl:DatatypeProperty ;
     rdfs:label "Replacement Literal"@en ;
+    rdfs:comment "The plain value assumed for the overridden slot in this frame, in place of what the parent frame assumes."@en ;
     rdfs:domain fr:SlotOverride ;
     rdfs:range rdfs:Literal .
 
@@ -186,6 +193,7 @@ fr:sourceClaim a owl:ObjectProperty ;
 
 fr:suppressDefault a owl:DatatypeProperty ;
     rdfs:label "Suppress Default"@en ;
+    rdfs:comment "Whether nothing is assumed for the overridden slot in this frame, although the parent frame assumes something."@en ;
     rdfs:domain fr:SlotOverride ;
     rdfs:range xsd:boolean .
 
@@ -218,7 +226,7 @@ fr:PathStep a owl:Class ;
 
 fr:SlotOverride a owl:Class ;
     rdfs:label "Slot Override"@en ;
-    rdfs:comment "Explicit replacement or suppression of an inherited default."@en ;
+    rdfs:comment "What a frame changes of a slot it takes over from its parent frame: another typical filler, another assumed value, or nothing assumed."@en ;
     rdfs:subClassOf dul:Description .
 
 fr:FrameDefinition a owl:Class ;
@@ -251,6 +259,7 @@ fr:SlotDefinition a owl:Class ;
 <http://aicor.knowledge/ontologies/frame-perspective.owl#position> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/frame-perspective.owl#predicateIRI> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/frame-perspective.owl#slotKey> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/frame-perspective.owl#suppressDefault> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/frame-perspective.owl#valueOrigin> a owl:FunctionalProperty .
 
 # What each class consists of: the parts every instance states.
@@ -268,8 +277,8 @@ fr:FrameSlotValue rdfs:subClassOf
 fr:PathStep rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty fr:position ; owl:someValuesFrom xsd:positiveInteger ] ,
     [ a owl:Restriction ; owl:onProperty fr:predicateIRI ; owl:someValuesFrom xsd:anyURI ] .
-fr:FrameDefinition rdfs:subClassOf
-    [ a owl:Restriction ; owl:onProperty fr:hasSlot ; owl:someValuesFrom fr:SlotDefinition ] .
+fr:SlotOverride rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty fr:overridesSlot ; owl:someValuesFrom fr:SlotDefinition ] .
 fr:SlotDefinition rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty fr:slotKey ; owl:someValuesFrom xsd:string ] ,
     [ a owl:Restriction ; owl:onProperty fr:minimumCount ; owl:someValuesFrom xsd:nonNegativeInteger ] .

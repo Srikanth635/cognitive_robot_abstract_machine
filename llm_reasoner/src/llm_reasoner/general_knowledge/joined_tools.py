@@ -17,7 +17,6 @@ from typing_extensions import Any
 
 from llm_reasoner.general_knowledge.causal_tools import CausalAnswers
 from llm_reasoner.general_knowledge.description.joined_queries import JoinedQueries
-from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description.slices import DescriptionSlice
 from llm_reasoner.general_knowledge.description.stereotype_queries import (
     StereotypeQueries,
@@ -27,6 +26,7 @@ from llm_reasoner.general_knowledge.description.views import DescriptionViews
 from llm_reasoner.general_knowledge.description_tools import (
     DescriptionViewTool,
     ViewAnswers,
+    ViewToolCatalogue,
 )
 from llm_reasoner.general_knowledge.dynamical_model_tools import (
     DynamicalModelAnswers,
@@ -441,28 +441,15 @@ class DescribeRoleAcrossViews(DescriptionViewTool):
 
 # %% the catalogue
 @dataclass(kw_only=True)
-class JoinedToolCatalogue:
+class JoinedToolCatalogue(ViewToolCatalogue):
     """
     The tools answering about one part of an action from every view at once.
     """
 
-    knowledge: DescriptionKnowledge
-    """
-    Gives the descriptions the tools answer from.
-    """
-
-    def tools(self) -> list[DescriptionViewTool]:
-        """
-        :return: One tool per lookup, in the order of the files defining them.
-        """
-        tool_classes: list[type[DescriptionViewTool]] = [
+    @classproperty
+    def tool_classes(cls) -> tuple[type[DescriptionViewTool], ...]:
+        return (
             DescribePhaseAcrossViews,
             DescribeQuantityAcrossViews,
             DescribeRoleAcrossViews,
-        ]
-        return [
-            tool_class(
-                profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
-            )
-            for tool_class in tool_classes
-        ]
+        )

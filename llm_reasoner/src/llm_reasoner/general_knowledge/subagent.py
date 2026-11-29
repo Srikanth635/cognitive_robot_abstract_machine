@@ -17,11 +17,16 @@ from typing_extensions import Any
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
+from llm_reasoner.general_knowledge.description.specialisation import Specialisations
 from llm_reasoner.general_knowledge.description.view_askings import ViewAskings
 from llm_reasoner.general_knowledge.description_tool_catalogue import (
     DescriptionToolCatalogue,
 )
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
+from llm_reasoner.general_knowledge.specialisation_tools import (
+    DescribeFrameForKinds,
+    ListChangesForKinds,
+)
 from llm_reasoner.general_knowledge.view_asking_tools import CompareViewAskings
 from llm_reasoner.general_knowledge.tools import (
     GeneralKnowledgeToolCatalogue,
@@ -94,6 +99,12 @@ class GeneralKnowledgeSubAgent(SubAgent):
     The profiles of the described actions.
     """
 
+    specialisations: Specialisations | None = None
+    """
+    Gives the description of an action specialised for the kinds a request names;
+    ``None`` for a sub-agent answering of actions in general only.
+    """
+
     view_askings: ViewAskings | None = None
     """
     Has a view written a second time and compares the two askings; ``None`` for a
@@ -115,7 +126,8 @@ class GeneralKnowledgeSubAgent(SubAgent):
     """
     The tools of the general knowledge's catalogue over :attr:`profiles`, those
     reading the views of a description when :attr:`description_knowledge` is given,
-    and the tool comparing two askings of a view when :attr:`view_askings` is.
+    the tool comparing two askings of a view when :attr:`view_askings` is, and the
+    tools reading a description for requested kinds when :attr:`specialisations` is.
     """
 
     def __post_init__(self) -> None:
@@ -126,11 +138,19 @@ class GeneralKnowledgeSubAgent(SubAgent):
         self.tools = GeneralKnowledgeToolCatalogue(profiles=self.profiles).tools()
         if self.description_knowledge is not None:
             self.tools.extend(
-                DescriptionToolCatalogue(knowledge=self.description_knowledge).tools()
+                DescriptionToolCatalogue(
+                    knowledge=self.description_knowledge,
+                    specialisations=self.specialisations,
+                ).tools()
             )
         if self.view_askings is not None:
             self.tools.append(
                 CompareViewAskings(profiles=self.profiles, askings=self.view_askings)
+            )
+        if self.specialisations is not None:
+            self.tools.extend(
+                tool_class(profiles=self.profiles, specialisations=self.specialisations)
+                for tool_class in (DescribeFrameForKinds, ListChangesForKinds)
             )
         super().__post_init__()
 

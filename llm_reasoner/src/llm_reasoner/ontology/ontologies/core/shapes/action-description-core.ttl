@@ -60,3 +60,16 @@ ac:ParameterShape sh:sparql [sh:message "A parameter's unit must be a unit of th
   FILTER NOT EXISTS { ?unit ac:hasQuantityKind ?kind . FILTER (STR(?unit) = STR(?given)) }
  }
  """].
+
+ac:NarrowingShape a sh:NodeShape;
+ rdfs:comment "What a narrowing sets aside is something else than what it says holds instead, and no narrowing sets a narrowing aside."@en; sh:targetClass ac:NarrowingSpecification.
+
+ac:NarrowingShape sh:sparql [sh:message "A narrowing must not name one part both as set aside and as holding instead, and must not set aside a narrowing.";
+ sh:select """
+ PREFIX ac: <http://aicor.knowledge/ontologies/action-description-core.owl#>
+ SELECT DISTINCT $this WHERE {
+  { $this ac:setsAside ?part ; ac:holdsInstead ?part }
+  UNION
+  { $this ac:setsAside ?part . ?part a ac:NarrowingSpecification }
+ }
+ """].

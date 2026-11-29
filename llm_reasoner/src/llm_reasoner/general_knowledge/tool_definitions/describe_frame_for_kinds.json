@@ -1,0 +1,31 @@
+{
+  "name": "describe_frame_for_kinds",
+  "description": {
+    "purpose": "Describes the frame of an action for the kinds a request names, such as pouring weissbier instead of pouring in general: what those kinds change of what is assumed for the action's slots, the slots the narrower action adds and the further conditions its fillers have to meet, as a language model stated them.",
+    "returns": "Under \"frame\", what the narrower frame is a stereotype of, and under \"general_frame\" the frame of the action in general it specialises. Under \"requested_kinds\", the kinds the call named. Under \"slots\", each slot taken over from the general frame as describe_action_frame gives it, with \"given_kind\" (the kind the request names for its role, null where it names none), \"assumed\" (the kinds of thing assumed for it now; empty where the kind is given), \"assumed_in_general\" (what the general frame assumes) and \"changed\" (true where the narrower frame assumes something else). Under \"own_slots\", the slots only the narrower frame has. Under \"filler_conditions\", the conditions holding for the narrower action beyond those of the general frame. Under \"stated_by\", the model that stated the narrower frame.",
+    "use_when": "A request names the kind of a thing taking part, and you need to know what that changes: what is then typically meant for the things it does not name, and what more has to hold.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run or scene; say so when you answer from them. A model is asked the first time a combination of kinds is named, which takes time. A kind is a kind of thing, never a thing of a scene. What the general frame says holds for the narrower action unless listed here as changed; for the general frame alone, use describe_action_frame."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "kinds": {
+        "type": "object",
+        "description": "The kind the request names for what fills a role, by the name of the role exactly as list_action_roles writes it: for example {\"PouringThemeRole\": \"Weissbier\"}. A kind is a plain name in upper camel case, or the IRI of a class.",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "minProperties": 1
+      }
+    },
+    "required": [
+      "action",
+      "kinds"
+    ],
+    "additionalProperties": false
+  }
+}
