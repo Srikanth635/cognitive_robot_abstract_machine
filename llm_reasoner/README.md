@@ -80,7 +80,7 @@ orchestrator's model what it knows, and it says which individuals it holds and n
 |---|---|---|
 | `BeliefStateSubAgent` | Lookups and algorithms on the believed world | Built |
 | `GeneralKnowledgeSubAgent` | What the ontologies state of a kind of action; later also what a model writes, held to them | Built for what the ontologies state |
-| Inner world | Simulating the believed world in MuJoCo | Its mirror and hypothetical worlds built; no sub-agent yet |
+| Inner world | Simulating the believed world in MuJoCo | Its mirror, hypothetical worlds and observed runs built; no sub-agent yet |
 | Episodic memory | Recorded runs | Planned |
 | Documents | Published sources | Planned |
 
@@ -149,6 +149,18 @@ change per step. What happens in it stays there. A copy is put back for the next
 set from the mirror's state by a snapshot, so it is built once for a model; one whose own
 model was changed is thrown away. A stopped mirror (`mirror.stop()`) follows the believed
 world no longer and simulates nothing (`MirrorIsStopped`).
+
+A `SituationMonitor(world=world, bodies=[...])` watches bodies with segmind's detectors
+each time it is told to `observe(time=...)`, and `monitor.observed_run(until=...)` gives
+the `SimulatedRun`: the situations they were in, in the ontology's relations (in contact
+with, supports, contained in, holds), each with the span of seconds it held, and the
+events detected, in its event kinds (translation and rotation started or ended, picked
+up, placed, inserted), at the second they were detected. Things are named by their ids.
+With a `ContactPolicy`, such as `OnlyTheHoldingHand(held=cup, hand=gripper)`, what the
+held body touches besides its hand is an unexpected contact of the hand, and an expected
+hold that ends is a lost hold. `ForwardRunObserver(hypothetical=..., watched=[...])` runs
+a hypothetical world forward with nothing done in it and observes it at its start, where
+it rests, and after each step: `observer.observed_run(duration=timedelta(seconds=1))`.
 
 The inner world is the adapter of the simulator and lies outside the package's core, as
 the belief state does.

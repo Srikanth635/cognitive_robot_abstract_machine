@@ -34,3 +34,15 @@ class JointName(StrEnum):
     """
     The joint lifting the robot's torso.
     """
+
+
+class BesideTheHeldCupName(StrEnum):
+    """
+    The bodies of the pouring scene the cup in the robot's right gripper touches,
+    besides the gripper.
+    """
+
+    DRAWER = "cabinet11_drawer_top"
+    """
+    The front of the drawer below the counter.
+    """

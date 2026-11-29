@@ -8,6 +8,7 @@ import pytest
 from typing_extensions import Iterator
 
 from llm_reasoner.inner_world.mirror import PhysicsMirror
+from llm_reasoner.inner_world.monitors import SituationMonitor
 
 from .box_worlds import BoxOnATable
 
@@ -29,3 +30,11 @@ def mirror(box_on_a_table: BoxOnATable) -> Iterator[PhysicsMirror]:
     mirror = PhysicsMirror(believed_world=box_on_a_table.world)
     yield mirror
     mirror.stop()
+
+
+@pytest.fixture
+def monitor(box_on_a_table: BoxOnATable) -> SituationMonitor:
+    """
+    :return: A monitor of the box, in the believed world itself.
+    """
+    return SituationMonitor(world=box_on_a_table.world, bodies=[box_on_a_table.box])

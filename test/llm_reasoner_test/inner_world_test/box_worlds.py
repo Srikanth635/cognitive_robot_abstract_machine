@@ -84,11 +84,11 @@ class BoxOnATable:
             body.inertial = Inertial(mass=mass)
         return body
 
-    def put_box(self, *, z: float) -> None:
+    def put_box(self, *, x: float = 0.0, z: float) -> None:
         """
-        Puts the middle of the box at the height, upright.
+        Puts the middle of the box at the place, upright.
         """
-        put_body(body=self.box, z=z)
+        put_body(body=self.box, x=x, z=z)
 
     def add_bin(self) -> Body:
         """
@@ -130,10 +130,10 @@ class BoxOnATable:
 
 
 # %% placing
-def put_body(*, body: Body, z: float) -> None:
+def put_body(*, body: Body, x: float = 0.0, z: float) -> None:
     """
-    Puts a body that moves freely at the height in its parent's frame, upright.
+    Puts a body that moves freely at the place in its parent's frame, upright.
     """
     body.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
-        z=z, reference_frame=body.parent_connection.parent
+        x=x, z=z, reference_frame=body.parent_connection.parent
     )
