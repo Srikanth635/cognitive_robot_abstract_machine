@@ -9,13 +9,20 @@
 
 <http://aicor.knowledge/ontologies/dynamics-control.owl> a owl:Ontology ;
     rdfs:label "Dynamics and control specifications"@en ;
+    rdfs:comment "An action as a dynamical system: a physical model whose variables are states that change over time, inputs the agent sets, outputs that can be observed, disturbances from outside and constants, with the equations of change of the states and the equations giving the outputs; and the description of a controller over such a model. A description to be tested; it establishes neither controllability nor fidelity."@en ;
     owl:imports <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl>,
         <http://aicor.knowledge/ontologies/physical-models.owl> ;
-    owl:versionInfo "0.7.0" .
+    owl:versionInfo "0.8.0" .
+
+dc:Constant a dc:VariableRole,
+        owl:NamedIndividual ;
+    rdfs:label "Constant"@en ;
+    rdfs:comment "A variable that keeps one value while the action runs, such as a property of a thing or a setting given beforehand."@en .
 
 dc:Disturbance a dc:VariableRole,
         owl:NamedIndividual ;
-    rdfs:label "Disturbance"@en .
+    rdfs:label "Disturbance"@en ;
+    rdfs:comment "A variable acting on the system from outside while the action runs, which the agent does not set and which may change."@en .
 
 dc:FeedbackControl a dc:ControllerKind,
         owl:NamedIndividual ;
@@ -23,7 +30,8 @@ dc:FeedbackControl a dc:ControllerKind,
 
 dc:Input a dc:VariableRole,
         owl:NamedIndividual ;
-    rdfs:label "Input"@en .
+    rdfs:label "Input"@en ;
+    rdfs:comment "A variable the agent sets to steer the system."@en .
 
 dc:ModelPredictiveControl a dc:ControllerKind,
         owl:NamedIndividual ;
@@ -31,11 +39,20 @@ dc:ModelPredictiveControl a dc:ControllerKind,
 
 dc:Output a dc:VariableRole,
         owl:NamedIndividual ;
-    rdfs:label "Output"@en .
+    rdfs:label "Output"@en ;
+    rdfs:comment "A variable that can be observed and that the action is judged or monitored by."@en .
 
 dc:State a dc:VariableRole,
         owl:NamedIndividual ;
-    rdfs:label "State"@en .
+    rdfs:label "State"@en ;
+    rdfs:comment "A variable that holds what the system has become so far and changes over time."@en .
+
+dc:algebraicEquation a owl:ObjectProperty ;
+    rdfs:subPropertyOf pm:hasEquation ;
+    rdfs:label "Algebraic Equation"@en ;
+    rdfs:comment "An equation holding at one time: it gives one variable from others, with no change over time and no output of the system."@en ;
+    rdfs:domain dc:DynamicalModelSpecification ;
+    rdfs:range pm:ModelEquation .
 
 dc:controllerKind a owl:ObjectProperty ;
     rdfs:label "Controller Kind"@en ;
@@ -57,13 +74,14 @@ dc:describesPlant a owl:ObjectProperty ;
 
 dc:dimension a owl:DatatypeProperty ;
     rdfs:label "Dimension"@en ;
-    rdfs:comment "Number of scalar components in this entry."@en ;
+    rdfs:comment "How many numbers the variable consists of: one for a single number."@en ;
     rdfs:domain dc:VariableAssignment ;
     rdfs:range xsd:positiveInteger .
 
 dc:evolutionEquation a owl:ObjectProperty ;
+    rdfs:subPropertyOf pm:hasEquation ;
     rdfs:label "Evolution Equation"@en ;
-    rdfs:comment "State-evolution equation, also declared as a model equation."@en ;
+    rdfs:comment "An equation of change: it gives how a state variable changes over time from the variables it uses, which may include that state itself."@en ;
     rdfs:domain dc:DynamicalModelSpecification ;
     rdfs:range pm:ModelEquation .
 
@@ -75,7 +93,7 @@ dc:hasAdaptation a owl:ObjectProperty ;
 
 dc:hasAssignment a owl:ObjectProperty ;
     rdfs:label "Has Assignment"@en ;
-    rdfs:comment "Vector entries of this model."@en ;
+    rdfs:comment "The role one of the model's variables plays in the system."@en ;
     rdfs:domain dc:DynamicalModelSpecification ;
     rdfs:range dc:VariableAssignment .
 
@@ -92,14 +110,15 @@ dc:objectiveSet a owl:ObjectProperty ;
     rdfs:range ot:ObjectiveSet .
 
 dc:outputEquation a owl:ObjectProperty ;
+    rdfs:subPropertyOf pm:hasEquation ;
     rdfs:label "Output Equation"@en ;
-    rdfs:comment "Output equation, also declared as a model equation."@en ;
+    rdfs:comment "An equation giving an output variable from the states and inputs."@en ;
     rdfs:domain dc:DynamicalModelSpecification ;
     rdfs:range pm:ModelEquation .
 
 dc:position a owl:DatatypeProperty ;
     rdfs:label "Position"@en ;
-    rdfs:comment "One-based position among vector entries."@en ;
+    rdfs:comment "The place of the variable among the variables of the same role, counted from one."@en ;
     rdfs:domain dc:VariableAssignment ;
     rdfs:range xsd:positiveInteger .
 
@@ -111,7 +130,7 @@ dc:predictionHorizon a owl:ObjectProperty ;
 
 dc:role a owl:ObjectProperty ;
     rdfs:label "Role"@en ;
-    rdfs:comment "Role of the vector entry."@en ;
+    rdfs:comment "The role the variable plays: state, input, output, disturbance or constant."@en ;
     rdfs:domain dc:VariableAssignment ;
     rdfs:range dc:VariableRole .
 
@@ -135,7 +154,7 @@ dc:updatesParameter a owl:ObjectProperty ;
 
 dc:variable a owl:ObjectProperty ;
     rdfs:label "Variable"@en ;
-    rdfs:comment "Variable reused from the physical-model vocabulary."@en ;
+    rdfs:comment "The variable of the model given the role."@en ;
     rdfs:domain dc:VariableAssignment ;
     rdfs:range pm:ModelVariable .
 
@@ -151,17 +170,17 @@ dc:ControllerKind a owl:Class ;
 
 dc:DynamicalModelSpecification a owl:Class ;
     rdfs:label "Dynamical Model Specification"@en ;
-    rdfs:comment "Partial state/input/output description of a physical model; does not establish controllability or dynamics fidelity."@en ;
+    rdfs:comment "A physical model read as a dynamical system: which of its variables are states, inputs, outputs, disturbances and constants, which equations give the change of the states, which the outputs, and which hold at one time. It establishes neither controllability nor fidelity."@en ;
     rdfs:subClassOf pm:PhysicalModelSpecification .
 
 dc:VariableAssignment a owl:Class ;
     rdfs:label "Variable Assignment"@en ;
-    rdfs:comment "Position and dimension of a model variable in a declared vector role."@en ;
+    rdfs:comment "The role a variable of a model plays in the system, with its place among the variables of that role and how many numbers it consists of."@en ;
     rdfs:subClassOf ac:ActionComponent .
 
 dc:VariableRole a owl:Class ;
     rdfs:label "Variable Role"@en ;
-    rdfs:comment "State, input, output or disturbance role."@en ;
+    rdfs:comment "What a variable is to a dynamical system: a state, an input, an output, a disturbance or a constant."@en ;
     rdfs:subClassOf dul:Concept .
 
 dc:ControllerSpecification a owl:Class ;
@@ -201,4 +220,4 @@ dc:VariableAssignment rdfs:subClassOf
 [] a owl:AllDifferent ;
     owl:distinctMembers ( dc:FeedbackControl dc:ModelPredictiveControl ) .
 [] a owl:AllDifferent ;
-    owl:distinctMembers ( dc:Disturbance dc:Input dc:Output dc:State ) .
+    owl:distinctMembers ( dc:Constant dc:Disturbance dc:Input dc:Output dc:State ) .

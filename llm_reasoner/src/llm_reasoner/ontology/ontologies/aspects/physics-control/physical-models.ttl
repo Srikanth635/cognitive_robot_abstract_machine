@@ -10,50 +10,61 @@
 
 <http://aicor.knowledge/ontologies/physical-models.owl> a owl:Ontology ;
     rdfs:label "Physical properties and model specifications"@en ;
+    rdfs:comment "The physics an action relies on: the physical properties of its things, each giving one of the action's quantities its value, and models of what happens, each with variables standing for quantities and equations saying which variable follows from which. A model states what it assumes and where it applies; it is a description to be tested, not a result."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl>,
         <http://aicor.knowledge/ontologies/causal-mechanisms.owl>,
         <http://aicor.knowledge/ontologies/conditions-outcomes.owl> ;
-    owl:versionInfo "0.11.0" .
+    owl:versionInfo "0.12.0" .
 
 pm:Capacity a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Capacity"@en .
+    rdfs:label "Capacity"@en ;
+    rdfs:comment "How much material a container can hold."@en .
 
 pm:Density a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Density"@en .
+    rdfs:label "Density"@en ;
+    rdfs:comment "How much mass a material has per volume."@en .
 
 pm:FrictionCoefficient a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Friction Coefficient"@en .
+    rdfs:label "Friction Coefficient"@en ;
+    rdfs:comment "How strongly two surfaces in contact resist sliding along each other."@en .
 
 pm:Geometry a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Geometry"@en .
+    rdfs:label "Geometry"@en ;
+    rdfs:comment "The shape and the size of a thing."@en .
 
 pm:Height a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Height"@en .
+    rdfs:label "Height"@en ;
+    rdfs:comment "How tall a thing is, from its base to its top."@en .
 
 pm:LowerPositionLimit a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Lower Position Limit"@en .
+    rdfs:label "Lower Position Limit"@en ;
+    rdfs:comment "The smallest position a joint can reach."@en .
 
 pm:Mass a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Mass"@en .
+    rdfs:label "Mass"@en ;
+    rdfs:comment "How much matter a thing has."@en .
 
 pm:OpeningWidth a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Opening Width"@en .
+    rdfs:label "Opening Width"@en ;
+    rdfs:comment "How far apart the fingers of a gripper are when it is fully open."@en .
 
 pm:UpperPositionLimit a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Upper Position Limit"@en .
+    rdfs:label "Upper Position Limit"@en ;
+    rdfs:comment "The largest position a joint can reach."@en .
 
 pm:Viscosity a pm:PropertyKind,
         owl:NamedIndividual ;
-    rdfs:label "Viscosity"@en .
+    rdfs:label "Viscosity"@en ;
+    rdfs:comment "How much a fluid resists flowing."@en .
 
 pm:artifactIRI a owl:DatatypeProperty ;
     rdfs:label "Artifact IRI"@en ;
@@ -69,12 +80,12 @@ pm:artifactVersion a owl:DatatypeProperty ;
 
 pm:describesEntity a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "Describes Entity"@en ;
-    rdfs:comment "Conceptual entity described."@en ;
+    rdfs:comment "The thing of the action a physical property is a property of."@en ;
     rdfs:range ac:EntitySpecification .
 
 pm:expressionText a owl:DatatypeProperty ;
     rdfs:label "Expression Text"@en ;
-    rdfs:comment "Equation text; no symbolic execution."@en ;
+    rdfs:comment "The equation written out in the symbols of the variables it uses; it is read, never evaluated."@en ;
     rdfs:domain pm:ModelEquation ;
     rdfs:range xsd:string .
 
@@ -86,7 +97,7 @@ pm:hasArtifact a owl:ObjectProperty ;
 
 pm:hasEquation a owl:ObjectProperty ;
     rdfs:label "Has Equation"@en ;
-    rdfs:comment "Equation specifications."@en ;
+    rdfs:comment "An equation of the model."@en ;
     rdfs:domain pm:PhysicalModelSpecification ;
     rdfs:range pm:ModelEquation .
 
@@ -106,13 +117,19 @@ pm:hasPhysicalProperty a owl:ObjectProperty ;
 
 pm:hasVariable a owl:ObjectProperty ;
     rdfs:label "Has Variable"@en ;
-    rdfs:comment "Declared model variables."@en ;
+    rdfs:comment "A variable of the model."@en ;
     rdfs:domain pm:PhysicalModelSpecification ;
+    rdfs:range pm:ModelVariable .
+
+pm:determinesVariable a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Determines Variable"@en ;
+    rdfs:comment "The variable whose value the equation gives from the variables it uses; for an equation of change, the variable whose change over time it gives."@en ;
+    rdfs:domain pm:ModelEquation ;
     rdfs:range pm:ModelVariable .
 
 pm:propertyKind a owl:ObjectProperty ;
     rdfs:label "Property Kind"@en ;
-    rdfs:comment "Property concept."@en ;
+    rdfs:comment "The kind of physical property described, such as mass or viscosity."@en ;
     rdfs:domain pm:PhysicalPropertySpecification ;
     rdfs:range pm:PropertyKind .
 
@@ -124,13 +141,13 @@ pm:studiesModel a owl:ObjectProperty ;
 
 pm:symbol a owl:DatatypeProperty ;
     rdfs:label "Symbol"@en ;
-    rdfs:comment "Variable symbol, unique within a model."@en ;
+    rdfs:comment "The symbol the variable is written by in equations; unique within a model."@en ;
     rdfs:domain pm:ModelVariable ;
     rdfs:range xsd:string .
 
 pm:usesVariable a owl:ObjectProperty ;
     rdfs:label "Uses Variable"@en ;
-    rdfs:comment "Declared variables used by an equation."@en ;
+    rdfs:comment "A variable the equation takes: one whose value it needs to give the variable it determines."@en ;
     rdfs:domain pm:ModelEquation ;
     rdfs:range pm:ModelVariable .
 
@@ -154,7 +171,7 @@ pm:validationScope a owl:ObjectProperty ;
 
 pm:valueParameter a owl:ObjectProperty ;
     rdfs:label "Value Parameter"@en ;
-    rdfs:comment "Parameter containing optional values, bounds and units."@en ;
+    rdfs:comment "The quantity of the action the property gives its value: the quantity is that property of that thing."@en ;
     rdfs:domain pm:PhysicalPropertySpecification ;
     rdfs:range ac:ParameterSpecification .
 
@@ -175,22 +192,22 @@ pm:ModelValidationRecord a owl:Class ;
 
 pm:ModelEquation a owl:Class ;
     rdfs:label "Model Equation"@en ;
-    rdfs:comment "Equation text with declared language and variable bindings; not evaluated by OWL."@en ;
+    rdfs:comment "An equation of a model: its text, the notation the text is written in, the variable it determines and the variables it uses to do so."@en ;
     rdfs:subClassOf ac:ActionComponent .
 
 pm:ModelVariable a owl:Class ;
     rdfs:label "Model Variable"@en ;
-    rdfs:comment "Variable bound to a reusable parameter specification."@en ;
+    rdfs:comment "A variable of a model, written by a symbol. It stands for one quantity of the action; a variable standing for none is something the model needs that the action does not name."@en ;
     rdfs:subClassOf ac:ActionComponent .
 
 pm:PhysicalPropertySpecification a owl:Class ;
     rdfs:label "Physical Property Specification"@en ;
-    rdfs:comment "Description of a physical property of an entity specification; no measured object is implied."@en ;
+    rdfs:comment "A physical property of a thing of the action, of a kind, giving a quantity of the action its value. A description; no measured object is implied."@en ;
     rdfs:subClassOf ac:ActionComponent .
 
 pm:PhysicalModelSpecification a owl:Class ;
     rdfs:label "Physical Model Specification"@en ;
-    rdfs:comment "Model description with variables, assumptions, applicability and external artifacts."@en ;
+    rdfs:comment "A model of what happens physically in an action: its variables, the equations relating them, what it assumes, where it applies and the causal mechanism it represents."@en ;
     rdfs:subClassOf ac:PhysicalModelSpecification .
 
 pm:PropertyKind a owl:Class ;
@@ -301,7 +318,7 @@ pm:ModelValidationRecord rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty pm:validationArtifactIRI ; owl:someValuesFrom xsd:anyURI ] .
 pm:ModelVariable rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty pm:symbol ; owl:someValuesFrom xsd:string ] ,
-    [ a owl:Restriction ; owl:onProperty co:parameter ; owl:someValuesFrom ac:ParameterSpecification ] .
+    [ a owl:Restriction ; owl:onProperty co:parameter ; owl:allValuesFrom ac:ParameterSpecification ] .
 pm:PhysicalModelSpecification rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty pm:hasVariable ; owl:someValuesFrom pm:ModelVariable ] ,
     [ a owl:Restriction ; owl:onProperty cm:assumption ; owl:someValuesFrom ac:ConditionSpecification ] ,
@@ -323,7 +340,7 @@ pm:SimulationStudySpecification rdfs:subClassOf
 
 pm:realizesMechanism a owl:ObjectProperty ;
     rdfs:label "Realizes Mechanism"@en ;
-    rdfs:comment "Model intended to represent this mechanism; not a proof."@en ;
+    rdfs:comment "A mechanism of the causal view the model is meant to represent in equations; not a proof that it does."@en ;
     rdfs:domain pm:PhysicalModelSpecification ;
     rdfs:range cm:MechanismSpecification .
 

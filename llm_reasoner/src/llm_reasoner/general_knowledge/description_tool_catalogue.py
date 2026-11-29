@@ -10,6 +10,10 @@ from dataclasses import dataclass
 from llm_reasoner.general_knowledge.causal_tools import CausalToolCatalogue
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
 from llm_reasoner.general_knowledge.description_tools import ListOpenDescriptionParts
+from llm_reasoner.general_knowledge.dynamical_model_tools import (
+    DynamicalModelToolCatalogue,
+)
+from llm_reasoner.general_knowledge.failure_tools import FailureToolCatalogue
 from llm_reasoner.general_knowledge.force_dynamic_tools import (
     ForceDynamicToolCatalogue,
 )
@@ -36,8 +40,9 @@ class DescriptionToolCatalogue:
     def tools(self) -> list[GeneralKnowledgeTool]:
         """
         :return: The tools of the phase view, of the force-dynamic view, of the
-            image-schema view, of the causal view and of the goals and objectives, and
-            the tool saying which parts of a description are still open.
+            image-schema view, of the causal view, of the goals and objectives, of
+            failure and recovery and of the physical and dynamical model, and the
+            tool saying which parts of a description are still open.
         """
         return [
             *PhaseToolCatalogue(knowledge=self.knowledge).tools(),
@@ -45,6 +50,8 @@ class DescriptionToolCatalogue:
             *ImageSchemaToolCatalogue(knowledge=self.knowledge).tools(),
             *CausalToolCatalogue(knowledge=self.knowledge).tools(),
             *GoalToolCatalogue(knowledge=self.knowledge).tools(),
+            *FailureToolCatalogue(knowledge=self.knowledge).tools(),
+            *DynamicalModelToolCatalogue(knowledge=self.knowledge).tools(),
             ListOpenDescriptionParts(
                 profiles=self.knowledge.writer.profiles, knowledge=self.knowledge
             ),

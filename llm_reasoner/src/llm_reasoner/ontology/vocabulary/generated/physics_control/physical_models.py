@@ -1,5 +1,5 @@
 """
-
+The physics an action relies on: the physical properties of its things, each giving one of the action's quantities its value, and models of what happens, each with variables standing for quantities and equations saying which variable follows from which. A model states what it assumes and where it applies; it is a description to be tested, not a result.
 
 Generated from ``physical-models.ttl`` by ``python -m llm_reasoner.ontology.vocabulary.translation``. Regenerate rather than edit.
 """
@@ -45,58 +45,58 @@ class PropertyKind(OpenValuePartition):
 
     CAPACITY = "http://aicor.knowledge/ontologies/physical-models.owl#Capacity"
     """
-    Capacity
+    How much material a container can hold.
     """
 
     DENSITY = "http://aicor.knowledge/ontologies/physical-models.owl#Density"
     """
-    Density
+    How much mass a material has per volume.
     """
 
     FRICTION_COEFFICIENT = (
         "http://aicor.knowledge/ontologies/physical-models.owl#FrictionCoefficient"
     )
     """
-    Friction Coefficient
+    How strongly two surfaces in contact resist sliding along each other.
     """
 
     GEOMETRY = "http://aicor.knowledge/ontologies/physical-models.owl#Geometry"
     """
-    Geometry
+    The shape and the size of a thing.
     """
 
     HEIGHT = "http://aicor.knowledge/ontologies/physical-models.owl#Height"
     """
-    Height
+    How tall a thing is, from its base to its top.
     """
 
     LOWER_POSITION_LIMIT = (
         "http://aicor.knowledge/ontologies/physical-models.owl#LowerPositionLimit"
     )
     """
-    Lower Position Limit
+    The smallest position a joint can reach.
     """
 
     MASS = "http://aicor.knowledge/ontologies/physical-models.owl#Mass"
     """
-    Mass
+    How much matter a thing has.
     """
 
     OPENING_WIDTH = "http://aicor.knowledge/ontologies/physical-models.owl#OpeningWidth"
     """
-    Opening Width
+    How far apart the fingers of a gripper are when it is fully open.
     """
 
     UPPER_POSITION_LIMIT = (
         "http://aicor.knowledge/ontologies/physical-models.owl#UpperPositionLimit"
     )
     """
-    Upper Position Limit
+    The largest position a joint can reach.
     """
 
     VISCOSITY = "http://aicor.knowledge/ontologies/physical-models.owl#Viscosity"
     """
-    Viscosity
+    How much a fluid resists flowing.
     """
 
     @property
@@ -380,7 +380,7 @@ class ModelArtifact(DescriptionEntity):
 @dataclass(eq=False, kw_only=True)
 class ModelEquation(action_description_core.ActionComponent):
     """
-    Equation text with declared language and variable bindings; not evaluated by OWL.
+    An equation of a model: its text, the notation the text is written in, the variable it determines and the variables it uses to do so.
     """
 
     @classproperty
@@ -427,6 +427,18 @@ class ModelEquation(action_description_core.ActionComponent):
     Language the expression or equation is written in.
     """
 
+    determines_variable: ModelVariable | None = field(
+        default=None,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/physical-models.owl#determinesVariable",
+            functional=True,
+            range_iri="http://aicor.knowledge/ontologies/physical-models.owl#ModelVariable",
+        ).as_dict(),
+    )
+    """
+    The variable whose value the equation gives from the variables it uses; for an equation of change, the variable whose change over time it gives.
+    """
+
     expression_text: str | None = field(
         default=None,
         metadata=PropertyTerm(
@@ -436,7 +448,7 @@ class ModelEquation(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Equation text; no symbolic execution.
+    The equation written out in the symbols of the variables it uses; it is read, never evaluated.
     """
 
     uses_variable: list[ModelVariable] = field(
@@ -448,7 +460,7 @@ class ModelEquation(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Declared variables used by an equation.
+    A variable the equation takes: one whose value it needs to give the variable it determines.
     """
 
 
@@ -527,7 +539,7 @@ class ModelValidationRecord(action_description_core.EvidenceRecord):
 @dataclass(eq=False, kw_only=True)
 class ModelVariable(action_description_core.ActionComponent):
     """
-    Variable bound to a reusable parameter specification.
+    A variable of a model, written by a symbol. It stands for one quantity of the action; a variable standing for none is something the model needs that the action does not name.
     """
 
     @classproperty
@@ -538,7 +550,7 @@ class ModelVariable(action_description_core.ActionComponent):
             restrictions=(
                 PropertyRestriction(
                     property_iri="http://aicor.knowledge/ontologies/conditions-outcomes.owl#parameter",
-                    quantifier=Quantifier.SOME,
+                    quantifier=Quantifier.ONLY,
                     filler=NamedClass(
                         iri="http://aicor.knowledge/ontologies/action-description-core.owl#ParameterSpecification"
                     ),
@@ -573,7 +585,7 @@ class ModelVariable(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Variable symbol, unique within a model.
+    The symbol the variable is written by in equations; unique within a model.
     """
 
 
@@ -617,7 +629,7 @@ class OpeningWidthQuality(DescriptionEntity):
 @dataclass(eq=False, kw_only=True)
 class PhysicalModelSpecification(action_description_core.PhysicalModelSpecification):
     """
-    Model description with variables, assumptions, applicability and external artifacts.
+    A model of what happens physically in an action: its variables, the equations relating them, what it assumes, where it applies and the causal mechanism it represents.
     """
 
     @classproperty
@@ -696,7 +708,7 @@ class PhysicalModelSpecification(action_description_core.PhysicalModelSpecificat
         ).as_dict(),
     )
     """
-    Equation specifications.
+    An equation of the model.
     """
 
     has_variable: list[ModelVariable] = field(
@@ -708,7 +720,7 @@ class PhysicalModelSpecification(action_description_core.PhysicalModelSpecificat
         ).as_dict(),
     )
     """
-    Declared model variables.
+    A variable of the model.
     """
 
     realizes_mechanism: list[causal_mechanisms.MechanismSpecification] = field(
@@ -720,14 +732,14 @@ class PhysicalModelSpecification(action_description_core.PhysicalModelSpecificat
         ).as_dict(),
     )
     """
-    Model intended to represent this mechanism; not a proof.
+    A mechanism of the causal view the model is meant to represent in equations; not a proof that it does.
     """
 
 
 @dataclass(eq=False, kw_only=True)
 class PhysicalPropertySpecification(action_description_core.ActionComponent):
     """
-    Description of a physical property of an entity specification; no measured object is implied.
+    A physical property of a thing of the action, of a kind, giving a quantity of the action its value. A description; no measured object is implied.
     """
 
     @classproperty
@@ -770,7 +782,7 @@ class PhysicalPropertySpecification(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Conceptual entity described.
+    The thing of the action a physical property is a property of.
     """
 
     property_kind: PropertyKind | None = field(
@@ -781,7 +793,7 @@ class PhysicalPropertySpecification(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Property concept.
+    The kind of physical property described, such as mass or viscosity.
     """
 
     value_parameter: action_description_core.ParameterSpecification | None = field(
@@ -793,7 +805,7 @@ class PhysicalPropertySpecification(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Parameter containing optional values, bounds and units.
+    The quantity of the action the property gives its value: the quantity is that property of that thing.
     """
 
 
@@ -937,7 +949,14 @@ class ViscosityQuality(DescriptionEntity):
 @dataclass(kw_only=True, eq=False)
 class DescribesEntityProperty(ObjectPropertyDescriptor):
     """
-    Conceptual entity described.
+    The thing of the action a physical property is a property of.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class DeterminesVariableProperty(ObjectPropertyDescriptor):
+    """
+    The variable whose value the equation gives from the variables it uses; for an equation of change, the variable whose change over time it gives.
     """
 
 
@@ -951,7 +970,7 @@ class HasArtifactProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class HasEquationProperty(ObjectPropertyDescriptor):
     """
-    Equation specifications.
+    An equation of the model.
     """
 
 
@@ -972,14 +991,14 @@ class HasSimulationStudyProperty(action_description_core.HasComponentProperty):
 @dataclass(kw_only=True, eq=False)
 class HasVariableProperty(ObjectPropertyDescriptor):
     """
-    Declared model variables.
+    A variable of the model.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class RealizesMechanismProperty(ObjectPropertyDescriptor):
     """
-    Model intended to represent this mechanism; not a proof.
+    A mechanism of the causal view the model is meant to represent in equations; not a proof that it does.
     """
 
 
@@ -1000,7 +1019,7 @@ class TestsOutcomeProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class UsesVariableProperty(ObjectPropertyDescriptor):
     """
-    Declared variables used by an equation.
+    A variable the equation takes: one whose value it needs to give the variable it determines.
     """
 
 
@@ -1021,7 +1040,7 @@ class ValidationScopeProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class ValueParameterProperty(ObjectPropertyDescriptor):
     """
-    Parameter containing optional values, bounds and units.
+    The quantity of the action the property gives its value: the quantity is that property of that thing.
     """
 
 
@@ -1040,6 +1059,9 @@ ModelVariable.parameter = conditions_outcomes.ParameterProperty(
 )
 PhysicalPropertySpecification.describes_entity = DescribesEntityProperty(
     domain=PhysicalPropertySpecification, field_name="describes_entity"
+)
+ModelEquation.determines_variable = DeterminesVariableProperty(
+    domain=ModelEquation, field_name="determines_variable"
 )
 PhysicalModelSpecification.has_artifact = HasArtifactProperty(
     domain=PhysicalModelSpecification, field_name="has_artifact"

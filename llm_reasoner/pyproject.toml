@@ -42,8 +42,6 @@ llm_reasoner = [
     "ontology/ontologies/**/*",
     "general_knowledge/tool_definitions/*.json",
     "general_knowledge/prompts/*.md",
-    "general_knowledge/generation/tool_definitions/*.json",
-    "general_knowledge/generation/prompts/*.md",
     "general_knowledge/description/tool_definitions/*.json",
     "general_knowledge/description/prompts/*.md",
     "ontology/vocabulary/translation/templates/*.jinja",

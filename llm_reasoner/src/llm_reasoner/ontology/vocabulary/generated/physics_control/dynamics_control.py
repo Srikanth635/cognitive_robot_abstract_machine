@@ -1,5 +1,5 @@
 """
-
+An action as a dynamical system: a physical model whose variables are states that change over time, inputs the agent sets, outputs that can be observed, disturbances from outside and constants, with the equations of change of the states and the equations giving the outputs; and the description of a controller over such a model. A description to be tested; it establishes neither controllability nor fidelity.
 
 Generated from ``dynamics-control.ttl`` by ``python -m llm_reasoner.ontology.vocabulary.translation``. Regenerate rather than edit.
 """
@@ -72,27 +72,32 @@ class ControllerKind(OpenValuePartition):
 
 class VariableRole(OpenValuePartition):
     """
-    State, input, output or disturbance role.
+    What a variable is to a dynamical system: a state, an input, an output, a disturbance or a constant.
+    """
+
+    CONSTANT = "http://aicor.knowledge/ontologies/dynamics-control.owl#Constant"
+    """
+    A variable that keeps one value while the action runs, such as a property of a thing or a setting given beforehand.
     """
 
     DISTURBANCE = "http://aicor.knowledge/ontologies/dynamics-control.owl#Disturbance"
     """
-    Disturbance
+    A variable acting on the system from outside while the action runs, which the agent does not set and which may change.
     """
 
     INPUT = "http://aicor.knowledge/ontologies/dynamics-control.owl#Input"
     """
-    Input
+    A variable the agent sets to steer the system.
     """
 
     OUTPUT = "http://aicor.knowledge/ontologies/dynamics-control.owl#Output"
     """
-    Output
+    A variable that can be observed and that the action is judged or monitored by.
     """
 
     STATE = "http://aicor.knowledge/ontologies/dynamics-control.owl#State"
     """
-    State
+    A variable that holds what the system has become so far and changes over time.
     """
 
     @property
@@ -102,6 +107,7 @@ class VariableRole(OpenValuePartition):
         declaring each member.
         """
         return {
+            VariableRole.CONSTANT: "http://aicor.knowledge/ontologies/dynamics-control.owl",
             VariableRole.DISTURBANCE: "http://aicor.knowledge/ontologies/dynamics-control.owl",
             VariableRole.INPUT: "http://aicor.knowledge/ontologies/dynamics-control.owl",
             VariableRole.OUTPUT: "http://aicor.knowledge/ontologies/dynamics-control.owl",
@@ -310,7 +316,7 @@ class ControllerSpecification(action_description_core.ControlSpecification):
 @dataclass(eq=False, kw_only=True)
 class DynamicalModelSpecification(physical_models.PhysicalModelSpecification):
     """
-    Partial state/input/output description of a physical model; does not establish controllability or dynamics fidelity.
+    A physical model read as a dynamical system: which of its variables are states, inputs, outputs, disturbances and constants, which equations give the change of the states, which the outputs, and which hold at one time. It establishes neither controllability nor fidelity.
     """
 
     @classproperty
@@ -329,6 +335,18 @@ class DynamicalModelSpecification(physical_models.PhysicalModelSpecification):
             ),
             definition=None,
         )
+
+    algebraic_equation: list[physical_models.ModelEquation] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/dynamics-control.owl#algebraicEquation",
+            functional=False,
+            range_iri="http://aicor.knowledge/ontologies/physical-models.owl#ModelEquation",
+        ).as_dict(),
+    )
+    """
+    An equation holding at one time: it gives one variable from others, with no change over time and no output of the system.
+    """
 
     describes_plant: list[physical_models.PhysicalModelSpecification] = field(
         default_factory=list,
@@ -351,7 +369,7 @@ class DynamicalModelSpecification(physical_models.PhysicalModelSpecification):
         ).as_dict(),
     )
     """
-    State-evolution equation, also declared as a model equation.
+    An equation of change: it gives how a state variable changes over time from the variables it uses, which may include that state itself.
     """
 
     has_assignment: list[VariableAssignment] = field(
@@ -363,7 +381,7 @@ class DynamicalModelSpecification(physical_models.PhysicalModelSpecification):
         ).as_dict(),
     )
     """
-    Vector entries of this model.
+    The role one of the model's variables plays in the system.
     """
 
     output_equation: list[physical_models.ModelEquation] = field(
@@ -375,14 +393,14 @@ class DynamicalModelSpecification(physical_models.PhysicalModelSpecification):
         ).as_dict(),
     )
     """
-    Output equation, also declared as a model equation.
+    An equation giving an output variable from the states and inputs.
     """
 
 
 @dataclass(eq=False, kw_only=True)
 class VariableAssignment(action_description_core.ActionComponent):
     """
-    Position and dimension of a model variable in a declared vector role.
+    The role a variable of a model plays in the system, with its place among the variables of that role and how many numbers it consists of.
     """
 
     @classproperty
@@ -432,7 +450,7 @@ class VariableAssignment(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Number of scalar components in this entry.
+    How many numbers the variable consists of: one for a single number.
     """
 
     position: int | None = field(
@@ -444,7 +462,7 @@ class VariableAssignment(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    One-based position among vector entries.
+    The place of the variable among the variables of the same role, counted from one.
     """
 
     role: VariableRole | None = field(
@@ -455,7 +473,7 @@ class VariableAssignment(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Role of the vector entry.
+    The role the variable plays: state, input, output, disturbance or constant.
     """
 
     variable: physical_models.ModelVariable | None = field(
@@ -467,11 +485,18 @@ class VariableAssignment(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Variable reused from the physical-model vocabulary.
+    The variable of the model given the role.
     """
 
 
 # %% property descriptors
+
+
+@dataclass(kw_only=True, eq=False)
+class AlgebraicEquationProperty(physical_models.HasEquationProperty):
+    """
+    An equation holding at one time: it gives one variable from others, with no change over time and no output of the system.
+    """
 
 
 @dataclass(kw_only=True, eq=False)
@@ -489,9 +514,9 @@ class DescribesPlantProperty(ObjectPropertyDescriptor):
 
 
 @dataclass(kw_only=True, eq=False)
-class EvolutionEquationProperty(ObjectPropertyDescriptor):
+class EvolutionEquationProperty(physical_models.HasEquationProperty):
     """
-    State-evolution equation, also declared as a model equation.
+    An equation of change: it gives how a state variable changes over time from the variables it uses, which may include that state itself.
     """
 
 
@@ -505,7 +530,7 @@ class HasAdaptationProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class HasAssignmentProperty(ObjectPropertyDescriptor):
     """
-    Vector entries of this model.
+    The role one of the model's variables plays in the system.
     """
 
 
@@ -524,9 +549,9 @@ class ObjectiveSetProperty(ObjectPropertyDescriptor):
 
 
 @dataclass(kw_only=True, eq=False)
-class OutputEquationProperty(ObjectPropertyDescriptor):
+class OutputEquationProperty(physical_models.HasEquationProperty):
     """
-    Output equation, also declared as a model equation.
+    An equation giving an output variable from the states and inputs.
     """
 
 
@@ -561,7 +586,7 @@ class UpdatesParameterProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class VariableProperty(ObjectPropertyDescriptor):
     """
-    Variable reused from the physical-model vocabulary.
+    The variable of the model given the role.
     """
 
 
@@ -569,6 +594,9 @@ class VariableProperty(ObjectPropertyDescriptor):
 
 AdaptationSpecification.valid_when = conditions_outcomes.ValidWhenProperty(
     domain=AdaptationSpecification, field_name="valid_when"
+)
+DynamicalModelSpecification.algebraic_equation = AlgebraicEquationProperty(
+    domain=DynamicalModelSpecification, field_name="algebraic_equation"
 )
 ControllerSpecification.controls_model = ControlsModelProperty(
     domain=ControllerSpecification, field_name="controls_model"

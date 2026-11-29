@@ -2272,7 +2272,7 @@ class ActionDescription(DescriptionEntity):
         ).as_dict(),
     )
     """
-    Potential failures for this action.
+    What can go wrong with the action, why, and what can be done about it.
     """
 
     evaluation_context: knowledge_context.KnowledgeContext | None = field(

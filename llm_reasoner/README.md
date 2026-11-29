@@ -401,60 +401,6 @@ knowledge what the action's fields stand for and where a value has to come from,
 belief state which things there are. A value whose required origin no sub-agent serves yet,
 such as the tilt angle, is left open and the query refused with `OpenSlotsUnresolved`.
 
-## General knowledge a model writes
-
-`llm_reasoner.general_knowledge.generation` holds what a language model writes of a kind
-of action, in slices. Each slice is checked and kept as a hypothesis graded `Generated`.
-The first slice is the dependencies between an action's quantities: which quantity's
-value follows from which others.
-
-`DependencyWriter(profiles=..., client=...).write(action_class_name="PouringAction")`
-tells the model the action, its task and every quantity of its profile, and has it state
-the dependencies through one tool, `state_quantity_dependencies`. `DependencyJudge` reads
-the statement and refuses it, with every problem at once, when
-
-- a name names none of the quantities,
-- a quantity has no entry or two,
-- a quantity follows from itself, or
-- the dependencies lead back to where they started.
-
-A refused statement is sent back up to `max_repairs` times. An accepted one comes back as
-`GeneratedDependencies`: a `QuantityDependencies` of `QuantityDependency(quantity,
-depends_on, reason)` objects over the generated `ParameterDefinition` members, with a
-`HypothesisRecord` (the action, the ontology and its version, the model, the repairs, the
-grade). `HypothesisStore(directory=...)` keeps each in a directory of its own, as
-`hypothesis.ttl` in the ontologies' terms (`ac:dependsOnParameter`, each with its reason)
-and `record.json`. The directory is given by the caller; nothing is stored in the package.
-
-Whether a stated dependency is true is not checked here: it stays a hypothesis.
-
-### Reading the dependencies
-
-`DependencyKnowledge(writer=..., store=...).current_hypothesis(action_class_name=...)`
-gives the dependencies of an action: the newest hypothesis kept for the action and the
-version its profile states now, or, when none is kept, one the model is asked for and
-that is then kept. So a model is asked once per action and profile version.
-
-`DependencyQueries(dependencies=...)` holds the predefined queries, in the entity query
-language over the `QuantityDependency` objects: `input_dependencies(quantity=)`,
-`output_dependencies(quantity=)`, `independent_quantities(quantities=)` and
-`indirect_inputs(quantity=)`.
-
-`GeneralKnowledgeSubAgent(profiles=..., client=..., dependency_knowledge=...)` gives its
-model three more tools over them, defined in `general_knowledge/tool_definitions/`:
-
-| Tool | Answers |
-| --- | --- |
-| `list_quantity_inputs` | what a quantity follows from directly, each with the reason stated, and what it follows from only through those |
-| `list_dependent_quantities` | what follows directly from a quantity |
-| `list_independent_quantities` | the quantities following from no other |
-
-Every quantity in an answer carries the grade `Generated` and the answer names the model
-that stated it, so a finding resting on it is graded `Generated` and the sub-agent says it
-is a hypothesis. A quantity the action does not declare is an error the model can
-correct, and no model is asked about an action without quantities. Without
-`dependency_knowledge` the sub-agent has only the lookups of what the ontologies state.
-
 ## The description of an action
 
 `llm_reasoner.general_knowledge.description` holds the description of a kind of action as
@@ -518,8 +464,7 @@ model and the number of repairs; the stereotype then holds the fragments.
   with every problem named by fragment, when it cannot be read, leaves out a required
   class, states a fragment nothing refers to, leaves a stated fragment incomplete, or
   breaks a rule. A refused statement leaves the stereotype as it was.
-- `StatementDialogue` is the loop of stating, refusing and repairing, shared with the
-  writer of the quantity dependencies.
+- `StatementDialogue` is the loop of stating, refusing and repairing.
 
 A slice may also give fields to fragments the stereotype holds already
 (`ExtendedFields`), such as the conditions of its phases: the model states an entry with
@@ -547,8 +492,8 @@ stereotype with every slice written into it as a graph in the ontologies' terms,
 `DescriptionRecord` naming the action, the version of its profile and, per slice, the model
 that wrote it and the repairs it took. `get(record_id=)` reads it back as a
 `KeptDescription`, every fragment under the name it was stored by. The directory is given
-by the caller; the package holds none. `RecordStore` is the part shared with the store of
-the quantity dependencies.
+by the caller; the package holds none. `RecordStore` is the part that keeps a graph beside
+its record, whatever the graph describes.
 
 `DescriptionKnowledge(writer=..., store=...).current_description(action_class_name=,
 description_slices=)` gives the description with the slices asked for. It reads the newest
@@ -704,6 +649,82 @@ more than one fragment is refused. `GoalQueries(stereotype=...)` asks the view:
 | --- | --- | --- |
 | `describe_action_goal` | an action | the goal, the precondition, the criteria of success and failure, the outcomes with what holds before and after, the constraints, and the quantities success and failure are judged by, each with the origin its value is required to come from |
 | `list_action_objectives` | an action | the aggregation policy, the terms in their order of precedence, each with its direction, quantity, rank and what it trades off against, and the hard constraints |
+
+### Failure and recovery
+
+`failure-diagnosis.ttl` describes how an action can go wrong. A `FailureProfile` holds
+`FailureSpecification`s, each a way of failing with its kind, the condition it is
+recognised by and the phases it may occur during (`mayOccurDuring`);
+`DiagnosticHypothesis`es, each proposing a condition as the cause of a failure and naming
+its rivals (`alternativeTo`, symmetric); and `RecoveryOption`s, each a response to a
+failure with the condition it may be tried on, the condition it is meant to bring back,
+the ability it needs, the quantity saying how often it may be tried, and the recovery
+transition of the phase structure the action goes on by (`resumesThrough`). Three shapes
+hold a profile together: its hypotheses and recoveries are about its own failures only,
+rival hypotheses explain a failure in common and none is its own rival, and a recovery
+resumes out of a phase its failure may occur during.
+
+`DescriptionViews.failure_and_recovery` is the slice (brief in
+`prompts/failure_view_brief.md`). Evidence for or against a hypothesis and the strategy
+carrying out a recovery are left out: the first is observed, not stereotype, and the
+second belongs to the capabilities, which are no view yet. `FailureQueries(stereotype=...)`
+asks the view: `failures()`, `failures_of_kind(failure_kind=)`,
+`failures_occurring_during(phase=)`, `failures_without_recovery()`,
+`hypotheses_explaining(failure=)`, `recoveries()`, `recoveries_addressing(failure=)` and
+`control_points_triggering(recovery=)`, the control points of the phase view whose
+mismatch leads to the transition a recovery resumes through. `CausalQueries` gained
+`links_caused_by(cause=)`, which joins a proposed cause with the causal links starting
+from a condition saying the same.
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `list_action_failures` | an action | each failure: kind, label, what it is recognised by, its phases, its proposed causes with their rivals and the effects the causal view says follow from them, and its recoveries; and the failures nothing is done about |
+| `list_failure_recoveries` | an action | each recovery: the failures it addresses, when it is tried, what it brings back, what it needs, its retry budget, the phase it leaves and the phase the action goes on with, and the control points where the need for it is noticed; and the failures nothing is done about |
+
+Both tools have the phase view and the causal view written first, since a failure refers
+to phases and transitions and a proposed cause is joined with the causal links.
+
+### The physical and dynamical model
+
+`physical-models.ttl` and `dynamics-control.ttl` describe the action as a physical system
+that changes over time. A `PhysicalPropertySpecification` says which property of which
+thing gives a quantity of the action its value. A `DynamicalModelSpecification` holds
+`ModelVariable`s, each written by a symbol and standing for a quantity; a
+`VariableAssignment` per variable giving it a role (state, input, output, disturbance or
+constant); and `ModelEquation`s, each with its text, the variable it determines
+(`determinesVariable`) and the variables it uses. An equation is listed as an evolution
+equation (how a state changes over time), an output equation or an algebraic equation
+(one quantity from others at one time); all three are sub-properties of `hasEquation`, so
+`has_equation` holds every equation of the model. The model also states what it assumes,
+where it applies and which mechanisms of the causal view it represents.
+
+A variable may stand for no quantity: that is something the model needs and the action
+does not name, such as the liquid left in the source. Eight shapes hold a model together:
+symbols are unique; equations are about the model's own variables; a variable is
+determined by at most one equation; a role is given to the model's own variables and to
+each at most once; positions within a role are distinct; an evolution equation determines
+a state and an output equation an output; an input and a disturbance are determined by no
+equation; and only an evolution equation uses the variable it determines.
+
+`DescriptionViews.dynamical_model` is the slice (brief in
+`prompts/dynamical_model_view_brief.md`). `DynamicalModelQueries(stereotype=...)` asks it:
+`model()`, `assignment(model_variable=)`, `variables_in_role(role=)`,
+`variables_standing_for(quantity=)`, `variables_without_quantity()`,
+`equation_determining(model_variable=)`, `direct_inputs(model_variable=)`,
+`indirect_inputs(model_variable=)`, `variables_following_from(model_variable=)`,
+`independent_variables()`, `properties()` and `properties_giving(parameter=)`. What a
+quantity follows from is thus read off the equations.
+
+| Tool | Takes | Answers |
+| --- | --- | --- |
+| `describe_dynamical_model` | an action | the variables of each role, each with its quantity and the field of the executed action that sets it; what the model assumes, where it applies, the causal mechanisms it represents, and the variables standing for no quantity |
+| `list_model_equations` | an action | each equation: text, kind (change, output, algebraic), the variable it determines and those it uses; and the variables no equation determines |
+| `list_quantity_dependencies` | an action and a quantity | per variable standing for the quantity: its role, the equation giving it, what it follows from directly and through others, and what follows from it |
+| `list_physical_properties` | an action | each property: its kind, the thing it is a property of, the quantity it gives its value, and where that value has to come from |
+
+The tools have the causal view written first, since a model names the mechanisms it
+represents. Which quantity follows from which is no statement of its own: it is read off
+the equations, so every dependency comes with the equation stating how.
 
 A model states a view by calling its tool once in a turn. A turn holding several calls is
 refused whole (`SeveralStatementsInOneTurn`) and none of them is judged, so nothing of a

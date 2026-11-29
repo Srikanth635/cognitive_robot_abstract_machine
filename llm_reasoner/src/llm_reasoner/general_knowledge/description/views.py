@@ -55,6 +55,21 @@ from llm_reasoner.ontology.vocabulary.generated.perspectives.image_schemas impor
     SourcePathGoalSchema,
     SupportSchema,
 )
+from llm_reasoner.ontology.vocabulary.generated.physics_control.dynamics_control import (
+    DynamicalModelSpecification,
+    VariableAssignment,
+)
+from llm_reasoner.ontology.vocabulary.generated.physics_control.physical_models import (
+    ModelEquation,
+    ModelVariable,
+    PhysicalPropertySpecification,
+)
+from llm_reasoner.ontology.vocabulary.generated.planning.failure_diagnosis import (
+    DiagnosticHypothesis,
+    FailureProfile,
+    FailureSpecification,
+    RecoveryOption,
+)
 from llm_reasoner.ontology.vocabulary.generated.planning.objectives_tradeoffs import (
     ObjectiveSet,
     ObjectiveTerm,
@@ -111,6 +126,16 @@ class ViewName(StrEnum):
     What the action is for, when it counts as done, and what it is to do well.
     """
 
+    FAILURE_AND_RECOVERY = "failure_and_recovery"
+    """
+    How the action can go wrong, why, and what can be done about it.
+    """
+
+    DYNAMICAL_MODEL = "dynamical_model"
+    """
+    The action as a physical system that changes over time.
+    """
+
 
 class ViewBriefFile(PathEnumeration):
     """
@@ -140,6 +165,18 @@ class ViewBriefFile(PathEnumeration):
     GOALS_AND_OBJECTIVES = Path(__file__).parent / "prompts" / "goal_view_brief.md"
     """
     What the view of goals and objectives is and which parts it is stated in.
+    """
+
+    FAILURE_AND_RECOVERY = Path(__file__).parent / "prompts" / "failure_view_brief.md"
+    """
+    What the view of failure and recovery is and which parts it is stated in.
+    """
+
+    DYNAMICAL_MODEL = (
+        Path(__file__).parent / "prompts" / "dynamical_model_view_brief.md"
+    )
+    """
+    What the physical and dynamical model is and which parts it is stated in.
     """
 
 
@@ -207,6 +244,21 @@ class DescriptionFieldOfView(StrEnum):
     OBJECTIVE_SET = "has_objective_set"
     """
     What the action is to do well, and how that is weighed.
+    """
+
+    FAILURE_PROFILE = "has_failure_profile"
+    """
+    The ways the action can fail, their proposed causes and the responses to them.
+    """
+
+    PHYSICAL_PROPERTY = "has_physical_property"
+    """
+    The physical properties of the action's things that give its quantities values.
+    """
+
+    PHYSICAL_MODEL = "has_physical_model"
+    """
+    The models of what happens physically in the action.
     """
 
     ENTRY_CONDITION = "entry_condition"
@@ -281,6 +333,31 @@ class FieldOutsideView(StrEnum):
     The precedence of an objective outside an objective set.
     """
 
+    SUPPORTING_EVIDENCE = "supporting_evidence"
+    """
+    What was observed in favour of a proposed cause.
+    """
+
+    REFUTING_EVIDENCE = "refuting_evidence"
+    """
+    What was observed against a proposed cause.
+    """
+
+    RECOVERY_STRATEGY = "uses_strategy"
+    """
+    The steps a recovery is carried out in.
+    """
+
+    MODEL_ARTIFACT = "has_artifact"
+    """
+    The solver or geometry file a model is implemented by.
+    """
+
+    REFINED_MODEL = "describes_plant"
+    """
+    Another model a dynamical model refines.
+    """
+
 
 # %% the views
 @dataclass(frozen=True, kw_only=True)
@@ -288,6 +365,24 @@ class DescriptionViews:
     """
     The slices the views of an action are written by.
     """
+
+    @classproperty
+    def condition_classes(cls) -> tuple[type, ...]:
+        """
+        The classes a condition is written out in: relations that hold of entities,
+        comparisons between quantities, and their combinations.
+        """
+        return (
+            AtomicCondition,
+            Negation,
+            Conjunction,
+            Disjunction,
+            Comparison,
+            ParameterReference,
+            RelationPattern,
+            ArgumentBinding,
+            EntitySpecification,
+        )
 
     @classproperty
     def phases(cls) -> DescriptionSlice:
@@ -324,16 +419,8 @@ class DescriptionViews:
                 MismatchSpecification,
                 CapabilityRequirement,
                 ConditionSpecification,
-                AtomicCondition,
-                Negation,
-                Conjunction,
-                Disjunction,
-                Comparison,
-                ParameterReference,
-                RelationPattern,
-                ArgumentBinding,
                 OutcomeSpecification,
-                EntitySpecification,
+                *cls.condition_classes,
             ),
             extended_fields=(
                 ExtendedFields(
@@ -369,15 +456,7 @@ class DescriptionViews:
                 ForceDynamicDescription,
                 ForceParticipant,
                 ApplicabilitySpecification,
-                AtomicCondition,
-                Negation,
-                Conjunction,
-                Disjunction,
-                Comparison,
-                ParameterReference,
-                RelationPattern,
-                ArgumentBinding,
-                EntitySpecification,
+                *cls.condition_classes,
             ),
             left_out_fields=tuple(FieldOutsideView),
         )
@@ -435,15 +514,7 @@ class DescriptionViews:
                 OutcomeSpecification,
                 ConditionSpecification,
                 ApplicabilitySpecification,
-                AtomicCondition,
-                Negation,
-                Conjunction,
-                Disjunction,
-                Comparison,
-                ParameterReference,
-                RelationPattern,
-                ArgumentBinding,
-                EntitySpecification,
+                *cls.condition_classes,
             ),
             left_out_fields=tuple(FieldOutsideView),
         )
@@ -498,15 +569,69 @@ class DescriptionViews:
                 ObjectiveSet,
                 ObjectiveTerm,
                 ConditionSpecification,
-                AtomicCondition,
-                Negation,
-                Conjunction,
-                Disjunction,
-                Comparison,
-                ParameterReference,
-                RelationPattern,
-                ArgumentBinding,
-                EntitySpecification,
+                *cls.condition_classes,
+            ),
+            left_out_fields=tuple(FieldOutsideView),
+        )
+
+    @classproperty
+    def failure_and_recovery(cls) -> DescriptionSlice:
+        """
+        The view of failure and recovery: the ways the action can go wrong, what each
+        is recognised by and in which phases, what may have caused it, and what is
+        done about it, with the transition the action then goes on by.
+        """
+        return DescriptionSlice(
+            name=ViewName.FAILURE_AND_RECOVERY,
+            brief=ViewBriefFile.FAILURE_AND_RECOVERY.read_text().strip(),
+            parts=(
+                SlicePart(
+                    description_field=DescriptionFieldOfView.FAILURE_PROFILE,
+                    required_classes=(FailureProfile,),
+                ),
+            ),
+            stated_classes=(
+                FailureProfile,
+                FailureSpecification,
+                DiagnosticHypothesis,
+                RecoveryOption,
+                FailureCriterion,
+                CapabilityRequirement,
+                ConditionSpecification,
+                *cls.condition_classes,
+            ),
+            left_out_fields=tuple(FieldOutsideView),
+        )
+
+    @classproperty
+    def dynamical_model(cls) -> DescriptionSlice:
+        """
+        The physical and dynamical model: which property of which thing gives a
+        quantity its value, and the action as a system of states, inputs, outputs and
+        disturbances with the equations saying what follows from what.
+        """
+        return DescriptionSlice(
+            name=ViewName.DYNAMICAL_MODEL,
+            brief=ViewBriefFile.DYNAMICAL_MODEL.read_text().strip(),
+            parts=(
+                SlicePart(
+                    description_field=DescriptionFieldOfView.PHYSICAL_PROPERTY,
+                    required_classes=(PhysicalPropertySpecification,),
+                ),
+                SlicePart(
+                    description_field=DescriptionFieldOfView.PHYSICAL_MODEL,
+                    required_classes=(DynamicalModelSpecification,),
+                ),
+            ),
+            stated_classes=(
+                PhysicalPropertySpecification,
+                DynamicalModelSpecification,
+                ModelVariable,
+                VariableAssignment,
+                ModelEquation,
+                ConditionSpecification,
+                ApplicabilitySpecification,
+                *cls.condition_classes,
             ),
             left_out_fields=tuple(FieldOutsideView),
         )

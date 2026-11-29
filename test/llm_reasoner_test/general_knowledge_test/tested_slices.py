@@ -7,17 +7,27 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+import pytest
+
 from llm_reasoner.agent import GiveAnswer
 from llm_reasoner.clients.conversation import ModelTurn
+from llm_reasoner.exceptions import AnswerRepairsExhausted
 from llm_reasoner.general_knowledge.description.answer_format import FragmentKey
-from llm_reasoner.general_knowledge.description.slice_writer import SliceWriterFile
+from llm_reasoner.general_knowledge.description.assessment import StereotypeSuite
+from llm_reasoner.general_knowledge.description.slice_writer import (
+    SliceWriter,
+    SliceWriterFile,
+)
 from llm_reasoner.general_knowledge.description.slices import (
     DescriptionSlice,
     SlicePart,
 )
 from llm_reasoner.general_knowledge.description.stereotype import (
+    ActionStereotype,
+    ActionStereotypes,
     StereotypeIdentifier,
 )
+from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
     EntitySpecification,
 )
@@ -28,6 +38,9 @@ from llm_reasoner.ontology.vocabulary.generated.perspectives.image_schemas impor
     SupportSchema,
 )
 from llm_reasoner.tools import ToolRequest
+
+from ..scripted_client import ScriptedToolClient
+from .action_names import ActionName
 
 
 # %% names
@@ -199,3 +212,58 @@ def support_statement(fillers: dict[RoleName, str]) -> dict:
             },
         ]
     }
+
+
+# %% writing a slice with a model that states fixed statements
+def stated_pouring(profiles: ActionProfiles) -> ActionStereotype:
+    """
+    :return: A new stereotype of a pouring holding what the ontologies state.
+    """
+    return ActionStereotypes(profiles=profiles).stated_stereotype(
+        action_class_name=ActionName.POURING
+    )
+
+
+def writer_stating(
+    profiles: ActionProfiles, suite: StereotypeSuite, statements: list[dict], **options
+) -> SliceWriter:
+    """
+    :return: A writer whose model states those statements, one per asking.
+    """
+    return SliceWriter(
+        profiles=profiles,
+        client=ScriptedToolClient(
+            turns=[statement_turn(stated) for stated in statements]
+        ),
+        suite=suite,
+        **options,
+    )
+
+
+def entry_named(statement: dict, name: str) -> dict:
+    """
+    :return: The entry of the statement for the fragment of that name.
+    """
+    (entry,) = [
+        entry
+        for entry in statement[FragmentKey.FRAGMENTS]
+        if entry[FragmentKey.IDENTIFIER] == name
+    ]
+    return entry
+
+
+def refusal_problems(
+    profiles: ActionProfiles,
+    suite: StereotypeSuite,
+    stereotype: ActionStereotype,
+    description_slice: DescriptionSlice,
+    statement: dict,
+) -> list[str]:
+    """
+    :return: Why the statement of the slice is refused, with no repair allowed.
+    """
+    with pytest.raises(AnswerRepairsExhausted) as refused:
+        writer_stating(profiles, suite, [statement], max_repairs=0).write(
+            stereotype=stereotype, description_slice=description_slice
+        )
+    return refused.value.last_rejection.problems

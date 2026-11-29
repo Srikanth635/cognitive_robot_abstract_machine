@@ -1,0 +1,22 @@
+{
+  "name": "list_physical_properties",
+  "description": {
+    "purpose": "Lists the physical properties of the things an action involves that give its quantities their values: which property of which thing a quantity is, as a language model stated them.",
+    "returns": "Under \"properties\", each with its kind as \"value\" (such as Mass, Capacity, Density or Viscosity), the \"grade\" Generated, under \"of\" the thing it is a property of, by the role it fills, under \"gives\" the quantity it gives its value, under \"required_origin\" where that value has to come from, and its \"label\". Under \"stated_by\", the models that stated them.",
+    "use_when": "You need to know which thing of the scene a quantity has to be looked up or measured on, and as which property.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run or measurement; say so when you answer from them. No value of any property is given, and no thing of a scene: a thing is named by the role it fills."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

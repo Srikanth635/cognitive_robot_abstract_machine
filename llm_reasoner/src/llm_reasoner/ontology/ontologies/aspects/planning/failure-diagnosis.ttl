@@ -3,19 +3,23 @@
 @prefix dul: <http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#> .
 @prefix fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pt: <http://aicor.knowledge/ontologies/phases-transitions.owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix cs: <http://aicor.knowledge/ontologies/capabilities-strategies.owl#> .
 
 <http://aicor.knowledge/ontologies/failure-diagnosis.owl> a owl:Ontology ;
     rdfs:label "Failure diagnosis and recovery"@en ;
+    rdfs:comment "The ways an action can fail, what each failure is recognised by and during which phases it may occur, what may have caused it, and what can be done about it. A recovery names the transition of the phase structure the action goes on by, so that a mismatch found at a control point leads to a corrective action (Flanagan, Bowman and Johansson 2006). A profile describes what can go wrong; it reports no failure that happened."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl>,
         <http://aicor.knowledge/ontologies/action-execution.owl>,
-        <http://aicor.knowledge/ontologies/capabilities-strategies.owl> ;
-    owl:versionInfo "0.14.0" .
+        <http://aicor.knowledge/ontologies/capabilities-strategies.owl>,
+        <http://aicor.knowledge/ontologies/phases-transitions.owl> ;
+    owl:versionInfo "0.15.0" .
 
 fd:Collision a fd:FailureKind,
         owl:NamedIndividual ;
-    rdfs:label "Collision"@en .
+    rdfs:label "Collision"@en ;
+    rdfs:comment "A thing of the action touched or struck something it was not meant to touch."@en .
 
 fd:GoalNotReached a fd:FailureKind,
         owl:NamedIndividual ;
@@ -24,7 +28,8 @@ fd:GoalNotReached a fd:FailureKind,
 
 fd:LossOfControl a fd:FailureKind,
         owl:NamedIndividual ;
-    rdfs:label "Loss Of Control"@en .
+    rdfs:label "Loss Of Control"@en ;
+    rdfs:comment "The agent no longer determines what a thing it acts on does, as when a held object slips or drops."@en .
 
 fd:NoCandidateLeft a fd:FailureKind,
         owl:NamedIndividual ;
@@ -33,76 +38,78 @@ fd:NoCandidateLeft a fd:FailureKind,
 
 fd:Spillage a fd:FailureKind,
         owl:NamedIndividual ;
-    rdfs:label "Spillage"@en .
+    rdfs:label "Spillage"@en ;
+    rdfs:comment "Material being transferred ended up outside the place it was meant for."@en .
 
 fd:UnmetPrecondition a fd:FailureKind,
         owl:NamedIndividual ;
-    rdfs:label "Unmet Precondition"@en .
+    rdfs:label "Unmet Precondition"@en ;
+    rdfs:comment "Something that has to hold before the action starts did not hold."@en .
 
 fd:addressesFailure a owl:ObjectProperty ;
     rdfs:label "Addresses Failure"@en ;
-    rdfs:comment "Failure addressed by a proposed recovery."@en ;
+    rdfs:comment "A failure the recovery is a response to."@en ;
     rdfs:domain fd:RecoveryOption ;
     rdfs:range fd:FailureSpecification .
 
-fd:alternativeTo a owl:ObjectProperty ;
+fd:alternativeTo a owl:ObjectProperty, owl:SymmetricProperty ;
     rdfs:label "Alternative To"@en ;
-    rdfs:comment "Alternative explanation; not logical negation."@en ;
+    rdfs:comment "Another explanation of the same failure: a rival to this one, not its logical negation."@en ;
     rdfs:domain fd:DiagnosticHypothesis ;
     rdfs:range fd:DiagnosticHypothesis .
 
 fd:candidateCause a owl:ObjectProperty ;
     rdfs:label "Candidate Cause"@en ;
-    rdfs:comment "Proposed cause condition."@en ;
+    rdfs:comment "The condition the hypothesis proposes as what brought the failure about."@en ;
     rdfs:domain fd:DiagnosticHypothesis ;
     rdfs:range ac:ConditionSpecification .
 
 fd:detectedBy a owl:ObjectProperty ;
     rdfs:label "Detected By"@en ;
-    rdfs:comment "Criterion describing failure detection."@en ;
+    rdfs:comment "A condition the failure is recognised by once it holds."@en ;
     rdfs:domain fd:FailureSpecification ;
     rdfs:range ac:FailureCriterion .
 
 fd:explainsFailure a owl:ObjectProperty ;
     rdfs:label "Explains Failure"@en ;
-    rdfs:comment "Failure explained by this candidate hypothesis."@en ;
+    rdfs:comment "A failure the hypothesis would explain."@en ;
     rdfs:domain fd:DiagnosticHypothesis ;
     rdfs:range fd:FailureSpecification .
 
 fd:failureKind a owl:ObjectProperty ;
     rdfs:label "Failure Kind"@en ;
-    rdfs:comment "Failure category."@en ;
+    rdfs:comment "The kind of failure the failure mode is a case of."@en ;
     rdfs:domain fd:FailureSpecification ;
     rdfs:range fd:FailureKind .
 
 fd:guardedBy a owl:ObjectProperty ;
     rdfs:label "Guarded By"@en ;
-    rdfs:comment "Applicability guard."@en ;
+    rdfs:comment "The condition that has to hold for the recovery to be tried."@en ;
     rdfs:domain fd:RecoveryOption ;
     rdfs:range ac:ConditionSpecification .
 
 fd:hasFailure a owl:ObjectProperty ;
     rdfs:label "Has Failure"@en ;
-    rdfs:comment "Failure modes in this profile."@en ;
+    rdfs:comment "A way the action can fail."@en ;
     rdfs:domain fd:FailureProfile ;
     rdfs:range fd:FailureSpecification .
 
 fd:hasFailureProfile a owl:ObjectProperty ;
     rdfs:label "Has Failure Profile"@en ;
-    rdfs:comment "Potential failures for this action."@en ;
+    rdfs:comment "What can go wrong with the action, why, and what can be done about it."@en ;
     rdfs:domain ac:ActionDescription ;
     rdfs:range fd:FailureProfile ;
     rdfs:subPropertyOf ac:hasComponent .
 
 fd:hasHypothesis a owl:ObjectProperty ;
     rdfs:label "Has Hypothesis"@en ;
-    rdfs:comment "Candidate explanations."@en ;
+    rdfs:comment "A proposed explanation of one of the profile's failures."@en ;
     rdfs:domain fd:FailureProfile ;
     rdfs:range fd:DiagnosticHypothesis .
 
 fd:hasRecoveryOption a owl:ObjectProperty ;
     rdfs:label "Has Recovery Option"@en ;
-    rdfs:comment "Potential recovery options."@en ;
+    rdfs:comment "A response to one of the profile's failures."@en ;
     rdfs:domain fd:FailureProfile ;
     rdfs:range fd:RecoveryOption .
 
@@ -114,13 +121,13 @@ fd:refutingEvidence a owl:ObjectProperty ;
 
 fd:restoresCondition a owl:ObjectProperty ;
     rdfs:label "Restores Condition"@en ;
-    rdfs:comment "Intended restored condition, not a guaranteed effect."@en ;
+    rdfs:comment "The condition the recovery is meant to bring back; intended, not guaranteed."@en ;
     rdfs:domain fd:RecoveryOption ;
     rdfs:range ac:ConditionSpecification .
 
 fd:retryBudget a owl:ObjectProperty ;
     rdfs:label "Retry Budget"@en ;
-    rdfs:comment "Optional explicit dimensionless retry budget; no default inferred."@en ;
+    rdfs:comment "The quantity saying how often the recovery may be tried; optional, and no default is inferred."@en ;
     rdfs:domain fd:RecoveryOption ;
     rdfs:range ac:ParameterSpecification .
 
@@ -132,7 +139,7 @@ fd:supportingEvidence a owl:ObjectProperty ;
 
 fd:FailureProfile a owl:Class ;
     rdfs:label "Failure Profile"@en ;
-    rdfs:comment "Potential failure descriptions, diagnostic hypotheses and recovery options."@en ;
+    rdfs:comment "The ways an action can fail, the proposed explanations of those failures and the responses to them."@en ;
     rdfs:subClassOf ac:ActionComponent .
 
 fd:FailureKind a owl:Class ;
@@ -142,18 +149,30 @@ fd:FailureKind a owl:Class ;
 
 fd:FailureSpecification a owl:Class ;
     rdfs:label "Failure Specification"@en ;
-    rdfs:comment "Description of a failure mode; not an observed failure event."@en ;
+    rdfs:comment "A way an action can fail: its kind, what it is recognised by and the phases it may occur during. Not a failure that was observed."@en ;
     rdfs:subClassOf ac:ActionComponent .
 
 fd:RecoveryOption a owl:Class ;
     rdfs:label "Recovery Option"@en ;
-    rdfs:comment "Guarded descriptive recovery option with an intended restored condition."@en ;
+    rdfs:comment "A response to a failure: when it may be tried, what it is meant to bring back, the ability it needs and the transition the action goes on by."@en ;
     rdfs:subClassOf ac:RecoverySpecification .
 
 fd:DiagnosticHypothesis a owl:Class ;
     rdfs:label "Diagnostic Hypothesis"@en ;
-    rdfs:comment "Candidate cause explaining a failure; evidence does not automatically establish root cause."@en ;
+    rdfs:comment "A proposed cause of a failure. Evidence for it does not by itself establish it as the root cause."@en ;
     rdfs:subClassOf ac:ActionComponent .
+
+fd:mayOccurDuring a owl:ObjectProperty ;
+    rdfs:label "May Occur During"@en ;
+    rdfs:comment "A phase of the action during which the failure can come about."@en ;
+    rdfs:domain fd:FailureSpecification ;
+    rdfs:range ac:PhaseSpecification .
+
+fd:resumesThrough a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Resumes Through"@en ;
+    rdfs:comment "The recovery transition of the phase structure by which the action goes on when the recovery is tried: out of the phase the failure occurred in, into the phase the action continues with."@en ;
+    rdfs:domain fd:RecoveryOption ;
+    rdfs:range pt:RecoveryTransition .
 
 # Single-valued links: every shape limited them to one value on their own domain.
 <http://aicor.knowledge/ontologies/failure-diagnosis.owl#candidateCause> a owl:FunctionalProperty .

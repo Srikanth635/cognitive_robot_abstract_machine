@@ -15,3 +15,45 @@ fd:FailureKindShape sh:sparql [sh:message "A run or an episode names a kind of f
    || (NOT EXISTS { $this ae:endedAs ae:Failed } && EXISTS { $this fd:failedWith ?kind }))
  }
  """].
+
+fd:ProfileHoldsItsPartsShape a sh:NodeShape;
+ rdfs:comment "What a failure profile explains and responds to are failures of its own: each of its hypotheses explains, and each of its recovery options addresses, only failures the profile holds."@en; sh:targetClass fd:FailureProfile.
+
+fd:ProfileHoldsItsPartsShape sh:sparql [sh:message "A hypothesis or a recovery option of a failure profile must be about failures of that profile only.";
+ sh:select """
+ PREFIX fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#>
+ SELECT DISTINCT $this WHERE {
+  { $this fd:hasHypothesis ?part . ?part fd:explainsFailure ?failure . }
+  UNION
+  { $this fd:hasRecoveryOption ?part . ?part fd:addressesFailure ?failure . }
+  FILTER NOT EXISTS { $this fd:hasFailure ?failure }
+ }
+ """].
+
+fd:AlternativeHypothesesShape a sh:NodeShape;
+ rdfs:comment "Alternative hypotheses are different explanations of one failure: none is an alternative to itself, and two alternatives explain a failure in common."@en; sh:targetClass fd:DiagnosticHypothesis.
+
+fd:AlternativeHypothesesShape sh:sparql [sh:message "A hypothesis must not be an alternative to itself, and must explain a failure in common with each of its alternatives.";
+ sh:select """
+ PREFIX fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this fd:alternativeTo ?other .
+  FILTER (?other = $this
+   || NOT EXISTS { $this fd:explainsFailure ?failure . ?other fd:explainsFailure ?failure })
+ }
+ """].
+
+fd:RecoveryLeavesFailurePhaseShape a sh:NodeShape;
+ rdfs:comment "A recovery starts where the failure is: the transition it resumes through leaves a phase one of the failures it addresses may occur during, where those failures name their phases."@en; sh:targetClass fd:RecoveryOption.
+
+fd:RecoveryLeavesFailurePhaseShape sh:sparql [sh:message "The transition a recovery resumes through must leave a phase that a failure it addresses may occur during.";
+ sh:select """
+ PREFIX fd: <http://aicor.knowledge/ontologies/failure-diagnosis.owl#>
+ PREFIX pt: <http://aicor.knowledge/ontologies/phases-transitions.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this fd:resumesThrough ?transition .
+  ?transition pt:fromPhase ?left .
+  FILTER EXISTS { $this fd:addressesFailure ?named . ?named fd:mayOccurDuring ?any }
+  FILTER NOT EXISTS { $this fd:addressesFailure ?failure . ?failure fd:mayOccurDuring ?left }
+ }
+ """].

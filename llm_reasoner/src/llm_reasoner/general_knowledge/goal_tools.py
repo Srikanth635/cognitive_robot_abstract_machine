@@ -185,13 +185,10 @@ class GoalAnswers(ViewAnswers):
         :return: The quantity by its name, with where its value has to come from;
             ``None`` for a parameter naming no quantity.
         """
-        definition = parameter.has_parameter_definition
         return {
             GoalResultKey.QUANTITY: self.wording.quantity(parameter=parameter),
-            GoalResultKey.REQUIRED_ORIGIN: (
-                None
-                if definition is None
-                else TermName(iri=definition.required_origin.value).local_name
+            GoalResultKey.REQUIRED_ORIGIN: self.required_origin_name(
+                parameter=parameter
             ),
         }
 

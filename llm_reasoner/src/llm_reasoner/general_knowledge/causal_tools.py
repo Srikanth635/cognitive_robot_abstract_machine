@@ -32,7 +32,7 @@ from llm_reasoner.ontology.vocabulary.generated.causality.causal_mechanisms impo
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
     ParameterSpecification,
 )
-from llm_reasoner.ontology.vocabulary.terms import FieldLinkKind, TermName
+from llm_reasoner.ontology.vocabulary.terms import TermName
 
 
 # %% names
@@ -194,19 +194,9 @@ class CausalAnswers(ViewAnswers):
         :return: The quantity by its name, with the field of the executed action that
             takes its value; ``None`` for a quantity no field takes.
         """
-        definition = parameter.has_parameter_definition
-        fields = (
-            []
-            if definition is None
-            else [
-                link.field.python_field_name
-                for link in definition.field_links
-                if link.kind is FieldLinkKind.GIVES_VALUE
-            ]
-        )
         return {
             CausalResultKey.QUANTITY: self.wording.quantity(parameter=parameter),
-            CausalResultKey.PYTHON_FIELD: fields[0] if fields else None,
+            CausalResultKey.PYTHON_FIELD: self.setting_field_name(parameter=parameter),
         }
 
     def link(self, *, stated: CausalLink) -> dict[str, Any]:

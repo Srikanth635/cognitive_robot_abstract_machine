@@ -367,7 +367,7 @@ class EntityDescription(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Conceptual entity described.
+    The thing of the action a physical property is a property of.
     """
 
 

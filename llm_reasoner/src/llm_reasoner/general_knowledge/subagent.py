@@ -16,9 +16,7 @@ from typing_extensions import Any
 
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 from llm_reasoner.evidence.graded_values import GradedValueKey
-from llm_reasoner.general_knowledge.dependency_tools import DependencyToolCatalogue
 from llm_reasoner.general_knowledge.description.knowledge import DescriptionKnowledge
-from llm_reasoner.general_knowledge.generation.knowledge import DependencyKnowledge
 from llm_reasoner.general_knowledge.description_tool_catalogue import (
     DescriptionToolCatalogue,
 )
@@ -94,16 +92,10 @@ class GeneralKnowledgeSubAgent(SubAgent):
     The profiles of the described actions.
     """
 
-    dependency_knowledge: DependencyKnowledge | None = None
-    """
-    Gives which quantities of an action follow from which others, as a model states
-    it; ``None`` for a sub-agent answering only what the ontologies state.
-    """
-
     description_knowledge: DescriptionKnowledge | None = None
     """
     Gives the description of an action with the views a model writes of it, such as
-    its phases; ``None`` for a sub-agent answering without them.
+    its phases; ``None`` for a sub-agent answering only what the ontologies state.
     """
 
     role: str = field(init=False)
@@ -113,9 +105,8 @@ class GeneralKnowledgeSubAgent(SubAgent):
 
     tools: list[Tool] = field(init=False)
     """
-    The tools of the general knowledge's catalogue over :attr:`profiles`, those
-    reading dependencies when :attr:`dependency_knowledge` is given, and those reading
-    the views of a description when :attr:`description_knowledge` is.
+    The tools of the general knowledge's catalogue over :attr:`profiles`, and those
+    reading the views of a description when :attr:`description_knowledge` is given.
     """
 
     def __post_init__(self) -> None:
@@ -124,10 +115,6 @@ class GeneralKnowledgeSubAgent(SubAgent):
         """
         self.role = GeneralKnowledgeSubAgentFile.ROLE.read_text().strip()
         self.tools = GeneralKnowledgeToolCatalogue(profiles=self.profiles).tools()
-        if self.dependency_knowledge is not None:
-            self.tools.extend(
-                DependencyToolCatalogue(knowledge=self.dependency_knowledge).tools()
-            )
         if self.description_knowledge is not None:
             self.tools.extend(
                 DescriptionToolCatalogue(knowledge=self.description_knowledge).tools()

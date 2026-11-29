@@ -1,0 +1,22 @@
+{
+  "name": "describe_dynamical_model",
+  "description": {
+    "purpose": "Describes an action as a dynamical system: which of its quantities are states that change over time, inputs the robot sets, outputs that are observed and judged, disturbances from outside and constants, with what the model assumes and which causal mechanisms it represents, as a language model stated them.",
+    "returns": "Under \"states\", \"inputs\", \"outputs\", \"disturbances\" and \"constants\", the variables of each role in order, each with its symbol as \"value\", the \"grade\" Generated, the \"quantity\" of the action it stands for, its \"label\" and, under \"python_field\", the field of the executed action that sets that quantity, null where none does. Under \"assumptions\", what the model takes for granted; under \"applies_when\", where it applies; under \"represents\", the labels of the causal mechanisms it represents. Under \"without_quantity\", the symbols of the variables standing for no quantity the action names. Under \"stated_by\", the models that stated them.",
+    "use_when": "You need to know what the robot controls, what it can observe, what changes while the action runs, or what the model of the action leaves out.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run or measurement; say so when you answer from them. No value of any quantity and no numeric coefficient is given. For the equations, use list_model_equations; for what one quantity follows from, list_quantity_dependencies."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

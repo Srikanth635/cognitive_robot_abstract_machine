@@ -61,13 +61,37 @@ class CausalQueries:
         :param effect: A condition.
         :return: The links whose effect is the condition, or one saying the same.
         """
-        wording = DescriptionWording(stereotype=self.stereotype)
         link = self._link()
+        return self._links_stating(
+            link=link, stated_by_link=link.consequent, condition=effect
+        )
+
+    def links_caused_by(self, *, cause: ConditionSpecification) -> list[CausalLink]:
+        """
+        :param cause: A condition.
+        :return: The links whose cause is the condition, or one saying the same.
+        """
+        link = self._link()
+        return self._links_stating(
+            link=link, stated_by_link=link.antecedent, condition=cause
+        )
+
+    def _links_stating(
+        self, *, link: Any, stated_by_link: Any, condition: ConditionSpecification
+    ) -> list[CausalLink]:
+        """
+        :param link: A variable ranging over causal links.
+        :param stated_by_link: The cause or the effect of that variable.
+        :param condition: A condition.
+        :return: The links whose cause or effect, as given, says the same as the
+            condition.
+        """
+        wording = DescriptionWording(stereotype=self.stereotype)
         return list(
             an(
                 entity(link).where(
-                    symbolic_function(wording.condition)(stated=link.consequent)
-                    == wording.condition(stated=effect)
+                    symbolic_function(wording.condition)(stated=stated_by_link)
+                    == wording.condition(stated=condition)
                 )
             ).evaluate()
         )

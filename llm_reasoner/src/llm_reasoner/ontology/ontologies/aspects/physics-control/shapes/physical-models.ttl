@@ -1,0 +1,45 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix pm: <http://aicor.knowledge/ontologies/physical-models.owl#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+pm:UniqueSymbolShape a sh:NodeShape;
+ rdfs:comment "The variables of a model are told apart by their symbols: no two have the same."@en; sh:targetClass pm:PhysicalModelSpecification.
+
+pm:UniqueSymbolShape sh:sparql [sh:message "Two variables of one model must not have the same symbol.";
+ sh:select """
+ PREFIX pm: <http://aicor.knowledge/ontologies/physical-models.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this pm:hasVariable ?one, ?other .
+  ?one pm:symbol ?symbol . ?other pm:symbol ?symbol .
+  FILTER (?one != ?other)
+ }
+ """].
+
+pm:EquationVariablesOfModelShape a sh:NodeShape;
+ rdfs:comment "The equations of a model are about its own variables: what an equation uses or determines is a variable of the model."@en; sh:targetClass pm:PhysicalModelSpecification.
+
+pm:EquationVariablesOfModelShape sh:sparql [sh:message "An equation of a model must use and determine only variables of that model.";
+ sh:select """
+ PREFIX pm: <http://aicor.knowledge/ontologies/physical-models.owl#>
+ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+ SELECT DISTINCT $this WHERE {
+  $this ?holds ?equation . ?holds rdfs:subPropertyOf* pm:hasEquation .
+  { ?equation pm:usesVariable ?variable } UNION { ?equation pm:determinesVariable ?variable }
+  FILTER NOT EXISTS { $this pm:hasVariable ?variable }
+ }
+ """].
+
+pm:OneDeterminingEquationShape a sh:NodeShape;
+ rdfs:comment "A variable of a model is determined by at most one of its equations."@en; sh:targetClass pm:PhysicalModelSpecification.
+
+pm:OneDeterminingEquationShape sh:sparql [sh:message "Two equations of one model must not determine the same variable.";
+ sh:select """
+ PREFIX pm: <http://aicor.knowledge/ontologies/physical-models.owl#>
+ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+ SELECT DISTINCT $this WHERE {
+  $this ?holds ?one . ?holds rdfs:subPropertyOf* pm:hasEquation .
+  $this ?alsoHolds ?other . ?alsoHolds rdfs:subPropertyOf* pm:hasEquation .
+  ?one pm:determinesVariable ?variable . ?other pm:determinesVariable ?variable .
+  FILTER (?one != ?other)
+ }
+ """].

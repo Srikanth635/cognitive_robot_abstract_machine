@@ -1,0 +1,22 @@
+{
+  "name": "list_failure_recoveries",
+  "description": {
+    "purpose": "Lists what is done about the failures of an action: each recovery with the failures it addresses, when it may be tried, what it is meant to bring back, what it needs, and how the action then goes on, as a language model stated them.",
+    "returns": "Under \"recoveries\", each with its label as \"value\", the \"grade\" Generated, under \"addresses\" the labels of its failures, under \"tried_when\" the condition it may be tried on, under \"brings_back\" the condition it is meant to restore, under \"needs\" the abilities it takes, under \"retry_budget\" the quantity saying how often it may be tried, under \"resumes\" the phase it leaves as \"from_phase\" and the phase the action goes on with as \"to_phase\", and under \"noticed_at\" the control points whose mismatch leads to it, each with its \"label\" and the \"phase\" whose end it sits at. A part not stated is null or an empty list. Under \"without_recovery\", the labels of the failures nothing is done about. Under \"stated_by\", the models that stated them.",
+    "use_when": "You need to know how an action responds to a failure, where it continues after a recovery, or which failures it can only give up on.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run; say so when you answer from them. A recovery is intended, not guaranteed to work. No number of retries and no value of any quantity is given. For the failures themselves and their causes, use list_action_failures."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -26,7 +26,9 @@ from llm_reasoner.general_knowledge.tools import (
 )
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
     ConditionSpecification,
+    ParameterSpecification,
 )
+from llm_reasoner.ontology.vocabulary.terms import FieldLinkKind, TermName
 from llm_reasoner.tools import ToolOutcome
 
 
@@ -128,6 +130,35 @@ class ViewAnswers:
         if stated is None:
             return None
         return self.wording.condition(stated=stated) or stated.label or None
+
+    @staticmethod
+    def setting_field_name(*, parameter: ParameterSpecification) -> str | None:
+        """
+        :param parameter: A parameter of the description.
+        :return: The Python name of the field of the executed action that takes the
+            parameter's value; ``None`` for a quantity no field takes.
+        """
+        definition = parameter.has_parameter_definition
+        if definition is None:
+            return None
+        fields = [
+            link.field.python_field_name
+            for link in definition.field_links
+            if link.kind is FieldLinkKind.GIVES_VALUE
+        ]
+        return fields[0] if fields else None
+
+    @staticmethod
+    def required_origin_name(*, parameter: ParameterSpecification) -> str | None:
+        """
+        :param parameter: A parameter of the description.
+        :return: The name of where the parameter's value has to come from; ``None``
+            for a parameter naming no quantity.
+        """
+        definition = parameter.has_parameter_definition
+        if definition is None:
+            return None
+        return TermName(iri=definition.required_origin.value).local_name
 
 
 # %% the tools' common ground

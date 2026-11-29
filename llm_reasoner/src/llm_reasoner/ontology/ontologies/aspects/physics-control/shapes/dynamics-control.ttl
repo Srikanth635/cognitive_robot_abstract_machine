@@ -1,14 +1,89 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix co: <http://aicor.knowledge/ontologies/conditions-outcomes.owl#> .
 @prefix dc: <http://aicor.knowledge/ontologies/dynamics-control.owl#> .
+@prefix pm: <http://aicor.knowledge/ontologies/physical-models.owl#> .
 @prefix ot: <http://aicor.knowledge/ontologies/objectives-tradeoffs.owl#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 dc:AssignmentShape a sh:NodeShape;
- rdfs:comment "The role of a variable assignment is state, input, output or disturbance."@en; sh:targetClass dc:VariableAssignment;
- sh:property [sh:path dc:role; sh:in (dc:State dc:Input dc:Output dc:Disturbance)].
+ rdfs:comment "The role of a variable assignment is state, input, output, disturbance or constant."@en; sh:targetClass dc:VariableAssignment;
+ sh:property [sh:path dc:role; sh:in (dc:State dc:Input dc:Output dc:Disturbance dc:Constant)].
 
 ot:HardConditionShape a sh:NodeShape;
  rdfs:comment "A condition used as a hard constraint, a state constraint or an input constraint states exactly one expression, which is a boolean expression."@en;
  sh:targetObjectsOf ot:hardConstraint, dc:stateConstraint, dc:inputConstraint;
  sh:property [sh:path co:hasExpression; sh:minCount 1; sh:maxCount 1; sh:class co:BooleanExpression].
+
+dc:AssignedVariablesShape a sh:NodeShape;
+ rdfs:comment "A dynamical model gives roles to its own variables, and to each at most one."@en; sh:targetClass dc:DynamicalModelSpecification.
+
+dc:AssignedVariablesShape sh:sparql [sh:message "A dynamical model must give a role only to its own variables, and to no variable twice.";
+ sh:select """
+ PREFIX dc: <http://aicor.knowledge/ontologies/dynamics-control.owl#>
+ PREFIX pm: <http://aicor.knowledge/ontologies/physical-models.owl#>
+ SELECT DISTINCT $this WHERE {
+  { $this dc:hasAssignment ?assignment . ?assignment dc:variable ?variable .
+    FILTER NOT EXISTS { $this pm:hasVariable ?variable } }
+  UNION
+  { $this dc:hasAssignment ?one, ?other . ?one dc:variable ?variable . ?other dc:variable ?variable .
+    FILTER (?one != ?other) }
+ }
+ """].
+
+dc:DistinctPositionsShape a sh:NodeShape;
+ rdfs:comment "The variables of one role in a dynamical model are placed unambiguously: no two have the same position."@en; sh:targetClass dc:DynamicalModelSpecification.
+
+dc:DistinctPositionsShape sh:sparql [sh:message "Two variables of the same role in one dynamical model must not have the same position.";
+ sh:select """
+ PREFIX dc: <http://aicor.knowledge/ontologies/dynamics-control.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this dc:hasAssignment ?one, ?other .
+  ?one dc:role ?role ; dc:position ?position . ?other dc:role ?role ; dc:position ?position .
+  FILTER (?one != ?other)
+ }
+ """].
+
+dc:EquationRolesShape a sh:NodeShape;
+ rdfs:comment "An equation of change determines a state variable, and an output equation an output variable."@en; sh:targetClass dc:DynamicalModelSpecification.
+
+dc:EquationRolesShape sh:sparql [sh:message "An evolution equation must determine a variable given the role State, and an output equation one given the role Output.";
+ sh:select """
+ PREFIX dc: <http://aicor.knowledge/ontologies/dynamics-control.owl#>
+ PREFIX pm: <http://aicor.knowledge/ontologies/physical-models.owl#>
+ SELECT DISTINCT $this WHERE {
+  { $this dc:evolutionEquation ?equation . BIND (dc:State AS ?needed) }
+  UNION
+  { $this dc:outputEquation ?equation . BIND (dc:Output AS ?needed) }
+  ?equation pm:determinesVariable ?variable .
+  FILTER NOT EXISTS { $this dc:hasAssignment ?assignment . ?assignment dc:variable ?variable ; dc:role ?needed }
+ }
+ """].
+
+dc:InputsFromOutsideShape a sh:NodeShape;
+ rdfs:comment "An input and a disturbance come from outside the model: none of its equations determines them."@en; sh:targetClass dc:DynamicalModelSpecification.
+
+dc:InputsFromOutsideShape sh:sparql [sh:message "A variable given the role Input or Disturbance must not be determined by an equation of the model.";
+ sh:select """
+ PREFIX dc: <http://aicor.knowledge/ontologies/dynamics-control.owl#>
+ PREFIX pm: <http://aicor.knowledge/ontologies/physical-models.owl#>
+ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+ SELECT DISTINCT $this WHERE {
+  $this dc:hasAssignment ?assignment . ?assignment dc:variable ?variable ; dc:role ?role .
+  FILTER (?role IN (dc:Input, dc:Disturbance))
+  $this ?holds ?equation . ?holds rdfs:subPropertyOf* pm:hasEquation .
+  ?equation pm:determinesVariable ?variable .
+ }
+ """].
+
+dc:SelfUseOnlyInChangeShape a sh:NodeShape;
+ rdfs:comment "Only an equation of change uses the variable it determines: a state changes depending on itself, while a value never follows from itself."@en; sh:targetClass pm:ModelEquation.
+
+dc:SelfUseOnlyInChangeShape sh:sparql [sh:message "An equation that is not an evolution equation must not use the variable it determines.";
+ sh:select """
+ PREFIX dc: <http://aicor.knowledge/ontologies/dynamics-control.owl#>
+ PREFIX pm: <http://aicor.knowledge/ontologies/physical-models.owl#>
+ SELECT DISTINCT $this WHERE {
+  $this pm:determinesVariable ?variable ; pm:usesVariable ?variable .
+  FILTER NOT EXISTS { ?model dc:evolutionEquation $this }
+ }
+ """].

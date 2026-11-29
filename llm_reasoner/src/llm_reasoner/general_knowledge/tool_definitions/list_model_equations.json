@@ -1,0 +1,22 @@
+{
+  "name": "list_model_equations",
+  "description": {
+    "purpose": "Lists the equations of the dynamical model of an action: each with the variable it determines and the variables it uses, as a language model stated them.",
+    "returns": "Under \"equations\", each with its text as \"value\", the \"grade\" Generated, its \"label\", its \"kind\" (change: how a state changes over time; output: an output from states and inputs; algebraic: one quantity from others at one time), under \"determines\" the variable it gives and under \"uses\" the variables it takes, each as its \"symbol\" and the \"quantity\" it stands for. Under \"independent\", the variables no equation determines: what the model takes from outside. Under \"stated_by\", the models that stated them.",
+    "use_when": "You need to know how the quantities of an action are related, what drives what, or which quantities have to be given from outside the model.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run or measurement; say so when you answer from them. An equation is text to read, never evaluated, and holds no guessed number. For the roles of the variables, use describe_dynamical_model."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  }
+}

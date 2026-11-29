@@ -1,0 +1,27 @@
+{
+  "name": "list_quantity_dependencies",
+  "description": {
+    "purpose": "Tells what one quantity of an action follows from and what follows from it, by the equations of the action's dynamical model, as a language model stated them.",
+    "returns": "The \"quantity\" asked about and, under \"variables\", each variable of the model standing for it, with its symbol as \"value\", the \"grade\" Generated, its \"role\" (State, Input, Output, Disturbance or Constant), under \"determined_by\" the text of the equation giving it, null where none does, under \"follows_from\" the variables that equation uses, under \"indirectly_from\" those it follows from only through others, and under \"leads_to\" the variables whose equations use it, each as its \"symbol\" and \"quantity\". The list is empty for a quantity the model does not involve. Under \"stated_by\", the models that stated them.",
+    "use_when": "You need to know what has to be known before a quantity can be worked out, or what changing a quantity affects.",
+    "avoid": "These are a language model's hypotheses, checked against the ontologies' rules but not against any run or measurement; say so when you answer from them. No value of any quantity is given."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "description": "The name of the class of the action, exactly as list_described_actions writes it, such as PouringAction."
+      },
+      "quantity": {
+        "type": "string",
+        "description": "The name of the quantity, exactly as list_action_quantities writes it, such as PouringTiltAngle."
+      }
+    },
+    "required": [
+      "action",
+      "quantity"
+    ],
+    "additionalProperties": false
+  }
+}

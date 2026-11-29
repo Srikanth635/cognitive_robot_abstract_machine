@@ -1,5 +1,5 @@
 """
-
+The ways an action can fail, what each failure is recognised by and during which phases it may occur, what may have caused it, and what can be done about it. A recovery names the transition of the phase structure the action goes on by, so that a mismatch found at a control point leads to a corrective action (Flanagan, Bowman and Johansson 2006). A profile describes what can go wrong; it reports no failure that happened.
 
 Generated from ``failure-diagnosis.ttl`` by ``python -m llm_reasoner.ontology.vocabulary.translation``. Regenerate rather than edit.
 """
@@ -12,6 +12,7 @@ from krrood.patterns.classproperty import classproperty
 
 from llm_reasoner.ontology.vocabulary.generated.core import action_description_core
 from llm_reasoner.ontology.vocabulary.generated.planning import capabilities_strategies
+from llm_reasoner.ontology.vocabulary.generated.structure import phases_transitions
 from llm_reasoner.ontology.vocabulary.properties import ObjectPropertyDescriptor
 from llm_reasoner.ontology.vocabulary.terms import (
     ClassTerm,
@@ -44,7 +45,7 @@ class FailureKind(OpenValuePartition):
 
     COLLISION = "http://aicor.knowledge/ontologies/failure-diagnosis.owl#Collision"
     """
-    Collision
+    A thing of the action touched or struck something it was not meant to touch.
     """
 
     GOAL_NOT_REACHED = (
@@ -58,7 +59,7 @@ class FailureKind(OpenValuePartition):
         "http://aicor.knowledge/ontologies/failure-diagnosis.owl#LossOfControl"
     )
     """
-    Loss Of Control
+    The agent no longer determines what a thing it acts on does, as when a held object slips or drops.
     """
 
     NO_CANDIDATE_LEFT = (
@@ -70,14 +71,14 @@ class FailureKind(OpenValuePartition):
 
     SPILLAGE = "http://aicor.knowledge/ontologies/failure-diagnosis.owl#Spillage"
     """
-    Spillage
+    Material being transferred ended up outside the place it was meant for.
     """
 
     UNMET_PRECONDITION = (
         "http://aicor.knowledge/ontologies/failure-diagnosis.owl#UnmetPrecondition"
     )
     """
-    Unmet Precondition
+    Something that has to hold before the action starts did not hold.
     """
 
     @property
@@ -102,7 +103,7 @@ class FailureKind(OpenValuePartition):
 @dataclass(eq=False, kw_only=True)
 class DiagnosticHypothesis(action_description_core.ActionComponent):
     """
-    Candidate cause explaining a failure; evidence does not automatically establish root cause.
+    A proposed cause of a failure. Evidence for it does not by itself establish it as the root cause.
     """
 
     @classproperty
@@ -138,7 +139,7 @@ class DiagnosticHypothesis(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Alternative explanation; not logical negation.
+    Another explanation of the same failure: a rival to this one, not its logical negation.
     """
 
     candidate_cause: action_description_core.ConditionSpecification | None = field(
@@ -150,7 +151,7 @@ class DiagnosticHypothesis(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Proposed cause condition.
+    The condition the hypothesis proposes as what brought the failure about.
     """
 
     explains_failure: list[FailureSpecification] = field(
@@ -162,7 +163,7 @@ class DiagnosticHypothesis(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Failure explained by this candidate hypothesis.
+    A failure the hypothesis would explain.
     """
 
     refuting_evidence: list[action_description_core.EvidenceRecord] = field(
@@ -193,7 +194,7 @@ class DiagnosticHypothesis(action_description_core.ActionComponent):
 @dataclass(eq=False, kw_only=True)
 class FailureProfile(action_description_core.ActionComponent):
     """
-    Potential failure descriptions, diagnostic hypotheses and recovery options.
+    The ways an action can fail, the proposed explanations of those failures and the responses to them.
     """
 
     @classproperty
@@ -222,7 +223,7 @@ class FailureProfile(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Failure modes in this profile.
+    A way the action can fail.
     """
 
     has_hypothesis: list[DiagnosticHypothesis] = field(
@@ -234,7 +235,7 @@ class FailureProfile(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Candidate explanations.
+    A proposed explanation of one of the profile's failures.
     """
 
     has_recovery_option: list[RecoveryOption] = field(
@@ -246,14 +247,14 @@ class FailureProfile(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Potential recovery options.
+    A response to one of the profile's failures.
     """
 
 
 @dataclass(eq=False, kw_only=True)
 class FailureSpecification(action_description_core.ActionComponent):
     """
-    Description of a failure mode; not an observed failure event.
+    A way an action can fail: its kind, what it is recognised by and the phases it may occur during. Not a failure that was observed.
     """
 
     @classproperty
@@ -289,7 +290,7 @@ class FailureSpecification(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Criterion describing failure detection.
+    A condition the failure is recognised by once it holds.
     """
 
     failure_kind: FailureKind | None = field(
@@ -300,14 +301,26 @@ class FailureSpecification(action_description_core.ActionComponent):
         ).as_dict(),
     )
     """
-    Failure category.
+    The kind of failure the failure mode is a case of.
+    """
+
+    may_occur_during: list[action_description_core.PhaseSpecification] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/failure-diagnosis.owl#mayOccurDuring",
+            functional=False,
+            range_iri="http://aicor.knowledge/ontologies/action-description-core.owl#PhaseSpecification",
+        ).as_dict(),
+    )
+    """
+    A phase of the action during which the failure can come about.
     """
 
 
 @dataclass(eq=False, kw_only=True)
 class RecoveryOption(action_description_core.RecoverySpecification):
     """
-    Guarded descriptive recovery option with an intended restored condition.
+    A response to a failure: when it may be tried, what it is meant to bring back, the ability it needs and the transition the action goes on by.
     """
 
     @classproperty
@@ -357,7 +370,7 @@ class RecoveryOption(action_description_core.RecoverySpecification):
         ).as_dict(),
     )
     """
-    Failure addressed by a proposed recovery.
+    A failure the recovery is a response to.
     """
 
     guarded_by: action_description_core.ConditionSpecification | None = field(
@@ -369,7 +382,7 @@ class RecoveryOption(action_description_core.RecoverySpecification):
         ).as_dict(),
     )
     """
-    Applicability guard.
+    The condition that has to hold for the recovery to be tried.
     """
 
     restores_condition: action_description_core.ConditionSpecification | None = field(
@@ -381,7 +394,19 @@ class RecoveryOption(action_description_core.RecoverySpecification):
         ).as_dict(),
     )
     """
-    Intended restored condition, not a guaranteed effect.
+    The condition the recovery is meant to bring back; intended, not guaranteed.
+    """
+
+    resumes_through: phases_transitions.RecoveryTransition | None = field(
+        default=None,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/failure-diagnosis.owl#resumesThrough",
+            functional=True,
+            range_iri="http://aicor.knowledge/ontologies/phases-transitions.owl#RecoveryTransition",
+        ).as_dict(),
+    )
+    """
+    The recovery transition of the phase structure by which the action goes on when the recovery is tried: out of the phase the failure occurred in, into the phase the action continues with.
     """
 
     retry_budget: action_description_core.ParameterSpecification | None = field(
@@ -393,7 +418,7 @@ class RecoveryOption(action_description_core.RecoverySpecification):
         ).as_dict(),
     )
     """
-    Optional explicit dimensionless retry budget; no default inferred.
+    The quantity saying how often the recovery may be tried; optional, and no default is inferred.
     """
 
     uses_strategy: capabilities_strategies.ExecutionStrategy | None = field(
@@ -415,70 +440,84 @@ class RecoveryOption(action_description_core.RecoverySpecification):
 @dataclass(kw_only=True, eq=False)
 class AddressesFailureProperty(ObjectPropertyDescriptor):
     """
-    Failure addressed by a proposed recovery.
+    A failure the recovery is a response to.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class AlternativeToProperty(ObjectPropertyDescriptor):
     """
-    Alternative explanation; not logical negation.
+    Another explanation of the same failure: a rival to this one, not its logical negation.
     """
+
+    @classproperty
+    def is_symmetric(cls) -> bool:
+        """
+        Unlike :attr:`ObjectPropertyDescriptor.is_symmetric`, the property is symmetric.
+        """
+        return True
 
 
 @dataclass(kw_only=True, eq=False)
 class CandidateCauseProperty(ObjectPropertyDescriptor):
     """
-    Proposed cause condition.
+    The condition the hypothesis proposes as what brought the failure about.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class DetectedByProperty(ObjectPropertyDescriptor):
     """
-    Criterion describing failure detection.
+    A condition the failure is recognised by once it holds.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class ExplainsFailureProperty(ObjectPropertyDescriptor):
     """
-    Failure explained by this candidate hypothesis.
+    A failure the hypothesis would explain.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class GuardedByProperty(ObjectPropertyDescriptor):
     """
-    Applicability guard.
+    The condition that has to hold for the recovery to be tried.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class HasFailureProperty(ObjectPropertyDescriptor):
     """
-    Failure modes in this profile.
+    A way the action can fail.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class HasFailureProfileProperty(action_description_core.HasComponentProperty):
     """
-    Potential failures for this action.
+    What can go wrong with the action, why, and what can be done about it.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class HasHypothesisProperty(ObjectPropertyDescriptor):
     """
-    Candidate explanations.
+    A proposed explanation of one of the profile's failures.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class HasRecoveryOptionProperty(ObjectPropertyDescriptor):
     """
-    Potential recovery options.
+    A response to one of the profile's failures.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class MayOccurDuringProperty(ObjectPropertyDescriptor):
+    """
+    A phase of the action during which the failure can come about.
     """
 
 
@@ -492,14 +531,21 @@ class RefutingEvidenceProperty(ObjectPropertyDescriptor):
 @dataclass(kw_only=True, eq=False)
 class RestoresConditionProperty(ObjectPropertyDescriptor):
     """
-    Intended restored condition, not a guaranteed effect.
+    The condition the recovery is meant to bring back; intended, not guaranteed.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class ResumesThroughProperty(ObjectPropertyDescriptor):
+    """
+    The recovery transition of the phase structure by which the action goes on when the recovery is tried: out of the phase the failure occurred in, into the phase the action continues with.
     """
 
 
 @dataclass(kw_only=True, eq=False)
 class RetryBudgetProperty(ObjectPropertyDescriptor):
     """
-    Optional explicit dimensionless retry budget; no default inferred.
+    The quantity saying how often the recovery may be tried; optional, and no default is inferred.
     """
 
 
@@ -552,11 +598,17 @@ FailureProfile.has_hypothesis = HasHypothesisProperty(
 FailureProfile.has_recovery_option = HasRecoveryOptionProperty(
     domain=FailureProfile, field_name="has_recovery_option"
 )
+FailureSpecification.may_occur_during = MayOccurDuringProperty(
+    domain=FailureSpecification, field_name="may_occur_during"
+)
 DiagnosticHypothesis.refuting_evidence = RefutingEvidenceProperty(
     domain=DiagnosticHypothesis, field_name="refuting_evidence"
 )
 RecoveryOption.restores_condition = RestoresConditionProperty(
     domain=RecoveryOption, field_name="restores_condition"
+)
+RecoveryOption.resumes_through = ResumesThroughProperty(
+    domain=RecoveryOption, field_name="resumes_through"
 )
 RecoveryOption.retry_budget = RetryBudgetProperty(
     domain=RecoveryOption, field_name="retry_budget"
