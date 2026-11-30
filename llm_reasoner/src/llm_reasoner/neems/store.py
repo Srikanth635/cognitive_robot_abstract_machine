@@ -1,76 +1,36 @@
 """
-The NEEMs of a query to the inner world: one of the query, holding the believed world it
-was asked in, and one of every plan tried for it, each starting from that world; stored
-in a database through the ORM.
+The database the NEEMs are kept in, through the package's ORM interface.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import datetime
+import os
+from dataclasses import dataclass
+from enum import StrEnum
 
-from coraplex.robot_plans.actions.base import Action
 from krrood.ormatic.data_access_objects.helper import to_dao
 from krrood.ormatic.utils import create_engine
-from semantic_digital_twin.world import World
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from typing_extensions import TYPE_CHECKING, Self
 
-from llm_reasoner.inner_world.action_trials import TriedPlan
+if TYPE_CHECKING:
+    from llm_reasoner.neems.query_neems import QueryNeem
 
 
-# %% the NEEMs
-@dataclass(kw_only=True)
-class TrialNeem:
+# %% the store
+class NeemEnvironmentVariable(StrEnum):
     """
-    The NEEM of a plan tried for a query, from the believed world of the query on.
-    """
-
-    trial_round: int
-    """
-    The round of the query the plan was tried in, counted from one.
+    The environment variables that choose where NEEMs are kept.
     """
 
-    actions: list[Action]
+    DATABASE = "LLM_REASONER_NEEM_DATABASE"
     """
-    The actions of the plan, with the parameters they were tried with.
-    """
-
-    reason: str
-    """
-    Why the plan was tried with these parameters.
-    """
-
-    tried_plan: TriedPlan
-    """
-    How the plan went.
+    The database every query is recorded in unless told otherwise, as a SQLAlchemy URL
+    such as ``sqlite:///neems.sqlite``; none is recorded when it is not set.
     """
 
 
-@dataclass(kw_only=True)
-class QueryNeem:
-    """
-    The NEEM of a query to the inner world, the parent of the NEEMs of the plans tried
-    for it.
-    """
-
-    started_at: datetime
-    """
-    When the query was asked.
-    """
-
-    believed_world: World
-    """
-    The believed world the query was asked in, which every plan tried starts from.
-    """
-
-    trials: list[TrialNeem] = field(default_factory=list)
-    """
-    The NEEMs of the plans tried for the query, in the order they were tried.
-    """
-
-
-# %% storing them
 @dataclass(frozen=True, kw_only=True)
 class NeemStore:
     """
@@ -81,6 +41,17 @@ class NeemStore:
     """
     Where the database is, such as ``sqlite:///neems.sqlite``.
     """
+
+    @classmethod
+    def from_environment(cls) -> Self | None:
+        """
+        :return: The store of the database :attr:`NeemEnvironmentVariable.DATABASE`
+            names, ``None`` when it names none.
+        """
+        database_url = os.environ.get(NeemEnvironmentVariable.DATABASE)
+        if not database_url:
+            return None
+        return cls(database_url=database_url)
 
     def create_tables(self) -> None:
         """

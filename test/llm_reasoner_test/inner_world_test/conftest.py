@@ -31,7 +31,7 @@ from typing_extensions import Iterator
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import SituationMonitor
-from llm_reasoner.inner_world.neems import NeemStore
+from llm_reasoner.neems.store import NeemStore
 from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
 from llm_reasoner.ontology.files import OntologyRegistry
 

@@ -6,6 +6,7 @@ plans in hypothetical worlds.
 
 from __future__ import annotations
 
+import socket
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -21,7 +22,6 @@ from typing_extensions import Any
 from llm_reasoner.agent import AgentAnswer
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.mirror import PhysicsMirror
-from llm_reasoner.inner_world.neems import NeemStore, QueryNeem
 from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
 from llm_reasoner.inner_world.plan_reading import PlanReader
 from llm_reasoner.inner_world.tools import (
@@ -29,6 +29,9 @@ from llm_reasoner.inner_world.tools import (
     InnerWorldToolFile,
     TryPlans,
 )
+from llm_reasoner.neems.code_versions import CodeVersion
+from llm_reasoner.neems.query_neems import QueryNeem
+from llm_reasoner.neems.store import NeemStore
 from llm_reasoner.prompt_structure import PromptRule
 from llm_reasoner.subagents import SubAgent, SubAgentName
 from llm_reasoner.tools import Tool
@@ -128,7 +131,7 @@ class InnerWorldSubAgent(SubAgent):
     The memory the workers trying the plans share.
     """
 
-    neem_store: NeemStore | None = None
+    neem_store: NeemStore | None = field(default_factory=NeemStore.from_environment)
     """
     The database the NEEM of every question is recorded in; ``None`` to keep them in
     the conversation alone.
@@ -215,6 +218,10 @@ class InnerWorldSubAgent(SubAgent):
         answer = super().ask(question=question)
         query_neem = QueryNeem(
             started_at=started_at,
+            ended_at=datetime.now(),
+            host_name=socket.gethostname(),
+            code_version=CodeVersion.from_checkout(),
+            physics_settings=self.mirror.physics_settings,
             believed_world=self.belief_state.world,
             trials=self.plan_trials.take_trials(),
         )

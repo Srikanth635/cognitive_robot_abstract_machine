@@ -30,8 +30,8 @@ from semantic_digital_twin.world_description.world_entity import (
 from typing_extensions import Any, Iterator, Self
 
 from llm_reasoner.inner_world.exceptions import MirrorIsStopped
-from llm_reasoner.inner_world.forward_simulation import ForwardSimulation
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
+from llm_reasoner.inner_world.physics_settings import PhysicsSettings
 
 
 # %% copies in MuJoCo
@@ -104,10 +104,16 @@ class SimulatedCopy:
     The copy in MuJoCo.
     """
 
+    physics_settings: PhysicsSettings
+    """
+    How MuJoCo steps the copy.
+    """
+
     @classmethod
-    def from_world(cls, *, original: World) -> Self:
+    def from_world(cls, *, original: World, physics_settings: PhysicsSettings) -> Self:
         """
         :param original: The world to copy.
+        :param physics_settings: How MuJoCo is to step the copy.
         :return: The world as it is now, copied, made ready and put into MuJoCo.
         """
         world = deepcopy(original)
@@ -118,7 +124,8 @@ class SimulatedCopy:
         return cls(
             original=original,
             world=world,
-            simulation=ForwardSimulation(world=world, headless=True),
+            simulation=physics_settings.create_simulation(world=world),
+            physics_settings=physics_settings,
         )
 
     @staticmethod
@@ -257,7 +264,9 @@ class MirroredModel(SimulatedCopy):
         hypothetical = (
             self._unused_worlds.pop()
             if self._unused_worlds
-            else HypotheticalWorld.from_world(original=self.world)
+            else HypotheticalWorld.from_world(
+                original=self.world, physics_settings=self.physics_settings
+            )
         )
         hypothetical.simulation.restore_snapshot(
             snapshot=self.simulation.take_snapshot()
@@ -361,6 +370,11 @@ class PhysicsMirror:
     believed_world: World
     """
     The world mirrored, given from outside.
+    """
+
+    physics_settings: PhysicsSettings = field(default_factory=PhysicsSettings)
+    """
+    How MuJoCo steps the mirror and its hypothetical worlds.
     """
 
     _model: MirroredModel | None = field(init=False, default=None, repr=False)
@@ -484,5 +498,7 @@ class PhysicsMirror:
         :return: The copy of the believed world, built when there is none.
         """
         if self._model is None:
-            self._model = MirroredModel.from_world(original=self.believed_world)
+            self._model = MirroredModel.from_world(
+                original=self.believed_world, physics_settings=self.physics_settings
+            )
         return self._model

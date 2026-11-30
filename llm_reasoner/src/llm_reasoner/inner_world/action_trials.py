@@ -6,8 +6,11 @@ reaches the believed world.
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import timedelta
+
+import numpy as np
 
 from coraplex.plans.context_extensions import RobotAccess, StatementGrounding
 from coraplex.plans.executors import PhysicallySimulatedPlanExecutor
@@ -22,31 +25,22 @@ from semantic_digital_twin.collision_checking.collision_rules import (
 )
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
+from semantic_digital_twin.world import World
 
 from llm_reasoner.inner_world.failure_evidence import FailureEvidence
 from llm_reasoner.inner_world.mirror import HypotheticalWorld
 from llm_reasoner.inner_world.monitors import SituationMonitor, WatchedBodies
 from llm_reasoner.inner_world.situations import SimulatedRun
+from llm_reasoner.neems.trajectories import Trajectory, TrajectoryDivergence
 
 
 # %% observing a plan while it runs
 @dataclass(kw_only=True)
-class RunObservation(TickingExecutorExtension):
+class TickedObservation(TickingExecutorExtension, ABC):
     """
-    Has a monitor observe the world a plan is performed in: at rest once the plan is
-    compiled, and before every tick, at the second of the run the ticks stand for.
+    Observes the world a plan is performed in once the plan is compiled and before every
+    tick, at the second of the run the ticks so far stand for.
     """
-
-    monitor: SituationMonitor
-    """
-    The monitor of the world the plan is performed in.
-    """
-
-    def after_compile(self, *, executor: Executor) -> None:
-        self.monitor.set_observation_period(
-            period=executor.context.require_tick_duration()
-        )
-        self.monitor.observe_start_at_rest(time=0.0)
 
     def after_recompile(self, *, executor: StatechartExecutor) -> None:
         """
@@ -61,7 +55,80 @@ class RunObservation(TickingExecutorExtension):
         observed at the start.
         """
         if executor.tick_count > 0:
-            self.monitor.observe(time=executor.time)
+            self.observe(time=executor.time)
+
+    @abstractmethod
+    def observe(self, *, time: float) -> None:
+        """
+        Observe the world at a second of the run.
+
+        :param time: The second of the run, counted from its start.
+        """
+
+
+@dataclass(kw_only=True)
+class RunObservation(TickedObservation):
+    """
+    Has a monitor observe the world a plan is performed in, starting at rest once the
+    plan is compiled.
+    """
+
+    monitor: SituationMonitor
+    """
+    The monitor of the world the plan is performed in.
+    """
+
+    def after_compile(self, *, executor: Executor) -> None:
+        self.monitor.set_observation_period(
+            period=executor.context.require_tick_duration()
+        )
+        self.monitor.observe_start_at_rest(time=0.0)
+
+    def observe(self, *, time: float) -> None:
+        self.monitor.observe(time=time)
+
+
+@dataclass(kw_only=True)
+class TrajectoryRecording(TickedObservation):
+    """
+    Records where every degree of freedom of the world a plan is performed in is, from
+    the moment the plan is compiled on.
+    """
+
+    world: World
+    """
+    The world the plan is performed in.
+    """
+
+    _times: list[float] = field(default_factory=list, init=False)
+    """
+    The seconds of the run recorded so far.
+    """
+
+    _positions: list[np.ndarray] = field(default_factory=list, init=False)
+    """
+    The positions of the degrees of freedom at each second in :attr:`_times`.
+    """
+
+    def after_compile(self, *, executor: Executor) -> None:
+        self.observe(time=0.0)
+
+    def observe(self, *, time: float) -> None:
+        self._times.append(time)
+        self._positions.append(self.world.state.positions.copy())
+
+    def recorded_trajectory(self) -> Trajectory:
+        """
+        :return: The trajectory recorded so far.
+        """
+        return Trajectory(
+            times=np.array(self._times),
+            degree_of_freedom_names=[
+                str(self.world.get_degree_of_freedom_by_id(dof_id).name)
+                for dof_id in self.world.state.ids
+            ],
+            positions=np.array(self._positions),
+        )
 
 
 # %% trying an action
@@ -79,6 +146,12 @@ class TriedAction:
     evidence: FailureEvidence | None
     """
     What tells why the action failed, read where it stopped; ``None`` when it succeeded.
+    """
+
+    trajectory: Trajectory
+    """
+    Where every degree of freedom of the world was, from the start of the action to its
+    last tick.
     """
 
 
@@ -102,6 +175,45 @@ class TriedPlan:
         if not self.tried_actions:
             return None
         return self.tried_actions[-1].evidence
+
+    def first_divergence(
+        self, *, other: TriedPlan, tolerance: float = 0.0
+    ) -> PlanDivergence | None:
+        """
+        Compares the actions both plans tried, as
+        :meth:`~llm_reasoner.neems.trajectories.Trajectory.first_divergence` compares
+        their trajectories.
+
+        :param other: Another try of the same plan.
+        :param tolerance: How far apart two positions may be and still count as one.
+        :return: Where the two tries first parted, ``None`` when they never did.
+        """
+        for action_index, (tried, other_tried) in enumerate(
+            zip(self.tried_actions, other.tried_actions)
+        ):
+            divergence = tried.trajectory.first_divergence(
+                other=other_tried.trajectory, tolerance=tolerance
+            )
+            if divergence is not None:
+                return PlanDivergence(action_index=action_index, divergence=divergence)
+        return None
+
+
+@dataclass(frozen=True, kw_only=True)
+class PlanDivergence:
+    """
+    Where two tries of a plan first parted.
+    """
+
+    action_index: int
+    """
+    The position in the plan of the action they parted in, counted from zero.
+    """
+
+    divergence: TrajectoryDivergence
+    """
+    Where in the action's trajectories they parted.
+    """
 
 
 @dataclass(kw_only=True)
@@ -150,6 +262,7 @@ class ActionTrial:
         robot = world.rebind_world_entities(self.robot)
         simulation.step_simulation(self.settling_time)
         monitor = self.watched.create_monitor(world=world)
+        recording = TrajectoryRecording(world=world)
         executor = PhysicallySimulatedPlanExecutor(
             context=StatechartContext.with_extensions(
                 world=world,
@@ -157,7 +270,7 @@ class ActionTrial:
             ),
             simulation=simulation,
             collision_avoidance=True,
-            extensions=[RunObservation(monitor=monitor)],
+            extensions=[RunObservation(monitor=monitor), recording],
         )
         statechart = Statechart(context=executor.context)
         statechart.add_node(node=action.rebound_to(world=world))
@@ -172,7 +285,9 @@ class ActionTrial:
         )
         world.collision_manager.take_temporary_rules_out_of_force(allowed)
         return TriedAction(
-            run=monitor.observed_run(until=executor.time), evidence=evidence
+            run=monitor.observed_run(until=executor.time),
+            evidence=evidence,
+            trajectory=recording.recorded_trajectory(),
         )
 
     def try_plan(self, *, actions: list[Action]) -> TriedPlan:

@@ -5,6 +5,7 @@ query and a NEEM for every plan tried for it, the PR2 moving its torso below a s
 
 from __future__ import annotations
 
+import socket
 from datetime import datetime
 
 import pytest
@@ -17,7 +18,9 @@ from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
-from llm_reasoner.inner_world.neems import NeemStore, QueryNeem, TrialNeem
+from llm_reasoner.neems.code_versions import CodeVersion
+from llm_reasoner.neems.query_neems import QueryNeem, TrialNeem
+from llm_reasoner.neems.store import NeemStore
 from llm_reasoner.inner_world.plan_batches import PlanBatch
 
 
@@ -47,6 +50,10 @@ def query_neem(
     ).try_plans(plans=plans)
     return QueryNeem(
         started_at=datetime(year=2026, month=11, day=30, hour=12),
+        ended_at=datetime(year=2026, month=11, day=30, hour=12, minute=5),
+        host_name=socket.gethostname(),
+        code_version=CodeVersion.from_checkout(),
+        physics_settings=lone_robot_mirror.physics_settings,
         believed_world=pr2_world_copy,
         trials=[
             TrialNeem(
@@ -75,6 +82,20 @@ def read_back(query_neem: QueryNeem, neem_store: NeemStore) -> QueryNeem:
 # %% what is read back
 def test_a_query_is_read_back_with_when_it_started(query_neem, read_back):
     assert read_back.started_at == query_neem.started_at
+
+
+def test_how_a_query_was_set_up_is_read_back(query_neem, read_back):
+    assert (
+        read_back.ended_at,
+        read_back.host_name,
+        read_back.code_version,
+        read_back.physics_settings,
+    ) == (
+        query_neem.ended_at,
+        query_neem.host_name,
+        query_neem.code_version,
+        query_neem.physics_settings,
+    )
 
 
 def test_every_plan_tried_is_read_back_with_its_round_and_reason(query_neem, read_back):

@@ -23,7 +23,7 @@ from llm_reasoner.inner_world.action_trials import TriedPlan
 from llm_reasoner.inner_world.failure_evidence import FailureEvidence
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
-from llm_reasoner.inner_world.neems import TrialNeem
+from llm_reasoner.neems.query_neems import TrialNeem
 from llm_reasoner.inner_world.phase_reading import PhaseReading, ProfiledPhaseReader
 from llm_reasoner.inner_world.plan_batches import PlanBatch
 from llm_reasoner.inner_world.plan_reading import PlanReader, SlotFieldReader
@@ -604,9 +604,10 @@ class TryPlans(Tool):
     def _bodies(self, *, individuals: list[Any]) -> list[Body]:
         """
         :return: The bodies the individuals stand for, a thing with a root body by that
-            body, leaving out the robot's bodies and individuals that are no bodies.
+            body, leaving out the robot's own bodies and individuals that are no
+            bodies; what the robot holds is not its own.
         """
-        robot_bodies = self.robot.bodies
+        own_bodies = self._robot_own_bodies()
         bodies = [
             individual.root if isinstance(individual, HasRootBody) else individual
             for individual in individuals
@@ -615,7 +616,24 @@ class TryPlans(Tool):
         return [
             body
             for body in bodies
-            if not any(body is robot_body for robot_body in robot_bodies)
+            if not any(body is own_body for own_body in own_bodies)
+        ]
+
+    def _robot_own_bodies(self) -> list[Body]:
+        """
+        :return: The bodies of the robot but those of the things it holds.
+        """
+        held_bodies = [
+            body
+            for held in self.plan_reader.belief_state.relations.things_held_by_robot(
+                robot=self.robot
+            )
+            for body in held.bodies
+        ]
+        return [
+            body
+            for body in self.robot.bodies
+            if not any(body is held_body for held_body in held_bodies)
         ]
 
     def _record_round(

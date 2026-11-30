@@ -18,7 +18,7 @@ from semantic_digital_twin.world_description.world_entity import Body
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.clients.conversation import ModelTurn
 from llm_reasoner.inner_world.mirror import PhysicsMirror
-from llm_reasoner.inner_world.neems import NeemStore
+from llm_reasoner.neems.store import NeemStore
 from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
 from llm_reasoner.inner_world.plan_reading import PlanKey
 from llm_reasoner.inner_world.subagent import InnerWorldRuleName, InnerWorldSubAgent

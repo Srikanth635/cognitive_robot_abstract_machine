@@ -8,6 +8,7 @@ plan, alone and below the slab.
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 from coraplex.plans.failures import MotionMadeNoProgress
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
@@ -196,6 +197,46 @@ def test_each_action_of_a_plan_starts_where_the_one_before_left_the_world(
 
     assert at_the_end == pytest.approx(
         torso_targets(robot=lone_robot, state=TorsoState.LOW), abs=0.02
+    )
+
+
+def torso_trajectory(*, tried: TriedAction, robot: PR2) -> np.ndarray:
+    """
+    :return: Where the torso lift joint was at each tick of the tried action.
+    """
+    joint = robot.get_torso().get_joint_state_by_type(TorsoState.HIGH).connections[0]
+    return tried.trajectory.degree_of_freedom_positions(name=str(joint.dof.name))
+
+
+def test_a_trajectory_has_a_row_for_every_tick_from_the_start_on(
+    raising_and_lowering_the_torso,
+):
+    tried, _ = raising_and_lowering_the_torso
+    trajectory = tried.tried_actions[0].trajectory
+
+    assert trajectory.times[0] == 0.0
+    assert np.all(np.diff(trajectory.times) > 0.0)
+    assert trajectory.positions.shape == (
+        len(trajectory.times),
+        len(trajectory.degree_of_freedom_names),
+    )
+
+
+def test_the_trajectory_of_each_action_follows_the_torso(
+    raising_and_lowering_the_torso, lone_robot
+):
+    tried, _ = raising_and_lowering_the_torso
+    high, low = (
+        lone_robot.get_torso().get_joint_state_by_type(state).target_values[0]
+        for state in (TorsoState.HIGH, TorsoState.LOW)
+    )
+    raising, lowering = (
+        torso_trajectory(tried=action, robot=lone_robot)
+        for action in tried.tried_actions
+    )
+
+    assert (raising[-1], lowering[0], lowering[-1]) == pytest.approx(
+        (high, high, low), abs=0.02
     )
 
 
