@@ -1,8 +1,9 @@
 """
-An action of the robot tried in a hypothetical world, kept clear of what is around it:
+Actions of the robot tried in a hypothetical world, kept clear of what is around it:
 
 the PR2 raises its torso alone, below a slab in its way, and in the pouring scene with
-the cup in its right gripper below the countertop.
+the cup in its right gripper below the countertop; it raises and lowers its torso as one
+plan, alone and below the slab.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from semantic_digital_twin.world_description.connections import FixedConnection
 from semantic_digital_twin.world_description.geometry import Box, Scale
 from typing_extensions import Iterator
 
-from llm_reasoner.inner_world.action_trials import ActionTrial, TriedAction
+from llm_reasoner.inner_world.action_trials import ActionTrial, TriedAction, TriedPlan
 from llm_reasoner.inner_world.contact_policy import OnlyTheHoldingHand
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
@@ -37,14 +38,16 @@ from .scene_names import RobotBodyName
 
 
 # %% the torso
-def raised_torso(*, robot: PR2) -> dict[str, float]:
+def torso_targets(*, robot: PR2, state: TorsoState) -> dict[str, float]:
     """
-    :return: The positions of the torso's joints when it is raised, by joint name.
+    :return: The positions of the torso's joints in the state, by joint name.
     """
-    raised = robot.get_torso().get_joint_state_by_type(TorsoState.HIGH)
+    joint_state = robot.get_torso().get_joint_state_by_type(state)
     return {
         connection.name.name: target
-        for connection, target in zip(raised.connections, raised.target_values)
+        for connection, target in zip(
+            joint_state.connections, joint_state.target_values
+        )
     }
 
 
@@ -54,7 +57,7 @@ def torso_positions(*, robot: PR2, world: World) -> dict[str, float]:
     """
     return {
         name: world.get_connection_by_name(name).position
-        for name in raised_torso(robot=robot)
+        for name in torso_targets(robot=robot, state=TorsoState.HIGH)
     }
 
 
@@ -110,7 +113,9 @@ def test_a_tried_action_is_performed_in_the_hypothetical_world_alone(
     )
 
     assert tried.failure is None
-    assert at_the_end == pytest.approx(raised_torso(robot=lone_robot), abs=0.02)
+    assert at_the_end == pytest.approx(
+        torso_targets(robot=lone_robot, state=TorsoState.HIGH), abs=0.02
+    )
     assert torso_positions(robot=lone_robot, world=world) == before
     assert (
         tried.run.detected_events[0].kind,
@@ -171,6 +176,24 @@ def test_an_action_kept_from_what_is_in_its_way_fails(raising_the_torso_below_th
     assert isinstance(raising_the_torso_below_the_slab.failure, MotionMadeNoProgress)
 
 
+def test_a_plan_stops_at_the_action_that_failed(
+    pr2_world_copy, lone_robot, slab_above_the_lone_robot
+):
+    lowering = MoveTorsoAction(torso_state=TorsoState.LOW)
+    mirror = PhysicsMirror(believed_world=pr2_world_copy)
+    with mirror.hypothetical_world() as hypothetical:
+        tried = ActionTrial(
+            hypothetical=hypothetical,
+            robot=lone_robot,
+            watched=WatchedBodies(bodies=[slab_above_the_lone_robot]),
+        ).try_plan(actions=[MoveTorsoAction(torso_state=TorsoState.HIGH), lowering])
+    mirror.stop()
+
+    assert len(tried.tried_actions) == 1
+    assert tried.untried_actions == [lowering]
+    assert isinstance(tried.failure, MotionMadeNoProgress)
+
+
 def test_what_is_in_the_way_of_an_action_is_not_touched(
     raising_the_torso_below_the_slab,
 ):
@@ -179,6 +202,47 @@ def test_what_is_in_the_way_of_an_action_is_not_touched(
         for held in raising_the_torso_below_the_slab.run.held_situations
         if held.situation.relation is RelationDefinition.IN_CONTACT_WITH
     ] == []
+
+
+# %% a plan of actions
+@pytest.fixture
+def raising_and_lowering_the_torso(
+    lone_robot, lone_robot_mirror
+) -> tuple[TriedPlan, dict[str, float]]:
+    """
+    :return: How raising and then lowering the torso of the lone robot went as one plan,
+        and where the torso's joints were at its end.
+    """
+    with lone_robot_mirror.hypothetical_world() as hypothetical:
+        tried = ActionTrial(
+            hypothetical=hypothetical,
+            robot=lone_robot,
+            watched=WatchedBodies(bodies=[]),
+        ).try_plan(
+            actions=[
+                MoveTorsoAction(torso_state=TorsoState.HIGH),
+                MoveTorsoAction(torso_state=TorsoState.LOW),
+            ]
+        )
+        return tried, torso_positions(robot=lone_robot, world=hypothetical.world)
+
+
+def test_a_plan_whose_actions_all_succeed_succeeds(raising_and_lowering_the_torso):
+    tried, _ = raising_and_lowering_the_torso
+
+    assert [action.failure for action in tried.tried_actions] == [None, None]
+    assert tried.untried_actions == []
+    assert tried.failure is None
+
+
+def test_each_action_of_a_plan_starts_where_the_one_before_left_the_world(
+    raising_and_lowering_the_torso, lone_robot
+):
+    _, at_the_end = raising_and_lowering_the_torso
+
+    assert at_the_end == pytest.approx(
+        torso_targets(robot=lone_robot, state=TorsoState.LOW), abs=0.02
+    )
 
 
 # %% what the robot may touch

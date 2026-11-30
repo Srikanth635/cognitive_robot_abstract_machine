@@ -1,7 +1,7 @@
 """
-Trying an action of the robot in a hypothetical world: coraplex performs it there in
-MuJoCo while the watched bodies are observed, and nothing of it reaches the believed
-world.
+Trying actions of the robot in a hypothetical world, alone or as a plan: coraplex
+performs them there in MuJoCo while the watched bodies are observed, and nothing of them
+reaches the believed world.
 """
 
 from __future__ import annotations
@@ -82,6 +82,33 @@ class TriedAction:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
+class TriedPlan:
+    """
+    How a plan went when its actions were tried one after the other, up to the first
+    that failed.
+    """
+
+    tried_actions: list[TriedAction]
+    """
+    How each action tried went, in the order of the plan.
+    """
+
+    untried_actions: list[Action]
+    """
+    The actions of the plan after the one that failed, which were not tried.
+    """
+
+    @property
+    def failure(self) -> PlanFailure | None:
+        """
+        Why the plan failed, ``None`` when every action succeeded.
+        """
+        if not self.tried_actions:
+            return None
+        return self.tried_actions[-1].failure
+
+
 @dataclass(kw_only=True)
 class ActionTrial:
     """
@@ -147,6 +174,24 @@ class ActionTrial:
         return TriedAction(
             run=monitor.observed_run(until=executor.time), failure=failure
         )
+
+    def try_plan(self, *, actions: list[Action]) -> TriedPlan:
+        """
+        Tries the actions one after the other, stopping at the first that fails.
+
+        :param actions: The actions of the plan, of the believed world or of
+            :attr:`hypothetical`.
+        :return: How the plan went in :attr:`hypothetical`.
+        """
+        tried_actions = []
+        for index, action in enumerate(actions):
+            tried = self.try_action(action=action)
+            tried_actions.append(tried)
+            if tried.failure is not None:
+                return TriedPlan(
+                    tried_actions=tried_actions, untried_actions=actions[index + 1 :]
+                )
+        return TriedPlan(tried_actions=tried_actions, untried_actions=[])
 
     def create_allowed_collision_rules(self) -> list[CollisionRule]:
         """

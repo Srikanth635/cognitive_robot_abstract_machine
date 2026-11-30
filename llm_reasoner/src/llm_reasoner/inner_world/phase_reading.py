@@ -110,7 +110,7 @@ class MissingEvent:
 @dataclass(frozen=True, kw_only=True)
 class PhaseReading:
     """
-    The phases a run went through and the events of the others that were not found.
+    The phases a run went through, up to the first phase that was not found.
     """
 
     phases: list[ReadPhase]
@@ -118,9 +118,10 @@ class PhaseReading:
     The phases read, in the order of their kinds.
     """
 
-    missing_events: list[MissingEvent]
+    missing_event: MissingEvent | None
     """
-    For each phase not read, the first of its events not found.
+    The first event not found, of the first phase not read; ``None`` when every phase
+    was read.
     """
 
 
@@ -140,12 +141,12 @@ class PhaseReader:
         """
         Each phase begins at the first of its beginning events no earlier than the end
         of the phase read before it, and ends at the first of its ending events no
-        earlier than its beginning.
+        earlier than its beginning. No phase is read after the first one not found.
 
         :param individual: The id of what the events of the phases happen to.
-        :return: The phases found and the events of the others not found.
+        :return: The phases found and the event the reading stopped at.
         """
-        phases, missing_events = [], []
+        phases = []
         earliest = -math.inf
         for kind in PhaseChain.from_action_kind(
             action_kind=self.action_kind
@@ -157,10 +158,12 @@ class PhaseReader:
                 earliest=earliest,
             )
             if beginning is None:
-                missing_events.append(
-                    MissingEvent(phase=kind, event=kind.beginning_event_kind)
+                return PhaseReading(
+                    phases=phases,
+                    missing_event=MissingEvent(
+                        phase=kind, event=kind.beginning_event_kind
+                    ),
                 )
-                continue
             ending = self._first_second(
                 event=kind.ending_event_kind,
                 run=run,
@@ -168,15 +171,17 @@ class PhaseReader:
                 earliest=beginning,
             )
             if ending is None:
-                missing_events.append(
-                    MissingEvent(phase=kind, event=kind.ending_event_kind)
+                return PhaseReading(
+                    phases=phases,
+                    missing_event=MissingEvent(
+                        phase=kind, event=kind.ending_event_kind
+                    ),
                 )
-                continue
             phases.append(
                 ReadPhase(kind=kind, span=TimeSpan(start=beginning, end=ending))
             )
             earliest = ending
-        return PhaseReading(phases=phases, missing_events=missing_events)
+        return PhaseReading(phases=phases, missing_event=None)
 
     @staticmethod
     def _first_second(

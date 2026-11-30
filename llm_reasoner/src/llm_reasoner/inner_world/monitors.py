@@ -191,9 +191,12 @@ class SituationMonitor:
         :param time: The second of the run it is, before any other observed.
         """
         longest_window = max(
-            detector.window_size
-            for detector in self._segmentation.detectors
-            if isinstance(detector, MotionDetector)
+            (
+                detector.window_size
+                for detector in self._segmentation.detectors
+                if isinstance(detector, MotionDetector)
+            ),
+            default=1,
         )
         for _ in range(longest_window - 1):
             self._segmentation.tick()

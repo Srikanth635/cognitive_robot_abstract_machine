@@ -113,12 +113,10 @@ def test_a_whole_pouring_goes_through_every_phase(pouring_reader, source):
             (PhaseKind.WITHDRAW, 5.0),
         ]
     ]
-    assert reading.missing_events == []
+    assert reading.missing_event is None
 
 
-def test_a_pouring_never_tilted_back_misses_the_events_from_the_flow_ending_on(
-    pouring_reader, source
-):
+def test_a_pouring_never_tilted_back_misses_the_flow_ending(pouring_reader, source):
     run = run_of(
         events=[
             (DetectedEventKind.TRANSLATION_STARTED, 1.0),
@@ -134,13 +132,9 @@ def test_a_pouring_never_tilted_back_misses_the_events_from_the_flow_ending_on(
         PhaseKind.APPROACH,
         PhaseKind.TILT_TO_FLOW_ONSET,
     ]
-    assert reading.missing_events == [
-        MissingEvent(phase=PhaseKind.STEADY_POUR, event=DetectedEventKind.FLOW_ENDED),
-        MissingEvent(
-            phase=PhaseKind.RETURN_UPRIGHT, event=DetectedEventKind.FLOW_ENDED
-        ),
-        MissingEvent(phase=PhaseKind.WITHDRAW, event=DetectedEventKind.TILT_ENDED),
-    ]
+    assert reading.missing_event == MissingEvent(
+        phase=PhaseKind.STEADY_POUR, event=DetectedEventKind.FLOW_ENDED
+    )
 
 
 def test_a_phase_begins_no_earlier_than_the_one_before_it_ends(pouring_reader, source):
@@ -160,6 +154,28 @@ def test_a_phase_begins_no_earlier_than_the_one_before_it_ends(pouring_reader, s
 
     assert approach == ReadPhase(
         kind=PhaseKind.APPROACH, span=TimeSpan(start=1.0, end=2.0)
+    )
+
+
+def test_no_phase_is_read_after_one_that_was_not_found(pouring_reader, source):
+    """
+    A source standing upright again and stopping after it was moved, without having
+    tilted, has not withdrawn from a pour.
+    """
+    run = run_of(
+        events=[
+            (DetectedEventKind.TRANSLATION_STARTED, 1.0),
+            (DetectedEventKind.TILT_ENDED, 2.0),
+            (DetectedEventKind.TRANSLATION_ENDED, 3.0),
+        ],
+        individual=source,
+    )
+
+    reading = pouring_reader.read_phases(run=run, individual=source)
+
+    assert reading.phases == []
+    assert reading.missing_event == MissingEvent(
+        phase=PhaseKind.APPROACH, event=DetectedEventKind.TILT_STARTED
     )
 
 

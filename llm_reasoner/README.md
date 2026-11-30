@@ -182,6 +182,10 @@ with `self_collisions_avoided=True`. The action and the robot may be the believe
 world's; they are bound to the copy. The `TriedAction` holds the observed run and why the
 action failed, `None` when it succeeded, such as `MotionMadeNoProgress` where something
 is in its way, or `MotionViolatedCollisionAvoidance` where it starts too close to it.
+`trial.try_plan(actions=[...])` tries the actions of a plan one after the other in the
+same hypothetical world, each from where the one before left it, and stops at the first
+that fails; the `TriedPlan` holds how each tried action went, the actions not tried and
+the plan's failure.
 
 `PhaseReader(action_kind=ActionKind.POURING).read_phases(run=run, individual=cup.id)`
 reads the phases a run went through from the events that happened to the individual. The
@@ -189,9 +193,9 @@ kinds of phase of the action and their order come from the ontology (`PhaseChain
 kinds whose `action_kind` is the action's, each beginning at the event the one before it
 ends at, or `PhasesWithoutOrder` where they form no one chain. Each phase begins at the
 first of its beginning events no earlier than the end of the phase read before it, and
-ends at the first of its ending events after that. The `PhaseReading` holds the phases
-read, each with its span of seconds, and for each phase not read the first of its events
-not found (`MissingEvent`).
+ends at the first of its ending events after that. No phase is read after the first one
+not found. The `PhaseReading` holds the phases read, each with its span of seconds, and
+the event the reading stopped at (`MissingEvent`), `None` when every phase was read.
 
 The inner world is the adapter of the simulator and lies outside the package's core, as
 the belief state does.
