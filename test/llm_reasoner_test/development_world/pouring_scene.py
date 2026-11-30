@@ -194,6 +194,12 @@ class PouringSceneSetup:
     counter; the apartment stands it above the counter.
     """
 
+    cereal_shift: float = 0.0
+    """
+    How far the scene moves the apartment's cereal box back along the counter, along the
+    world's x axis and away from the robot, in metres.
+    """
+
     cup_mass: float = 0.25
     """
     The mass of the cup, in kilograms, which its mesh does not state.
@@ -225,11 +231,9 @@ class PouringSceneSetup:
         """
         world = deepcopy(apartment)
         milk_body = world.get_body_by_name(ApartmentBodyName.MILK)
-        lowered = milk_body.global_transform.to_np()
-        lowered[2, 3] -= self.milk_drop
-        milk_body.parent_connection.origin = HomogeneousTransformationMatrix(
-            lowered, reference_frame=world.root
-        )
+        self._move_body(world=world, body=milk_body, z=-self.milk_drop)
+        cereal_body = world.get_body_by_name(ApartmentBodyName.CEREAL)
+        self._move_body(world=world, body=cereal_body, x=self.cereal_shift)
         cup_body = self.cup.place_in(world=world)
         spread_mass_evenly(body=cup_body, mass=self.cup_mass)
         bowl_body = self.bowl.place_in(world=world)
@@ -244,11 +248,7 @@ class PouringSceneSetup:
             robot=robot,
             counter=world.get_body_by_name(ApartmentBodyName.COUNTER),
             milk=self._annotation(world=world, kind=Milk, body=milk_body),
-            cereal=self._annotation(
-                world=world,
-                kind=Cereal,
-                body=world.get_body_by_name(ApartmentBodyName.CEREAL),
-            ),
+            cereal=self._annotation(world=world, kind=Cereal, body=cereal_body),
             cup=self._annotation(world=world, kind=PouringCup, body=cup_body),
             bowl=self._annotation(world=world, kind=Bowl, body=bowl_body),
         )
@@ -273,6 +273,18 @@ class PouringSceneSetup:
                     ),
                 )
             )
+
+    @staticmethod
+    def _move_body(*, world: World, body: Body, x: float = 0.0, z: float = 0.0) -> None:
+        """
+        Moves a body of the world by the distances along the world's axes, in metres.
+        """
+        moved = body.global_transform.to_np()
+        moved[0, 3] += x
+        moved[2, 3] += z
+        body.parent_connection.origin = HomogeneousTransformationMatrix(
+            moved, reference_frame=world.root
+        )
 
     @staticmethod
     def _annotation(
