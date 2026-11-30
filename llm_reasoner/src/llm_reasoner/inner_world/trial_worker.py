@@ -7,12 +7,13 @@ from __future__ import annotations
 
 import sys
 from abc import ABC, abstractmethod
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from multiprocessing.connection import Connection
 
 from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
 from krrood_compute_resources.memory import HostMemory
-from typing_extensions import Generic, Self, TypeVar
+from typing_extensions import Generic, Iterator, Self, TypeVar
 
 from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencingPickle
 from llm_reasoner.inner_world.mirror import HypotheticalWorld
@@ -20,7 +21,7 @@ from llm_reasoner.inner_world.physics_settings import (
     MujocoPhysicsSettings,
     PhysicsSettings,
 )
-from llm_reasoner.inner_world.serialized_world import SerializedWorld
+from llm_reasoner.inner_world.serialized_world import ReceivedWorld
 from llm_reasoner.inner_world.simulated_world import SimulatedWorld
 from llm_reasoner.inner_world.trial_messages import (
     JobResults,
@@ -78,17 +79,18 @@ class TrialWorker(Generic[SettingsType], SubClassSafeGeneric, ABC):
         Try each plan of the job in a hypothetical world rebuilt for it, and send how
         the plans went once all are tried.
         """
-        believed_world = job.believed_world.to_world()
-        plans_to_try: PlansToTry = job.plans_to_try.to_object(world=believed_world)
+        believed_world = ReceivedWorld.from_sent(sent=job.believed_world)
+        plans_to_try: PlansToTry = job.plans_to_try.to_object(
+            world=believed_world.world
+        )
         tried_plans = []
         for plan in plans_to_try.plans:
-            hypothetical = self.create_hypothetical_world(
-                believed_world=job.believed_world,
-                physics_settings=job.physics_settings,
-            )
-            tried = plans_to_try.try_plan(actions=plan, hypothetical=hypothetical)
-            hypothetical.stop()
-            tried_plans.append(tried)
+            with self.hypothetical_world(
+                believed_world=believed_world, physics_settings=job.physics_settings
+            ) as hypothetical:
+                tried_plans.append(
+                    plans_to_try.try_plan(actions=plan, hypothetical=hypothetical)
+                )
         self.results.send(
             JobResults(
                 tried_plans=EntityReferencingPickle.from_object(written=tried_plans),
@@ -97,13 +99,15 @@ class TrialWorker(Generic[SettingsType], SubClassSafeGeneric, ABC):
         )
 
     @abstractmethod
-    def create_hypothetical_world(
-        self, *, believed_world: SerializedWorld, physics_settings: SettingsType
-    ) -> SimulatedWorld:
+    def hypothetical_world(
+        self, *, believed_world: ReceivedWorld, physics_settings: SettingsType
+    ) -> AbstractContextManager[SimulatedWorld]:
         """
-        :param believed_world: The believed world, as it was sent.
-        :param physics_settings: How the simulator is to step the world.
-        :return: A hypothetical world of the believed world, at rest and simulated.
+        :param believed_world: The believed world, as it was sent and rebuilt; it is
+            left unchanged.
+        :param physics_settings: How the simulator is to step the hypothetical world.
+        :return: A context giving a hypothetical world of the believed world, at rest,
+            that no plan was tried in yet, simulated while the context lasts.
         """
 
 
@@ -114,15 +118,22 @@ class MujocoTrialWorker(TrialWorker[MujocoPhysicsSettings]):
     A worker trying plans in MuJoCo.
     """
 
-    def create_hypothetical_world(
+    @contextmanager
+    def hypothetical_world(
         self,
         *,
-        believed_world: SerializedWorld,
+        believed_world: ReceivedWorld,
         physics_settings: MujocoPhysicsSettings,
-    ) -> HypotheticalWorld:
-        return HypotheticalWorld.from_world(
-            original=believed_world.to_world(), physics_settings=physics_settings
+    ) -> Iterator[HypotheticalWorld]:
+        """
+        Unlike :meth:`TrialWorker.hypothetical_world`, gives a world copied anew for
+        each plan, stopped when the context ends.
+        """
+        hypothetical = HypotheticalWorld.from_world(
+            original=believed_world.world, physics_settings=physics_settings
         )
+        yield hypothetical
+        hypothetical.stop()
 
 
 if __name__ == "__main__":

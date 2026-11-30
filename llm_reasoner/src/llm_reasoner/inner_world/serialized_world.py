@@ -6,7 +6,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from semantic_digital_twin.adapters.ros.messages import WorldModelSnapshot
+from semantic_digital_twin.adapters.ros.messages import (
+    SnapshotField,
+    WorldModelSnapshot,
+)
 from semantic_digital_twin.adapters.world_entity_kwargs_tracker import (
     WorldEntityWithIDKwargsTracker,
 )
@@ -54,3 +57,39 @@ class SerializedWorld:
             **WorldEntityWithIDKwargsTracker.from_world(world).create_kwargs(),
         )
         return world
+
+    def shares_structure_with(self, *, other: SerializedWorld) -> bool:
+        """
+        :return: Whether the other world has the same structure and semantic annotations,
+            entity for entity, whatever the state of either.
+        """
+        return (
+            self.snapshot[SnapshotField.MODIFICATIONS]
+            == other.snapshot[SnapshotField.MODIFICATIONS]
+        )
+
+
+# %% a world received
+@dataclass(kw_only=True)
+class ReceivedWorld:
+    """
+    A world another process sent, both as it was sent and rebuilt.
+    """
+
+    sent: SerializedWorld
+    """
+    The world as it was sent.
+    """
+
+    world: World
+    """
+    The world rebuilt from :attr:`sent`.
+    """
+
+    @classmethod
+    def from_sent(cls, *, sent: SerializedWorld) -> Self:
+        """
+        :param sent: The world as it was sent.
+        :return: The world, rebuilt.
+        """
+        return cls(sent=sent, world=sent.to_world())

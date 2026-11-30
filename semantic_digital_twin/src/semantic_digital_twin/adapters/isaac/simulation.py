@@ -117,6 +117,25 @@ class IsaacSim(MultiSim, SteppedSimulation):
     def start_stepped_simulation(self) -> None:
         if self.simulator.state == SimulatorState.RUNNING:
             raise SimulationAlreadyRunningError(self.world.root.name.name)
+        self._start_from_world()
+
+    def rewind_to_world(self) -> None:
+        """
+        Start the running simulation anew from its stage, where the world has
+        everything now, as :meth:`start_stepped_simulation` starts it.
+
+        :raises SimulationNotStartedError: If the simulation is not running.
+        """
+        if self.simulator.state != SimulatorState.RUNNING:
+            raise SimulationNotStartedError(self.world.root.name.name)
+        self.simulator.stop()
+        self._start_from_world()
+
+    def _start_from_world(self) -> None:
+        """
+        Start the simulator on the stage, put everything where the world has it, and
+        command every servo with the set point the world gives it.
+        """
         self.simulator.start(simulate_in_thread=False, render_in_thread=False)
         self.synchronizer.connect()
         self.synchronizer.command_actuators_from_world_state()

@@ -1,6 +1,6 @@
 """
 A hypothetical world rebuilt from a sent world and stepped by Isaac Sim's PhysX: the
-lone PR2 parks its arms in it.
+lone PR2 parks its arms in it, and again once the world is rewound.
 
 They need Isaac Sim, which starts once, headless, before its modules can be imported,
 and are skipped where it is not installed.
@@ -9,6 +9,8 @@ and are skipped where it is not installed.
 from __future__ import annotations
 
 import math
+from copy import deepcopy
+from dataclasses import replace
 
 import pytest
 
@@ -20,6 +22,8 @@ IsaacApplication(headless=True).start()
 
 from coraplex.robot_plans.actions.core.robot_body import ParkArmsAction
 from semantic_digital_twin.datastructures.definitions import StaticJointState
+from semantic_digital_twin.world_description.connections import FixedConnection
+from semantic_digital_twin.world_description.geometry import Box, Scale
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
@@ -29,9 +33,11 @@ from llm_reasoner.inner_world.action_trials import ActionTrial, TriedAction
 from llm_reasoner.inner_world.isaac_hypothetical_world import IsaacHypotheticalWorld
 from llm_reasoner.inner_world.monitors import WatchedBodies
 from llm_reasoner.inner_world.physics_settings import IsaacPhysicsSettings
-from llm_reasoner.inner_world.serialized_world import SerializedWorld
+from llm_reasoner.inner_world.serialized_world import ReceivedWorld, SerializedWorld
+from llm_reasoner.inner_world.world_correspondence import WorldCorrespondence
 
 from ...conftest import world_with_urdf_factory
+from .box_worlds import BoxOnATable
 from .joint_limits import ranges_beyond_limits
 
 
@@ -147,4 +153,109 @@ def test_every_joint_stays_within_its_limits_while_the_arms_park_under_isaac_sim
             trajectory=parking_the_arms.trajectory, world=sent_world, tolerance=0.01
         )
         == {}
+    )
+
+
+# %% rewinding
+def received(*, world: World) -> ReceivedWorld:
+    """
+    :return: The world as another process receives it.
+    """
+    return ReceivedWorld.from_sent(sent=SerializedWorld.from_world(world=world))
+
+
+def parking_tried_in(
+    *, hypothetical: IsaacHypotheticalWorld, robot: PR2
+) -> TriedAction:
+    """
+    :return: How parking both arms of the robot went in the hypothetical world.
+    """
+    return ActionTrial(
+        hypothetical=hypothetical, robot=robot, watched=WatchedBodies(bodies=[])
+    ).try_action(action=ParkArmsAction(arms=robot.all_arms))
+
+
+@pytest.fixture
+def world_built_anew(sent_world: World) -> Iterator[IsaacHypotheticalWorld]:
+    """
+    :return: The sent world rebuilt under Isaac Sim for one test, stopped after it.
+    """
+    hypothetical = IsaacHypotheticalWorld.from_serialized_world(
+        serialized_world=SerializedWorld.from_world(world=sent_world),
+        physics_settings=IsaacPhysicsSettings(),
+    )
+    yield hypothetical
+    hypothetical.stop()
+
+
+def test_the_arms_park_in_a_rewound_world_as_in_the_world_built_anew(
+    world_built_anew: IsaacHypotheticalWorld, sent_world: World, lone_robot: PR2
+) -> None:
+    built_anew = parking_tried_in(hypothetical=world_built_anew, robot=lone_robot)
+    world_built_anew.rewind_to(believed_world=sent_world)
+
+    rewound = parking_tried_in(hypothetical=world_built_anew, robot=lone_robot)
+
+    assert rewound.trajectory.first_divergence(other=built_anew.trajectory) is None
+
+
+def test_a_rewound_world_rests_where_the_believed_world_is(
+    world_built_anew: IsaacHypotheticalWorld, sent_world: World, lone_robot: PR2
+) -> None:
+    parking_tried_in(hypothetical=world_built_anew, robot=lone_robot)
+
+    world_built_anew.rewind_to(believed_world=sent_world)
+
+    shared = WorldCorrespondence(
+        believed_world=sent_world, copied_world=world_built_anew.world
+    ).shared_degrees_of_freedom
+    state = world_built_anew.world.state
+    assert [
+        float(state[degree_of_freedom.id].position) for degree_of_freedom in shared
+    ] == pytest.approx(
+        [
+            float(sent_world.state[degree_of_freedom.id].position)
+            for degree_of_freedom in shared
+        ]
+    )
+    assert not state.velocities.any()
+
+
+def test_the_world_it_was_built_from_can_be_rewound_to(
+    isaac_world: IsaacHypotheticalWorld, sent_world: World
+) -> None:
+    assert isaac_world.can_rewind_to(
+        believed_world=received(world=sent_world),
+        physics_settings=isaac_world.physics_settings,
+    )
+
+
+def test_a_world_of_another_structure_cannot_be_rewound_to(
+    isaac_world: IsaacHypotheticalWorld, sent_world: World
+) -> None:
+    other_structure = deepcopy(sent_world)
+    with other_structure.modify_world():
+        other_structure.add_connection(
+            FixedConnection(
+                parent=other_structure.root,
+                child=BoxOnATable.body_of(
+                    name="slab", shapes=[Box(scale=Scale(x=1.0, y=1.0, z=0.05))]
+                ),
+            )
+        )
+
+    assert not isaac_world.can_rewind_to(
+        believed_world=received(world=other_structure),
+        physics_settings=isaac_world.physics_settings,
+    )
+
+
+def test_a_world_stepped_otherwise_cannot_be_rewound_to(
+    isaac_world: IsaacHypotheticalWorld, sent_world: World
+) -> None:
+    settings = isaac_world.physics_settings
+
+    assert not isaac_world.can_rewind_to(
+        believed_world=received(world=sent_world),
+        physics_settings=replace(settings, step_size=settings.step_size / 2),
     )

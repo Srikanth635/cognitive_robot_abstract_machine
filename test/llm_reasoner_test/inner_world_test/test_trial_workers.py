@@ -301,3 +301,39 @@ def test_a_worker_under_isaac_sim_raises_the_torso_of_the_lone_robot(
     assert final_torso_positions(
         tried=tried, robot=lone_robot, world=pr2_world_copy
     ) == pytest.approx(torso_targets(robot=lone_robot, state=TorsoState.HIGH), abs=0.02)
+
+
+@pytest.mark.skipif(
+    not os.environ.get(TrialWorkerEnvironmentVariable.ISAAC_INTERPRETER),
+    reason="no Python interpreter that runs Isaac Sim is named",
+)
+def test_a_worker_under_isaac_sim_tries_a_job_again_as_it_did_first(
+    pr2_world_copy: World, lone_robot: PR2
+) -> None:
+    worker = TrialWorkerProcess.launch(
+        interpreter=WorkerInterpreter.from_environment(),
+        module=TrialWorkerModule.ISAAC,
+    )
+    worker.wait_until_ready()
+    job = job_of(
+        world=pr2_world_copy,
+        robot=lone_robot,
+        plans=[raising_the_torso()],
+        watched=[],
+        physics_settings=IsaacPhysicsSettings(),
+    )
+    tried_each_time = []
+    for _ in range(2):
+        worker.send(job=job)
+        (tried,) = worker.receive_tried_plans(believed_world=pr2_world_copy)
+        tried_each_time.append(tried)
+    worker.stop()
+
+    first, again = tried_each_time
+    assert again.evidence == first.evidence
+    assert (
+        again.tried_actions[-1].trajectory.first_divergence(
+            other=first.tried_actions[-1].trajectory
+        )
+        is None
+    )

@@ -48,6 +48,14 @@ class SimulatedWorld(Generic[SimulationType], SubClassSafeGeneric, ABC):
         position, with no velocity or higher derivative.
         """
         cls._make_ready(world=world)
+        cls._bring_to_rest(world=world)
+
+    @staticmethod
+    def _bring_to_rest(*, world: World) -> None:
+        """
+        Still a world: every degree of freedom keeps its position, with no velocity or
+        higher derivative.
+        """
         state = world.state
         for derivative in set(Derivatives) - {Derivatives.position}:
             state.set_derivative(derivative, np.zeros(len(state)))

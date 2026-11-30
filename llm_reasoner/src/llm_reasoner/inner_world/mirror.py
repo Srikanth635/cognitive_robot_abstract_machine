@@ -11,8 +11,6 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import IntEnum
 
-import numpy as np
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.adapters.multi_sim import MujocoConnectionJoints, MujocoSim
 from semantic_digital_twin.callbacks.callback import (
     ModelChangeCallback,
@@ -21,17 +19,12 @@ from semantic_digital_twin.callbacks.callback import (
 from semantic_digital_twin.pipeline.mesh_decomposition.vhacd import VHACDMeshDecomposer
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Container
 from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.connections import Connection6DoF
-from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
-from semantic_digital_twin.world_description.derivatives import Derivatives
-from semantic_digital_twin.world_description.world_entity import (
-    KinematicStructureEntity,
-)
 from typing_extensions import Any, Iterator, Self
 
 from llm_reasoner.inner_world.exceptions import MirrorIsStopped
 from llm_reasoner.inner_world.physics_settings import MujocoPhysicsSettings
 from llm_reasoner.inner_world.simulated_world import SimulatedWorld
+from llm_reasoner.inner_world.world_correspondence import WorldCorrespondence
 
 
 # %% copies in MuJoCo
@@ -44,42 +37,6 @@ class PhysicsStateStart(IntEnum):
     """
     The positions of the joints, after the simulated time.
     """
-
-
-@dataclass(frozen=True, kw_only=True)
-class MirroredEntity:
-    """
-    An entity of the believed world and the one standing for it in the copy.
-    """
-
-    believed: KinematicStructureEntity
-    """
-    The entity of the believed world.
-    """
-
-    copied: KinematicStructureEntity
-    """
-    The entity of the copy.
-    """
-
-    def is_where_believed(self) -> bool:
-        """
-        :return: Whether the copied entity is where the believed one is.
-        """
-        return np.allclose(
-            self.believed.global_transform.to_np(),
-            self.copied.global_transform.to_np(),
-        )
-
-    def move_where_believed(self) -> None:
-        """
-        Move the copied entity, which is free to move, to where the believed one is.
-        """
-        connection = self.copied.parent_connection
-        connection.origin = HomogeneousTransformationMatrix(
-            data=self.believed.global_transform.to_np(),
-            reference_frame=connection.parent,
-        )
 
 
 @dataclass(kw_only=True)
@@ -157,20 +114,9 @@ class MirroredModel(SimulatedCopy):
     the believed world stays as it was when the copy was built.
     """
 
-    shared_degrees_of_freedom: list[DegreeOfFreedom] = field(init=False)
+    correspondence: WorldCorrespondence = field(init=False)
     """
-    The degrees of freedom of the copy whose values are those of the believed world's:
-    all but the ones of :attr:`free_entities`, whose connections start elsewhere.
-    """
-
-    free_entities: list[MirroredEntity] = field(init=False)
-    """
-    What moves freely in both worlds.
-    """
-
-    fixed_entities: list[MirroredEntity] = field(init=False)
-    """
-    What moves freely in the believed world and is fixed in the copy.
+    What of the copy stands for what of the believed world.
     """
 
     _unused_worlds: list[HypotheticalWorld] = field(default_factory=list, init=False)
@@ -182,36 +128,9 @@ class MirroredModel(SimulatedCopy):
         """
         Find what of the copy follows what of the believed world.
         """
-        free_in_belief = [
-            MirroredEntity(
-                believed=connection.child,
-                copied=self.world.get_kinematic_structure_entity_by_id(
-                    connection.child.id
-                ),
-            )
-            for connection in self.original.get_connections_by_type(Connection6DoF)
-        ]
-        free_connections = self.world.get_connections_by_type(Connection6DoF)
-        own_degrees_of_freedom = {
-            degree_of_freedom
-            for connection in free_connections
-            for degree_of_freedom in connection.dofs
-        }
-        self.shared_degrees_of_freedom = [
-            degree_of_freedom
-            for degree_of_freedom in self.world.degrees_of_freedom
-            if degree_of_freedom not in own_degrees_of_freedom
-        ]
-        self.free_entities = [
-            entity
-            for entity in free_in_belief
-            if entity.copied.parent_connection in free_connections
-        ]
-        self.fixed_entities = [
-            entity
-            for entity in free_in_belief
-            if entity.copied.parent_connection not in free_connections
-        ]
+        self.correspondence = WorldCorrespondence(
+            believed_world=self.original, copied_world=self.world
+        )
 
     @staticmethod
     def _make_ready(*, world: World) -> None:
@@ -262,32 +181,6 @@ class MirroredModel(SimulatedCopy):
             hypothetical.stop()
             return
         self._unused_worlds.append(hypothetical)
-
-    def is_able_to_follow(self) -> bool:
-        """
-        :return: Whether the copy can be put into the state the believed world is in:
-            nothing the copy holds in place has moved there.
-        """
-        return all(entity.is_where_believed() for entity in self.fixed_entities)
-
-    def follow_state(self) -> None:
-        """
-        Put the world of the copy into the state the believed world is in.
-        """
-        believed_state = self.original.state
-        positions = self.world.state.positions.copy()
-        positions[self.world.state.column_indices(self.shared_degrees_of_freedom)] = (
-            believed_state.positions[
-                believed_state.column_indices(self.shared_degrees_of_freedom)
-            ]
-        )
-        with self.world.batch_state_changes():
-            if not np.array_equal(positions, self.world.state.positions):
-                self.world.state.set_derivative(Derivatives.position, positions)
-                self.world.notify_state_change()
-            for entity in self.free_entities:
-                if not entity.is_where_believed():
-                    entity.move_where_believed()
 
     def put_model_in_state(self) -> None:
         """
@@ -440,10 +333,10 @@ class PhysicsMirror:
         """
         if self._model is None:
             return
-        if not self._model.is_able_to_follow():
+        if not self._model.correspondence.copy_can_follow_state():
             self.follow_model_change()
             return
-        self._model.follow_state()
+        self._model.correspondence.put_copy_in_believed_state()
 
     def stop(self) -> None:
         """

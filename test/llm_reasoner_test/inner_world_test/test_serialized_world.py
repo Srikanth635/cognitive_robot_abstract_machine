@@ -10,10 +10,13 @@ from uuid import UUID
 
 import pytest
 from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connections import FixedConnection
+from semantic_digital_twin.world_description.geometry import Box, Scale
 
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
 
 from ..development_world.pouring_scene import PouringScene
+from .box_worlds import BoxOnATable
 
 
 # %% reading the worlds
@@ -95,4 +98,33 @@ def test_the_cup_stays_where_the_gripper_holds_it(
     rebuilt_cup = rebuilt_world.get_kinematic_structure_entity_by_id(cup.id)
     assert rebuilt_cup.global_pose.to_np() == pytest.approx(
         cup.global_pose.to_np(), abs=1e-9
+    )
+
+
+# %% the structure of a world
+def test_a_world_keeps_its_structure_whatever_its_state(pr2_world_copy: World) -> None:
+    before = SerializedWorld.from_world(world=pr2_world_copy)
+    moved = pr2_world_copy.degrees_of_freedom[0]
+    pr2_world_copy.state[moved.id].position += 0.1
+    pr2_world_copy.notify_state_change()
+
+    assert SerializedWorld.from_world(world=pr2_world_copy).shares_structure_with(
+        other=before
+    )
+
+
+def test_a_world_given_a_body_has_another_structure(pr2_world_copy: World) -> None:
+    before = SerializedWorld.from_world(world=pr2_world_copy)
+    with pr2_world_copy.modify_world():
+        pr2_world_copy.add_connection(
+            FixedConnection(
+                parent=pr2_world_copy.root,
+                child=BoxOnATable.body_of(
+                    name="slab", shapes=[Box(scale=Scale(x=1.0, y=1.0, z=0.05))]
+                ),
+            )
+        )
+
+    assert not SerializedWorld.from_world(world=pr2_world_copy).shares_structure_with(
+        other=before
     )
