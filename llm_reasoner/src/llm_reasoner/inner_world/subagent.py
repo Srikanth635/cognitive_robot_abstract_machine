@@ -24,6 +24,7 @@ from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
 from llm_reasoner.inner_world.plan_reading import PlanReader
+from llm_reasoner.inner_world.settling import SettlingCheck
 from llm_reasoner.inner_world.tools import (
     DescribeActions,
     InnerWorldToolFile,
@@ -131,6 +132,12 @@ class InnerWorldSubAgent(SubAgent):
     The memory the workers trying the plans share.
     """
 
+    settling_check: SettlingCheck = field(default_factory=SettlingCheck)
+    """
+    How what moves in the mirror while nothing is commanded is found when a question is
+    asked.
+    """
+
     neem_store: NeemStore | None = field(default_factory=NeemStore.from_environment)
     """
     The database the NEEM of every question is recorded in; ``None`` to keep them in
@@ -210,10 +217,13 @@ class InnerWorldSubAgent(SubAgent):
     def ask(self, *, question: str) -> AgentAnswer:
         """
         Beyond :meth:`llm_reasoner.agent.Agent.ask`, answers the question as a query of
-        its own and keeps its NEEM once it is answered, recording it in
-        :attr:`neem_store` when one is given.
+        its own, reports what moves in the mirror with nothing commanded, and keeps its
+        NEEM once it is answered, recording it in :attr:`neem_store` when one is given.
         """
         started_at = datetime.now()
+        settling_report = self.settling_check.report_uncommanded_motion(
+            mirror=self.mirror
+        )
         self.plan_trials.take_trials()
         answer = super().ask(question=question)
         query_neem = QueryNeem(
@@ -222,6 +232,7 @@ class InnerWorldSubAgent(SubAgent):
             host_name=socket.gethostname(),
             code_version=CodeVersion.from_checkout(),
             physics_settings=self.mirror.physics_settings,
+            settling_report=settling_report,
             believed_world=self.belief_state.world,
             trials=self.plan_trials.take_trials(),
         )

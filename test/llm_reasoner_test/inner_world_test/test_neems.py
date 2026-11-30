@@ -22,6 +22,11 @@ from llm_reasoner.neems.code_versions import CodeVersion
 from llm_reasoner.neems.query_neems import QueryNeem, TrialNeem
 from llm_reasoner.neems.store import NeemStore
 from llm_reasoner.inner_world.plan_batches import PlanBatch
+from llm_reasoner.inner_world.settling import (
+    SettlingCheck,
+    SettlingReport,
+    UncommandedMotion,
+)
 
 
 # %% a recorded query
@@ -54,6 +59,17 @@ def query_neem(
         host_name=socket.gethostname(),
         code_version=CodeVersion.from_checkout(),
         physics_settings=lone_robot_mirror.physics_settings,
+        settling_report=SettlingReport(
+            check=SettlingCheck(),
+            uncommanded_motions=[
+                UncommandedMotion(
+                    degree_of_freedom_name=str(
+                        pr2_world_copy.degrees_of_freedom[0].name
+                    ),
+                    displacement=0.2,
+                )
+            ],
+        ),
         believed_world=pr2_world_copy,
         trials=[
             TrialNeem(
@@ -96,6 +112,10 @@ def test_how_a_query_was_set_up_is_read_back(query_neem, read_back):
         query_neem.code_version,
         query_neem.physics_settings,
     )
+
+
+def test_what_moved_while_nothing_was_commanded_is_read_back(query_neem, read_back):
+    assert read_back.settling_report == query_neem.settling_report
 
 
 def test_every_plan_tried_is_read_back_with_its_round_and_reason(query_neem, read_back):

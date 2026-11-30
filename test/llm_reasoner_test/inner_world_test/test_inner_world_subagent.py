@@ -21,6 +21,7 @@ from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.neems.store import NeemStore
 from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
 from llm_reasoner.inner_world.plan_reading import PlanKey
+from llm_reasoner.inner_world.settling import SettlingReport
 from llm_reasoner.inner_world.subagent import InnerWorldRuleName, InnerWorldSubAgent
 from llm_reasoner.inner_world.tools import InnerWorldInputKey, InnerWorldToolFile
 from llm_reasoner.orchestrator import Orchestrator
@@ -140,6 +141,15 @@ def test_a_question_answered_without_a_plan_leaves_a_neem_too(subagent):
 
     (query_neem,) = subagent.carried_knowledge()
     assert query_neem.trials == []
+
+
+def test_the_neem_of_a_question_reports_that_the_lone_robot_rests(subagent):
+    subagent.client.turns.append(answering(unknown=("torso_state",)))
+
+    subagent.ask(question="Which torso state keeps clear of the slab?")
+
+    (query_neem,) = subagent.carried_knowledge()
+    assert query_neem.settling_report == SettlingReport(check=subagent.settling_check)
 
 
 def test_each_question_leaves_a_neem_of_its_own(subagent):

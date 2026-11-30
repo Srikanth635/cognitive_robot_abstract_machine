@@ -24,6 +24,11 @@ from llm_reasoner.inner_world.failure_evidence import (
     StalledTask,
 )
 from llm_reasoner.inner_world.physics_settings import PhysicsSettings
+from llm_reasoner.inner_world.settling import (
+    SettlingCheck,
+    SettlingReport,
+    UncommandedMotion,
+)
 from llm_reasoner.inner_world.situations import (
     DetectedEvent,
     HeldSituation,
@@ -58,6 +63,9 @@ def generate_orm() -> None:
         Trajectory,
         CodeVersion,
         PhysicsSettings,
+        SettlingCheck,
+        SettlingReport,
+        UncommandedMotion,
     }
     recorded_packages = [llm_reasoner.inner_world, llm_reasoner.neems]
     ormatic = ORMatic.from_package(

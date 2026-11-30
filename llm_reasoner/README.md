@@ -256,8 +256,12 @@ the belief state does.
 inner world leaves a `QueryNeem`. It holds when the query was asked and answered, the
 machine (`host_name`), the git commit the code ran from and whether tracked files differed
 from it (`CodeVersion`, `None` outside a git checkout), how MuJoCo stepped the
-hypothetical worlds (`PhysicsSettings`: integrator and step size), the believed world the
-query was asked in, and a `TrialNeem` for every plan tried for it, with the round, the
+hypothetical worlds (`PhysicsSettings`: integrator and step size), what moved in a
+hypothetical world left to run with nothing commanded when the query was asked
+(`SettlingReport`: the `SettlingCheck`'s duration and tolerance and an
+`UncommandedMotion` for every degree of freedom that moved further than the tolerance,
+such as a door swinging open or an object settling), the believed world the query was
+asked in, and a `TrialNeem` for every plan tried for it, with the round, the
 actions and their parameters, why it was tried with them, and the `TriedPlan`. Every plan
 starts from the believed world of its query.
 

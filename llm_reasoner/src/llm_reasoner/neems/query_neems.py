@@ -13,6 +13,7 @@ from semantic_digital_twin.world import World
 
 from llm_reasoner.inner_world.action_trials import TriedPlan
 from llm_reasoner.inner_world.physics_settings import PhysicsSettings
+from llm_reasoner.inner_world.settling import SettlingReport
 from llm_reasoner.neems.code_versions import CodeVersion
 
 
@@ -75,6 +76,12 @@ class QueryNeem:
     physics_settings: PhysicsSettings
     """
     How MuJoCo stepped the hypothetical worlds the plans were tried in.
+    """
+
+    settling_report: SettlingReport
+    """
+    What moved in the believed world's copy while nothing was commanded, when the query
+    was asked.
     """
 
     believed_world: World
