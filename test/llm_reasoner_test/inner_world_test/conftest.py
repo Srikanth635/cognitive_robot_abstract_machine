@@ -4,6 +4,9 @@ The small worlds and the mirrors the inner world is tested on.
 
 from __future__ import annotations
 
+import shutil
+from pathlib import Path
+
 # %% ORM interfaces
 
 # Built before the imports below, which read a mapped datastructure: pytest imports every
@@ -28,6 +31,7 @@ from typing_extensions import Iterator
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import SituationMonitor
+from llm_reasoner.inner_world.neems import NeemStore
 from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
 from llm_reasoner.ontology.files import OntologyRegistry
 
@@ -131,3 +135,25 @@ def profiled_phase_reader() -> ProfiledPhaseReader:
     return ProfiledPhaseReader(
         profiles=ActionProfiles(registry=OntologyRegistry.from_shipped_files())
     )
+
+
+# %% the database of the NEEMs
+@pytest.fixture(scope="session")
+def empty_neem_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """
+    :return: A database file holding the tables of the NEEMs and nothing else, created
+        once for every test.
+    """
+    path = tmp_path_factory.mktemp("neem_database") / "empty.sqlite"
+    NeemStore(database_url=f"sqlite:///{path}").create_tables()
+    return path
+
+
+@pytest.fixture
+def neem_store(empty_neem_database: Path, tmp_path: Path) -> NeemStore:
+    """
+    :return: A store of NEEMs in a database of its own, holding none yet.
+    """
+    path = tmp_path / "neems.sqlite"
+    shutil.copyfile(empty_neem_database, path)
+    return NeemStore(database_url=f"sqlite:///{path}")

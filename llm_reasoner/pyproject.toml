@@ -51,6 +51,7 @@ llm_reasoner = [
     "general_knowledge/description/tool_definitions/*.json",
     "general_knowledge/description/prompts/*.md",
     "inner_world/tool_definitions/*.json",
+    "inner_world/prompts/*.md",
     "ontology/vocabulary/translation/templates/*.jinja",
 ]
 

@@ -459,6 +459,16 @@ class TryPlans(Tool):
             return 0
         return self.trials[-1].trial_round
 
+    def take_trials(self) -> list[TrialNeem]:
+        """
+        Starts a new query, with every round of it left to try.
+
+        :return: The NEEMs of the plans tried for the query before.
+        """
+        taken = self.trials
+        self.trials = []
+        return taken
+
     @cached_property
     def definition(self) -> ToolDefinition:
         return ToolDefinition.from_file(path=InnerWorldToolFile.TRY_PLANS)

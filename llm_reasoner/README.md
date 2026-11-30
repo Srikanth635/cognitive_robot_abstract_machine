@@ -222,6 +222,15 @@ under `flow_onset_tilts` also for the flow of its contents. A query may use `max
 rounds of at most `max_plans_per_round` plans; a refused call uses no round, and the
 tool keeps a `TrialNeem` of every plan tried.
 
+`InnerWorldSubAgent(belief_state=..., robot=..., mirror=..., action_kinds=[...],
+phase_reader=..., client=...)` is the third sub-agent an orchestrator asks, in words,
+beside the belief state and the general knowledge. It cannot look anything up: the
+question gives it the handles, named as the belief state names them, and the facts its
+trials need. Every question is a query of its own with its own rounds; once it is
+answered, also when no plan succeeded, its `QueryNeem` is kept as carried knowledge of
+the resolution and recorded in `neem_store` when one is given. Its answer gives the
+values of a plan that succeeded, each citing the `try_plans` call that tried it.
+
 A query to the inner world leaves NEEMs: a `QueryNeem` holds when the query was asked,
 the believed world it was asked in, and a `TrialNeem` for every plan tried for it, with
 the round it was tried in, its actions and their parameters, why it was tried with them,

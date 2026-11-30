@@ -5,9 +5,7 @@ query and a NEEM for every plan tried for it, the PR2 moving its torso below a s
 
 from __future__ import annotations
 
-import shutil
 from datetime import datetime
-from pathlib import Path
 
 import pytest
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
@@ -21,28 +19,6 @@ from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
 from llm_reasoner.inner_world.neems import NeemStore, QueryNeem, TrialNeem
 from llm_reasoner.inner_world.plan_batches import PlanBatch
-
-
-# %% the database
-@pytest.fixture(scope="session")
-def empty_neem_database(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """
-    :return: A database file holding the tables of the NEEMs and nothing else, created
-        once for every test.
-    """
-    path = tmp_path_factory.mktemp("neem_database") / "empty.sqlite"
-    NeemStore(database_url=f"sqlite:///{path}").create_tables()
-    return path
-
-
-@pytest.fixture
-def neem_store(empty_neem_database: Path, tmp_path: Path) -> NeemStore:
-    """
-    :return: A store of NEEMs in a database of its own, holding none yet.
-    """
-    path = tmp_path / "neems.sqlite"
-    shutil.copyfile(empty_neem_database, path)
-    return NeemStore(database_url=f"sqlite:///{path}")
 
 
 # %% a recorded query

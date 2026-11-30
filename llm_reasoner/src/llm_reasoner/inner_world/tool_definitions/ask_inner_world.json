@@ -1,0 +1,20 @@
+{
+  "name": "ask_inner_world",
+  "description": {
+    "purpose": "Asks the inner world, which tries actions of the robot in hypothetical worlds starting from the world as the robot believes it now, a question in plain words.",
+    "returns": "Its \"answer\" in words; under \"findings\" the values of a plan that succeeded, each with a \"statement\" and the \"value\"; under \"unknown\" what no plan it tried settled, with why its plans failed in the answer.",
+    "use_when": "You know which individuals the action involves and what the belief state and the general knowledge tell of them, and need values for the action's fields that work when the action is carried out: whether the robot reaches, keeps clear of what is in its way, and goes through every phase of the action.",
+    "avoid": "Do not ask it which things exist, what holds now or what is usual; it cannot look anything up. Give it the handles of the individuals and the facts it needs, such as a container's flow-onset tilt, in your question."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The question, in plain words, with the handles of the individuals and the facts about them the trials need."
+      }
+    },
+    "required": ["question"],
+    "additionalProperties": false
+  }
+}
