@@ -33,6 +33,7 @@ from llm_reasoner.neems.code_versions import CodeVersion
 from llm_reasoner.neems.query_neems import QueryNeem, TrialNeem
 from llm_reasoner.neems.store import NeemStore
 from llm_reasoner.inner_world.plan_batches import PlanBatch
+from llm_reasoner.inner_world.trial_messages import PlansToTry
 from llm_reasoner.inner_world.settling import (
     SettlingCheck,
     SettlingReport,
@@ -60,12 +61,17 @@ def query_neem(
     ]
     tried_plans = PlanBatch(
         mirror=lone_robot_mirror,
-        robot=lone_robot,
-        watched=WatchedBodies(bodies=[slab_above_the_lone_robot]),
         memory=BudgetedMemory(
             memory=HostMemory(), budget_bytes=10 * HostMemory().in_use_bytes()
         ),
-    ).try_plans(plans=plans)
+    ).try_plans(
+        plans_to_try=PlansToTry(
+            robot=lone_robot,
+            watched=WatchedBodies(bodies=[slab_above_the_lone_robot]),
+            self_collisions_avoided=False,
+            plans=plans,
+        )
+    )
     return QueryNeem(
         started_at=datetime(year=2026, month=11, day=30, hour=12),
         ended_at=datetime(year=2026, month=11, day=30, hour=12, minute=5),

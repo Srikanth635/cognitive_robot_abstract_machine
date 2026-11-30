@@ -23,8 +23,10 @@ from llm_reasoner.agent import AgentAnswer
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
+from llm_reasoner.inner_world.plan_batches import PlanBatch
 from llm_reasoner.inner_world.plan_reading import PlanReader
 from llm_reasoner.inner_world.settling import SettlingCheck
+from llm_reasoner.inner_world.trial_simulation import TrialSimulation
 from llm_reasoner.inner_world.tools import (
     DescribeActions,
     InnerWorldToolFile,
@@ -129,7 +131,14 @@ class InnerWorldSubAgent(SubAgent):
 
     memory: DeviceMemory = field(default_factory=HostMemory)
     """
-    The memory the workers trying the plans share.
+    The memory the workers forked from this process share, when no
+    :attr:`trial_simulation` is given.
+    """
+
+    trial_simulation: TrialSimulation | None = None
+    """
+    Where the plans are tried; ``None`` to try them in MuJoCo, in workers forked from
+    this process taking hypothetical worlds from :attr:`mirror`.
     """
 
     settling_check: SettlingCheck = field(default_factory=SettlingCheck)
@@ -166,20 +175,26 @@ class InnerWorldSubAgent(SubAgent):
 
     def __post_init__(self) -> None:
         """
-        Takes the sub-agent's role and tools, then starts its first conversation.
+        Takes the sub-agent's role, where it tries plans and its tools, then starts its
+        first conversation.
         """
         self.role = InnerWorldSubAgentFile.ROLE.read_text().strip()
         plan_reader = PlanReader(
             action_kinds=self.action_kinds, belief_state=self.belief_state
         )
+        if self.trial_simulation is None:
+            self.trial_simulation = PlanBatch(
+                mirror=self.mirror,
+                max_workers=self.max_plans_per_round,
+                memory=self.memory,
+            )
         self.plan_trials = TryPlans(
             plan_reader=plan_reader,
-            mirror=self.mirror,
+            trial_simulation=self.trial_simulation,
             robot=self.robot,
             phase_reader=self.phase_reader,
             max_rounds=self.max_rounds,
             max_plans_per_round=self.max_plans_per_round,
-            memory=self.memory,
         )
         self.tools = [DescribeActions(plan_reader=plan_reader), self.plan_trials]
         super().__post_init__()
@@ -232,7 +247,7 @@ class InnerWorldSubAgent(SubAgent):
             host_name=socket.gethostname(),
             code_version=CodeVersion.from_checkout(),
             mirror_physics_settings=self.mirror.physics_settings,
-            trial_physics_settings=self.mirror.physics_settings,
+            trial_physics_settings=self.trial_simulation.physics_settings,
             settling_report=settling_report,
             believed_world=self.belief_state.world,
             trials=self.plan_trials.take_trials(),

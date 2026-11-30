@@ -14,16 +14,24 @@ from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
+from typing_extensions import Iterator
 
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.clients.conversation import ModelTurn
 from llm_reasoner.inner_world.mirror import PhysicsMirror
+from llm_reasoner.inner_world.physics_settings import (
+    Integrator,
+    MujocoPhysicsSettings,
+)
 from llm_reasoner.neems.store import NeemStore
 from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
 from llm_reasoner.inner_world.plan_reading import PlanKey
 from llm_reasoner.inner_world.settling import SettlingReport
 from llm_reasoner.inner_world.subagent import InnerWorldRuleName, InnerWorldSubAgent
 from llm_reasoner.inner_world.tools import InnerWorldInputKey, InnerWorldToolFile
+from llm_reasoner.inner_world.trial_worker_modules import TrialWorkerModule
+from llm_reasoner.inner_world.trial_worker_pool import TrialWorkerPool
+from llm_reasoner.inner_world.trial_workers import WorkerInterpreter
 from llm_reasoner.orchestrator import Orchestrator
 from llm_reasoner.resolver.backend import LanguageModelBackend
 from llm_reasoner.subagents import SubAgentInputKey, SubAgentName
@@ -187,6 +195,65 @@ def test_the_neem_of_a_question_is_recorded_in_the_store_given(
     (recorded,) = neem_store.read_query_neems()
     (carried,) = subagent.carried_knowledge()
     assert recorded.started_at == carried.started_at
+
+
+# %% where the plans of a question are tried
+@pytest.fixture
+def pool_of_one_euler_worker(pr2_world_copy: World) -> Iterator[TrialWorkerPool]:
+    """
+    :return: A pool of one MuJoCo worker under this interpreter stepping with the Euler
+        integrator, which the mirror does not, stopped after the test.
+    """
+    pool = TrialWorkerPool(
+        believed_world=pr2_world_copy,
+        interpreter=WorkerInterpreter.from_this_process(),
+        module=TrialWorkerModule.MUJOCO,
+        worker_physics_settings=MujocoPhysicsSettings(integrator=Integrator.EULER),
+        max_workers=1,
+    )
+    yield pool
+    pool.stop()
+
+
+def test_plans_are_tried_in_the_settings_of_the_mirror_unless_told_otherwise(
+    subagent,
+):
+    subagent.client.turns.append(answering(unknown=("torso_state",)))
+
+    subagent.ask(question="Which torso state keeps clear of the slab?")
+
+    (query_neem,) = subagent.carried_knowledge()
+    assert query_neem.trial_physics_settings == subagent.mirror.physics_settings
+
+
+def test_the_neem_of_a_question_names_the_settings_its_plans_were_tried_in(
+    pr2_world_copy: World,
+    lone_robot: PR2,
+    lone_robot_mirror: PhysicsMirror,
+    profiled_phase_reader: ProfiledPhaseReader,
+    pool_of_one_euler_worker: TrialWorkerPool,
+):
+    subagent = InnerWorldSubAgent(
+        belief_state=BeliefState(world=pr2_world_copy),
+        robot=lone_robot,
+        mirror=lone_robot_mirror,
+        action_kinds=[MoveTorsoAction],
+        phase_reader=profiled_phase_reader,
+        trial_simulation=pool_of_one_euler_worker,
+        client=ScriptedToolClient(),
+    )
+    subagent.client.turns.extend(
+        [trying(TorsoState.LOW), answering(finding(TorsoState.LOW.name, call=1))]
+    )
+
+    subagent.ask(question="Which torso state keeps clear of the slab?")
+
+    (query_neem,) = subagent.carried_knowledge()
+    assert (
+        query_neem.trial_physics_settings == pool_of_one_euler_worker.physics_settings
+    )
+    assert [trial.tried_plan.evidence for trial in query_neem.trials] == [None]
+    assert len(pool_of_one_euler_worker.workers) == 1
 
 
 # %% a query resolved through the inner world

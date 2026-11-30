@@ -1,6 +1,6 @@
 """
-Trying several plans side by side: each in a hypothetical world of its own, in worker
-processes forked from this one, as many as fit into the free memory.
+Trying several plans side by side in MuJoCo: each in a hypothetical world of its own, in
+worker processes forked from this one, as many as fit into the free memory.
 """
 
 from __future__ import annotations
@@ -13,11 +13,12 @@ from multiprocessing.process import BaseProcess
 from coraplex.robot_plans.actions.base import Action
 from krrood_compute_resources.memory import DeviceMemory, HostMemory
 from krrood_compute_resources.workers import WorkerPool
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
 
-from llm_reasoner.inner_world.action_trials import ActionTrial, TriedPlan
+from llm_reasoner.inner_world.action_trials import TriedPlan
 from llm_reasoner.inner_world.mirror import PhysicsMirror
-from llm_reasoner.inner_world.monitors import WatchedBodies
+from llm_reasoner.inner_world.physics_settings import PhysicsSettings
+from llm_reasoner.inner_world.trial_messages import PlansToTry
+from llm_reasoner.inner_world.trial_simulation import TrialSimulation
 
 
 # %% a worker
@@ -45,31 +46,15 @@ class PlanWorker:
 
 # %% the batch
 @dataclass(kw_only=True)
-class PlanBatch:
+class PlanBatch(TrialSimulation):
     """
-    Tries plans of a robot side by side, each in a hypothetical world of the mirror of
-    its own, with the trials' settings of :class:`ActionTrial`.
+    Tries plans side by side, each in a hypothetical world of the mirror of its own, in
+    worker processes forked from this one for each batch.
     """
 
     mirror: PhysicsMirror
     """
     The mirror the hypothetical worlds are taken from.
-    """
-
-    robot: AbstractRobot
-    """
-    The robot performing the plans, of the believed world.
-    """
-
-    watched: WatchedBodies
-    """
-    What is watched while the plans are tried, of the believed world.
-    """
-
-    self_collisions_avoided: bool = False
-    """
-    Whether the robot also keeps its own bodies clear of each other, and of what it
-    holds, while the plans are tried.
     """
 
     max_workers: int = 4
@@ -82,23 +67,23 @@ class PlanBatch:
     The memory the workers share.
     """
 
-    def try_plans(self, *, plans: list[list[Action]]) -> list[TriedPlan]:
-        """
-        :param plans: The plans, each the actions it tries one after the other, of the
-            believed world.
-        :return: How each plan went, in the order of the plans.
-        :raises NotEnoughMemoryForWorkers: If not even one worker fits into
-            :attr:`memory`.
-        """
+    @property
+    def physics_settings(self) -> PhysicsSettings:
+        return self.mirror.physics_settings
+
+    def try_plans(self, *, plans_to_try: PlansToTry) -> list[TriedPlan]:
+        plans = plans_to_try.plans
         if not plans:
             return []
         number_of_workers = self.count_workers(number_of_plans=len(plans))
         if number_of_workers == 1:
-            return [self.try_plan(actions=plan) for plan in plans]
+            return [
+                self.try_plan(plans_to_try=plans_to_try, actions=plan) for plan in plans
+            ]
         self.mirror.build_copy()
         workers = [
             self._start_worker(
-                plans=plans,
+                plans_to_try=plans_to_try,
                 plan_indices=range(worker, len(plans), number_of_workers),
             )
             for worker in range(number_of_workers)
@@ -125,21 +110,17 @@ class PlanBatch:
             memory=self.memory,
         ).workers_that_fit()
 
-    def try_plan(self, *, actions: list[Action]) -> TriedPlan:
+    def try_plan(self, *, plans_to_try: PlansToTry, actions: list[Action]) -> TriedPlan:
         """
+        :param plans_to_try: The plans the plan is one of.
         :param actions: The actions of the plan, of the believed world.
         :return: How the plan went in a hypothetical world of its own.
         """
         with self.mirror.hypothetical_world() as hypothetical:
-            return ActionTrial(
-                hypothetical=hypothetical,
-                robot=self.robot,
-                watched=self.watched,
-                self_collisions_avoided=self.self_collisions_avoided,
-            ).try_plan(actions=actions)
+            return plans_to_try.try_plan(actions=actions, hypothetical=hypothetical)
 
     def _start_worker(
-        self, *, plans: list[list[Action]], plan_indices: range
+        self, *, plans_to_try: PlansToTry, plan_indices: range
     ) -> PlanWorker:
         """
         :return: A worker process, started, trying the plans at the positions given.
@@ -149,7 +130,8 @@ class PlanBatch:
         process = context.Process(
             target=self._send_tried_plans,
             kwargs={
-                "plans": [plans[index] for index in plan_indices],
+                "plans_to_try": plans_to_try,
+                "plan_indices": plan_indices,
                 "connection": sending,
             },
         )
@@ -158,11 +140,18 @@ class PlanBatch:
         return PlanWorker(process=process, results=receiving, plan_indices=plan_indices)
 
     def _send_tried_plans(
-        self, *, plans: list[list[Action]], connection: Connection
+        self, *, plans_to_try: PlansToTry, plan_indices: range, connection: Connection
     ) -> None:
         """
-        Tries the plans one after the other and sends how they went through the
-        connection.
+        Tries the plans at the positions given one after the other and sends how they
+        went through the connection.
         """
-        connection.send([self.try_plan(actions=plan) for plan in plans])
+        connection.send(
+            [
+                self.try_plan(
+                    plans_to_try=plans_to_try, actions=plans_to_try.plans[index]
+                )
+                for index in plan_indices
+            ]
+        )
         connection.close()

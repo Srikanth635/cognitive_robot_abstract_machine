@@ -11,10 +11,12 @@ from coraplex.robot_plans.actions.base import Action
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from typing_extensions import Self
 
+from llm_reasoner.inner_world.action_trials import ActionTrial, TriedPlan
 from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencingPickle
 from llm_reasoner.inner_world.monitors import WatchedBodies
 from llm_reasoner.inner_world.physics_settings import PhysicsSettings
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
+from llm_reasoner.inner_world.simulated_world import SimulatedWorld
 
 
 # %% the plans
@@ -45,6 +47,22 @@ class PlansToTry:
     """
     The plans, each the actions it tries one after the other, of the believed world.
     """
+
+    def try_plan(
+        self, *, actions: list[Action], hypothetical: SimulatedWorld
+    ) -> TriedPlan:
+        """
+        :param actions: One of :attr:`plans`.
+        :param hypothetical: A hypothetical world of the believed world, at rest, that
+            no plan was tried in yet.
+        :return: How the plan went in it.
+        """
+        return ActionTrial(
+            hypothetical=hypothetical,
+            robot=self.robot,
+            watched=self.watched,
+            self_collisions_avoided=self.self_collisions_avoided,
+        ).try_plan(actions=actions)
 
 
 # %% the messages

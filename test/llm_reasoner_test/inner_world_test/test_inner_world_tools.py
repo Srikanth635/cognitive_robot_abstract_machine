@@ -19,6 +19,7 @@ from semantic_digital_twin.world_description.world_entity import Body
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
+from llm_reasoner.inner_world.plan_batches import PlanBatch
 from llm_reasoner.inner_world.plan_reading import PlanKey, PlanReader
 from llm_reasoner.inner_world.tilt_watches import FlowOnsetWatch, UprightWatch
 from llm_reasoner.inner_world.tools import (
@@ -63,14 +64,17 @@ def try_plans(
     """
     return TryPlans(
         plan_reader=torso_plan_reader,
-        mirror=lone_robot_mirror,
+        trial_simulation=PlanBatch(
+            mirror=lone_robot_mirror,
+            max_workers=2,
+            memory=BudgetedMemory(
+                memory=HostMemory(), budget_bytes=10 * HostMemory().in_use_bytes()
+            ),
+        ),
         robot=lone_robot,
         phase_reader=profiled_phase_reader,
         max_rounds=2,
         max_plans_per_round=2,
-        memory=BudgetedMemory(
-            memory=HostMemory(), budget_bytes=10 * HostMemory().in_use_bytes()
-        ),
     )
 
 
@@ -183,7 +187,7 @@ def test_a_round_past_the_last_is_refused(
 ):
     tool = TryPlans(
         plan_reader=torso_plan_reader,
-        mirror=lone_robot_mirror,
+        trial_simulation=PlanBatch(mirror=lone_robot_mirror),
         robot=lone_robot,
         phase_reader=profiled_phase_reader,
         max_rounds=0,

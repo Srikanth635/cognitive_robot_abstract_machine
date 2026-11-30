@@ -16,6 +16,7 @@ from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencing
 from llm_reasoner.inner_world.physics_settings import PhysicsSettings
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
 from llm_reasoner.inner_world.trial_messages import PlansToTry, PlanTrialJob
+from llm_reasoner.inner_world.trial_simulation import TrialSimulation
 from llm_reasoner.inner_world.trial_worker_modules import TrialWorkerModule
 from llm_reasoner.inner_world.trial_workers import (
     TrialWorkerProcess,
@@ -46,10 +47,15 @@ class MemoryWithoutWorkers(DeviceMemory):
 
 # %% the pool
 @dataclass(kw_only=True)
-class TrialWorkerPool:
+class TrialWorkerPool(TrialSimulation):
     """
     Worker processes trying the plans of each batch side by side, one job of plans to
     each worker, kept running from one batch to the next.
+    """
+
+    believed_world: World
+    """
+    The world the plans refer to, which every hypothetical world is rebuilt from.
     """
 
     interpreter: WorkerInterpreter
@@ -62,7 +68,7 @@ class TrialWorkerPool:
     The module the workers run, which chooses their simulator.
     """
 
-    physics_settings: PhysicsSettings
+    worker_physics_settings: PhysicsSettings
     """
     How the workers' simulator steps the hypothetical worlds.
     """
@@ -89,28 +95,23 @@ class TrialWorkerPool:
     The workers running, ready for jobs.
     """
 
-    def try_plans(
-        self, *, believed_world: World, plans_to_try: PlansToTry
-    ) -> list[TriedPlan]:
-        """
-        :param believed_world: The world the plans refer to.
-        :param plans_to_try: The plans and the settings they are tried with.
-        :return: How each plan went, in the order of the plans.
-        :raises NotEnoughMemoryForWorkers: If not even one worker fits into
-            :attr:`memory`.
-        """
+    @property
+    def physics_settings(self) -> PhysicsSettings:
+        return self.worker_physics_settings
+
+    def try_plans(self, *, plans_to_try: PlansToTry) -> list[TriedPlan]:
         plans = plans_to_try.plans
         if not plans:
             return []
         self._start_workers(wanted=min(len(plans), self.max_workers))
         workers = self.workers[: len(plans)]
-        sent_world = SerializedWorld.from_world(world=believed_world)
+        sent_world = SerializedWorld.from_world(world=self.believed_world)
         for worker_index, worker in enumerate(workers):
             share = replace(plans_to_try, plans=plans[worker_index :: len(workers)])
             worker.send(
                 job=PlanTrialJob(
                     believed_world=sent_world,
-                    physics_settings=self.physics_settings,
+                    physics_settings=self.worker_physics_settings,
                     plans_to_try=EntityReferencingPickle.from_object(written=share),
                 )
             )
@@ -119,7 +120,7 @@ class TrialWorkerPool:
             for worker_index, worker in enumerate(workers)
             for plan_index, tried in zip(
                 range(worker_index, len(plans), len(workers)),
-                worker.receive_tried_plans(believed_world=believed_world),
+                worker.receive_tried_plans(believed_world=self.believed_world),
             )
         }
         self._stop_grown_workers()

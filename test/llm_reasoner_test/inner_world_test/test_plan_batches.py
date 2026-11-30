@@ -19,6 +19,7 @@ from llm_reasoner.inner_world.action_trials import ActionTrial
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
 from llm_reasoner.inner_world.plan_batches import PlanBatch
+from llm_reasoner.inner_world.trial_messages import PlansToTry
 
 
 # %% plans below the slab
@@ -55,14 +56,16 @@ def test_each_plan_of_a_batch_goes_as_it_goes_alone(
     torso_plans: list[list[Action]],
 ):
     watched = WatchedBodies(bodies=[])
-    batch = PlanBatch(
-        mirror=lone_robot_mirror,
-        robot=lone_robot,
-        watched=watched,
-        memory=budget_for_workers(workers=10),
-    )
+    batch = PlanBatch(mirror=lone_robot_mirror, memory=budget_for_workers(workers=10))
 
-    tried_together = batch.try_plans(plans=torso_plans)
+    tried_together = batch.try_plans(
+        plans_to_try=PlansToTry(
+            robot=lone_robot,
+            watched=watched,
+            self_collisions_avoided=False,
+            plans=torso_plans,
+        )
+    )
     tried_alone = []
     for plan in torso_plans:
         with lone_robot_mirror.hypothetical_world() as hypothetical:
@@ -81,11 +84,19 @@ def test_each_plan_of_a_batch_goes_as_it_goes_alone(
 
 
 def test_no_plans_are_tried_by_no_worker(lone_robot, lone_robot_mirror):
-    batch = PlanBatch(
-        mirror=lone_robot_mirror, robot=lone_robot, watched=WatchedBodies(bodies=[])
-    )
+    batch = PlanBatch(mirror=lone_robot_mirror)
 
-    assert batch.try_plans(plans=[]) == []
+    assert (
+        batch.try_plans(
+            plans_to_try=PlansToTry(
+                robot=lone_robot,
+                watched=WatchedBodies(bodies=[]),
+                self_collisions_avoided=False,
+                plans=[],
+            )
+        )
+        == []
+    )
 
 
 # %% how many workers try them
@@ -94,8 +105,6 @@ def test_a_worker_tries_plans_for_as_much_memory_as_this_process_takes_up(
 ):
     batch = PlanBatch(
         mirror=lone_robot_mirror,
-        robot=lone_robot,
-        watched=WatchedBodies(bodies=[]),
         memory=budget_for_workers(workers=2.5),
     )
 
@@ -105,8 +114,6 @@ def test_a_worker_tries_plans_for_as_much_memory_as_this_process_takes_up(
 def test_no_more_workers_try_plans_than_allowed(lone_robot, lone_robot_mirror):
     batch = PlanBatch(
         mirror=lone_robot_mirror,
-        robot=lone_robot,
-        watched=WatchedBodies(bodies=[]),
         memory=budget_for_workers(workers=10),
         max_workers=2,
     )
@@ -117,8 +124,6 @@ def test_no_more_workers_try_plans_than_allowed(lone_robot, lone_robot_mirror):
 def test_no_more_workers_try_plans_than_there_are_plans(lone_robot, lone_robot_mirror):
     batch = PlanBatch(
         mirror=lone_robot_mirror,
-        robot=lone_robot,
-        watched=WatchedBodies(bodies=[]),
         memory=budget_for_workers(workers=10),
     )
 
@@ -130,8 +135,6 @@ def test_plans_are_not_tried_without_memory_for_one_worker(
 ):
     batch = PlanBatch(
         mirror=lone_robot_mirror,
-        robot=lone_robot,
-        watched=WatchedBodies(bodies=[]),
         memory=budget_for_workers(workers=0.5),
     )
 

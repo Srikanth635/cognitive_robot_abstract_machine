@@ -14,7 +14,6 @@ from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
 from krrood_compute_resources.memory import HostMemory
 from typing_extensions import Generic, Self, TypeVar
 
-from llm_reasoner.inner_world.action_trials import ActionTrial
 from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencingPickle
 from llm_reasoner.inner_world.mirror import HypotheticalWorld
 from llm_reasoner.inner_world.physics_settings import (
@@ -87,12 +86,7 @@ class TrialWorker(Generic[SettingsType], SubClassSafeGeneric, ABC):
                 believed_world=job.believed_world,
                 physics_settings=job.physics_settings,
             )
-            tried = ActionTrial(
-                hypothetical=hypothetical,
-                robot=plans_to_try.robot,
-                watched=plans_to_try.watched,
-                self_collisions_avoided=plans_to_try.self_collisions_avoided,
-            ).try_plan(actions=plan)
+            tried = plans_to_try.try_plan(actions=plan, hypothetical=hypothetical)
             hypothetical.stop()
             tried_plans.append(tried)
         self.results.send(

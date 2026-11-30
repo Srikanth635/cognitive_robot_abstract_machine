@@ -35,26 +35,30 @@ from llm_reasoner.inner_world.trial_workers import (
 
 
 # %% the pool and its batches
-def pool_of_mujoco_workers(**settings: float | BudgetedMemory) -> TrialWorkerPool:
+def pool_of_mujoco_workers(
+    *, believed_world: World, **settings: float | BudgetedMemory
+) -> TrialWorkerPool:
     """
-    :return: A pool of at most two MuJoCo workers under this interpreter, with the other
-        settings given.
+    :return: A pool of at most two MuJoCo workers under this interpreter trying plans in
+        the believed world, with the other settings given.
     """
     return TrialWorkerPool(
+        believed_world=believed_world,
         interpreter=WorkerInterpreter.from_this_process(),
         module=TrialWorkerModule.MUJOCO,
-        physics_settings=MujocoPhysicsSettings(),
+        worker_physics_settings=MujocoPhysicsSettings(),
         max_workers=2,
         **settings,
     )
 
 
 @pytest.fixture
-def pool() -> Iterator[TrialWorkerPool]:
+def pool(pr2_world_copy: World) -> Iterator[TrialWorkerPool]:
     """
-    :return: A pool of at most two MuJoCo workers, stopped after the test.
+    :return: A pool of at most two MuJoCo workers trying plans in the world of the lone
+        robot, stopped after the test.
     """
-    pool = pool_of_mujoco_workers()
+    pool = pool_of_mujoco_workers(believed_world=pr2_world_copy)
     yield pool
     pool.stop()
 
@@ -62,7 +66,6 @@ def pool() -> Iterator[TrialWorkerPool]:
 def try_below_the_slab(
     *,
     pool: TrialWorkerPool,
-    world: World,
     robot: PR2,
     slab: Body,
     plans: list[list[Action]],
@@ -71,7 +74,6 @@ def try_below_the_slab(
     :return: How the plans of the robot went, watching the slab.
     """
     return pool.try_plans(
-        believed_world=world,
         plans_to_try=PlansToTry(
             robot=robot,
             watched=WatchedBodies(bodies=[slab]),
@@ -91,13 +93,11 @@ def worker_process_ids(*, pool: TrialWorkerPool) -> list[int]:
 # %% batches of plans
 def test_the_plans_of_a_batch_come_back_in_their_order(
     pool: TrialWorkerPool,
-    pr2_world_copy: World,
     lone_robot: PR2,
     slab_above_the_lone_robot: Body,
 ) -> None:
     tried_plans = try_below_the_slab(
         pool=pool,
-        world=pr2_world_copy,
         robot=lone_robot,
         slab=slab_above_the_lone_robot,
         plans=[
@@ -121,7 +121,6 @@ def test_the_plans_of_a_batch_come_back_in_their_order(
 
 def test_the_workers_stay_running_from_one_batch_to_the_next(
     pool: TrialWorkerPool,
-    pr2_world_copy: World,
     lone_robot: PR2,
     slab_above_the_lone_robot: Body,
 ) -> None:
@@ -131,7 +130,6 @@ def test_the_workers_stay_running_from_one_batch_to_the_next(
     ]
     try_below_the_slab(
         pool=pool,
-        world=pr2_world_copy,
         robot=lone_robot,
         slab=slab_above_the_lone_robot,
         plans=lowering_twice,
@@ -140,7 +138,6 @@ def test_the_workers_stay_running_from_one_batch_to_the_next(
 
     try_below_the_slab(
         pool=pool,
-        world=pr2_world_copy,
         robot=lone_robot,
         slab=slab_above_the_lone_robot,
         plans=lowering_twice,
@@ -150,11 +147,10 @@ def test_the_workers_stay_running_from_one_batch_to_the_next(
 
 
 def test_a_pool_tries_no_plans_without_starting_workers(
-    pool: TrialWorkerPool, pr2_world_copy: World, lone_robot: PR2
+    pool: TrialWorkerPool, lone_robot: PR2
 ) -> None:
     assert (
         pool.try_plans(
-            believed_world=pr2_world_copy,
             plans_to_try=PlansToTry(
                 robot=lone_robot,
                 watched=WatchedBodies(bodies=[]),
@@ -171,11 +167,12 @@ def test_a_worker_grown_beyond_its_limit_is_stopped_after_the_batch(
     pr2_world_copy: World, lone_robot: PR2, slab_above_the_lone_robot: Body
 ) -> None:
     # below one, every worker counts as grown once its first job is done
-    pool = pool_of_mujoco_workers(restart_growth_ratio=0.5)
+    pool = pool_of_mujoco_workers(
+        believed_world=pr2_world_copy, restart_growth_ratio=0.5
+    )
     lowering = [[MoveTorsoAction(torso_state=TorsoState.LOW)]]
     try_below_the_slab(
         pool=pool,
-        world=pr2_world_copy,
         robot=lone_robot,
         slab=slab_above_the_lone_robot,
         plans=lowering,
@@ -184,7 +181,6 @@ def test_a_worker_grown_beyond_its_limit_is_stopped_after_the_batch(
 
     second_batch = try_below_the_slab(
         pool=pool,
-        world=pr2_world_copy,
         robot=lone_robot,
         slab=slab_above_the_lone_robot,
         plans=lowering,
@@ -198,13 +194,13 @@ def test_a_pool_without_memory_for_one_worker_is_refused(
     pr2_world_copy: World, lone_robot: PR2, slab_above_the_lone_robot: Body
 ) -> None:
     pool = pool_of_mujoco_workers(
-        memory=BudgetedMemory(memory=HostMemory(), budget_bytes=0)
+        believed_world=pr2_world_copy,
+        memory=BudgetedMemory(memory=HostMemory(), budget_bytes=0),
     )
 
     with pytest.raises(NotEnoughMemoryForWorkers):
         try_below_the_slab(
             pool=pool,
-            world=pr2_world_copy,
             robot=lone_robot,
             slab=slab_above_the_lone_robot,
             plans=[[MoveTorsoAction(torso_state=TorsoState.LOW)]],
@@ -214,13 +210,11 @@ def test_a_pool_without_memory_for_one_worker_is_refused(
 
 def test_a_stopped_pool_ends_every_worker_cleanly(
     pool: TrialWorkerPool,
-    pr2_world_copy: World,
     lone_robot: PR2,
     slab_above_the_lone_robot: Body,
 ) -> None:
     try_below_the_slab(
         pool=pool,
-        world=pr2_world_copy,
         robot=lone_robot,
         slab=slab_above_the_lone_robot,
         plans=[
@@ -247,9 +241,10 @@ def test_a_worker_under_isaac_sim_stays_running_from_one_batch_to_the_next(
     pr2_world_copy: World, lone_robot: PR2, slab_above_the_lone_robot: Body
 ) -> None:
     pool = TrialWorkerPool(
+        believed_world=pr2_world_copy,
         interpreter=WorkerInterpreter.from_environment(),
         module=TrialWorkerModule.ISAAC,
-        physics_settings=IsaacPhysicsSettings(),
+        worker_physics_settings=IsaacPhysicsSettings(),
         max_workers=1,
     )
     lowering = [[MoveTorsoAction(torso_state=TorsoState.LOW)]]
@@ -259,7 +254,6 @@ def test_a_worker_under_isaac_sim_stays_running_from_one_batch_to_the_next(
         batches.append(
             try_below_the_slab(
                 pool=pool,
-                world=pr2_world_copy,
                 robot=lone_robot,
                 slab=slab_above_the_lone_robot,
                 plans=lowering,

@@ -13,7 +13,6 @@ from pathlib import Path
 
 from coraplex.robot_plans.actions.base import Action
 from krrood.patterns.path_enumeration import PathEnumeration
-from krrood_compute_resources.memory import DeviceMemory, HostMemory
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.world_description.world_entity import Body
@@ -21,13 +20,13 @@ from typing_extensions import Any
 
 from llm_reasoner.inner_world.action_trials import TriedPlan
 from llm_reasoner.inner_world.failure_evidence import FailureEvidence
-from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
 from llm_reasoner.neems.query_neems import TrialNeem
 from llm_reasoner.inner_world.phase_reading import PhaseReading, ProfiledPhaseReader
-from llm_reasoner.inner_world.plan_batches import PlanBatch
 from llm_reasoner.inner_world.plan_reading import PlanReader, SlotFieldReader
 from llm_reasoner.inner_world.tilt_watches import FlowOnsetWatch, UprightWatch
+from llm_reasoner.inner_world.trial_messages import PlansToTry
+from llm_reasoner.inner_world.trial_simulation import TrialSimulation
 from llm_reasoner.rejection import Rejection
 from llm_reasoner.resolver.reflection import Slot, SlotKind
 from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
@@ -415,9 +414,9 @@ class TryPlans(Tool):
     Reads the plans into actions of the believed world.
     """
 
-    mirror: PhysicsMirror
+    trial_simulation: TrialSimulation
     """
-    The mirror of the believed world the hypothetical worlds are taken from.
+    Where the plans of each round are tried.
     """
 
     robot: AbstractRobot
@@ -437,12 +436,7 @@ class TryPlans(Tool):
 
     max_plans_per_round: int = 4
     """
-    How many plans a round may try, each by a worker of its own.
-    """
-
-    memory: DeviceMemory = field(default_factory=HostMemory)
-    """
-    The memory the workers trying the plans share.
+    How many plans a round may try.
     """
 
     trials: list[TrialNeem] = field(default_factory=list, init=False)
@@ -482,13 +476,14 @@ class TryPlans(Tool):
         read = self._read_round(arguments=arguments)
         if isinstance(read, Rejection):
             return ToolOutcome.from_rejection(rejection=read)
-        tried_plans = PlanBatch(
-            mirror=self.mirror,
-            robot=self.robot,
-            watched=read.watched_bodies(),
-            max_workers=self.max_plans_per_round,
-            memory=self.memory,
-        ).try_plans(plans=[plan.actions for plan in read.plans])
+        tried_plans = self.trial_simulation.try_plans(
+            plans_to_try=PlansToTry(
+                robot=self.robot,
+                watched=read.watched_bodies(),
+                self_collisions_avoided=False,
+                plans=[plan.actions for plan in read.plans],
+            )
+        )
         return ToolOutcome(
             content=asdict(self._record_round(read=read, tried_plans=tried_plans))
         )
