@@ -163,7 +163,10 @@ held body touches besides its hand is an unexpected contact of the hand, and an 
 hold that ends is a lost hold. A `TiltWatch` given as one of its `tilt_watches` tells
 when a body leans beyond a tilt and when it comes back within it: an `UprightWatch(body=cup)`
 tells the tilt started once the body leans more than its `upright_tolerance` (0.1 rad) from
-upright, and ended once it stands upright again. `WatchedBodies(bodies=[...],
+upright, and ended once it stands upright again. A `FlowOnsetWatch(body=cup,
+flow_onset_tilt=...)` reads the flow off the tilt: it tells the flow started once the
+container leans beyond its flow-onset tilt, such as the belief state derives, and ended
+once it is back within it; the flow is inferred, not simulated. `WatchedBodies(bodies=[...],
 contact_policy=..., tilt_watches=[...])` names what to watch in the believed world and
 creates a monitor of the same bodies in a copy.
 `ForwardRunObserver(hypothetical=..., watched=...)` runs a hypothetical world forward with

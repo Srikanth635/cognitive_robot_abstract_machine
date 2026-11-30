@@ -97,3 +97,32 @@ class UprightWatch(TiltWatch):
     @classproperty
     def leaning_within(cls) -> DetectedEventKind:
         return DetectedEventKind.TILT_ENDED
+
+
+# %% flowing out
+@dataclass(kw_only=True)
+class FlowOnsetWatch(TiltWatch):
+    """
+    A container watched for letting its content flow out, read off its tilt: the flow
+    starts once it leans beyond its flow-onset tilt and ends once it is back within it.
+
+    .. note:: The flow is inferred, not simulated, and the onset holds for the direction
+        it was derived for, however the container leans.
+    """
+
+    flow_onset_tilt: float
+    """
+    The smallest tilt, in radians, at which the container no longer keeps its content.
+    """
+
+    @property
+    def threshold(self) -> float:
+        return self.flow_onset_tilt
+
+    @classproperty
+    def leaning_beyond(cls) -> DetectedEventKind:
+        return DetectedEventKind.FLOW_STARTED
+
+    @classproperty
+    def leaning_within(cls) -> DetectedEventKind:
+        return DetectedEventKind.FLOW_ENDED
