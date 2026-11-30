@@ -1,5 +1,5 @@
 """
-Small worlds of boxes the inner world is tested on.
+Small worlds of boxes, to which a bowl can be added, the inner world is tested on.
 """
 
 from __future__ import annotations
@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Bowl
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
@@ -19,6 +20,7 @@ from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Self
 
 from ..development_world.mass_distribution import spread_mass_evenly
+from ..development_world.pouring_scene import CounterObject, ObjectMesh
 
 
 # %% a world of boxes
@@ -46,6 +48,11 @@ class BoxOnATable:
     standing_height: float = 0.1
     """
     Where the middle of the box is when it stands on the table, in metres.
+    """
+
+    table_top_height: float = 0.05
+    """
+    How high the top of the table is, in metres.
     """
 
     @classmethod
@@ -131,6 +138,22 @@ class BoxOnATable:
                 )
             )
         return bin_body
+
+    def add_bowl(self) -> Bowl:
+        """
+        :return: The pouring scene's bowl, free to move, added beside the box: standing
+            on the table at 0.3 m.
+        """
+        bowl_body = CounterObject(mesh=ObjectMesh.BOWL, x=0.0, y=0.0, z=0.0).place_in(
+            world=self.world
+        )
+        (shape,) = bowl_body.visual
+        lowest, _ = shape.mesh.bounds
+        put_body(body=bowl_body, x=0.3, z=self.table_top_height - float(lowest[2]))
+        bowl = Bowl(root=bowl_body)
+        with self.world.modify_world():
+            self.world.add_semantic_annotation(bowl)
+        return bowl
 
 
 # %% placing

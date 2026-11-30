@@ -16,8 +16,6 @@ from semantic_digital_twin.callbacks.callback import (
     ModelChangeCallback,
     StateChangeCallback,
 )
-from semantic_digital_twin.pipeline.mesh_decomposition.vhacd import VHACDMeshDecomposer
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Container
 from semantic_digital_twin.world import World
 from typing_extensions import Any, Iterator, Self
 
@@ -131,19 +129,6 @@ class MirroredModel(SimulatedCopy):
         self.correspondence = WorldCorrespondence(
             believed_world=self.original, copied_world=self.world
         )
-
-    @staticmethod
-    def _make_ready(*, world: World) -> None:
-        """
-        :meth:`SimulatedWorld._make_ready`, and every container made to collide as
-        convex parts of its mesh, so that its opening stays free: MuJoCo takes each mesh
-        as its convex hull.
-        """
-        SimulatedWorld._make_ready(world=world)
-        decomposer = VHACDMeshDecomposer()
-        with world.modify_world():
-            for container in world.get_semantic_annotations_by_type(Container):
-                decomposer.apply_to_body(container.root)
 
     def stop(self) -> None:
         """

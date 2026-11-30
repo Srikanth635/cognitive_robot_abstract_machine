@@ -9,7 +9,9 @@ from dataclasses import dataclass, field, replace
 from enum import IntFlag
 
 from semantic_digital_twin.adapters.multi_sim import ContactCategories, MujocoGeom
+from semantic_digital_twin.pipeline.mesh_decomposition.base import MeshDecomposer
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Container
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connection_properties import (
     JointDynamics,
@@ -22,6 +24,10 @@ from semantic_digital_twin.world_description.connections import (
 from semantic_digital_twin.world_description.world_entity import (
     Body,
     KinematicStructureEntity,
+)
+
+from llm_reasoner.inner_world.remembered_convex_parts import (
+    RememberingVHACDMeshDecomposer,
 )
 
 
@@ -45,7 +51,8 @@ class InnerWorldContactCategory(IntFlag):
 class PhysicsReadiness:
     """
     What a world needs before physics moves it: its structures held in place, its free
-    objects at its root, and the base of every robot driven by servos.
+    objects at its root, the base of every robot driven by servos, the joints of
+    robots no servo drives held by friction, and its containers open.
     """
 
     world: World
@@ -61,15 +68,31 @@ class PhysicsReadiness:
     declares none, so that nothing it carries moves under its own weight.
     """
 
+    container_decomposer: MeshDecomposer = field(
+        default_factory=RememberingVHACDMeshDecomposer
+    )
+    """
+    Splits the mesh of a container into the convex parts the container collides as.
+    """
+
+    unservoed_robot_joint_dry_friction: float = 1.0
+    """
+    The force or torque, in newtons or newton metres, up to which a joint of a robot
+    that no servo drives and that declares no dry friction stays where it is.
+    """
+
     def make_ready(self) -> None:
         """
         Fix every loose structure where it is, attach every free object to the root,
-        drive the base of every robot, keep the parts of structures from colliding
-        with one another and have the joints of structures resist motion.
+        drive the base of every robot, hold the joints of robots no servo drives,
+        split the containers, keep the parts of structures from colliding with one
+        another and have the joints of structures resist motion.
         """
         self.fix_loose_structures()
         self.attach_free_objects_to_root()
         self.drive_robot_bases()
+        self.hold_unservoed_robot_joints()
+        self.split_containers()
         self.keep_structures_from_colliding_with_themselves()
         self.resist_motion_of_structure_joints()
 
@@ -137,6 +160,18 @@ class PhysicsReadiness:
                 if robot.drive is not None:
                     robot.mobile_base.declare_drive_servos(robot.drive)
 
+    def split_containers(self) -> None:
+        """
+        Have every container collide as convex parts of its mesh, so that its opening
+        stays free: a simulator takes the mesh of a moving body as its convex hull.
+        """
+        containers = self.world.get_semantic_annotations_by_type(Container)
+        if not containers:
+            return
+        with self.world.modify_world():
+            for container in containers:
+                self.container_decomposer.apply_to_body(container.root)
+
     def moving_with_robots_or_free_objects(self) -> set[KinematicStructureEntity]:
         """
         :return: The entities of every robot and of every object free to move, which
@@ -175,6 +210,39 @@ class PhysicsReadiness:
             if isinstance(connection, ActiveConnection1DOF)
             and connection.child not in excluded
         ]
+
+    def unservoed_robot_joints(self) -> list[ActiveConnection1DOF]:
+        """
+        :return: The joints of robots whose degree of freedom no servo drives, such as
+            the passive parts of a gripper's mechanism or the wheels below a base that
+            is driven as a whole.
+        """
+        servoed = {
+            degree_of_freedom.id
+            for servo in self.world.actuators
+            for degree_of_freedom in servo.dofs
+        }
+        robot_bodies = self.world.robot_body_to_robot_mapping.keys()
+        return [
+            connection
+            for connection in self.world.connections
+            if isinstance(connection, ActiveConnection1DOF)
+            and connection.child in robot_bodies
+            and connection.raw_dof.id not in servoed
+        ]
+
+    def hold_unservoed_robot_joints(self) -> None:
+        """
+        Give every joint of :meth:`unservoed_robot_joints` that declares no dry friction
+        of its own the :attr:`unservoed_robot_joint_dry_friction`, keeping the rest of
+        its dynamics.
+        """
+        for connection in self.unservoed_robot_joints():
+            if connection.dynamics.dry_friction == JointDynamics().dry_friction:
+                connection.dynamics = replace(
+                    connection.dynamics,
+                    dry_friction=self.unservoed_robot_joint_dry_friction,
+                )
 
     def resist_motion_of_structure_joints(self) -> None:
         """

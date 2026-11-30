@@ -47,7 +47,7 @@ class SimulatedWorld(Generic[SimulationType], SubClassSafeGeneric, ABC):
         Make a world ready for physics and still: every degree of freedom keeps its
         position, with no velocity or higher derivative.
         """
-        cls._make_ready(world=world)
+        PhysicsReadiness(world=world).make_ready()
         cls._bring_to_rest(world=world)
 
     @staticmethod
@@ -59,13 +59,6 @@ class SimulatedWorld(Generic[SimulationType], SubClassSafeGeneric, ABC):
         state = world.state
         for derivative in set(Derivatives) - {Derivatives.position}:
             state.set_derivative(derivative, np.zeros(len(state)))
-
-    @staticmethod
-    def _make_ready(*, world: World) -> None:
-        """
-        Make a world ready for physics.
-        """
-        PhysicsReadiness(world=world).make_ready()
 
     @abstractmethod
     def stop(self) -> None:

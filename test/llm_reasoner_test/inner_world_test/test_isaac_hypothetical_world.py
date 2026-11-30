@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from copy import deepcopy
 from dataclasses import replace
+from datetime import timedelta
 
 import pytest
 
@@ -38,7 +39,9 @@ from llm_reasoner.inner_world.world_correspondence import WorldCorrespondence
 
 from ...conftest import world_with_urdf_factory
 from .box_worlds import BoxOnATable
+from .container_openings import is_closed
 from .joint_limits import ranges_beyond_limits
+from .unservoed_joints import unservoed_joint_travel
 
 
 # %% the lone robot, sent to Isaac Sim
@@ -156,6 +159,17 @@ def test_every_joint_stays_within_its_limits_while_the_arms_park_under_isaac_sim
     )
 
 
+def test_the_joints_no_servo_drives_stay_put_while_the_arms_park_under_isaac_sim(
+    parking_the_arms: TriedAction, sent_world: World
+) -> None:
+    travel = unservoed_joint_travel(
+        trajectory=parking_the_arms.trajectory, world=sent_world
+    )
+
+    # the tolerance the MuJoCo trials allow
+    assert travel == pytest.approx(dict.fromkeys(travel, 0.0), abs=0.01)
+
+
 # %% rewinding
 def received(*, world: World) -> ReceivedWorld:
     """
@@ -258,4 +272,26 @@ def test_a_world_stepped_otherwise_cannot_be_rewound_to(
     assert not isaac_world.can_rewind_to(
         believed_world=received(world=sent_world),
         physics_settings=replace(settings, step_size=settings.step_size / 2),
+    )
+
+
+# %% a container under Isaac Sim
+def test_a_bowl_stands_on_the_table_with_its_opening_free_under_isaac_sim() -> None:
+    box_on_a_table = BoxOnATable.build()
+    believed = box_on_a_table.add_bowl().root
+    hypothetical = IsaacHypotheticalWorld.from_serialized_world(
+        serialized_world=SerializedWorld.from_world(world=box_on_a_table.world),
+        physics_settings=IsaacPhysicsSettings(),
+    )
+    bowl = hypothetical.world.get_kinematic_structure_entity_by_id(believed.id)
+
+    hypothetical.simulation.step_simulation(timedelta(seconds=1))
+    height = float(bowl.global_transform.to_np()[2, 3])
+    hypothetical.stop()
+
+    assert is_closed(container=believed)
+    assert not is_closed(container=bowl)
+    # it was put on the table, where it settles by less than a centimetre
+    assert height == pytest.approx(
+        float(believed.global_transform.to_np()[2, 3]), abs=0.01
     )

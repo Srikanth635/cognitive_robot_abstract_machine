@@ -28,6 +28,7 @@ from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.inner_world.physics_settings import MujocoPhysicsSettings
 
 from ..development_world.pouring_scene import ApartmentBodyName, PouringScene
+from .container_openings import is_closed
 from .scene_names import (
     BesideTheHeldCupName,
     LooseStructureName,
@@ -35,6 +36,7 @@ from .scene_names import (
     RobotBodyName,
     StructureJointName,
     StructurePartName,
+    UnservoedJointName,
 )
 
 
@@ -308,3 +310,62 @@ def test_the_joints_of_structures_stay_where_they_are_under_physics(ready):
     assert [joint.position for joint in joints] == pytest.approx(
         before, abs=position_tolerance
     )
+
+
+# %% the robot's joints no servo drives
+def test_a_robot_joint_no_servo_drives_gets_the_readiness_dry_friction(world):
+    readiness = PhysicsReadiness(world=world)
+    declared = {
+        name: replace(world.get_connection_by_name(name).dynamics)
+        for name in UnservoedJointName
+    }
+
+    readiness.make_ready()
+
+    assert {
+        name: world.get_connection_by_name(name).dynamics for name in UnservoedJointName
+    } == {
+        name: replace(
+            dynamics, dry_friction=readiness.unservoed_robot_joint_dry_friction
+        )
+        for name, dynamics in declared.items()
+    }
+
+
+def test_a_robot_joint_no_servo_drives_keeps_the_dry_friction_it_declares(world):
+    declared = JointDynamics(dry_friction=0.3)
+    slider = world.get_connection_by_name(UnservoedJointName.GRIPPER_MOTOR_SLIDER)
+    slider.dynamics = declared
+
+    PhysicsReadiness(world=world).make_ready()
+
+    assert slider.dynamics == declared
+
+
+def test_a_robot_joint_moving_with_a_servoed_one_keeps_its_dynamics(world):
+    finger_tip = world.get_connection_by_name(JointName.FINGER_TIP)
+    before = replace(finger_tip.dynamics)
+
+    PhysicsReadiness(world=world).make_ready()
+
+    assert finger_tip.dynamics == before
+
+
+# %% the openings of containers
+def test_the_opening_of_a_container_is_open_in_a_ready_world(ready, pouring_scene):
+    believed = pouring_scene.bowl.root
+    made_ready = ready.get_kinematic_structure_entity_by_id(believed.id)
+
+    assert is_closed(container=believed)
+    assert not is_closed(container=made_ready)
+
+
+def test_a_container_of_a_world_made_ready_again_collides_as_before(
+    ready, pouring_scene
+):
+    bowl = ready.get_kinematic_structure_entity_by_id(pouring_scene.bowl.root.id)
+    parts = [part.mesh.vertices.tolist() for part in bowl.collision]
+
+    PhysicsReadiness(world=ready).make_ready()
+
+    assert [part.mesh.vertices.tolist() for part in bowl.collision] == parts

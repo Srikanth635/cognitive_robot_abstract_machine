@@ -35,6 +35,28 @@ class JointName(StrEnum):
     The joint lifting the robot's torso.
     """
 
+    FINGER_TIP = "r_gripper_r_finger_tip_joint"
+    """
+    A joint of the right gripper that moves with the finger joint a servo drives.
+    """
+
+
+class UnservoedJointName(StrEnum):
+    """
+    Joints of the pouring scene's robot that no servo drives and that move with no joint
+    a servo drives.
+    """
+
+    GRIPPER_MOTOR_SLIDER = "r_gripper_motor_slider_joint"
+    """
+    The slider of the right gripper's motor, which declares no dynamics.
+    """
+
+    LASER_TILT_MOUNT = "laser_tilt_mount_joint"
+    """
+    The joint tilting the laser scanner, which declares damping.
+    """
+
 
 class StructureJointName(StrEnum):
     """

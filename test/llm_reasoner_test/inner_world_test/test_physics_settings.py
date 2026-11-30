@@ -1,6 +1,7 @@
 """
 How MuJoCo steps the hypothetical worlds: the PR2's joints, its light passive gripper
-parts among them, stay within their limits while its arms move.
+parts among them, stay within their limits while its arms move, and those no servo
+drives stay put.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
 
 from .joint_limits import ranges_beyond_limits
+from .unservoed_joints import unservoed_joint_travel
 
 
 # %% parking the arms of the lone robot
@@ -43,3 +45,15 @@ def test_every_joint_stays_within_its_limits_while_the_arms_park(
         )
         == {}
     )
+
+
+def test_the_joints_no_servo_drives_stay_put_while_the_arms_park(
+    parking_the_arms, pr2_world_copy: World
+):
+    travel = unservoed_joint_travel(
+        trajectory=parking_the_arms.trajectory, world=pr2_world_copy
+    )
+
+    # MuJoCo's dry friction is a soft constraint: the gripper's motor screws, which have
+    # next to no inertia, creep 0.013 rad under it however large the friction is
+    assert travel == pytest.approx(dict.fromkeys(travel, 0.0), abs=0.02)

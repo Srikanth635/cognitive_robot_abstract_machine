@@ -14,7 +14,6 @@ from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.adapters.multi_sim import MujocoSim
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import FixedConnection
-from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 
@@ -22,6 +21,7 @@ from ..development_world.pouring_scene import (
     ApartmentBodyName,
     PouringSceneSetup,
 )
+from .container_openings import is_closed
 from .scene_names import JointName, LooseStructureName, StructurePartName
 
 
@@ -209,21 +209,6 @@ def test_a_hypothetical_world_runs_forward_as_a_fresh_copy_does(
 
 
 # %% the openings of containers
-def is_closed(*, container: Body) -> bool:
-    """
-    :return: Whether a collision shape, taken as its convex hull as MuJoCo takes it,
-        fills the middle of the container's opening.
-    """
-    (shape,) = container.visual
-    lowest, highest = shape.mesh.bounds
-    middle = [*(lowest + highest)[:2] / 2, highest[2]]
-    below_the_rim = np.array([middle]) - [0.0, 0.0, 0.005]
-    return any(
-        collision.mesh.convex_hull.contains(below_the_rim).any()
-        for collision in container.collision
-    )
-
-
 def test_the_opening_of_a_container_is_open_in_the_mirror(scene_mirror, pouring_scene):
     """
     What the bowl collides with in the mirror leaves its opening free, and the believed
