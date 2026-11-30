@@ -1,9 +1,10 @@
 """
-How MuJoCo simulates the copies of the believed world.
+How a simulator steps the copies of the believed world.
 """
 
 from __future__ import annotations
 
+from abc import ABC
 from dataclasses import dataclass
 from enum import IntEnum
 
@@ -41,7 +42,19 @@ class Integrator(IntEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class PhysicsSettings:
+class PhysicsSettings(ABC):
+    """
+    How a simulator steps a copy of the believed world.
+    """
+
+    step_size: float
+    """
+    How many seconds one step simulates.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class MujocoPhysicsSettings(PhysicsSettings):
     """
     How MuJoCo steps a copy of the believed world.
     """
@@ -55,7 +68,7 @@ class PhysicsSettings:
 
     step_size: float = 1e-3
     """
-    How many seconds one step simulates.
+    How many seconds one MuJoCo step simulates.
     """
 
     def create_simulation(self, *, world: World) -> ForwardSimulation:
@@ -69,3 +82,16 @@ class PhysicsSettings:
             step_size=self.step_size,
             integrator=mujoco.mjtIntegrator(self.integrator),
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class IsaacPhysicsSettings(PhysicsSettings):
+    """
+    How Isaac Sim's PhysX steps a copy of the believed world.
+    """
+
+    step_size: float = 1.0 / 200.0
+    """
+    How many seconds one PhysX step simulates, as
+    :class:`~semantic_digital_twin.adapters.isaac.simulation.IsaacSim` steps by default.
+    """

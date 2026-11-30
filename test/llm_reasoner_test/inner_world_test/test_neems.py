@@ -25,7 +25,10 @@ from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
-from llm_reasoner.inner_world.physics_settings import PhysicsSettings
+from llm_reasoner.inner_world.physics_settings import (
+    IsaacPhysicsSettings,
+    MujocoPhysicsSettings,
+)
 from llm_reasoner.neems.code_versions import CodeVersion
 from llm_reasoner.neems.query_neems import QueryNeem, TrialNeem
 from llm_reasoner.neems.store import NeemStore
@@ -68,7 +71,8 @@ def query_neem(
         ended_at=datetime(year=2026, month=11, day=30, hour=12, minute=5),
         host_name=socket.gethostname(),
         code_version=CodeVersion.from_checkout(),
-        physics_settings=lone_robot_mirror.physics_settings,
+        mirror_physics_settings=lone_robot_mirror.physics_settings,
+        trial_physics_settings=lone_robot_mirror.physics_settings,
         settling_report=SettlingReport(
             check=SettlingCheck(),
             uncommanded_motions=[
@@ -115,12 +119,14 @@ def test_how_a_query_was_set_up_is_read_back(query_neem, read_back):
         read_back.ended_at,
         read_back.host_name,
         read_back.code_version,
-        read_back.physics_settings,
+        read_back.mirror_physics_settings,
+        read_back.trial_physics_settings,
     ) == (
         query_neem.ended_at,
         query_neem.host_name,
         query_neem.code_version,
-        query_neem.physics_settings,
+        query_neem.mirror_physics_settings,
+        query_neem.trial_physics_settings,
     )
 
 
@@ -183,7 +189,8 @@ def test_a_mesh_exported_by_the_recording_process_is_read_back_once_it_is_gone(
             ended_at=datetime(year=2026, month=11, day=30, hour=12, minute=5),
             host_name=socket.gethostname(),
             code_version=None,
-            physics_settings=PhysicsSettings(),
+            mirror_physics_settings=MujocoPhysicsSettings(),
+            trial_physics_settings=MujocoPhysicsSettings(),
             settling_report=SettlingReport(check=SettlingCheck()),
             believed_world=world,
         )
@@ -195,3 +202,26 @@ def test_a_mesh_exported_by_the_recording_process_is_read_back_once_it_is_gone(
 
     (read_mesh,) = read.believed_world.get_body_by_name("exported").collision
     assert read_mesh.stored_mesh.vertices == pytest.approx(exported_vertices)
+
+
+# %% settings of another simulator
+def test_the_settings_of_plans_tried_in_isaac_sim_are_read_back_as_isaac_sims(
+    box_on_a_table: BoxOnATable, neem_store: NeemStore
+):
+    isaac_settings = IsaacPhysicsSettings()
+    neem_store.record(
+        neem=QueryNeem(
+            started_at=datetime(year=2026, month=11, day=30, hour=12),
+            ended_at=datetime(year=2026, month=11, day=30, hour=12, minute=5),
+            host_name=socket.gethostname(),
+            code_version=None,
+            mirror_physics_settings=MujocoPhysicsSettings(),
+            trial_physics_settings=isaac_settings,
+            settling_report=SettlingReport(check=SettlingCheck()),
+            believed_world=box_on_a_table.world,
+        )
+    )
+
+    (read,) = neem_store.read_query_neems()
+
+    assert read.trial_physics_settings == isaac_settings

@@ -12,7 +12,10 @@ from coraplex.robot_plans.actions.base import Action
 from semantic_digital_twin.world import World
 
 from llm_reasoner.inner_world.action_trials import TriedPlan
-from llm_reasoner.inner_world.physics_settings import PhysicsSettings
+from llm_reasoner.inner_world.physics_settings import (
+    MujocoPhysicsSettings,
+    PhysicsSettings,
+)
 from llm_reasoner.inner_world.settling import SettlingReport
 from llm_reasoner.neems.code_versions import CodeVersion
 
@@ -73,9 +76,16 @@ class QueryNeem:
     checkout.
     """
 
-    physics_settings: PhysicsSettings
+    mirror_physics_settings: MujocoPhysicsSettings
     """
-    How MuJoCo stepped the hypothetical worlds the plans were tried in.
+    How MuJoCo stepped the believed world's copy, in which nothing was commanded for the
+    :attr:`settling_report`.
+    """
+
+    trial_physics_settings: PhysicsSettings
+    """
+    How the simulator that tried the plans stepped the hypothetical worlds they were
+    tried in.
     """
 
     settling_report: SettlingReport

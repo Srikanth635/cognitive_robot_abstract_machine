@@ -144,8 +144,9 @@ with everything but one another, so that MuJoCo, taking each mesh as its convex 
 does not push a drawer out of its cabinet, the joints of a structure that declare no
 friction or damping of their own get the readiness's `structure_joint_dynamics`, so that
 a door or a tap handle does not swing under its own weight, and every container collides
-as convex parts of its mesh, so that its opening stays free. `physics_settings` (`PhysicsSettings`) say
-how MuJoCo steps the mirror and its hypothetical worlds: the integrator, implicit in the
+as convex parts of its mesh, so that its opening stays free. `physics_settings`
+(`MujocoPhysicsSettings`) say how MuJoCo steps the mirror and its hypothetical worlds,
+which stays MuJoCo whatever simulator tries plans: the integrator, implicit in the
 velocity-dependent forces by default so that light, strongly damped parts such as the
 PR2's passive gripper joints stay within their limits, and the step size.
 
@@ -256,8 +257,10 @@ the belief state does.
 inner world leaves a `QueryNeem`. It holds when the query was asked and answered, the
 machine (`host_name`), the git commit the code ran from and whether tracked files differed
 from it (`CodeVersion`, `None` outside a git checkout), how MuJoCo stepped the
-hypothetical worlds (`PhysicsSettings`: integrator and step size), what moved in a
-hypothetical world left to run with nothing commanded when the query was asked
+mirror (`mirror_physics_settings`, `MujocoPhysicsSettings`: integrator and step size),
+how the simulator that tried the plans stepped their hypothetical worlds
+(`trial_physics_settings`: `MujocoPhysicsSettings` or `IsaacPhysicsSettings`), what
+moved in a hypothetical world left to run with nothing commanded when the query was asked
 (`SettlingReport`: the `SettlingCheck`'s duration and tolerance and an
 `UncommandedMotion` for every degree of freedom that moved further than the tolerance,
 such as a door swinging open or an object settling), the believed world the query was

@@ -23,7 +23,11 @@ from llm_reasoner.inner_world.failure_evidence import (
     FailureEvidence,
     StalledTask,
 )
-from llm_reasoner.inner_world.physics_settings import PhysicsSettings
+from llm_reasoner.inner_world.physics_settings import (
+    IsaacPhysicsSettings,
+    MujocoPhysicsSettings,
+    PhysicsSettings,
+)
 from llm_reasoner.inner_world.settling import (
     SettlingCheck,
     SettlingReport,
@@ -63,6 +67,8 @@ def generate_orm() -> None:
         Trajectory,
         CodeVersion,
         PhysicsSettings,
+        MujocoPhysicsSettings,
+        IsaacPhysicsSettings,
         SettlingCheck,
         SettlingReport,
         UncommandedMotion,

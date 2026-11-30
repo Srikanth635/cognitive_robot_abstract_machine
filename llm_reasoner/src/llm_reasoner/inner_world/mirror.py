@@ -31,7 +31,7 @@ from typing_extensions import Any, Iterator, Self
 
 from llm_reasoner.inner_world.exceptions import MirrorIsStopped
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
-from llm_reasoner.inner_world.physics_settings import PhysicsSettings
+from llm_reasoner.inner_world.physics_settings import MujocoPhysicsSettings
 
 
 # %% copies in MuJoCo
@@ -104,13 +104,15 @@ class SimulatedCopy:
     The copy in MuJoCo.
     """
 
-    physics_settings: PhysicsSettings
+    physics_settings: MujocoPhysicsSettings
     """
     How MuJoCo steps the copy.
     """
 
     @classmethod
-    def from_world(cls, *, original: World, physics_settings: PhysicsSettings) -> Self:
+    def from_world(
+        cls, *, original: World, physics_settings: MujocoPhysicsSettings
+    ) -> Self:
         """
         :param original: The world to copy.
         :param physics_settings: How MuJoCo is to step the copy.
@@ -372,7 +374,9 @@ class PhysicsMirror:
     The world mirrored, given from outside.
     """
 
-    physics_settings: PhysicsSettings = field(default_factory=PhysicsSettings)
+    physics_settings: MujocoPhysicsSettings = field(
+        default_factory=MujocoPhysicsSettings
+    )
     """
     How MuJoCo steps the mirror and its hypothetical worlds.
     """

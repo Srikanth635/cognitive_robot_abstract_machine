@@ -25,7 +25,7 @@ from semantic_digital_twin.world_description.geometry import Shape
 from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
-from llm_reasoner.inner_world.physics_settings import PhysicsSettings
+from llm_reasoner.inner_world.physics_settings import MujocoPhysicsSettings
 
 from ..development_world.pouring_scene import ApartmentBodyName, PouringScene
 from .scene_names import (
@@ -299,7 +299,7 @@ def test_the_joints_of_structures_stay_where_they_are_under_physics(ready):
     position_tolerance = 0.01
     joints = [ready.get_connection_by_name(name) for name in StructureJointName]
     before = [joint.position for joint in joints]
-    simulation = PhysicsSettings().create_simulation(world=ready)
+    simulation = MujocoPhysicsSettings().create_simulation(world=ready)
     simulation.start_stepped_simulation()
 
     simulation.step_simulation(timedelta(seconds=2))
