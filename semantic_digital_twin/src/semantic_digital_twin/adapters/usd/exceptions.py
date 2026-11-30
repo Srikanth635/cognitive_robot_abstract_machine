@@ -250,7 +250,7 @@ class ScaledArticulatedUSDComponentError(UnsupportedUSDComponentSceneError):
 # %% writing USD stages
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnsupportedUsdConnectionError(DataclassException):
     """
     Raised when a world holds a connection of a kind the USD builder does not write a
@@ -305,7 +305,7 @@ class HelicalConnectionUnsupportedByUsdError(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnsupportedFollowingModeError(DataclassException):
     """
     Raised when a world holds a camera or light that follows its body in a way other
@@ -332,7 +332,7 @@ class UnsupportedFollowingModeError(DataclassException):
         return "Fix the camera or light to its body, or build the world for MuJoCo."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UnplacedSimulatorElementError(DataclassException):
     """
     Raised when a world holds a camera or light of a kind that does not say where it is

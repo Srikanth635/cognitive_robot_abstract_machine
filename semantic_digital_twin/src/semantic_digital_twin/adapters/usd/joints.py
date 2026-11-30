@@ -84,7 +84,7 @@ class UsdScrewAxisJointConverter(ConnectionScrewAxisConverter):
 # %% joints as the stage has them
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class TurningOrSlidingJoint:
     """
     A joint of the stage that turns about, or slides along, its axis.
@@ -117,7 +117,7 @@ class TurningOrSlidingJoint:
         return UsdPhysics.Tokens.angular if self.turns else UsdPhysics.Tokens.linear
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class DrivenJoint(TurningOrSlidingJoint):
     """
     A joint a servo can drive, as the stage has it.
@@ -134,7 +134,7 @@ class DrivenJoint(TurningOrSlidingJoint):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class AxisJoint(TurningOrSlidingJoint):
     """
     A joint that turns about or slides along one axis, written for a connection.
@@ -149,7 +149,7 @@ class AxisJoint(TurningOrSlidingJoint):
 # %% settings
 
 
-@dataclass
+@dataclass(kw_only=True)
 class JointSettings:
     """
     How the bodies the stage adds for its joints are weighed.
@@ -171,17 +171,11 @@ class JointSettings:
 # %% the writer
 
 
-@dataclass
+@dataclass(kw_only=True)
 class JointWriter:
     """
-    Writes connections as joints between the bodies' prims, and servos as the drives of
-    their joints.
-
-    Moving bodies joined by joints, such as a robot or a drawer, are one PhysX
-    articulation each, which keeps a chain of light and heavy links steady, is where PhysX
-    applies joint friction, and is how Isaac Sim reads and drives joints: it hangs from a
-    body of its own, fixed to the static body it stands on by the articulation's root
-    joint, so its base is fixed, and its links do not collide with each other.
+    Writes connections as joints between the bodies' prims and servos as their drives;
+    moving bodies joined by joints, such as a robot, are one PhysX articulation each.
 
     .. note::
         Angular quantities on a USD joint are in degrees: its limits, its drive's target,
@@ -217,6 +211,9 @@ class JointWriter:
     """
 
     def __post_init__(self) -> None:
+        """
+        Find the articulations' topmost bodies before any joint is written.
+        """
         self._articulation_tops = self._find_articulation_tops()
 
     def joints_of(self, *, connection: Connection) -> MujocoConnectionJoints:
@@ -230,7 +227,7 @@ class JointWriter:
             connection, self.world_stage.world, SimulatorModelNames()
         )
 
-    def build_connection(self, connection: Connection) -> None:
+    def build_connection(self, *, connection: Connection) -> None:
         """
         Write the joints that move a connection's child, or hold it in place; a free
         connection gets no joint.
@@ -241,24 +238,32 @@ class JointWriter:
         if isinstance(connection, Connection6DoF):
             return
         if isinstance(connection, FixedConnection):
-            self._hold_in_place(connection)
+            self._hold_in_place(connection=connection)
             return
         if isinstance(connection, ScrewAxisConnection):
             self._build_axis_joint(connection=connection)
             return
         if isinstance(connection, WheeledDrive):
-            self._build_wheeled_drive(connection)
+            self._build_wheeled_drive(drive=connection)
             return
         raise UnsupportedUsdConnectionError(
             connection_name=connection.name.name,
             connection_type=type(connection).__name__,
         )
 
-    def build_actuator(self, actuator: Actuator) -> None:
+    def build_actuator(self, *, actuator: Actuator) -> None:
+        """
+        Write a position or velocity servo as the drives of the joints of its degrees of
+        freedom; other actuators are left out.
+
+        :param actuator: The actuator to write.
+        """
         if not isinstance(actuator, (PositionServo, VelocityServo)):
             return
         for degree_of_freedom in actuator.dofs:
-            self._build_drive(self._driven_joints[degree_of_freedom], actuator)
+            self._build_drive(
+                joint=self._driven_joints[degree_of_freedom], servo=actuator
+            )
 
     def finish(self) -> None:
         """
@@ -266,7 +271,7 @@ class JointWriter:
         drives with the degrees of freedom it measures and is commanded through.
         """
         for axis_joint in self._axis_joints:
-            self._mimic_shared_degree_of_freedom(axis_joint)
+            self._mimic_shared_degree_of_freedom(follower=axis_joint)
         for commanded, driven_joint in self._driven_joints.items():
             prim = self.world_stage.stage.GetPrimAtPath(driven_joint.path)
             prim.SetCustomDataByKey(
@@ -279,27 +284,28 @@ class JointWriter:
 
     # %% joints and drives
 
-    def _hold_in_place(self, connection: Connection) -> None:
+    def _hold_in_place(self, *, connection: Connection) -> None:
         """
         Hold a moving child where the world has it relative to its parent; a child that
         does not move needs no joint.
 
         :param connection: The connection whose child is held.
         """
-        if not self.world_stage.moves(connection.child):
+        if not self.world_stage.moves(body=connection.child):
             return
         joint = UsdPhysics.FixedJoint.Define(
-            self.world_stage.stage, self.world_stage.joint_path(connection.name.name)
+            self.world_stage.stage,
+            self.world_stage.joint_path(name=connection.name.name),
         )
         self._connect(
-            joint,
-            connection.name.name,
-            self.world_stage.body_paths[connection.parent],
-            self.world_stage.body_paths[connection.child],
+            joint=joint,
+            name=connection.name.name,
+            parent_path=self.world_stage.body_paths[connection.parent],
+            child_path=self.world_stage.body_paths[connection.child],
         )
         parent_T_child = Gf.Transform(
-            self.world_stage.world_pose(connection.child)
-            * self.world_stage.world_pose(connection.parent).GetInverse()
+            self.world_stage.world_pose(body=connection.child)
+            * self.world_stage.world_pose(body=connection.parent).GetInverse()
         )
         joint.CreateLocalPos0Attr(Gf.Vec3f(parent_T_child.GetTranslation()))
         joint.CreateLocalRot0Attr(Gf.Quatf(parent_T_child.GetRotation().GetQuat()))
@@ -319,7 +325,7 @@ class JointWriter:
         turns = not connection.behaves_like_a_prismatic_connection
         joint_props = UsdScrewAxisJointConverter.convert(connection)
         axis = np.asarray(joint_props[UsdScrewAxisJointConverter.axis_str], dtype=float)
-        alignment = self.world_stage.x_turned_onto(axis)
+        alignment = self.world_stage.x_turned_onto(direction=axis)
         child_T_joint = Gf.Matrix4d().SetTransform(
             alignment,
             Gf.Vec3d(*map(float, joint_props[UsdScrewAxisJointConverter.pos_str])),
@@ -327,7 +333,7 @@ class JointWriter:
         joint = self._define_axis_joint(
             name=connection.name.name,
             turns=turns,
-            parent_path=self._parent_path(connection),
+            parent_path=self._parent_path(connection=connection),
             parent_T_joint=child_T_joint
             * self.world_stage.reference_origins[connection.child],
             child_path=self.world_stage.body_paths[connection.child],
@@ -336,7 +342,7 @@ class JointWriter:
         axis_joint = AxisJoint(path=joint.GetPath(), turns=turns, connection=connection)
         self._axis_joints.append(axis_joint)
         if connection.dynamics != JointDynamics():
-            self._resist_motion(axis_joint, connection.dynamics)
+            self._resist_motion(joint=axis_joint, dynamics=connection.dynamics)
         lower, upper = joint_props[UsdScrewAxisJointConverter.range_str]
         if lower != upper:
             joint.CreateLowerLimitAttr(lower * axis_joint.stage_units_per_world_unit)
@@ -352,7 +358,7 @@ class JointWriter:
         else:
             self._driven_joints.setdefault(connection.raw_dof, driven_joint)
 
-    def _resist_motion(self, joint: AxisJoint, dynamics: JointDynamics) -> None:
+    def _resist_motion(self, *, joint: AxisJoint, dynamics: JointDynamics) -> None:
         """
         Resist a joint's motion as its dynamics have it: dry friction holds it still up
         to a force or torque, damping slows it in proportion to its speed, and armature
@@ -374,10 +380,10 @@ class JointWriter:
             (UsdJointAxisProperty.ARMATURE, dynamics.armature),
         ):
             prim.CreateAttribute(
-                prop.on(instance), Sdf.ValueTypeNames.Float, custom=False
+                prop.on(instance=instance), Sdf.ValueTypeNames.Float, custom=False
             ).Set(float(value))
 
-    def _mimic_shared_degree_of_freedom(self, follower: AxisJoint) -> None:
+    def _mimic_shared_degree_of_freedom(self, *, follower: AxisJoint) -> None:
         """
         Couple a joint to the joint a servo of its degree of freedom drives, if it shares
         that degree of freedom with it: the world has each at its own multiple of the
@@ -400,16 +406,16 @@ class JointWriter:
         prim = self.world_stage.stage.GetPrimAtPath(follower.path)
         prim.AddAppliedSchema(f"{UsdPhysxSchema.MIMIC_JOINT.value}:{axis}")
         prim.CreateRelationship(
-            UsdMimicJointProperty.REFERENCE_JOINT.on(axis), custom=False
+            UsdMimicJointProperty.REFERENCE_JOINT.on(axis=axis), custom=False
         ).SetTargets([primary_path])
         prim.CreateAttribute(
-            UsdMimicJointProperty.REFERENCE_JOINT_AXIS.on(axis),
+            UsdMimicJointProperty.REFERENCE_JOINT_AXIS.on(axis=axis),
             Sdf.ValueTypeNames.Token,
             custom=False,
             variability=Sdf.VariabilityUniform,
         ).Set(axis)
         prim.CreateAttribute(
-            UsdMimicJointProperty.GEARING.on(axis),
+            UsdMimicJointProperty.GEARING.on(axis=axis),
             Sdf.ValueTypeNames.Float,
             custom=False,
         ).Set(
@@ -418,12 +424,12 @@ class JointWriter:
             / primary.stage_units_per_world_unit
         )
         prim.CreateAttribute(
-            UsdMimicJointProperty.OFFSET.on(axis),
+            UsdMimicJointProperty.OFFSET.on(axis=axis),
             Sdf.ValueTypeNames.Float,
             custom=False,
         ).Set(-offset * follower.stage_units_per_world_unit)
 
-    def _build_wheeled_drive(self, drive: WheeledDrive) -> None:
+    def _build_wheeled_drive(self, *, drive: WheeledDrive) -> None:
         """
         Write a wheeled drive the way the MuJoCo simulation has it: if servos drive it,
         its base slides along the x and the y of the drive's ``odom`` and turns about
@@ -435,18 +441,18 @@ class JointWriter:
         realisation = self.joints_of(connection=drive)
         axes: list[DriveAxis] = realisation.axes
         if not axes:
-            self._hold_in_place(drive)
+            self._hold_in_place(connection=drive)
             return
         world_T_odom = Gf.Matrix4d(
             drive.parent_T_connection_expression.to_np().T.tolist()
-        ) * self.world_stage.world_pose(drive.parent)
-        parent_path = self._parent_path(drive)
+        ) * self.world_stage.world_pose(body=drive.parent)
+        parent_path = self._parent_path(connection=drive)
         parent_T_odom = Gf.Matrix4d(
             drive.parent_T_connection_expression.to_np().T.tolist()
         )
         travelled = np.zeros(3)
         for index, axis in enumerate(axes):
-            alignment = self.world_stage.x_turned_onto(axis.direction)
+            alignment = self.world_stage.x_turned_onto(direction=axis.direction)
             joint_frame = Gf.Matrix4d().SetRotate(alignment)
             position = self.world_stage.world.state[axis.measured.id].position
             name = realisation.joint_name_of(axis.measured)
@@ -463,7 +469,9 @@ class JointWriter:
                 link_pose = (
                     Gf.Matrix4d().SetTranslate(Gf.Vec3d(*travelled)) * world_T_odom
                 )
-                child_path = self._define_drive_link(name, link_pose).GetPath()
+                child_path = self._define_drive_link(
+                    name=name, pose=link_pose
+                ).GetPath()
                 child_T_joint = joint_frame
             joint = self._define_axis_joint(
                 name=name,
@@ -486,7 +494,7 @@ class JointWriter:
             parent_path = child_path
             parent_T_odom = Gf.Matrix4d(1.0)
 
-    def _define_drive_link(self, name: str, pose: Gf.Matrix4d) -> Usd.Prim:
+    def _define_drive_link(self, *, name: str, pose: Gf.Matrix4d) -> Usd.Prim:
         """
         Write a light body a wheeled drive's base moves across the floor through.
 
@@ -494,9 +502,9 @@ class JointWriter:
         :param pose: Where the body is in the world.
         :return: The body's prim.
         """
-        return self._define_added_link(f"{name}_link", pose)
+        return self._define_added_link(name=f"{name}_link", pose=pose)
 
-    def _define_added_link(self, name: str, pose: Gf.Matrix4d) -> Usd.Prim:
+    def _define_added_link(self, *, name: str, pose: Gf.Matrix4d) -> Usd.Prim:
         """
         Write a light moving body the world does not have.
 
@@ -504,7 +512,7 @@ class JointWriter:
         :param pose: Where the body is in the world.
         :return: The body's prim.
         """
-        prim = self.world_stage.define_body_prim(name, pose)
+        prim = self.world_stage.define_body_prim(name=name, pose=pose)
         UsdPhysics.RigidBodyAPI.Apply(prim)
         mass = UsdPhysics.MassAPI.Apply(prim)
         mass.CreateMassAttr(self.settings.added_link_mass)
@@ -520,15 +528,15 @@ class JointWriter:
         """
         joints_below: dict[Body, int] = {}
         for body in self.world_stage.world.bodies:
-            if not self.world_stage.moves(body):
+            if not self.world_stage.moves(body=body):
                 continue
             top = body
             while self.world_stage.moves(
-                top.parent_connection.parent
+                body=top.parent_connection.parent
             ) and not isinstance(top.parent_connection, Connection6DoF):
                 top = top.parent_connection.parent
             joints_below[top] = joints_below.get(top, 0) + self._joint_count(
-                body.parent_connection
+                connection=body.parent_connection
             )
         return {
             top
@@ -536,7 +544,7 @@ class JointWriter:
             if joints >= 1 and not isinstance(top.parent_connection, Connection6DoF)
         }
 
-    def _joint_count(self, connection: Connection) -> int:
+    def _joint_count(self, *, connection: Connection) -> int:
         """
         :param connection: A connection of the world.
         :return: How many joints that move the stage writes for it.
@@ -547,7 +555,7 @@ class JointWriter:
             return len(self.joints_of(connection=connection).axes)
         return 0
 
-    def _parent_path(self, connection: Connection) -> Sdf.Path:
+    def _parent_path(self, *, connection: Connection) -> Sdf.Path:
         """
         :param connection: A connection whose joint is being written.
         :return: The prim the joint is attached to: the parent's, or, for the first
@@ -555,9 +563,11 @@ class JointWriter:
         """
         if connection.child not in self._articulation_tops:
             return self.world_stage.body_paths[connection.parent]
-        return self._define_articulation_anchor(connection.parent, connection.child)
+        return self._define_articulation_anchor(
+            stand=connection.parent, top=connection.child
+        )
 
-    def _define_articulation_anchor(self, stand: Body, top: Body) -> Sdf.Path:
+    def _define_articulation_anchor(self, *, stand: Body, top: Body) -> Sdf.Path:
         """
         Write the body an articulation hangs from, standing where the static body it
         stands on is, and the fixed joint between the two as the articulation's root,
@@ -568,11 +578,11 @@ class JointWriter:
         :param top: The articulation's topmost body.
         :return: The anchor's prim.
         """
-        pose = self.world_stage.world_pose(stand)
-        prim = self._define_added_link(f"{top.name.name}_anchor", pose)
+        pose = self.world_stage.world_pose(body=stand)
+        prim = self._define_added_link(name=f"{top.name.name}_anchor", pose=pose)
         joint = UsdPhysics.FixedJoint.Define(
             self.world_stage.stage,
-            self.world_stage.joint_path(f"{top.name.name}_anchor"),
+            self.world_stage.joint_path(name=f"{top.name.name}_anchor"),
         )
         joint_prim = joint.GetPrim()
         UsdPhysics.ArticulationRootAPI.Apply(joint_prim)
@@ -581,10 +591,10 @@ class JointWriter:
             UsdPhysxAttribute.SELF_COLLISIONS.value, Sdf.ValueTypeNames.Bool
         ).Set(False)
         self._connect(
-            joint,
-            f"{top.name.name}_anchor",
-            self.world_stage.body_paths[stand],
-            prim.GetPath(),
+            joint=joint,
+            name=f"{top.name.name}_anchor",
+            parent_path=self.world_stage.body_paths[stand],
+            child_path=prim.GetPath(),
         )
         joint.CreateLocalPos0Attr(Gf.Vec3f(0.0, 0.0, 0.0))
         joint.CreateLocalRot0Attr(Gf.Quatf(1.0))
@@ -597,6 +607,7 @@ class JointWriter:
 
     def _define_axis_joint(
         self,
+        *,
         name: str,
         turns: bool,
         parent_path: Sdf.Path,
@@ -617,9 +628,11 @@ class JointWriter:
         """
         joint_type = UsdPhysics.RevoluteJoint if turns else UsdPhysics.PrismaticJoint
         joint = joint_type.Define(
-            self.world_stage.stage, self.world_stage.joint_path(name)
+            self.world_stage.stage, self.world_stage.joint_path(name=name)
         )
-        self._connect(joint, name, parent_path, child_path)
+        self._connect(
+            joint=joint, name=name, parent_path=parent_path, child_path=child_path
+        )
         for frame, position_attribute, rotation_attribute in (
             (parent_T_joint, joint.CreateLocalPos0Attr, joint.CreateLocalRot0Attr),
             (child_T_joint, joint.CreateLocalPos1Attr, joint.CreateLocalRot1Attr),
@@ -631,7 +644,7 @@ class JointWriter:
         return joint
 
     def _build_drive(
-        self, joint: DrivenJoint, servo: PositionServo | VelocityServo
+        self, *, joint: DrivenJoint, servo: PositionServo | VelocityServo
     ) -> None:
         """
         Drive a joint with a servo's gains: a position servo towards where the world has
@@ -659,6 +672,7 @@ class JointWriter:
 
     def _connect(
         self,
+        *,
         joint: UsdPhysics.Joint,
         name: str,
         parent_path: Sdf.Path,

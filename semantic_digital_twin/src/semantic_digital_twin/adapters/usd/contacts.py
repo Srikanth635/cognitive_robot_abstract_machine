@@ -15,7 +15,7 @@ from semantic_digital_twin.world_description.geometry import Shape
 # %% contact categories
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ShapeContactCategories:
     """
     The contact categories a shape offers and accepts, as the MuJoCo simulation has
@@ -33,7 +33,7 @@ class ShapeContactCategories:
     """
 
     @classmethod
-    def of(cls, shape: Shape) -> ShapeContactCategories:
+    def from_shape(cls, *, shape: Shape) -> ShapeContactCategories:
         """
         :param shape: A shape.
         :return: The categories the shape is declared in, or MuJoCo's default ones.
@@ -41,7 +41,7 @@ class ShapeContactCategories:
         geom = shape.get_simulator_property_of_type(MujocoGeom) or MujocoGeom()
         return cls(offered=geom.contact_type, accepted=geom.contact_affinity)
 
-    def collides_with(self, other: ShapeContactCategories) -> bool:
+    def collides_with(self, *, other: ShapeContactCategories) -> bool:
         """
         :param other: The categories of another shape.
         :return: Whether a shape of these categories collides with one of the other's.
@@ -54,7 +54,7 @@ class ShapeContactCategories:
 # %% the writer
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ContactGroupWriter:
     """
     Writes the collision groups that keep shapes of contact categories that do not
@@ -73,13 +73,13 @@ class ContactGroupWriter:
     The collision shapes written so far, by the contact categories they are in.
     """
 
-    def add(self, shape: Shape, path: Sdf.Path) -> None:
+    def add(self, *, shape: Shape, path: Sdf.Path) -> None:
         """
         :param shape: A collision shape written onto the stage.
         :param path: The prim it was written as.
         """
         self.shapes_by_categories.setdefault(
-            ShapeContactCategories.of(shape), []
+            ShapeContactCategories.from_shape(shape=shape), []
         ).append(path)
 
     def write(self) -> None:
@@ -89,13 +89,13 @@ class ContactGroupWriter:
         where every category collides with every other, nothing is written.
         """
         categories = list(self.shapes_by_categories)
-        if all(a.collides_with(b) for a in categories for b in categories):
+        if all(a.collides_with(other=b) for a in categories for b in categories):
             return
         groups = {}
         for category in categories:
             path = Sdf.Path(UsdStagePath.COLLISION_GROUPS.value).AppendChild(
                 self.world_stage.prim_name(
-                    f"contact_categories_{int(category.offered)}_{int(category.accepted)}"
+                    name=f"contact_categories_{int(category.offered)}_{int(category.accepted)}"
                 )
             )
             group = UsdPhysics.CollisionGroup.Define(self.world_stage.stage, path)
@@ -108,6 +108,6 @@ class ContactGroupWriter:
                 [
                     groups[other].GetPath()
                     for other in categories
-                    if not category.collides_with(other)
+                    if not category.collides_with(other=other)
                 ]
             )

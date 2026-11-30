@@ -33,14 +33,13 @@ from semantic_digital_twin.world_description.world_entity import (
 # %% the builder
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSettings):
     """
-    Writes a world as a USD stage with USD Physics, each part of the world by a writer of
-    its own: the bodies and their shapes (:class:`BodyWriter`), the collision groups that
-    keep contact categories apart (:class:`ContactGroupWriter`), the joints, drives and
-    articulations (:class:`JointWriter`), and the cameras and lights
-    (:class:`AppearanceWriter`).
+    Writes a world as a USD stage with USD Physics: the bodies and their shapes
+    (:class:`BodyWriter`), the collision groups that keep contact categories apart
+    (:class:`ContactGroupWriter`), the joints, drives and articulations
+    (:class:`JointWriter`), and the cameras and lights (:class:`AppearanceWriter`).
     """
 
     _world_stage: WorldStage = field(init=False)
@@ -68,7 +67,7 @@ class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSetting
     What writes the cameras and lights.
     """
 
-    def _start_build(self, file_path: str) -> None:
+    def _start_build(self, *, file_path: str) -> None:
         stage = Usd.Stage.CreateNew(file_path)
         UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
         UsdGeom.SetStageMetersPerUnit(stage, 1.0)
@@ -91,36 +90,42 @@ class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSetting
             world_stage=self._world_stage, settings=self
         )
 
-    def _end_build(self, file_path: str) -> None:
+    def _end_build(self, *, file_path: str) -> None:
         self._joints.finish()
         self._contact_groups.write()
         self._world_stage.stage.Save()
 
-    def _build_body(self, body: Body) -> None:
-        self._bodies.build_body(body)
+    def _build_body(self, *, body: Body) -> None:
+        self._bodies.build_body(body=body)
 
-    def _build_region(self, region: Region) -> None:
+    def _build_region(self, *, region: Region) -> None:
         """
         A region has no physics, so the stage leaves it out.
         """
 
     def _build_shape(
         self,
+        *,
         parent: Body | Region,
         shape: Shape,
         is_visible: bool,
         is_collidable: bool,
     ) -> None:
-        self._bodies.build_shape(parent, shape, is_visible, is_collidable)
+        self._bodies.build_shape(
+            parent=parent,
+            shape=shape,
+            is_visible=is_visible,
+            is_collidable=is_collidable,
+        )
 
-    def _build_connection(self, connection: Connection) -> None:
-        self._joints.build_connection(connection)
+    def _build_connection(self, *, connection: Connection) -> None:
+        self._joints.build_connection(connection=connection)
 
-    def _build_actuator(self, actuator: Actuator) -> None:
-        self._joints.build_actuator(actuator)
+    def _build_actuator(self, *, actuator: Actuator) -> None:
+        self._joints.build_actuator(actuator=actuator)
 
-    def _build_camera(self, camera: MultiSimCamera) -> None:
-        self._appearance.build_camera(camera)
+    def _build_camera(self, *, camera: MultiSimCamera) -> None:
+        self._appearance.build_camera(camera=camera)
 
-    def _build_light(self, light: MultiSimLight) -> None:
-        self._appearance.build_light(light)
+    def _build_light(self, *, light: MultiSimLight) -> None:
+        self._appearance.build_light(light=light)

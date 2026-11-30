@@ -994,10 +994,10 @@ def mimicking(joint: UsdPhysics.Joint):
     axis = UsdPhysics.Tokens.rotX
     return (
         prim.GetRelationship(
-            UsdMimicJointProperty.REFERENCE_JOINT.on(axis)
+            UsdMimicJointProperty.REFERENCE_JOINT.on(axis=axis)
         ).GetTargets(),
-        prim.GetAttribute(UsdMimicJointProperty.GEARING.on(axis)).Get(),
-        prim.GetAttribute(UsdMimicJointProperty.OFFSET.on(axis)).Get(),
+        prim.GetAttribute(UsdMimicJointProperty.GEARING.on(axis=axis)).Get(),
+        prim.GetAttribute(UsdMimicJointProperty.OFFSET.on(axis=axis)).Get(),
     )
 
 
@@ -1058,7 +1058,7 @@ def _hinge_world_with_dynamics() -> HingeWorld:
 
 
 def joint_axis_value(joint: UsdPhysics.Joint, instance: str, prop) -> float:
-    return joint.GetPrim().GetAttribute(prop.on(instance)).Get()
+    return joint.GetPrim().GetAttribute(prop.on(instance=instance)).Get()
 
 
 def test_a_joints_dry_friction_resists_it_as_physx_friction_effort(tmp_path):

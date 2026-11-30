@@ -47,7 +47,7 @@ from semantic_digital_twin.world_description.world_entity import (
 # %% what the stage stands for in the world
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class MeasuringJoint:
     """
     A joint of the stage whose position is a degree of freedom of the world.
@@ -80,7 +80,7 @@ class MeasuringJoint:
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class FreeBody:
     """
     A body of the stage free to move, standing for a body on a six degree of freedom
@@ -101,19 +101,21 @@ class FreeBody:
 # %% the synchronizer
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class IsaacSynchronizer(MultiSimSynchronizer):
     """
-    Keeps a world and its simulation in Isaac Sim in step: servos are commanded with the
-    set points the world gives them, joints no servo drives and free bodies are put where
-    the world puts them, and after the physics advances, joints no servo drives, wheeled
-    drives' odometry and free bodies are read back into the world. A wheeled drive's
-    odometry is only measured: the world puts it only when the simulation starts.
+    Keeps a world and its simulation in Isaac Sim in step: servos follow the world's set
+    points, joints no servo drives and free bodies are put where the world has them, and
+    after each step they and the wheeled drives' odometry are read back into the world.
 
-    The world's structure must not change while it is simulated.
+    .. warning::
+        The world's structure must not change while it is simulated.
     """
 
     simulator: IsaacSimulator = field(kw_only=True)
+    """
+    The simulator the world is kept in step with.
+    """
 
     _measuring_joints: list[MeasuringJoint] = field(init=False, default_factory=list)
     """
@@ -244,7 +246,9 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             body = bodies.get(prim.GetCustomDataByKey(UsdCustomDataKey.ID.value))
             if body is None or not isinstance(body.parent_connection, Connection6DoF):
                 continue
-            free_bodies.append(FreeBody(str(prim.GetPath()), body.parent_connection))
+            free_bodies.append(
+                FreeBody(path=str(prim.GetPath()), connection=body.parent_connection)
+            )
         return free_bodies
 
     def _world_joint_positions_on(self, prims: list[Usd.Prim]) -> dict[str, float]:
@@ -347,7 +351,7 @@ class IsaacSynchronizer(MultiSimSynchronizer):
                 continue
             path = self._commanded_joints.get(degree_of_freedom.id)
             if path is None:
-                raise ServoWithoutJointError(servo.name.name)
+                raise ServoWithoutJointError(servo_name=servo.name.name)
             targets = (
                 position_targets
                 if isinstance(servo, PositionServo)
@@ -458,7 +462,7 @@ class IsaacSynchronizer(MultiSimSynchronizer):
 
     # %% servo positions
 
-    def servo_positions(self, servo_names: list[str]) -> dict[str, float]:
+    def servo_positions(self, *, servo_names: list[str]) -> dict[str, float]:
         """
         :param servo_names: The names of servos of the world.
         :return: The position of the joint each servo drives, by the servo's name.
@@ -483,7 +487,7 @@ class IsaacSynchronizer(MultiSimSynchronizer):
                 name = modification.actuator.name.name
             else:
                 continue
-            raise WorldStructureChangedUnderIsaacError(name)
+            raise WorldStructureChangedUnderIsaacError(entity_name=name)
 
     def _servoed_degrees_of_freedom(self) -> set[UUID]:
         """

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 # %% starting a simulator
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SteppedOnAnotherThreadError(RuntimeError):
     """
     Raised when a simulator that steps only on the thread that started it is started to
@@ -22,6 +22,9 @@ class SteppedOnAnotherThreadError(RuntimeError):
     """
 
     def __post_init__(self) -> None:
+        """
+        Word the error's message from the simulator's name.
+        """
         super().__init__(
             f"{self.simulator_name} steps and draws only on the thread that started it; "
             f"start it with simulate_in_thread=False and render_in_thread=False, and "
@@ -32,7 +35,7 @@ class SteppedOnAnotherThreadError(RuntimeError):
 # %% reading a simulation
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActuatorWithoutJointError(KeyError):
     """
     Raised when an actuator's length is asked for before the joint it drives has been
@@ -45,6 +48,9 @@ class ActuatorWithoutJointError(KeyError):
     """
 
     def __post_init__(self) -> None:
+        """
+        Word the error's message from the actuator's name.
+        """
         super().__init__(
             f"no joint is bound to the actuator {self.actuator_name}; name every "
             f"actuator's joint with track_actuators before reading their lengths."

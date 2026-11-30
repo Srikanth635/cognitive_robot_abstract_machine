@@ -11,7 +11,7 @@ from krrood.exceptions import DataclassException
 # %% what a simulation under Isaac Sim refuses
 
 
-@dataclass
+@dataclass(kw_only=True)
 class WorldStructureChangedUnderIsaacError(DataclassException):
     """
     Raised when bodies, connections or actuators are added to a world while Isaac Sim
@@ -33,7 +33,7 @@ class WorldStructureChangedUnderIsaacError(DataclassException):
         return "Add it before the simulation is built."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ServoWithoutJointError(DataclassException):
     """
     Raised when a servo of the world drives a degree of freedom that no joint of the
@@ -52,7 +52,7 @@ class ServoWithoutJointError(DataclassException):
         return "Drive a degree of freedom of a screw axis or wheeled connection."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DurationNotWholeStepsError(DataclassException):
     """
     Raised when the simulation is to advance by a duration that is not a whole number of

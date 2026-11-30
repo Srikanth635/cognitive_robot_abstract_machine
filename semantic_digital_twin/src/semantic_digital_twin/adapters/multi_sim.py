@@ -37,6 +37,7 @@ from physics_simulators.base_simulator import (
 from krrood.adapters.json_field import JSONField
 from krrood.adapters.json_serializer import ExternalClassJSONSerializer
 from krrood.exceptions import UnboundGenericParameter
+from krrood.patterns.called_positionally import called_positionally
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
 from krrood.utils import get_full_class_name, recursive_subclasses
@@ -5036,6 +5037,7 @@ class SteppedSimulation(ABC):
         :raises SimulationAlreadyRunningError: If the simulation is already running.
         """
 
+    @called_positionally
     @abstractmethod
     def step_simulation(self, duration: timedelta) -> None:
         """
@@ -5047,7 +5049,7 @@ class SteppedSimulation(ABC):
         """
 
     @abstractmethod
-    def servo_positions(self, servo_names: list[str]) -> dict[str, float]:
+    def servo_positions(self, *, servo_names: list[str]) -> dict[str, float]:
         """
         :param servo_names: The names of the servos.
         :return: How far each servo has driven its joint, by the servo's name.
@@ -5055,11 +5057,34 @@ class SteppedSimulation(ABC):
 
 
 class MujocoSim(MultiSim, SteppedSimulation):
+    """
+    A world written as a MuJoCo model and simulated by MuJoCo.
+    """
+
     simulator_class: ClassVar[type[BaseSimulator]] = MujocoSimulator
+    """
+    The simulator that steps the model.
+    """
+
     synchronizer_class: ClassVar[type[MultiSimSynchronizer]] = MujocoSynchronizer
+    """
+    What keeps the world and the model in step.
+    """
+
     builder_class: ClassVar[type[MultiSimBuilder]] = MujocoBuilder
+    """
+    What writes the world as the model.
+    """
+
     simulator: MujocoSimulator
+    """
+    The simulator stepping this world's model.
+    """
+
     synchronizer: MujocoSynchronizer
+    """
+    What keeps this world and its model in step.
+    """
 
     def start_stepped_simulation(self) -> None:
         if self.simulator.state == SimulatorState.RUNNING:
@@ -5068,6 +5093,7 @@ class MujocoSim(MultiSim, SteppedSimulation):
         self.simulator.start(simulate_in_thread=False, render_in_thread=False)
         self.synchronizer.command_actuators_from_world_state()
 
+    @called_positionally
     def step_simulation(self, duration: timedelta) -> None:
         if self.simulator.state != SimulatorState.RUNNING:
             raise SimulationNotStartedError(self.world.root.name.name)
@@ -5075,7 +5101,7 @@ class MujocoSim(MultiSim, SteppedSimulation):
             self.simulator.step()
         self.simulator.render()
 
-    def servo_positions(self, servo_names: list[str]) -> dict[str, float]:
+    def servo_positions(self, *, servo_names: list[str]) -> dict[str, float]:
         return self.simulator.get_actuators_lengths(servo_names).result
 
     def take_snapshot(self) -> MujocoSimulationSnapshot:

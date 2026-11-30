@@ -25,7 +25,7 @@ from semantic_digital_twin.adapters.usd.stage import UsdElementName, WorldStage
 # %% settings
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AppearanceSettings:
     """
     How bright the world's lights are, and how near its cameras see, on the stage.
@@ -51,7 +51,7 @@ class AppearanceSettings:
 # %% the writer
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AppearanceWriter:
     """
     Writes the world's cameras and lights under the prims of the bodies they are fixed
@@ -68,7 +68,7 @@ class AppearanceWriter:
     How bright the lights are and how near the cameras see.
     """
 
-    def build_camera(self, camera: MultiSimCamera) -> None:
+    def build_camera(self, *, camera: MultiSimCamera) -> None:
         """
         Write a camera fixed to its body; a MuJoCo camera looks along its -z axis with
         its y axis up, as a USD camera does.
@@ -77,10 +77,12 @@ class AppearanceWriter:
         :raises UnsupportedFollowingModeError: If the camera is not fixed to its body.
         """
         if not isinstance(camera, MujocoCamera):
-            raise UnplacedSimulatorElementError(camera.name, type(camera).__name__)
-        self._refuse_following(camera.name, camera.mode)
+            raise UnplacedSimulatorElementError(
+                element_name=camera.name, element_type=type(camera).__name__
+            )
+        self._refuse_following(element_name=camera.name, mode=camera.mode)
         path = self.world_stage.body_paths[camera.body].AppendChild(
-            self.world_stage.prim_name(camera.name or UsdElementName.CAMERA)
+            self.world_stage.prim_name(name=camera.name or UsdElementName.CAMERA)
         )
         usd_camera = UsdGeom.Camera.Define(self.world_stage.stage, path)
         vertical_aperture = usd_camera.GetVerticalApertureAttr().Get()
@@ -101,7 +103,7 @@ class AppearanceWriter:
             )
         )
 
-    def build_light(self, light: MultiSimLight) -> None:
+    def build_light(self, *, light: MultiSimLight) -> None:
         """
         Write a light fixed to its body: a directional light as a distant light, any
         other as a point that shines into its cone; its strength is its diffuse colour's
@@ -112,12 +114,14 @@ class AppearanceWriter:
         :raises UnsupportedFollowingModeError: If the light is not fixed to its body.
         """
         if not isinstance(light, MujocoLight):
-            raise UnplacedSimulatorElementError(light.name, type(light).__name__)
-        self._refuse_following(light.name, light.mode)
+            raise UnplacedSimulatorElementError(
+                element_name=light.name, element_type=type(light).__name__
+            )
+        self._refuse_following(element_name=light.name, mode=light.mode)
         if not light.active:
             return
         path = self.world_stage.body_paths[light.body].AppendChild(
-            self.world_stage.prim_name(light.name or UsdElementName.LIGHT)
+            self.world_stage.prim_name(name=light.name or UsdElementName.LIGHT)
         )
         brightness = max(light.diffuse)
         if light.directional:
@@ -151,11 +155,13 @@ class AppearanceWriter:
         )
 
     @staticmethod
-    def _refuse_following(element_name: str, mode: mujoco.mjtCamLight) -> None:
+    def _refuse_following(*, element_name: str, mode: mujoco.mjtCamLight) -> None:
         """
         :param element_name: The name of a camera or light.
         :param mode: How it follows its body.
         :raises UnsupportedFollowingModeError: If it is not fixed to its body.
         """
         if mode != mujoco.mjtCamLight.mjCAMLIGHT_FIXED:
-            raise UnsupportedFollowingModeError(element_name, mode.name)
+            raise UnsupportedFollowingModeError(
+                element_name=element_name, mode=mode.name
+            )

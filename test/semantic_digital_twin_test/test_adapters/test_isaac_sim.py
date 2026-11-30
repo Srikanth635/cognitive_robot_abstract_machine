@@ -198,7 +198,9 @@ def test_an_arm_resting_on_its_mount_turns_to_its_set_point():
         world.state[dof.id].position = set_point
         world.notify_state_change()
         simulation.step_simulation(timedelta(seconds=2))
-        reached = simulation.servo_positions([servo.name.name])[servo.name.name]
+        reached = simulation.servo_positions(servo_names=[servo.name.name])[
+            servo.name.name
+        ]
     finally:
         simulation.stop_simulation()
     assert reached == pytest.approx(set_point, abs=0.02)
@@ -218,7 +220,7 @@ def test_a_servoed_hinge_holds_where_the_world_has_it():
     simulation = started(hinge_world.world)
     try:
         simulation.step_simulation(timedelta(seconds=1))
-        positions = simulation.servo_positions(["hinge_servo"])
+        positions = simulation.servo_positions(servo_names=["hinge_servo"])
     finally:
         simulation.stop_simulation()
     assert positions["hinge_servo"] == pytest.approx(0.3, abs=0.02)
@@ -232,9 +234,11 @@ def test_a_new_set_point_drives_the_hinge_there_through_the_physics():
         world.state[hinge_world.hinge.raw_dof.id].position = 0.6
         world.notify_state_change()
         simulation.step_simulation(timedelta(milliseconds=50))
-        on_the_way = simulation.servo_positions(["hinge_servo"])["hinge_servo"]
+        on_the_way = simulation.servo_positions(servo_names=["hinge_servo"])[
+            "hinge_servo"
+        ]
         simulation.step_simulation(timedelta(seconds=2))
-        arrived = simulation.servo_positions(["hinge_servo"])["hinge_servo"]
+        arrived = simulation.servo_positions(servo_names=["hinge_servo"])["hinge_servo"]
     finally:
         simulation.stop_simulation()
     assert 0.0 < on_the_way < 0.6

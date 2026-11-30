@@ -24,7 +24,7 @@ from semantic_digital_twin.exceptions import (
 # %% hearing of the world's changes
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class _FrameCaptureCallback(StateChangeCallback):
     """
     Tells an :class:`IsaacVideoRecorder` every time its simulation's world changes.
@@ -42,7 +42,7 @@ class _FrameCaptureCallback(StateChangeCallback):
 # %% the recorder
 
 
-@dataclass
+@dataclass(kw_only=True)
 class IsaacVideoRecorder:
     """
     Records a video from each of some cameras on the stage of a running

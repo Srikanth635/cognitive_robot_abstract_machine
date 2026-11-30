@@ -41,7 +41,7 @@ from semantic_digital_twin.world_description.world_entity import (
 # %% converters
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UsdBodyConverter(BodyConverter):
     """
     Converts a body to its mass properties, as USD's mass API states them.
@@ -53,7 +53,7 @@ class UsdBodyConverter(BodyConverter):
         return entity_props
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UsdShapeConverter(ShapeConverter, ABC):
     """
     Converts a shape to its pose on its body, its color, and the kind of USD geometry
@@ -79,7 +79,7 @@ class UsdShapeConverter(ShapeConverter, ABC):
         return entity_props
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UsdBoxConverter(UsdShapeConverter, BoxConverter):
     """
     Converts a box to the properties of the cube prim that draws it.
@@ -90,7 +90,7 @@ class UsdBoxConverter(UsdShapeConverter, BoxConverter):
         return USDGeomPrimType.CUBE
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UsdSphereConverter(UsdShapeConverter, SphereConverter):
     """
     Converts a sphere to the properties of the sphere prim that draws it.
@@ -101,7 +101,7 @@ class UsdSphereConverter(UsdShapeConverter, SphereConverter):
         return USDGeomPrimType.SPHERE
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UsdCylinderConverter(UsdShapeConverter, CylinderConverter):
     """
     Converts a cylinder to the properties of the cylinder prim that draws it.
@@ -112,7 +112,7 @@ class UsdCylinderConverter(UsdShapeConverter, CylinderConverter):
         return USDGeomPrimType.CYLINDER
 
 
-@dataclass
+@dataclass(kw_only=True)
 class UsdMeshConverter(UsdShapeConverter, MeshConverter):
     """
     Converts a mesh to the properties of the mesh prim that draws it.
@@ -126,7 +126,7 @@ class UsdMeshConverter(UsdShapeConverter, MeshConverter):
 # %% settings
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BodySettings:
     """
     How bodies are weighed on the stage.
@@ -154,7 +154,7 @@ class BodySettings:
 # %% the writer
 
 
-@dataclass
+@dataclass(kw_only=True)
 class BodyWriter:
     """
     Writes each body as a prim placed where the world has it, moving under physics if
@@ -177,9 +177,15 @@ class BodyWriter:
     What keeps the collision shapes of categories that do not collide apart.
     """
 
-    def build_body(self, body: Body) -> None:
+    def build_body(self, *, body: Body) -> None:
+        """
+        Write a body's prim where the world has it, and, for a moving body, its rigid
+        body, mass and the part of its weight it carries.
+
+        :param body: The body to write.
+        """
         prim = self.world_stage.define_body_prim(
-            body.name.name, self.world_stage.world_pose(body)
+            name=body.name.name, pose=self.world_stage.world_pose(body=body)
         )
         prim.SetCustomDataByKey(UsdCustomDataKey.ID.value, str(body.id))
         self.world_stage.body_paths[body] = prim.GetPath()
@@ -187,12 +193,13 @@ class BodyWriter:
             return
         body_props = UsdBodyConverter.convert(body)
         self.world_stage.reference_origins[body] = self.world_stage.pose_matrix(
-            body_props[UsdBodyConverter.pos_str], body_props[UsdBodyConverter.quat_str]
+            position=body_props[UsdBodyConverter.pos_str],
+            quaternion=body_props[UsdBodyConverter.quat_str],
         )
-        if not self.world_stage.moves(body):
+        if not self.world_stage.moves(body=body):
             return
         UsdPhysics.RigidBodyAPI.Apply(prim)
-        self._carry_weight(body, prim)
+        self._carry_weight(body=body, prim=prim)
         if UsdBodyConverter.mass_str not in body_props:
             if not body.collision.shapes:
                 mass = UsdPhysics.MassAPI.Apply(prim)
@@ -212,18 +219,30 @@ class BodyWriter:
 
     def build_shape(
         self,
+        *,
         parent: Body | Region,
         shape: Shape,
         is_visible: bool,
         is_collidable: bool,
-    ):
+    ) -> None:
+        """
+        Write a shape of a body as a geometry prim under the body's prim; a region's
+        shapes are left out.
+
+        :param parent: The body or region the shape belongs to.
+        :param shape: The shape to write.
+        :param is_visible: Whether the shape is drawn.
+        :param is_collidable: Whether the shape collides.
+        """
         if isinstance(parent, Region):
             return
         shape_props = UsdShapeConverter.convert(shape)
         path = self.world_stage.body_paths[parent].AppendChild(
-            self.world_stage.prim_name("shape")
+            self.world_stage.prim_name(name="shape")
         )
-        geometry = self._define_geometry(path, shape, shape_props)
+        geometry = self._define_geometry(
+            path=path, shape=shape, shape_props=shape_props
+        )
         prim = geometry.GetPrim()
         r, g, b, a = shape_props[UsdShapeConverter.rgba_str]
         geometry.CreateDisplayColorAttr([Gf.Vec3f(r, g, b)])
@@ -233,18 +252,18 @@ class BodyWriter:
         if not is_collidable:
             return
         UsdPhysics.CollisionAPI.Apply(prim)
-        self.contact_groups.add(shape, path)
+        self.contact_groups.add(shape=shape, path=path)
         if isinstance(shape, Mesh):
             approximation = (
                 UsdPhysics.Tokens.convexHull
-                if self.world_stage.moves(parent)
+                if self.world_stage.moves(body=parent)
                 else UsdPhysics.Tokens.none
             )
             UsdPhysics.MeshCollisionAPI.Apply(prim).CreateApproximationAttr(
                 approximation
             )
 
-    def _carry_weight(self, body: Body, prim: Usd.Prim) -> None:
+    def _carry_weight(self, *, body: Body, prim: Usd.Prim) -> None:
         """
         Carry the part of a moving body's weight that its :class:`GravityCompensation`
         states, as an acceleration up against gravity.
@@ -272,7 +291,7 @@ class BodyWriter:
         ).Set(True)
 
     def _define_geometry(
-        self, path: Sdf.Path, shape: Shape, shape_props: dict[str, Any]
+        self, *, path: Sdf.Path, shape: Shape, shape_props: dict[str, Any]
     ) -> UsdGeom.Gprim:
         """
         Write the geometry prim that draws a shape, placed on its body.
@@ -309,11 +328,11 @@ class BodyWriter:
                 Vt.IntArray.FromNumpy(np.asarray(mesh.faces, dtype=np.int32).flatten())
             )
         self.world_stage.set_pose(
-            geometry,
-            self.world_stage.pose_matrix(
-                shape_props[UsdShapeConverter.pos_str],
-                shape_props[UsdShapeConverter.quat_str],
+            xformable=geometry,
+            pose=self.world_stage.pose_matrix(
+                position=shape_props[UsdShapeConverter.pos_str],
+                quaternion=shape_props[UsdShapeConverter.quat_str],
             ),
-            scale,
+            scale=scale,
         )
         return geometry

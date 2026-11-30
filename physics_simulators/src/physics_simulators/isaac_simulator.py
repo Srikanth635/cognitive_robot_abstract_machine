@@ -53,7 +53,7 @@ class PhysicsDevice(StrEnum):
 # %% joints and bodies as Isaac Sim indexes them
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class ArticulatedJoint:
     """
     A joint of one of the stage's articulations, as Isaac Sim indexes it.
@@ -70,7 +70,7 @@ class ArticulatedJoint:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class JointsOfArticulation:
     """
     Some of the joints of one articulation, as Isaac Sim reads and writes them together.
@@ -92,7 +92,7 @@ class JointsOfArticulation:
     :attr:`paths`.
     """
 
-    def values_of(self, values: dict[str, float]) -> np.ndarray:
+    def values_of(self, *, values: dict[str, float]) -> np.ndarray:
         """
         :param values: A value for each of these joints and possibly others, by their
             paths.
@@ -102,7 +102,7 @@ class JointsOfArticulation:
         return np.array([[values[path] for path in self.paths]])
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class BodyPose:
     """
     Where a free body is in the world.
@@ -133,7 +133,7 @@ class ReplicatorAnnotator(StrEnum):
     """
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class CameraPicture:
     """
     A camera's picture at one size.
@@ -173,15 +173,16 @@ class IsaacRenderer(SimulatorRenderer):
 # %% the simulator
 
 
-@dataclass
+@dataclass(kw_only=True)
 class IsaacSimulator(BaseSimulator):
     """
     Steps the physics of a USD stage in Isaac Sim, in steps of :attr:`step_size`, and
-    reads and writes its joints and free bodies by the paths of their prims.
+    reads and writes its joints and free bodies by the paths of their prims; joint
+    positions and targets are in radians and metres, poses in the world's frame.
 
-    Joint positions and targets are in radians and metres, poses in the world's frame.
-    Isaac Sim steps and draws only on the thread that started it, so the simulator is
-    started stepped, and stepped from that thread.
+    .. note::
+        Isaac Sim steps and draws only on the thread that started it, so the simulator
+        is started stepped, and stepped from that thread.
     """
 
     file_path: str = field(default="", kw_only=True)
@@ -253,7 +254,7 @@ class IsaacSimulator(BaseSimulator):
             for.
         """
         if simulate_in_thread or render_in_thread:
-            raise SteppedOnAnotherThreadError(type(self).__name__)
+            raise SteppedOnAnotherThreadError(simulator_name=type(self).__name__)
         super().start(
             simulate_in_thread=False,
             render_in_thread=False,
@@ -274,7 +275,9 @@ class IsaacSimulator(BaseSimulator):
                 continue
             articulation = Articulation(str(prim.GetPath()))
             for index, joint_path in enumerate(articulation.dof_paths[0]):
-                self._joints[joint_path] = ArticulatedJoint(articulation, index)
+                self._joints[joint_path] = ArticulatedJoint(
+                    articulation=articulation, index=index
+                )
         self._renderer = SimulatorRenderer() if self.headless else IsaacRenderer()
 
     @property
@@ -355,7 +358,7 @@ class IsaacSimulator(BaseSimulator):
         """
         for joints in self._group_by_articulation(positions):
             joints.articulation.set_dof_positions(
-                joints.values_of(positions), dof_indices=joints.indices
+                joints.values_of(values=positions), dof_indices=joints.indices
             )
 
     def set_joint_position_targets(self, targets: dict[str, float]) -> None:
@@ -364,7 +367,7 @@ class IsaacSimulator(BaseSimulator):
         """
         for joints in self._group_by_articulation(targets):
             joints.articulation.set_dof_position_targets(
-                joints.values_of(targets), dof_indices=joints.indices
+                joints.values_of(values=targets), dof_indices=joints.indices
             )
 
     def set_joint_velocity_targets(self, targets: dict[str, float]) -> None:
@@ -373,7 +376,7 @@ class IsaacSimulator(BaseSimulator):
         """
         for joints in self._group_by_articulation(targets):
             joints.articulation.set_dof_velocity_targets(
-                joints.values_of(targets), dof_indices=joints.indices
+                joints.values_of(values=targets), dof_indices=joints.indices
             )
 
     def _group_by_articulation(
@@ -387,7 +390,10 @@ class IsaacSimulator(BaseSimulator):
         for path in paths:
             joint = self._joints[path]
             joints = grouped.setdefault(
-                joint.articulation, JointsOfArticulation(joint.articulation, [], [])
+                joint.articulation,
+                JointsOfArticulation(
+                    articulation=joint.articulation, paths=[], indices=[]
+                ),
             )
             joints.paths.append(path)
             joints.indices.append(joint.index)
@@ -402,7 +408,9 @@ class IsaacSimulator(BaseSimulator):
         :param width: The picture's width, in pixels.
         :return: What the camera sees now, in red, green and blue, one byte each.
         """
-        picture = CameraPicture(str(camera_path), height, width)
+        picture = CameraPicture(
+            camera_path=str(camera_path), height=height, width=width
+        )
         if picture not in self._annotators:
             render_product = replicator.create.render_product(
                 picture.camera_path, (width, height)
@@ -430,7 +438,7 @@ class IsaacSimulator(BaseSimulator):
             return {}
         positions, orientations = self._bodies.get_world_poses()
         return {
-            path: BodyPose(position, orientation)
+            path: BodyPose(position=position, orientation=orientation)
             for path, position, orientation in zip(
                 self._body_paths, positions.numpy(), orientations.numpy()
             )

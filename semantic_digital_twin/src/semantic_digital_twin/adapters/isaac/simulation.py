@@ -13,7 +13,8 @@ from pathlib import Path
 
 from physics_simulators.base_simulator import BaseSimulator, SimulatorState
 from physics_simulators.isaac_simulator import IsaacSimulator
-from typing_extensions import Any, ClassVar, Type
+from krrood.patterns.called_positionally import called_positionally
+from typing_extensions import Any, ClassVar
 
 from semantic_digital_twin.adapters.isaac.exceptions import DurationNotWholeStepsError
 from semantic_digital_twin.adapters.isaac.synchronizer import IsaacSynchronizer
@@ -57,11 +58,30 @@ class IsaacSim(MultiSim, SteppedSimulation):
     A world written as a USD stage and simulated under Isaac Sim's PhysX.
     """
 
-    simulator_class: ClassVar[Type[BaseSimulator]] = IsaacSimulator
-    synchronizer_class: ClassVar[Type[MultiSimSynchronizer]] = IsaacSynchronizer
-    builder_class: ClassVar[Type[MultiSimBuilder]] = UsdBuilder
+    simulator_class: ClassVar[type[BaseSimulator]] = IsaacSimulator
+    """
+    The simulator that steps the stage.
+    """
+
+    synchronizer_class: ClassVar[type[MultiSimSynchronizer]] = IsaacSynchronizer
+    """
+    What keeps the world and the stage in step.
+    """
+
+    builder_class: ClassVar[type[MultiSimBuilder]] = UsdBuilder
+    """
+    What writes the world as the stage.
+    """
+
     simulator: IsaacSimulator
+    """
+    The simulator stepping this world's stage.
+    """
+
     synchronizer: IsaacSynchronizer
+    """
+    What keeps this world and its stage in step.
+    """
 
     def __init__(
         self,
@@ -101,6 +121,7 @@ class IsaacSim(MultiSim, SteppedSimulation):
         self.synchronizer.connect()
         self.synchronizer.command_actuators_from_world_state()
 
+    @called_positionally
     def step_simulation(self, duration: timedelta) -> None:
         """
         :meth:`SteppedSimulation.step_simulation`, advancing only by whole physics
@@ -114,12 +135,12 @@ class IsaacSim(MultiSim, SteppedSimulation):
         steps = duration.total_seconds() / self.simulator.step_size
         if not math.isclose(steps, round(steps)):
             raise DurationNotWholeStepsError(
-                duration.total_seconds(), self.simulator.step_size
+                duration=duration.total_seconds(), step_size=self.simulator.step_size
             )
         for _ in range(round(steps)):
             self.simulator.step()
         self.simulator.render()
         self.synchronizer.read_back()
 
-    def servo_positions(self, servo_names: list[str]) -> dict[str, float]:
-        return self.synchronizer.servo_positions(servo_names)
+    def servo_positions(self, *, servo_names: list[str]) -> dict[str, float]:
+        return self.synchronizer.servo_positions(servo_names=servo_names)

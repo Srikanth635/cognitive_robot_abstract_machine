@@ -184,7 +184,7 @@ class UsdJointAxisProperty(StrEnum):
     The inertia added to the joint, as that of a motor driving it.
     """
 
-    def on(self, instance: str) -> str:
+    def on(self, *, instance: str) -> str:
         """
         :param instance: The drive axis the schema is applied under.
         :return: The property's name on that axis.
@@ -219,7 +219,7 @@ class UsdMimicJointProperty(StrEnum):
     metres.
     """
 
-    def on(self, axis: str) -> str:
+    def on(self, *, axis: str) -> str:
         """
         :param axis: The axis of the degree of freedom the schema is applied to.
         :return: The property's name on that degree of freedom.
@@ -230,7 +230,7 @@ class UsdMimicJointProperty(StrEnum):
 # %% the stage being written
 
 
-@dataclass
+@dataclass(kw_only=True)
 class WorldStage:
     """
     A stage a world is being written as, and what is known of it so far: the prim each
@@ -265,7 +265,7 @@ class WorldStage:
     The prim names given so far, kept apart from each other.
     """
 
-    def prim_name(self, name: str) -> str:
+    def prim_name(self, *, name: str) -> str:
         """
         :param name: A name from the world.
         :return: A valid prim name for it that no prim has been given yet.
@@ -279,14 +279,16 @@ class WorldStage:
         self._taken_names.add(unique)
         return unique
 
-    def joint_path(self, name: str) -> Sdf.Path:
+    def joint_path(self, *, name: str) -> Sdf.Path:
         """
         :param name: The name of what a joint stands for.
         :return: The path of the joint's prim.
         """
-        return Sdf.Path(UsdStagePath.JOINTS.value).AppendChild(self.prim_name(name))
+        return Sdf.Path(UsdStagePath.JOINTS.value).AppendChild(
+            self.prim_name(name=name)
+        )
 
-    def define_body_prim(self, name: str, pose: Gf.Matrix4d) -> Usd.Prim:
+    def define_body_prim(self, *, name: str, pose: Gf.Matrix4d) -> Usd.Prim:
         """
         Write the prim of a body directly under :attr:`UsdStagePath.WORLD`.
 
@@ -294,13 +296,13 @@ class WorldStage:
         :param pose: Where the body is in the world.
         :return: The body's prim.
         """
-        path = Sdf.Path(UsdStagePath.WORLD.value).AppendChild(self.prim_name(name))
+        path = Sdf.Path(UsdStagePath.WORLD.value).AppendChild(self.prim_name(name=name))
         xform = UsdGeom.Xform.Define(self.stage, path)
         xform.GetPrim().SetCustomDataByKey(UsdCustomDataKey.NAME.value, name)
-        self.set_pose(xform, pose, Gf.Vec3d(1.0, 1.0, 1.0))
+        self.set_pose(xformable=xform, pose=pose, scale=Gf.Vec3d(1.0, 1.0, 1.0))
         return xform.GetPrim()
 
-    def moves(self, body: Body) -> bool:
+    def moves(self, *, body: Body) -> bool:
         """
         :param body: A body of the world.
         :return: Whether anything between the body and the world's root can move.
@@ -313,7 +315,7 @@ class WorldStage:
         return False
 
     @staticmethod
-    def world_pose(body: Body) -> Gf.Matrix4d:
+    def world_pose(*, body: Body) -> Gf.Matrix4d:
         """
         :param body: A body of the world.
         :return: Where the world has the body, as a USD matrix.
@@ -321,7 +323,7 @@ class WorldStage:
         return Gf.Matrix4d(body.global_pose.to_np().T.tolist())
 
     @staticmethod
-    def x_turned_onto(direction: np.ndarray) -> Gf.Rotation:
+    def x_turned_onto(*, direction: np.ndarray) -> Gf.Rotation:
         """
         :param direction: A direction.
         :return: The rotation that turns the x axis onto it.
@@ -330,7 +332,7 @@ class WorldStage:
         return Gf.Rotation(Gf.Vec3d(1.0, 0.0, 0.0), Gf.Vec3d(*unit))
 
     @staticmethod
-    def pose_matrix(position: list[float], quaternion: list[float]) -> Gf.Matrix4d:
+    def pose_matrix(*, position: list[float], quaternion: list[float]) -> Gf.Matrix4d:
         """
         :param position: A position.
         :param quaternion: An orientation, as w, x, y and z.
@@ -344,7 +346,7 @@ class WorldStage:
 
     @staticmethod
     def set_pose(
-        xformable: UsdGeom.Xformable, pose: Gf.Matrix4d, scale: Gf.Vec3d
+        *, xformable: UsdGeom.Xformable, pose: Gf.Matrix4d, scale: Gf.Vec3d
     ) -> None:
         """
         Place a prim by a translation, an orientation and a scale, the operations PhysX

@@ -12,7 +12,7 @@ from typing_extensions import ClassVar
 # %% the application
 
 
-@dataclass
+@dataclass(kw_only=True)
 class IsaacApplication:
     """
     Isaac Sim's application, started once for the whole process; the modules of Isaac
