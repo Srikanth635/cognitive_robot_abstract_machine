@@ -139,10 +139,10 @@ def test_a_hold_not_expected_is_not_lost_when_it_ends(pouring_scene_with_held_cu
 @pytest.fixture
 def cup_held_against_the_drawer(pr2_apartment_world: World) -> PouringScene:
     """
-    :return: The pouring scene with the robot where the apartment stands it, not
-        stepped back, and the cup in its right gripper, against a drawer's front.
+    :return: The pouring scene with the robot 0.1 m closer to the kitchen island, and
+        the cup in its right gripper, against a drawer's front.
     """
-    setup = PouringSceneSetup(robot_step_back=0.0)
+    setup = PouringSceneSetup(robot_x=PouringSceneSetup().robot_x + 0.1)
     scene = setup.build_scene(apartment=pr2_apartment_world)
     setup.take_cup_into_right_gripper(scene=scene)
     return scene

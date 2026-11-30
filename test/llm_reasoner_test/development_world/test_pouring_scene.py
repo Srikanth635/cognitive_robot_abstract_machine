@@ -66,6 +66,13 @@ def test_the_counter_rests_on_none_of_the_objects(pouring_scene: PouringScene):
 
 
 # %% where the robot stands
+def test_the_robot_stands_where_the_setup_states(pouring_scene: PouringScene):
+    setup = PouringSceneSetup()
+    position = pouring_scene.robot.root.global_transform.to_np()[:3, 3]
+
+    assert position.tolist() == pytest.approx([setup.robot_x, setup.robot_y, 0.0])
+
+
 def too_close_to_the_robot(*, scene: PouringScene) -> list[tuple[str, str]]:
     """
     :return: The bodies of the robot and of its surroundings, but the floor it drives on,
