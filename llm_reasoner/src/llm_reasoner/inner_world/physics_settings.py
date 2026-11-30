@@ -46,9 +46,11 @@ class PhysicsSettings:
     How MuJoCo steps a copy of the believed world.
     """
 
-    integrator: Integrator = Integrator.RUNGE_KUTTA
+    integrator: Integrator = Integrator.IMPLICIT_FAST
     """
-    How each step is integrated.
+    How each step is integrated. An explicit integrator such as
+    :attr:`Integrator.RUNGE_KUTTA` lets a light, strongly damped part, such as the PR2's
+    passive gripper joints, swing beyond its limits.
     """
 
     step_size: float = 1e-3

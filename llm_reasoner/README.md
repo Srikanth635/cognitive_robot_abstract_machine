@@ -143,8 +143,9 @@ servos, the parts of a structure, such as a room with its drawers and doors, col
 with everything but one another, so that MuJoCo, taking each mesh as its convex hull,
 does not push a drawer out of its cabinet, and every container collides as convex parts
 of its mesh, so that its opening stays free. `physics_settings` (`PhysicsSettings`) say
-how MuJoCo steps the mirror and its hypothetical worlds: the integrator and the step
-size.
+how MuJoCo steps the mirror and its hypothetical worlds: the integrator, implicit in the
+velocity-dependent forces by default so that light, strongly damped parts such as the
+PR2's passive gripper joints stay within their limits, and the step size.
 
 `with mirror.hypothetical_world() as hypothetical:` gives a copy in the mirror's state and
 at rest, whose physics advances only when stepped:
