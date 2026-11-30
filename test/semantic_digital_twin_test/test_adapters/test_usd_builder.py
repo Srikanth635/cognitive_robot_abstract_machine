@@ -13,7 +13,6 @@ import mujoco
 import numpy as np
 import pytest
 
-import semantic_digital_twin
 from semantic_digital_twin.adapters.multi_sim import (
     ContactCategories,
     MujocoCamera,
@@ -21,8 +20,10 @@ from semantic_digital_twin.adapters.multi_sim import (
     MujocoLight,
 )
 from semantic_digital_twin.adapters.usd.exceptions import (
+    HelicalConnectionUnsupportedByUsdError,
     UnsupportedFollowingModeError,
 )
+from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
 from semantic_digital_twin.adapters.usd.builder import UsdBuilder
 from semantic_digital_twin.adapters.usd.stage import (
     UsdCustomDataKey,
@@ -47,8 +48,7 @@ from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
     FixedConnection,
     OmniDrive,
-    PrismaticConnection,
-    RevoluteConnection,
+    ScrewAxisConnection,
 )
 from semantic_digital_twin.world_description.degree_of_freedom import (
     DegreeOfFreedom,
@@ -105,12 +105,12 @@ class HingeWorld:
     The base, fixed to the world's root.
     """
 
-    hinge: RevoluteConnection
+    hinge: ScrewAxisConnection
     """
     The hinge the arm turns on.
     """
 
-    slide: PrismaticConnection
+    slide: ScrewAxisConnection
     """
     The slide the carriage moves along.
     """
@@ -151,14 +151,16 @@ def _hinge_world(hinge_position: float = 0.0) -> HingeWorld:
             ),
         )
         world.add_degree_of_freedom(hinge_dof)
-        hinge = RevoluteConnection(
+        hinge = ScrewAxisConnection(
             name=PrefixedName("hinge"),
             parent=base,
             child=arm,
             parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
                 x=0.1, z=0.2, reference_frame=base
             ),
-            axis=Vector3.Y(reference_frame=arm),
+            screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+                axis=Vector3.Y(reference_frame=arm)
+            ),
             raw_dof=hinge_dof,
         )
         world.add_connection(hinge)
@@ -172,14 +174,16 @@ def _hinge_world(hinge_position: float = 0.0) -> HingeWorld:
             ),
         )
         world.add_degree_of_freedom(slide_dof)
-        slide = PrismaticConnection(
+        slide = ScrewAxisConnection(
             name=PrefixedName("slide"),
             parent=base,
             child=carriage,
             parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
                 y=0.3, reference_frame=base
             ),
-            axis=Vector3.X(reference_frame=carriage),
+            screw_axis=ScrewAxisConnection.create_prismatic_screw_axis(
+                axis=Vector3.X(reference_frame=carriage)
+            ),
             raw_dof=slide_dof,
         )
         world.add_connection(slide)
@@ -379,9 +383,8 @@ def test_a_collision_shape_collides(tmp_path):
 def test_a_mesh_of_a_moving_body_collides_as_its_convex_hull(tmp_path):
     hinge_world = _hinge_world()
     world = hinge_world.world
-    milk = Path(semantic_digital_twin.__file__).parents[2] / "resources" / "stl"
     mesh = Mesh(
-        filename=str(milk / "milk.stl"),
+        filename=PackageUriResolver().resolve("package://iai_objects/objects/milk.stl"),
         origin=HomogeneousTransformationMatrix(reference_frame=hinge_world.free_box),
     )
     with world.modify_world():
@@ -450,8 +453,34 @@ def test_a_joint_turns_about_the_connections_axis(tmp_path):
     joint = joint_of(stage, hinge_world.hinge)
     rotation, _ = joint_frame_in_world(stage, joint, side=1)
     child_rotation = hinge_world.hinge.child.global_pose.to_np()[:3, :3]
-    axis_in_world = child_rotation @ hinge_world.hinge.axis.to_np()[:3]
+    axis_in_world = (
+        child_rotation @ hinge_world.hinge.screw_axis.unit_direction.to_np()[:3]
+    )
     assert list(rotation[:, 0]) == pytest.approx(list(axis_in_world), abs=1e-6)
+
+
+def test_a_connection_that_turns_and_slides_at_once_is_refused(tmp_path):
+    world = World()
+    with world.modify_world():
+        root = Body(name=PrefixedName("world"))
+        world.add_body(root)
+        nut = Body(name=PrefixedName("nut"))
+        nut.collision = _box(nut, Scale(0.05, 0.05, 0.05))
+        thread_dof = DegreeOfFreedom(name=PrefixedName("thread"))
+        world.add_degree_of_freedom(thread_dof)
+        world.add_connection(
+            ScrewAxisConnection(
+                name=PrefixedName("thread"),
+                parent=root,
+                child=nut,
+                screw_axis=ScrewAxisConnection.create_helical_screw_axis(
+                    axis=Vector3.Z(reference_frame=nut), pitch=0.01
+                ),
+                raw_dof=thread_dof,
+            )
+        )
+    with pytest.raises(HelicalConnectionUnsupportedByUsdError):
+        built(world, tmp_path)
 
 
 @pytest.mark.parametrize("hinge_position", [0.0, 0.3])
@@ -680,14 +709,16 @@ def _arm_chain_world() -> World:
             )
             world.add_degree_of_freedom(dof)
             world.add_connection(
-                RevoluteConnection(
+                ScrewAxisConnection(
                     name=PrefixedName(f"{name}_joint"),
                     parent=parent,
                     child=link,
                     parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
                         x=0.2, reference_frame=parent
                     ),
-                    axis=Vector3.Z(reference_frame=link),
+                    screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+                        axis=Vector3.Z(reference_frame=link)
+                    ),
                     raw_dof=dof,
                 )
             )
@@ -794,17 +825,17 @@ class FollowingHingesWorld:
     The world itself.
     """
 
-    hinge: RevoluteConnection
+    hinge: ScrewAxisConnection
     """
     The hinge named after the shared degree of freedom.
     """
 
-    mirrored: RevoluteConnection
+    mirrored: ScrewAxisConnection
     """
     A hinge turning the other way.
     """
 
-    geared: RevoluteConnection
+    geared: ScrewAxisConnection
     """
     A hinge turning half as far, and offset.
     """
@@ -831,14 +862,16 @@ def _following_hinges_world() -> FollowingHingesWorld:
         ):
             arm = Body(name=PrefixedName(f"{name}_arm"))
             arm.collision = _box(arm, Scale(0.2, 0.02, 0.02))
-            hinges[name] = RevoluteConnection(
+            hinges[name] = ScrewAxisConnection(
                 name=PrefixedName(name),
                 parent=base,
                 child=arm,
                 parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
                     z=0.1 * (index + 1), reference_frame=base
                 ),
-                axis=Vector3.Z(reference_frame=arm),
+                screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+                    axis=Vector3.Z(reference_frame=arm)
+                ),
                 raw_dof=dof,
                 multiplier=multiplier,
                 offset=offset,
@@ -864,13 +897,13 @@ class InsetDoorWorld:
     The world itself.
     """
 
-    hinge: RevoluteConnection
+    hinge: ScrewAxisConnection
     """
     The joint the door turns on, named after the degree of freedom it shares with the
     frame's joint.
     """
 
-    frame_joint: PrismaticConnection
+    frame_joint: ScrewAxisConnection
     """
     The joint the frame slides out of the cabinet along, by a fraction of the door's
     turn.
@@ -902,14 +935,16 @@ def _inset_door_world() -> InsetDoorWorld:
         )
         world.add_degree_of_freedom(opening)
         frame = Body(name=PrefixedName("door_frame"))
-        frame_joint = PrismaticConnection(
+        frame_joint = ScrewAxisConnection(
             name=PrefixedName("door_frame_joint"),
             parent=cabinet,
             child=frame,
             parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
                 x=0.262, y=-0.2, reference_frame=cabinet
             ),
-            axis=Vector3.X(reference_frame=frame),
+            screw_axis=ScrewAxisConnection.create_prismatic_screw_axis(
+                axis=Vector3.X(reference_frame=frame)
+            ),
             raw_dof=opening,
             multiplier=0.01,
             dynamics=dynamics,
@@ -927,11 +962,13 @@ def _inset_door_world() -> InsetDoorWorld:
             ],
             reference_frame=door,
         )
-        hinge = RevoluteConnection(
+        hinge = ScrewAxisConnection(
             name=PrefixedName("door_joint"),
             parent=frame,
             child=door,
-            axis=-Vector3.Z(reference_frame=door),
+            screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+                axis=-Vector3.Z(reference_frame=door)
+            ),
             raw_dof=opening,
             dynamics=dynamics,
         )

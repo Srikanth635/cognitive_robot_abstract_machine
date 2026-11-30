@@ -49,9 +49,7 @@ class ServoWithoutJointError(DataclassException):
         return f"No joint of the stage is driven by the servo '{self.servo_name}'."
 
     def suggest_correction(self) -> str:
-        return (
-            "Drive a degree of freedom of a revolute, prismatic or wheeled connection."
-        )
+        return "Drive a degree of freedom of a screw axis or wheeled connection."
 
 
 @dataclass

@@ -1,3 +1,7 @@
+"""
+Exceptions raised while reading a USD stage into a world and writing a world as one.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -273,6 +277,32 @@ class UnsupportedUsdConnectionError(DataclassException):
 
     def suggest_correction(self) -> str:
         return "Build the world for a simulator that supports this kind of connection."
+
+
+@dataclass(kw_only=True)
+class HelicalConnectionUnsupportedByUsdError(DataclassException):
+    """
+    Raised when a world holds a connection that turns and slides at once, for which USD
+    Physics has no joint.
+    """
+
+    connection_name: str
+    """
+    The name of the helical connection.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"USD Physics has no joint for the helical connection "
+            f"'{self.connection_name}'."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Build only connections whose screw axis behaves like a revolute or "
+            "prismatic connection, or build the world for a simulator with helical "
+            "joints."
+        )
 
 
 @dataclass

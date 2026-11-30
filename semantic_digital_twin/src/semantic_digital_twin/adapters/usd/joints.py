@@ -10,16 +10,19 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from pxr import Gf, Sdf, Usd, UsdPhysics
+from scipy.spatial.transform import Rotation
 from typing_extensions import Any
 
 from semantic_digital_twin.adapters.multi_sim import (
-    ConnectionPrismaticConverter,
-    ConnectionRevoluteConverter,
+    ConnectionScrewAxisConverter,
     DriveAxis,
     MujocoConnectionJoints,
     SimulatorModelNames,
 )
-from semantic_digital_twin.adapters.usd.exceptions import UnsupportedUsdConnectionError
+from semantic_digital_twin.adapters.usd.exceptions import (
+    HelicalConnectionUnsupportedByUsdError,
+    UnsupportedUsdConnectionError,
+)
 from semantic_digital_twin.adapters.usd.stage import (
     UsdCustomDataKey,
     UsdJointAxisProperty,
@@ -32,8 +35,7 @@ from semantic_digital_twin.world_description.connection_properties import JointD
 from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
     FixedConnection,
-    PrismaticConnection,
-    RevoluteConnection,
+    ScrewAxisConnection,
     WheeledDrive,
 )
 from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
@@ -48,28 +50,35 @@ from semantic_digital_twin.world_description.world_entity import (
 # %% converters
 
 
-@dataclass
-class UsdRevoluteJointConverter(ConnectionRevoluteConverter):
+@dataclass(kw_only=True)
+class UsdScrewAxisJointConverter(ConnectionScrewAxisConverter):
     """
-    Converts a revolute connection to the properties of its joint.
-    """
-
-    def _post_convert(
-        self, entity: RevoluteConnection, joint_props: dict[str, Any], **kwargs: Any
-    ) -> dict[str, Any]:
-        return joint_props
-
-
-@dataclass
-class UsdPrismaticJointConverter(ConnectionPrismaticConverter):
-    """
-    Converts a prismatic connection to the properties of its joint.
+    Converts a screw axis connection that turns or slides to the properties of its
+    joint, with the axis in the child's frame.
     """
 
     def _post_convert(
-        self, entity: PrismaticConnection, joint_props: dict[str, Any], **kwargs: Any
+        self,
+        *,
+        entity: ScrewAxisConnection,
+        entity_props: dict[str, Any],
+        **kwargs: Any,
     ) -> dict[str, Any]:
-        return joint_props
+        """
+        :raises HelicalConnectionUnsupportedByUsdError: if the connection turns and
+            slides at once.
+        """
+        if entity.behaves_like_a_helical_connection:
+            raise HelicalConnectionUnsupportedByUsdError(
+                connection_name=entity.name.name
+            )
+        frame_on_axis = Rotation.from_quat(
+            entity_props[self.quat_str], scalar_first=True
+        )
+        entity_props[self.axis_str] = frame_on_axis.apply(
+            entity_props[self.axis_str]
+        ).tolist()
+        return entity_props
 
 
 # %% joints as the stage has them
@@ -131,7 +140,7 @@ class AxisJoint(TurningOrSlidingJoint):
     A joint that turns about or slides along one axis, written for a connection.
     """
 
-    connection: RevoluteConnection | PrismaticConnection
+    connection: ScrewAxisConnection
     """
     The connection it was written for.
     """
@@ -198,7 +207,7 @@ class JointWriter:
 
     _axis_joints: list[AxisJoint] = field(init=False, default_factory=list)
     """
-    Every joint written for a revolute or prismatic connection.
+    Every joint written for a screw axis connection.
     """
 
     _articulation_tops: set[Body] = field(init=False, default_factory=set)
@@ -222,13 +231,20 @@ class JointWriter:
         )
 
     def build_connection(self, connection: Connection) -> None:
+        """
+        Write the joints that move a connection's child, or hold it in place; a free
+        connection gets no joint.
+
+        :param connection: The connection to write.
+        :raises UnsupportedUsdConnectionError: if no joint is written for its kind.
+        """
         if isinstance(connection, Connection6DoF):
             return
         if isinstance(connection, FixedConnection):
             self._hold_in_place(connection)
             return
-        if isinstance(connection, (RevoluteConnection, PrismaticConnection)):
-            self._build_axis_joint(connection)
+        if isinstance(connection, ScrewAxisConnection):
+            self._build_axis_joint(connection=connection)
             return
         if isinstance(connection, WheeledDrive):
             self._build_wheeled_drive(connection)
@@ -290,9 +306,7 @@ class JointWriter:
         joint.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0))
         joint.CreateLocalRot1Attr(Gf.Quatf(1.0))
 
-    def _build_axis_joint(
-        self, connection: RevoluteConnection | PrismaticConnection
-    ) -> None:
+    def _build_axis_joint(self, *, connection: ScrewAxisConnection) -> None:
         """
         Write a joint that turns about, or slides along, the connection's axis.
 
@@ -302,15 +316,13 @@ class JointWriter:
 
         :param connection: The connection to write.
         """
-        turns = isinstance(connection, RevoluteConnection)
-        joint_props = (
-            UsdRevoluteJointConverter if turns else UsdPrismaticJointConverter
-        ).convert(connection)
-        axis = np.asarray(joint_props[UsdRevoluteJointConverter.axis_str], dtype=float)
+        turns = not connection.behaves_like_a_prismatic_connection
+        joint_props = UsdScrewAxisJointConverter.convert(connection)
+        axis = np.asarray(joint_props[UsdScrewAxisJointConverter.axis_str], dtype=float)
         alignment = self.world_stage.x_turned_onto(axis)
         child_T_joint = Gf.Matrix4d().SetTransform(
             alignment,
-            Gf.Vec3d(*map(float, joint_props[UsdRevoluteJointConverter.pos_str])),
+            Gf.Vec3d(*map(float, joint_props[UsdScrewAxisJointConverter.pos_str])),
         )
         joint = self._define_axis_joint(
             name=connection.name.name,
@@ -325,7 +337,7 @@ class JointWriter:
         self._axis_joints.append(axis_joint)
         if connection.dynamics != JointDynamics():
             self._resist_motion(axis_joint, connection.dynamics)
-        lower, upper = joint_props[UsdRevoluteJointConverter.range_str]
+        lower, upper = joint_props[UsdScrewAxisJointConverter.range_str]
         if lower != upper:
             joint.CreateLowerLimitAttr(lower * axis_joint.stage_units_per_world_unit)
             joint.CreateUpperLimitAttr(upper * axis_joint.stage_units_per_world_unit)
@@ -529,7 +541,7 @@ class JointWriter:
         :param connection: A connection of the world.
         :return: How many joints that move the stage writes for it.
         """
-        if isinstance(connection, (RevoluteConnection, PrismaticConnection)):
+        if isinstance(connection, ScrewAxisConnection):
             return 1
         if isinstance(connection, WheeledDrive):
             return len(self.joints_of(connection=connection).axes)

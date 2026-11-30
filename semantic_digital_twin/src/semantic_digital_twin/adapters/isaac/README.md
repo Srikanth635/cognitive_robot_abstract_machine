@@ -84,9 +84,10 @@ angular drive are per degree, so radians are converted at the boundary.
   it, and coraplex (`PhysicallySimulatedRobot`, `GiskardExecutable`) and giskard
   (`SteppedSimulationPacer`) depend on it instead of `MujocoSim`.
 - **Step 2 done for what the demos need.** `UsdBuilder` (`adapters/usd/builder.py`) writes
-  bodies, boxes, spheres, cylinders and meshes, revolute, prismatic and fixed joints, free
-  bodies, position and velocity servos as drives, and a servoed wheeled drive as a slide, a
-  slide and a hinge through two light bodies of its own. The PR2 at the counter builds in
+  bodies, boxes, spheres, cylinders and meshes, revolute and prismatic joints for turning and
+  sliding screw axis connections, fixed joints, free bodies, position and velocity servos as
+  drives, and a servoed wheeled drive as a slide, a slide and a hinge through two light
+  bodies of its own. The PR2 at the counter builds in
   under three seconds; written as `.usdc`, the scene is about 5 MB. The builder hands each
   part of the world to a writer of its own, all sharing one `WorldStage` (`usd/stage.py`):
   `BodyWriter` (`usd/bodies.py`), `ContactGroupWriter` (`usd/contacts.py`), `JointWriter`

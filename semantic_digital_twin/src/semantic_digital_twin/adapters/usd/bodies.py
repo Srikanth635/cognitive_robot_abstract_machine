@@ -5,10 +5,12 @@ drawn and collides with.
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
+
 from dataclasses import dataclass
 
 import numpy as np
-from krrood.ormatic.utils import classproperty
+from krrood.patterns.classproperty import classproperty
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, Vt
 from typing_extensions import Any
 
@@ -21,7 +23,7 @@ from semantic_digital_twin.adapters.multi_sim import (
     SphereConverter,
 )
 from semantic_digital_twin.adapters.usd.contacts import ContactGroupWriter
-from semantic_digital_twin.adapters.usd.parser import UsdGeomPrimType
+from semantic_digital_twin.adapters.usd.parser import USDGeomPrimType
 from semantic_digital_twin.adapters.usd.stage import (
     UsdCustomDataKey,
     UsdPhysxAttribute,
@@ -46,24 +48,24 @@ class UsdBodyConverter(BodyConverter):
     """
 
     def _post_convert(
-        self, entity: Body, body_props: dict[str, Any], **kwargs: Any
+        self, *, entity: Body, entity_props: dict[str, Any], **kwargs: Any
     ) -> dict[str, Any]:
-        return body_props
+        return entity_props
 
 
 @dataclass
-class UsdShapeConverter(ShapeConverter):
+class UsdShapeConverter(ShapeConverter, ABC):
     """
     Converts a shape to its pose on its body, its color, and the kind of USD geometry
     prim that draws it.
     """
 
     @classproperty
-    def prim_type(cls) -> UsdGeomPrimType:
+    @abstractmethod
+    def prim_type(cls) -> USDGeomPrimType:
         """
         :return: The kind of USD geometry prim a shape of this kind becomes.
         """
-        raise NotImplementedError
 
     prim_type_str: str = "prim_type"
     """
@@ -71,38 +73,54 @@ class UsdShapeConverter(ShapeConverter):
     """
 
     def _post_convert(
-        self, entity: Shape, shape_props: dict[str, Any], **kwargs: Any
+        self, *, entity: Shape, entity_props: dict[str, Any], **kwargs: Any
     ) -> dict[str, Any]:
-        shape_props[self.prim_type_str] = self.prim_type
-        return shape_props
+        entity_props[self.prim_type_str] = self.prim_type
+        return entity_props
 
 
 @dataclass
 class UsdBoxConverter(UsdShapeConverter, BoxConverter):
+    """
+    Converts a box to the properties of the cube prim that draws it.
+    """
+
     @classproperty
-    def prim_type(cls) -> UsdGeomPrimType:
-        return UsdGeomPrimType.CUBE
+    def prim_type(cls) -> USDGeomPrimType:
+        return USDGeomPrimType.CUBE
 
 
 @dataclass
 class UsdSphereConverter(UsdShapeConverter, SphereConverter):
+    """
+    Converts a sphere to the properties of the sphere prim that draws it.
+    """
+
     @classproperty
-    def prim_type(cls) -> UsdGeomPrimType:
-        return UsdGeomPrimType.SPHERE
+    def prim_type(cls) -> USDGeomPrimType:
+        return USDGeomPrimType.SPHERE
 
 
 @dataclass
 class UsdCylinderConverter(UsdShapeConverter, CylinderConverter):
+    """
+    Converts a cylinder to the properties of the cylinder prim that draws it.
+    """
+
     @classproperty
-    def prim_type(cls) -> UsdGeomPrimType:
-        return UsdGeomPrimType.CYLINDER
+    def prim_type(cls) -> USDGeomPrimType:
+        return USDGeomPrimType.CYLINDER
 
 
 @dataclass
 class UsdMeshConverter(UsdShapeConverter, MeshConverter):
+    """
+    Converts a mesh to the properties of the mesh prim that draws it.
+    """
+
     @classproperty
-    def prim_type(cls) -> UsdGeomPrimType:
-        return UsdGeomPrimType.MESH
+    def prim_type(cls) -> USDGeomPrimType:
+        return USDGeomPrimType.MESH
 
 
 # %% settings
@@ -266,14 +284,14 @@ class BodyWriter:
         """
         prim_type = shape_props[UsdShapeConverter.prim_type_str]
         scale = Gf.Vec3d(1.0, 1.0, 1.0)
-        if prim_type is UsdGeomPrimType.CUBE:
+        if prim_type is USDGeomPrimType.CUBE:
             geometry = UsdGeom.Cube.Define(self.world_stage.stage, path)
             geometry.CreateSizeAttr(1.0)
             scale = Gf.Vec3d(*map(float, shape.scale.to_np()[:3]))
-        elif prim_type is UsdGeomPrimType.SPHERE:
+        elif prim_type is USDGeomPrimType.SPHERE:
             geometry = UsdGeom.Sphere.Define(self.world_stage.stage, path)
             geometry.CreateRadiusAttr(float(shape.radius))
-        elif prim_type is UsdGeomPrimType.CYLINDER:
+        elif prim_type is USDGeomPrimType.CYLINDER:
             geometry = UsdGeom.Cylinder.Define(self.world_stage.stage, path)
             geometry.CreateRadiusAttr(float(shape.radius))
             geometry.CreateHeightAttr(float(shape.height))

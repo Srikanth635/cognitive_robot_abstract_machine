@@ -44,7 +44,7 @@ from semantic_digital_twin.world_description.connection_properties import (
 )
 from semantic_digital_twin.world_description.connections import (
     FixedConnection,
-    RevoluteConnection,
+    ScrewAxisConnection,
 )
 from semantic_digital_twin.world_description.degree_of_freedom import (
     DegreeOfFreedom,
@@ -166,14 +166,16 @@ def _arm_resting_on_its_mount() -> World:
         )
         world.add_degree_of_freedom(dof)
         world.add_connection(
-            RevoluteConnection(
+            ScrewAxisConnection(
                 name=PrefixedName("hinge"),
                 parent=mount,
                 child=arm,
                 parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
                     z=0.05, reference_frame=mount
                 ),
-                axis=Vector3.Z(reference_frame=arm),
+                screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+                    axis=Vector3.Z(reference_frame=arm)
+                ),
                 raw_dof=dof,
             )
         )
@@ -303,7 +305,7 @@ class FlapWorld:
     The world itself.
     """
 
-    hinge: RevoluteConnection
+    hinge: ScrewAxisConnection
     """
     The hinge the flap turns on.
     """
@@ -332,14 +334,16 @@ def _flap_world(dry_friction_per_weight_torque: float) -> FlapWorld:
             ),
         )
         world.add_degree_of_freedom(dof)
-        hinge = RevoluteConnection(
+        hinge = ScrewAxisConnection(
             name=PrefixedName("flap_hinge"),
             parent=root,
             child=flap,
             parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
                 z=1.0, reference_frame=root
             ),
-            axis=Vector3.Y(reference_frame=flap),
+            screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+                axis=Vector3.Y(reference_frame=flap)
+            ),
             raw_dof=dof,
             dynamics=JointDynamics(
                 dry_friction=dry_friction_per_weight_torque * weight_torque
