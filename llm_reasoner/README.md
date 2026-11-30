@@ -182,6 +182,11 @@ with `self_collisions_avoided=True`. The action and the robot may be the believe
 world's; they are bound to the copy. The `TriedAction` holds the observed run and why the
 action failed, `None` when it succeeded, such as `MotionMadeNoProgress` where something
 is in its way, or `MotionViolatedCollisionAvoidance` where it starts too close to it.
+A failed action also leaves its `FailureEvidence`, read where the motion stopped: the
+tasks that stalled with the error each was left with, the joint limits that blocked
+them, the collisions reported as violated, and the bodies collision avoidance found near
+each other, each with its distance beside the distance it had to keep, the robot's body
+named first. The evidence holds names and numbers only.
 `trial.try_plan(actions=[...])` tries the actions of a plan one after the other in the
 same hypothetical world, each from where the one before left it, and stops at the first
 that fails; the `TriedPlan` holds how each tried action went, the actions not tried and

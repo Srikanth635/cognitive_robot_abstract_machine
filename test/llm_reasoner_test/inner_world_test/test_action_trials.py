@@ -10,14 +10,11 @@ from __future__ import annotations
 
 import pytest
 from coraplex.plans.failures import MotionMadeNoProgress
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
 from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.connections import FixedConnection
-from semantic_digital_twin.world_description.geometry import Box, Scale
 from typing_extensions import Iterator
 
 from llm_reasoner.inner_world.action_trials import ActionTrial, TriedAction, TriedPlan
@@ -33,7 +30,6 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
 )
 
 from ..development_world.pouring_scene import PouringScene
-from .box_worlds import BoxOnATable
 from .scene_names import RobotBodyName
 
 
@@ -76,25 +72,6 @@ def try_raising_the_torso(
 
 
 # %% where nothing is in the way
-@pytest.fixture
-def lone_robot(pr2_world_copy: World) -> PR2:
-    """
-    :return: The PR2 in a world of its own.
-    """
-    (robot,) = pr2_world_copy.get_semantic_annotations_by_type(PR2)
-    return robot
-
-
-@pytest.fixture
-def lone_robot_mirror(pr2_world_copy: World) -> Iterator[PhysicsMirror]:
-    """
-    :return: The mirror of the PR2's world, stopped after the test.
-    """
-    mirror = PhysicsMirror(believed_world=pr2_world_copy)
-    yield mirror
-    mirror.stop()
-
-
 def test_a_tried_action_is_performed_in_the_hypothetical_world_alone(
     pr2_world_copy, lone_robot, lone_robot_mirror
 ):
@@ -127,34 +104,6 @@ def test_a_tried_action_is_performed_in_the_hypothetical_world_alone(
 
 
 # %% where something is in the way
-@pytest.fixture
-def slab_above_the_lone_robot(pr2_world_copy: World, lone_robot: PR2) -> BoxOnATable:
-    """
-    :return: A slab fixed 0.1 m above the highest point of the robot, lower than its
-        raised torso would lift its head.
-    """
-    highest = max(
-        body.collision.as_bounding_box_collection_in_frame(pr2_world_copy.root)
-        .bounding_box()
-        .max_z
-        for body in lone_robot.bodies_with_collision
-    )
-    slab = BoxOnATable.body_of(
-        name="slab", shapes=[Box(scale=Scale(x=2.0, y=2.0, z=0.05))]
-    )
-    with pr2_world_copy.modify_world():
-        pr2_world_copy.add_connection(
-            FixedConnection(
-                parent=pr2_world_copy.root,
-                child=slab,
-                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
-                    z=highest + 0.125, reference_frame=pr2_world_copy.root
-                ),
-            )
-        )
-    return slab
-
-
 @pytest.fixture
 def raising_the_torso_below_the_slab(
     pr2_world_copy, lone_robot, slab_above_the_lone_robot

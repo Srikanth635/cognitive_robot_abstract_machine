@@ -24,6 +24,7 @@ from semantic_digital_twin.collision_checking.collision_rules import (
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
 
+from llm_reasoner.inner_world.failure_evidence import FailureEvidence
 from llm_reasoner.inner_world.mirror import HypotheticalWorld
 from llm_reasoner.inner_world.monitors import SituationMonitor, WatchedBodies
 from llm_reasoner.inner_world.situations import SimulatedRun
@@ -79,6 +80,11 @@ class TriedAction:
     failure: PlanFailure | None
     """
     Why the action failed, ``None`` when it succeeded.
+    """
+
+    evidence: FailureEvidence | None
+    """
+    What tells why the action failed, read where it stopped; ``None`` when it succeeded.
     """
 
 
@@ -170,9 +176,16 @@ class ActionTrial:
         allowed = self.create_allowed_collision_rules()
         world.collision_manager.put_temporary_rules_in_force(allowed)
         failure = executor.attempt().failure
+        evidence = (
+            None
+            if failure is None
+            else FailureEvidence.from_failure(failure=failure, robot=robot, world=world)
+        )
         world.collision_manager.take_temporary_rules_out_of_force(allowed)
         return TriedAction(
-            run=monitor.observed_run(until=executor.time), failure=failure
+            run=monitor.observed_run(until=executor.time),
+            failure=failure,
+            evidence=evidence,
         )
 
     def try_plan(self, *, actions: list[Action]) -> TriedPlan:

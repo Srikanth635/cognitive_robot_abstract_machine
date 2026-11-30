@@ -5,6 +5,12 @@ The small worlds and the mirrors the inner world is tested on.
 from __future__ import annotations
 
 import pytest
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from semantic_digital_twin.robots.pr2 import PR2
+from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connections import FixedConnection
+from semantic_digital_twin.world_description.geometry import Box, Scale
+from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Iterator
 
 from llm_reasoner.inner_world.mirror import PhysicsMirror
@@ -50,3 +56,51 @@ def scene_mirror(pouring_scene: PouringScene) -> Iterator[PhysicsMirror]:
     mirror = PhysicsMirror(believed_world=pouring_scene.world)
     yield mirror
     mirror.stop()
+
+
+# %% the PR2 alone
+@pytest.fixture
+def lone_robot(pr2_world_copy: World) -> PR2:
+    """
+    :return: The PR2 in a world of its own.
+    """
+    (robot,) = pr2_world_copy.get_semantic_annotations_by_type(PR2)
+    return robot
+
+
+@pytest.fixture
+def lone_robot_mirror(pr2_world_copy: World) -> Iterator[PhysicsMirror]:
+    """
+    :return: The mirror of the PR2's world, stopped after the test.
+    """
+    mirror = PhysicsMirror(believed_world=pr2_world_copy)
+    yield mirror
+    mirror.stop()
+
+
+@pytest.fixture
+def slab_above_the_lone_robot(pr2_world_copy: World, lone_robot: PR2) -> Body:
+    """
+    :return: A slab fixed 0.1 m above the highest point of the robot, lower than its
+        raised torso would lift its head.
+    """
+    highest = max(
+        body.collision.as_bounding_box_collection_in_frame(pr2_world_copy.root)
+        .bounding_box()
+        .max_z
+        for body in lone_robot.bodies_with_collision
+    )
+    slab = BoxOnATable.body_of(
+        name="slab", shapes=[Box(scale=Scale(x=2.0, y=2.0, z=0.05))]
+    )
+    with pr2_world_copy.modify_world():
+        pr2_world_copy.add_connection(
+            FixedConnection(
+                parent=pr2_world_copy.root,
+                child=slab,
+                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                    z=highest + 0.125, reference_frame=pr2_world_copy.root
+                ),
+            )
+        )
+    return slab
