@@ -28,7 +28,7 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import Floo
 from semantic_digital_twin.world import World
 
 from llm_reasoner.inner_world.failure_evidence import FailureEvidence
-from llm_reasoner.inner_world.mirror import HypotheticalWorld
+from llm_reasoner.inner_world.simulated_world import SimulatedWorld
 from llm_reasoner.inner_world.monitors import SituationMonitor, WatchedBodies
 from llm_reasoner.inner_world.situations import SimulatedRun
 from llm_reasoner.neems.trajectories import Trajectory, TrajectoryDivergence
@@ -224,7 +224,7 @@ class ActionTrial:
     surroundings but the floor it drives on.
     """
 
-    hypothetical: HypotheticalWorld
+    hypothetical: SimulatedWorld
     """
     The world the actions are tried in.
     """

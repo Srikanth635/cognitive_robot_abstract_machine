@@ -14,6 +14,8 @@ from llm_reasoner.inner_world.action_trials import ActionTrial, TriedAction
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
 
+from .joint_limits import ranges_beyond_limits
+
 
 # %% parking the arms of the lone robot
 @pytest.fixture
@@ -33,24 +35,11 @@ def test_every_joint_stays_within_its_limits_while_the_arms_park(
     parking_the_arms, pr2_world_copy: World
 ):
     # MuJoCo holds a joint at its limit by a soft constraint, which yields a little
-    limit_tolerance = 0.01
-    trajectory = parking_the_arms.trajectory
-    beyond_limits = {}
-    for degree_of_freedom in pr2_world_copy.degrees_of_freedom:
-        lower = degree_of_freedom.limits.lower.position
-        upper = degree_of_freedom.limits.upper.position
-        if lower is None or upper is None:
-            continue
-        positions = trajectory.degree_of_freedom_positions(
-            name=str(degree_of_freedom.name)
+    assert (
+        ranges_beyond_limits(
+            trajectory=parking_the_arms.trajectory,
+            world=pr2_world_copy,
+            tolerance=0.01,
         )
-        if (
-            positions.min() < lower - limit_tolerance
-            or positions.max() > upper + limit_tolerance
-        ):
-            beyond_limits[str(degree_of_freedom.name)] = (
-                float(positions.min()),
-                float(positions.max()),
-            )
-
-    assert beyond_limits == {}
+        == {}
+    )

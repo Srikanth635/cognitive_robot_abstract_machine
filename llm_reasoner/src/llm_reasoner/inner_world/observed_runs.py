@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import timedelta
 
-from llm_reasoner.inner_world.mirror import HypotheticalWorld
+from llm_reasoner.inner_world.simulated_world import SimulatedWorld
 from llm_reasoner.inner_world.monitors import WatchedBodies
 from llm_reasoner.inner_world.situations import SimulatedRun
 
@@ -20,7 +20,7 @@ class ForwardRunObserver:
     watched bodies at its start, where they rest, and after each step.
     """
 
-    hypothetical: HypotheticalWorld
+    hypothetical: SimulatedWorld
     """
     The world run forward.
     """

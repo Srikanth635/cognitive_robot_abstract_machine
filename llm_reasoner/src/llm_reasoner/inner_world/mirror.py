@@ -30,8 +30,8 @@ from semantic_digital_twin.world_description.world_entity import (
 from typing_extensions import Any, Iterator, Self
 
 from llm_reasoner.inner_world.exceptions import MirrorIsStopped
-from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.inner_world.physics_settings import MujocoPhysicsSettings
+from llm_reasoner.inner_world.simulated_world import SimulatedWorld
 
 
 # %% copies in MuJoCo
@@ -83,25 +83,15 @@ class MirroredEntity:
 
 
 @dataclass(kw_only=True)
-class SimulatedCopy:
+class SimulatedCopy(SimulatedWorld[MujocoSim]):
     """
-    A copy of a world, ready for physics and at rest, and its MuJoCo model. Each
-    entity of the copy has the id of the entity of the original it stands for.
+    A copy of a world, ready for physics and at rest, simulated in MuJoCo. Each entity
+    of the copy has the id of the entity of the original it stands for.
     """
 
     original: World
     """
     The world copied.
-    """
-
-    world: World
-    """
-    The copy.
-    """
-
-    simulation: MujocoSim
-    """
-    The copy in MuJoCo.
     """
 
     physics_settings: MujocoPhysicsSettings
@@ -119,10 +109,7 @@ class SimulatedCopy:
         :return: The world as it is now, copied, made ready and put into MuJoCo.
         """
         world = deepcopy(original)
-        cls._make_ready(world=world)
-        state = world.state
-        for derivative in set(Derivatives) - {Derivatives.position}:
-            state.set_derivative(derivative, np.zeros(len(state)))
+        cls.make_ready_at_rest(world=world)
         return cls(
             original=original,
             world=world,
@@ -130,17 +117,7 @@ class SimulatedCopy:
             physics_settings=physics_settings,
         )
 
-    @staticmethod
-    def _make_ready(*, world: World) -> None:
-        """
-        Make the world of a copy ready for physics.
-        """
-        PhysicsReadiness(world=world).make_ready()
-
     def stop(self) -> None:
-        """
-        Simulate the copy no longer.
-        """
         self.simulation.stop_simulation()
 
 
@@ -239,11 +216,11 @@ class MirroredModel(SimulatedCopy):
     @staticmethod
     def _make_ready(*, world: World) -> None:
         """
-        :meth:`SimulatedCopy._make_ready`, and every container made to collide as
+        :meth:`SimulatedWorld._make_ready`, and every container made to collide as
         convex parts of its mesh, so that its opening stays free: MuJoCo takes each mesh
         as its convex hull.
         """
-        SimulatedCopy._make_ready(world=world)
+        SimulatedWorld._make_ready(world=world)
         decomposer = VHACDMeshDecomposer()
         with world.modify_world():
             for container in world.get_semantic_annotations_by_type(Container):
