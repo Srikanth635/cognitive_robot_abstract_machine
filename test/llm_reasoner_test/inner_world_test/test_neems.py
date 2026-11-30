@@ -5,19 +5,27 @@ query and a NEEM for every plan tried for it, the PR2 moving its torso below a s
 
 from __future__ import annotations
 
+import shutil
 import socket
 from datetime import datetime
+from pathlib import Path
 
 import pytest
+import trimesh
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
 from krrood_compute_resources.memory import BudgetedMemory, HostMemory
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.robots.pr2 import PR2
+from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connections import FixedConnection
+from semantic_digital_twin.world_description.geometry import Mesh
+from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import WatchedBodies
+from llm_reasoner.inner_world.physics_settings import PhysicsSettings
 from llm_reasoner.neems.code_versions import CodeVersion
 from llm_reasoner.neems.query_neems import QueryNeem, TrialNeem
 from llm_reasoner.neems.store import NeemStore
@@ -27,6 +35,8 @@ from llm_reasoner.inner_world.settling import (
     SettlingReport,
     UncommandedMotion,
 )
+
+from .box_worlds import BoxOnATable
 
 
 # %% a recorded query
@@ -144,3 +154,44 @@ def test_the_believed_world_of_the_query_is_read_back(query_neem, read_back):
     assert {body.name for body in read_back.believed_world.bodies} == {
         body.name for body in query_neem.believed_world.bodies
     }
+
+
+# %% meshes exported by the recording process
+def test_a_mesh_exported_by_the_recording_process_is_read_back_once_it_is_gone(
+    box_on_a_table: BoxOnATable, neem_store: NeemStore
+):
+    """
+    A mesh exported without a directory of its own lives only as long as the process
+    that exported it, as SDT's meshes of decomposed or generated shapes do.
+    """
+    mesh = Mesh.from_trimesh(mesh=trimesh.creation.box(extents=(0.1, 0.2, 0.3)))
+    exported_vertices = mesh.stored_mesh.vertices.copy()
+    world = box_on_a_table.world
+    with world.modify_world():
+        world.add_connection(
+            FixedConnection(
+                parent=world.root,
+                child=Body(
+                    name=PrefixedName("exported"),
+                    collision=ShapeCollection([mesh]),
+                ),
+            )
+        )
+    neem_store.record(
+        neem=QueryNeem(
+            started_at=datetime(year=2026, month=11, day=30, hour=12),
+            ended_at=datetime(year=2026, month=11, day=30, hour=12, minute=5),
+            host_name=socket.gethostname(),
+            code_version=None,
+            physics_settings=PhysicsSettings(),
+            settling_report=SettlingReport(check=SettlingCheck()),
+            believed_world=world,
+        )
+    )
+    # the exporting process ends
+    shutil.rmtree(Path(mesh.filename).parent)
+
+    (read,) = neem_store.read_query_neems()
+
+    (read_mesh,) = read.believed_world.get_body_by_name("exported").collision
+    assert read_mesh.stored_mesh.vertices == pytest.approx(exported_vertices)
