@@ -8,12 +8,16 @@ from __future__ import annotations
 from uuid import UUID, uuid4
 
 import pytest
+from coraplex.robot_plans.actions.composite.tool_based import PouringAction
+from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
+from semantic_digital_twin.datastructures.definitions import TorsoState
 
 from llm_reasoner.inner_world.exceptions import PhasesWithoutOrder
 from llm_reasoner.inner_world.phase_reading import (
     MissingEvent,
     PhaseChain,
     PhaseReader,
+    ProfiledPhaseReader,
     ReadPhase,
 )
 from llm_reasoner.inner_world.situations import DetectedEvent, SimulatedRun, TimeSpan
@@ -26,6 +30,8 @@ from llm_reasoner.ontology.vocabulary.generated.core.action_execution import (
 from llm_reasoner.ontology.vocabulary.generated.structure.phases_transitions import (
     PhaseKind,
 )
+
+from ..development_world.pouring_scene import PouringScene
 
 
 # %% runs made of events
@@ -191,3 +197,48 @@ def test_what_happens_to_another_thing_begins_no_phase(pouring_reader, source):
     reading = pouring_reader.read_phases(run=run, individual=source)
 
     assert reading.phases == []
+
+
+# %% the phases of an action whose class a profile describes
+@pytest.fixture
+def pouring(pouring_scene: PouringScene) -> PouringAction:
+    """
+    :return: Pouring the cup into the bowl with the right arm.
+    """
+    return PouringAction(
+        arm=pouring_scene.robot.right_arm,
+        target_container=pouring_scene.bowl.root,
+        source_container=pouring_scene.cup,
+    )
+
+
+def test_the_phases_of_a_profiled_action_are_read_for_the_body_furthest_through(
+    profiled_phase_reader: ProfiledPhaseReader,
+    pouring: PouringAction,
+    pouring_scene: PouringScene,
+    pouring_reader: PhaseReader,
+):
+    cup = pouring_scene.cup.root
+    run = run_of(
+        events=[
+            (DetectedEventKind.TRANSLATION_STARTED, 1.0),
+            (DetectedEventKind.TILT_STARTED, 2.0),
+        ],
+        individual=cup.id,
+    )
+
+    reading = profiled_phase_reader.read_action_phases(
+        action=pouring, run=run, bodies=[pouring_scene.bowl.root, cup]
+    )
+
+    assert reading == pouring_reader.read_phases(run=run, individual=cup.id)
+
+
+def test_an_action_no_profile_describes_has_no_phases_read(profiled_phase_reader):
+    reading = profiled_phase_reader.read_action_phases(
+        action=MoveTorsoAction(torso_state=TorsoState.HIGH),
+        run=run_of(events=[], individual=uuid4()),
+        bodies=[],
+    )
+
+    assert reading is None

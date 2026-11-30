@@ -7,6 +7,8 @@ the belief state. A plan that cannot be read is refused as a value.
 from __future__ import annotations
 
 import dataclasses
+import enum
+import inspect
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
@@ -18,6 +20,7 @@ from krrood_spatial_math.spatial_types import Pose2D
 from semantic_digital_twin.world_description.world_entity import WorldEntity
 from typing_extensions import Any
 
+from llm_reasoner.attribute_docstrings import AttributeDocstrings
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.rejection import Rejection
 from llm_reasoner.resolver.reflection import Slot, SlotKind, SlotReflector
@@ -61,6 +64,60 @@ class PlanarPoseKey(StrEnum):
     YAW = "yaw"
     """
     The heading about the root frame's z axis, in radians.
+    """
+
+
+class StatedForm(StrEnum):
+    """
+    How a plan states the value of a field, as a model is told; a placeholder stands
+    for what differs between fields.
+    """
+
+    TRUTH_VALUE = "true or false"
+    """
+    A field holding a truth value.
+    """
+
+    NUMBER = "a number"
+    """
+    A field holding an integer or a real number.
+    """
+
+    TEXT = "text"
+    """
+    A field holding text.
+    """
+
+    ENUMERATION_MEMBER = "one of {members}"
+    """
+    A field holding a member of an enumeration, stated by its name.
+    """
+
+    HANDLE = "the handle of an individual of kind {kind}"
+    """
+    A field holding an individual of the believed world.
+    """
+
+    LIST = "a list, each element {element}"
+    """
+    A field holding a list.
+    """
+
+    OPTIONAL = "{given}, or null"
+    """
+    A field that may be given nothing.
+    """
+
+    PLANAR_POSE = (
+        '{{"x": meters, "y": meters, "yaw": radians}} in the frame of the world\'s root'
+    )
+    """
+    A field holding a pose on the floor.
+    """
+
+    NOT_STATABLE = "cannot be given in a plan"
+    """
+    A field whose type a plan cannot state.
     """
 
 
@@ -219,6 +276,19 @@ class FieldReader(ABC):
         :return: The value in the field's own type.
         """
 
+    @abstractmethod
+    def stated_form(self) -> str:
+        """
+        :return: How a plan states a value the field takes, as a model is told.
+        """
+
+    @abstractmethod
+    def named_individuals(self, *, stated: Any) -> list[Any]:
+        """
+        :param stated: The value as the plan states it, which the field takes.
+        :return: The individuals of the believed world the value names.
+        """
+
 
 @dataclass(frozen=True, kw_only=True)
 class SlotFieldReader(FieldReader):
@@ -242,6 +312,25 @@ class SlotFieldReader(FieldReader):
 
     def read(self, *, stated: Any) -> Any:
         return self._stated_slot_value(stated=stated).decode()
+
+    def named_individuals(self, *, stated: Any) -> list[Any]:
+        if self.slot.kind is not SlotKind.REFERENT:
+            return []
+        return [self.read(stated=stated)]
+
+    def stated_form(self) -> str:
+        declared_type = self.slot.declared_type
+        if self.slot.kind is SlotKind.REFERENT:
+            return StatedForm.HANDLE.format(kind=declared_type.__name__)
+        if issubclass(declared_type, enum.Enum):
+            return StatedForm.ENUMERATION_MEMBER.format(
+                members=", ".join(member.name for member in declared_type)
+            )
+        if declared_type is bool:
+            return StatedForm.TRUTH_VALUE
+        if declared_type is str:
+            return StatedForm.TEXT
+        return StatedForm.NUMBER
 
     def _stated_slot_value(self, *, stated: Any) -> StatedSlotValue:
         """
@@ -283,6 +372,16 @@ class ListFieldReader(FieldReader):
     def read(self, *, stated: Any) -> Any:
         return [self.element_reader.read(stated=element) for element in stated]
 
+    def stated_form(self) -> str:
+        return StatedForm.LIST.format(element=self.element_reader.stated_form())
+
+    def named_individuals(self, *, stated: Any) -> list[Any]:
+        return [
+            individual
+            for element in stated
+            for individual in self.element_reader.named_individuals(stated=element)
+        ]
+
 
 @dataclass(frozen=True, kw_only=True)
 class OptionalFieldReader(FieldReader):
@@ -305,6 +404,14 @@ class OptionalFieldReader(FieldReader):
         if stated is None:
             return None
         return self.given_reader.read(stated=stated)
+
+    def stated_form(self) -> str:
+        return StatedForm.OPTIONAL.format(given=self.given_reader.stated_form())
+
+    def named_individuals(self, *, stated: Any) -> list[Any]:
+        if stated is None:
+            return []
+        return self.given_reader.named_individuals(stated=stated)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -340,6 +447,68 @@ class PlanarPoseFieldReader(FieldReader):
             reference_frame=self.belief_state.world.root,
         )
 
+    def stated_form(self) -> str:
+        return StatedForm.PLANAR_POSE.format()
+
+    def named_individuals(self, *, stated: Any) -> list[Any]:
+        return []
+
+
+# %% what a model is told of an action
+@dataclass(frozen=True, kw_only=True)
+class ActionFieldDescription:
+    """
+    What a model is told of a field of a kind of action.
+    """
+
+    field_name: str
+    """
+    The name a plan gives the field's value under.
+    """
+
+    docstring: str | None
+    """
+    What the field is, as its kind documents it.
+    """
+
+    stated_form: str
+    """
+    How a plan states a value of the field.
+    """
+
+    required: bool
+    """
+    Whether a plan has to give the field a value, its kind declaring no default.
+    """
+
+    default: Any
+    """
+    The value the field keeps when a plan leaves it out, as a plan would state it;
+    ``None`` when it is required or its default is made anew for every action.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ActionDescription:
+    """
+    What a model is told of a kind of action a plan may use.
+    """
+
+    action: str
+    """
+    The name a plan names the kind by.
+    """
+
+    docstring: str | None
+    """
+    What an action of the kind does, as the kind documents it.
+    """
+
+    fields: list[ActionFieldDescription]
+    """
+    The fields a plan may give values for.
+    """
+
 
 # %% reading one action
 @dataclass(frozen=True, kw_only=True)
@@ -368,6 +537,36 @@ class ActionKindReader:
             for declared in dataclasses.fields(self.action_kind)
             if declared.init
         }
+
+    def describe(self) -> ActionDescription:
+        """
+        :return: What a model is told of the kind: what it does and how a plan gives
+            each of its fields a value.
+        """
+        docstrings = {}
+        declaring_classes = [
+            declaring_class
+            for declaring_class in reversed(self.action_kind.__mro__)
+            if dataclasses.is_dataclass(declaring_class)
+        ]
+        for declaring_class in declaring_classes:
+            docstrings.update(
+                AttributeDocstrings(described_class=declaring_class).by_attribute_name()
+            )
+        return ActionDescription(
+            action=self.action_kind.__name__,
+            docstring=inspect.getdoc(self.action_kind),
+            fields=[
+                ActionFieldDescription(
+                    field_name=name,
+                    docstring=docstrings.get(name),
+                    stated_form=self._stated_form(declared=declared),
+                    required=self._has_no_default(declared=declared),
+                    default=self._stated_default(declared=declared),
+                )
+                for name, declared in self.init_fields.items()
+            ],
+        )
 
     def read_action(
         self, *, action_index: int, parameters: dict[str, Any]
@@ -402,6 +601,20 @@ class ActionKindReader:
                 for name, reader in readers.items()
             }
         )
+
+    def named_individuals(self, *, parameters: dict[str, Any]) -> list[Any]:
+        """
+        :param parameters: The values of the fields of an action the kind reads.
+        :return: The individuals of the believed world the values name, in the order
+            of the fields given.
+        """
+        return [
+            individual
+            for name, stated in parameters.items()
+            for individual in self.field_reader(
+                declared=self.init_fields[name], field_path=name
+            ).named_individuals(stated=stated)
+        ]
 
     def field_reader(
         self, *, declared: dataclasses.Field, field_path: str
@@ -512,6 +725,31 @@ class ActionKindReader:
             belief_state=self.belief_state,
         )
 
+    def _stated_form(self, *, declared: dataclasses.Field) -> str:
+        """
+        :return: How a plan states a value of the field.
+        """
+        reader = self.field_reader(declared=declared, field_path=declared.name)
+        if isinstance(reader, FieldCannotBeGiven):
+            return StatedForm.NOT_STATABLE
+        return reader.stated_form()
+
+    @staticmethod
+    def _stated_default(*, declared: dataclasses.Field) -> Any:
+        """
+        :return: The field's default as a plan would state it: an enumeration member
+            by its name, any other value that is no plain value by its text; ``None``
+            when the field declares no fixed default.
+        """
+        default = declared.default
+        if default is dataclasses.MISSING:
+            return None
+        if isinstance(default, enum.Enum):
+            return default.name
+        if default is None or isinstance(default, (bool, int, float, str)):
+            return default
+        return str(default)
+
     @staticmethod
     def _has_no_default(*, declared: dataclasses.Field) -> bool:
         """
@@ -540,6 +778,25 @@ class PlanReader:
     The believed world, whose individuals a plan names by their handles.
     """
 
+    @property
+    def action_kinds_by_name(self) -> dict[str, type[Action]]:
+        """
+        The kinds of action a plan may use, by the names a plan names them by.
+        """
+        return {kind.__name__: kind for kind in self.action_kinds}
+
+    def describe_actions(self) -> list[ActionDescription]:
+        """
+        :return: What a model is told of each kind of action a plan may use, in the
+            order of :attr:`action_kinds`.
+        """
+        return [
+            ActionKindReader(
+                action_kind=kind, belief_state=self.belief_state
+            ).describe()
+            for kind in self.action_kinds
+        ]
+
     def read_actions(self, *, stated_actions: list[Any]) -> list[Action] | Rejection:
         """
         :param stated_actions: The actions of the plan, as the plan states them.
@@ -554,6 +811,20 @@ class PlanReader:
             actions.append(action)
         return actions
 
+    def named_individuals(self, *, stated_actions: list[Any]) -> list[list[Any]]:
+        """
+        :param stated_actions: The actions of a plan that was read.
+        :return: The individuals of the believed world each action names, in the
+            plan's order.
+        """
+        return [
+            ActionKindReader(
+                action_kind=self.action_kinds_by_name[stated[PlanKey.ACTION]],
+                belief_state=self.belief_state,
+            ).named_individuals(parameters=stated[PlanKey.PARAMETERS])
+            for stated in stated_actions
+        ]
+
     def _read_action(self, *, action_index: int, stated: Any) -> Action | Rejection:
         """
         :return: The action as stated, or why it cannot be read.
@@ -564,13 +835,12 @@ class PlanReader:
             and isinstance(stated.get(PlanKey.PARAMETERS), dict)
         ):
             return StatedActionMalformed(action_index=action_index, stated=stated)
-        kinds_by_name = {kind.__name__: kind for kind in self.action_kinds}
-        action_kind = kinds_by_name.get(stated[PlanKey.ACTION])
+        action_kind = self.action_kinds_by_name.get(stated[PlanKey.ACTION])
         if action_kind is None:
             return UnknownActionKind(
                 action_index=action_index,
                 action=stated[PlanKey.ACTION],
-                known_actions=list(kinds_by_name),
+                known_actions=list(self.action_kinds_by_name),
             )
         return ActionKindReader(
             action_kind=action_kind, belief_state=self.belief_state

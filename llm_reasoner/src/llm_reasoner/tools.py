@@ -17,6 +17,7 @@ from jsonschema import Draft202012Validator
 from typing_extensions import TYPE_CHECKING, Any
 
 from llm_reasoner.exceptions import ToolNameTaken
+from llm_reasoner.rejection import Rejection
 
 if TYPE_CHECKING:
     from krrood.exceptions import DataclassException
@@ -239,6 +240,17 @@ class ToolOutcome:
         :return: An outcome stating the error with its details.
         """
         return cls(content={ToolErrorKey.ERROR: kind, **details}, is_error=True)
+
+    @classmethod
+    def from_rejection(cls, *, rejection: Rejection) -> ToolOutcome:
+        """
+        :param rejection: Why the call is refused.
+        :return: An outcome stating the rejection as an error: its kind and what it
+            found.
+        """
+        return cls.from_error(
+            kind=type(rejection).__name__, details=rejection.details()
+        )
 
     @classmethod
     def from_exception(cls, *, error: DataclassException) -> ToolOutcome:

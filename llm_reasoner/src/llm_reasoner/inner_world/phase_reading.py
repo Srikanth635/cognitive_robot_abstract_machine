@@ -10,8 +10,11 @@ import math
 from dataclasses import dataclass
 from uuid import UUID
 
+from coraplex.robot_plans.actions.base import Action
+from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Self
 
+from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.inner_world.exceptions import PhasesWithoutOrder
 from llm_reasoner.inner_world.situations import SimulatedRun, TimeSpan
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
@@ -203,5 +206,40 @@ class PhaseReader:
                 and detected.individuals[0] == individual
                 and detected.second >= earliest
             ),
+            default=None,
+        )
+
+
+# %% the phases of an action of a profiled kind
+@dataclass(frozen=True, kw_only=True)
+class ProfiledPhaseReader:
+    """
+    Reads the phases of an action whose class an ontology profile describes, its kind of
+    action being the task the profile states the class carries out.
+    """
+
+    profiles: ActionProfiles
+    """
+    The profiles of the actions the ontologies describe.
+    """
+
+    def read_action_phases(
+        self, *, action: Action, run: SimulatedRun, bodies: list[Body]
+    ) -> PhaseReading | None:
+        """
+        :param action: The action whose run is read.
+        :param bodies: The bodies whose events the phases may be read from.
+        :return: The reading of the body through the most phases, the first of them
+            on a tie; ``None`` when no profile describes the action's class or no
+            body is given.
+        """
+        action_class_name = type(action).__name__
+        if action_class_name not in self.profiles.ontology_iris_by_action_class_name:
+            return None
+        profile = self.profiles.profile_of(action_class_name=action_class_name)
+        reader = PhaseReader(action_kind=ActionKind(profile.task.iri))
+        return max(
+            (reader.read_phases(run=run, individual=body.id) for body in bodies),
+            key=lambda reading: len(reading.phases),
             default=None,
         )

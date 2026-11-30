@@ -208,6 +208,19 @@ among those of the field's type; lists element by element, `null` for a field th
 be empty, and a pose on the floor as `{"x", "y", "yaw"}` in the believed world's root
 frame. A plan that cannot be read is refused as a `Rejection` naming the action by its
 position, counted from zero, and the field by its path, such as `actions[0].tilt_angle`.
+`describe_actions()` tells a model each kind and how a plan states each of its fields,
+from the same readers that read them.
+
+A model asks the inner world by two tools. `describe_actions` answers the actions a plan
+may use. `try_plans` tries a round of plans, each with the reason it is tried for, and
+answers for every plan whether it succeeded, which action failed, the failure evidence
+and the phases each action went through with the event missing for the next; the phases
+are read for actions whose class an ontology profile describes, from the body the action
+names that went furthest through them (`ProfiledPhaseReader`). Every body a round names,
+other than the robot's, is watched for leaning out of upright, and a container given
+under `flow_onset_tilts` also for the flow of its contents. A query may use `max_rounds`
+rounds of at most `max_plans_per_round` plans; a refused call uses no round, and the
+tool keeps a `TrialNeem` of every plan tried.
 
 A query to the inner world leaves NEEMs: a `QueryNeem` holds when the query was asked,
 the believed world it was asked in, and a `TrialNeem` for every plan tried for it, with

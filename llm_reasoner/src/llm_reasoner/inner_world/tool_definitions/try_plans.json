@@ -1,0 +1,71 @@
+{
+  "name": "try_plans",
+  "description": {
+    "purpose": "Tries plans of the robot side by side, each in a hypothetical world of its own starting from the world as the robot believes it now, with collision avoidance as on the real robot. One call is one round of trials.",
+    "returns": "The round tried and how many rounds are left; under \"plans\" for each plan its reason and actions as given, whether it succeeded, how many of its actions were tried, which action failed, the evidence of the failure (the tasks that stalled, the joint limits that blocked them, the collisions violated and the bodies found close to each other), and the phases each action went through with the event that was missing for the next.",
+    "use_when": "You have chosen values for the actions and want to know how they go before the robot acts. After a failure, read its evidence, say why it failed, and correct the values that caused it in the next round.",
+    "avoid": "Do not try every combination of values; each plan needs a reason grounded in what you were told or in the evidence of an earlier round. The rounds and the plans per round are limited; a refused call uses no round."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "plans": {
+        "type": "array",
+        "minItems": 1,
+        "description": "The plans tried in this round.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "description": "Why the plan is tried with these values."
+            },
+            "actions": {
+              "type": "array",
+              "minItems": 1,
+              "description": "The actions of the plan, performed one after the other.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "description": "The name of the action, as describe_actions gives it."
+                  },
+                  "parameters": {
+                    "type": "object",
+                    "description": "The values of the action's fields, by field name, stated as describe_actions says; fields left out keep their defaults."
+                  }
+                },
+                "required": ["action", "parameters"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["reason", "actions"],
+          "additionalProperties": false
+        }
+      },
+      "flow_onset_tilts": {
+        "type": "array",
+        "description": "For containers poured from, the tilt from which their contents flow out, as the belief state derived it; the phases of pouring from a container are only read when it is given.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string",
+              "description": "The handle of the container."
+            },
+            "tilt": {
+              "type": "number",
+              "description": "The tilt from upright, in radians."
+            }
+          },
+          "required": ["handle", "tilt"],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": ["plans"],
+    "additionalProperties": false
+  }
+}

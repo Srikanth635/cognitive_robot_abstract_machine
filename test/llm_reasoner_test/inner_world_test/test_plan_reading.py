@@ -6,6 +6,7 @@ given values for its fields, individuals named by their handles in the pouring s
 from __future__ import annotations
 
 import dataclasses
+import inspect
 
 import numpy as np
 import pytest
@@ -15,14 +16,21 @@ from coraplex.robot_plans.actions.core.robot_body import (
     MoveTorsoAction,
     ParkArmsAction,
 )
+from coraplex.datastructures.enums import PouringSide
+from coraplex.robot_plans.mixins import HasArmParameter
 from semantic_digital_twin.datastructures.definitions import TorsoState
+from semantic_digital_twin.robots.robot_parts import Arm
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Tool
 
+from llm_reasoner.attribute_docstrings import AttributeDocstrings
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.plan_reading import (
+    ActionFieldDescription,
     MissingActionField,
     PlanarPoseMalformed,
     PlanKey,
     PlanReader,
+    StatedForm,
     UnknownActionField,
     UnknownActionKind,
 )
@@ -217,3 +225,116 @@ def test_a_planar_pose_without_its_yaw_is_refused(plan_reader):
     )
 
     assert isinstance(refused, PlanarPoseMalformed)
+
+
+# %% the individuals a plan names
+def test_the_individuals_an_action_names_are_given_in_the_order_of_its_fields(
+    plan_reader, pouring_stated, pouring_scene
+):
+    (named,) = plan_reader.named_individuals(stated_actions=[pouring_stated])
+
+    assert named == [
+        pouring_scene.robot.right_arm,
+        pouring_scene.bowl.root,
+        pouring_scene.cup,
+    ]
+
+
+# %% the actions described
+def described_field(
+    plan_reader: PlanReader, action_kind: type, field_name: str
+) -> ActionFieldDescription:
+    """
+    :return: What a model is told of the field of the action kind.
+    """
+    (description,) = [
+        description
+        for description in plan_reader.describe_actions()
+        if description.action == action_kind.__name__
+    ]
+    (described,) = [
+        described
+        for described in description.fields
+        if described.field_name == field_name
+    ]
+    return described
+
+
+def test_every_action_a_plan_may_use_is_described(plan_reader):
+    assert [description.action for description in plan_reader.describe_actions()] == [
+        kind.__name__ for kind in plan_reader.action_kinds
+    ]
+
+
+def test_a_field_with_a_default_is_described_with_it(plan_reader):
+    assert described_field(plan_reader, PouringAction, "tilt_angle") == (
+        ActionFieldDescription(
+            field_name="tilt_angle",
+            docstring=AttributeDocstrings(
+                described_class=PouringAction
+            ).by_attribute_name()["tilt_angle"],
+            stated_form=StatedForm.NUMBER,
+            required=False,
+            default=default_of(PouringAction, "tilt_angle"),
+        )
+    )
+
+
+def test_an_inherited_field_is_described_with_its_docstring(plan_reader):
+    assert (
+        described_field(plan_reader, PouringAction, "arm").docstring
+        == AttributeDocstrings(described_class=HasArmParameter).by_attribute_name()[
+            "arm"
+        ]
+    )
+
+
+def test_a_field_holding_an_individual_is_given_its_handle(plan_reader):
+    described = described_field(plan_reader, PouringAction, "source_container")
+
+    assert (described.stated_form, described.required) == (
+        StatedForm.HANDLE.format(kind=Tool.__name__),
+        True,
+    )
+
+
+def test_a_field_holding_an_enumeration_member_is_given_its_name(plan_reader):
+    assert described_field(
+        plan_reader, MoveTorsoAction, "torso_state"
+    ).stated_form == StatedForm.ENUMERATION_MEMBER.format(
+        members=", ".join(member.name for member in TorsoState)
+    )
+
+
+def test_a_field_that_may_be_empty_is_described_as_such(plan_reader):
+    described = described_field(plan_reader, PouringAction, "pour_side")
+
+    assert (described.stated_form, described.default) == (
+        StatedForm.OPTIONAL.format(
+            given=StatedForm.ENUMERATION_MEMBER.format(
+                members=", ".join(member.name for member in PouringSide)
+            )
+        ),
+        None,
+    )
+
+
+def test_a_field_holding_a_list_is_described_by_its_elements(plan_reader):
+    assert described_field(
+        plan_reader, ParkArmsAction, "arms"
+    ).stated_form == StatedForm.LIST.format(
+        element=StatedForm.HANDLE.format(kind=Arm.__name__)
+    )
+
+
+def test_a_pose_on_the_floor_is_described_by_its_coordinates(plan_reader):
+    assert (
+        described_field(plan_reader, NavigateAction, "planar_goal_pose").stated_form
+        == StatedForm.PLANAR_POSE.format()
+    )
+
+
+def test_an_action_is_described_by_its_docstring(plan_reader):
+    (description, *_) = plan_reader.describe_actions()
+
+    assert description.docstring == inspect.getdoc(MoveTorsoAction)

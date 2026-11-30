@@ -25,8 +25,11 @@ from semantic_digital_twin.world_description.geometry import Box, Scale
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Iterator
 
+from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import SituationMonitor
+from llm_reasoner.inner_world.phase_reading import ProfiledPhaseReader
+from llm_reasoner.ontology.files import OntologyRegistry
 
 from ..development_world.pouring_scene import PouringScene
 from .box_worlds import BoxOnATable
@@ -116,3 +119,15 @@ def slab_above_the_lone_robot(pr2_world_copy: World, lone_robot: PR2) -> Body:
             )
         )
     return slab
+
+
+# %% the phases of profiled actions
+@pytest.fixture(scope="session")
+def profiled_phase_reader() -> ProfiledPhaseReader:
+    """
+    :return: A reader of the phases of the actions the shipped ontologies profile,
+        built once for every test.
+    """
+    return ProfiledPhaseReader(
+        profiles=ActionProfiles(registry=OntologyRegistry.from_shipped_files())
+    )

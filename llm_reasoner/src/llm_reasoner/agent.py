@@ -710,9 +710,7 @@ class Agent:
         """
         return ToolCall(
             request=request,
-            outcome=ToolOutcome.from_error(
-                kind=type(rejection).__name__, details=rejection.details()
-            ),
+            outcome=ToolOutcome.from_rejection(rejection=rejection),
         )
 
     @staticmethod
