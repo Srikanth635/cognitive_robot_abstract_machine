@@ -1,15 +1,16 @@
 """
 The inner world on the pouring scene, the PR2 holding the cup in its right gripper: a
 plan of parking, raising the torso, driving to the counter and pouring into the bowl,
-tried end to end, with scripted and with live models. Beside the bowl, the apartment's
-cereal box is in the way of the pouring arm.
+tried end to end, in MuJoCo and under Isaac Sim, with scripted and with live models.
+
+Beside the bowl, the apartment's cereal box is in the way of the pouring arm.
 """
 
 from __future__ import annotations
 
 import os
 from dataclasses import asdict
-from enum import Enum
+from enum import Enum, StrEnum
 
 import pytest
 from coraplex.robot_plans.actions.composite.tool_based import PouringAction
@@ -30,12 +31,20 @@ from llm_reasoner.clients.anthropic_client import AnthropicClient
 from llm_reasoner.clients.conversation import ModelTurn, ToolCallingClient
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.phase_reading import PhaseReader, ProfiledPhaseReader
+from llm_reasoner.inner_world.physics_settings import IsaacPhysicsSettings
 from llm_reasoner.inner_world.plan_reading import PlanarPoseKey, PlanKey
 from llm_reasoner.inner_world.subagent import InnerWorldSubAgent
 from llm_reasoner.inner_world.tools import (
     ActionPhasesStatement,
     InnerWorldInputKey,
     InnerWorldToolFile,
+)
+from llm_reasoner.inner_world.trial_simulation import TrialSimulation
+from llm_reasoner.inner_world.trial_worker_modules import TrialWorkerModule
+from llm_reasoner.inner_world.trial_worker_pool import TrialWorkerPool
+from llm_reasoner.inner_world.trial_workers import (
+    TrialWorkerEnvironmentVariable,
+    WorkerInterpreter,
 )
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
     ActionKind,
@@ -74,6 +83,39 @@ class CerealPlacement(float, Enum):
     """
 
 
+class TrialSimulator(StrEnum):
+    """
+    The simulators the plans of a round are tried in.
+    """
+
+    MUJOCO = "mujoco"
+    """
+    MuJoCo, in hypothetical worlds of the mirror.
+    """
+
+    ISAAC_SIM = "isaac_sim"
+    """
+    Isaac Sim, in a worker process of its own.
+    """
+
+
+def trial_simulators() -> list:
+    """
+    :return: The simulators a round is tried in: MuJoCo, and Isaac Sim where a Python
+        interpreter that runs it is named.
+    """
+    return [
+        TrialSimulator.MUJOCO,
+        pytest.param(
+            TrialSimulator.ISAAC_SIM,
+            marks=pytest.mark.skipif(
+                not os.environ.get(TrialWorkerEnvironmentVariable.ISAAC_INTERPRETER),
+                reason="no Python interpreter that runs Isaac Sim is named",
+            ),
+        ),
+    ]
+
+
 @pytest.fixture
 def trial_scene(
     request: pytest.FixtureRequest, pr2_apartment_world: World
@@ -107,6 +149,29 @@ def held_cup_mirror(trial_scene: PouringScene) -> Iterator[PhysicsMirror]:
     mirror.stop()
 
 
+@pytest.fixture
+def trial_simulation(
+    request: pytest.FixtureRequest, trial_scene: PouringScene
+) -> Iterator[TrialSimulation | None]:
+    """
+    :return: Where the plans of the scene are tried, as the test's
+        :class:`TrialSimulator` parameter says: ``None`` for the mirror's MuJoCo worlds,
+        or a pool of one Isaac Sim worker, stopped after the test.
+    """
+    if request.param is not TrialSimulator.ISAAC_SIM:
+        yield None
+        return
+    pool = TrialWorkerPool(
+        believed_world=trial_scene.world,
+        interpreter=WorkerInterpreter.from_environment(),
+        module=TrialWorkerModule.ISAAC,
+        worker_physics_settings=IsaacPhysicsSettings(),
+        max_workers=1,
+    )
+    yield pool
+    pool.stop()
+
+
 def inner_world_over(
     *,
     scene: PouringScene,
@@ -114,8 +179,11 @@ def inner_world_over(
     mirror: PhysicsMirror,
     phase_reader: ProfiledPhaseReader,
     client: ToolCallingClient,
+    trial_simulation: TrialSimulation | None = None,
 ) -> InnerWorldSubAgent:
     """
+    :param trial_simulation: Where the plans are tried, ``None`` for the mirror's MuJoCo
+        worlds.
     :return: The inner world of the scene, trying plans of parking, raising the torso,
         driving and pouring, two rounds of two plans at most.
     """
@@ -127,6 +195,7 @@ def inner_world_over(
         phase_reader=phase_reader,
         max_rounds=2,
         max_plans_per_round=2,
+        trial_simulation=trial_simulation,
         client=client,
     )
 
@@ -197,10 +266,12 @@ def pouring_round(
     held_cup_mirror: PhysicsMirror,
     profiled_phase_reader: ProfiledPhaseReader,
     flow_onset_tilt: float,
+    trial_simulation: TrialSimulation | None,
 ) -> InnerWorldSubAgent:
     """
     :return: The inner world after its scripted model tried the pouring plan in one
-        round, the cup watched for its flow, and answered that it found no tilt.
+        round, where the test says, the cup watched for its flow, and answered that it
+        found no tilt.
     """
     scene = trial_scene
     subagent = inner_world_over(
@@ -208,6 +279,7 @@ def pouring_round(
         belief_state=held_cup_belief_state,
         mirror=held_cup_mirror,
         phase_reader=profiled_phase_reader,
+        trial_simulation=trial_simulation,
         client=ScriptedToolClient(
             turns=[
                 ModelTurn(
@@ -262,6 +334,7 @@ def tried_round(subagent: InnerWorldSubAgent) -> dict:
 @pytest.mark.parametrize(
     "trial_scene", [CerealPlacement.BACK_ON_THE_COUNTER], indirect=True
 )
+@pytest.mark.parametrize("trial_simulation", trial_simulators(), indirect=True)
 def test_the_pouring_plan_goes_through_every_action(pouring_round):
     (plan,) = tried_round(pouring_round)["plans"]
 
@@ -271,6 +344,7 @@ def test_the_pouring_plan_goes_through_every_action(pouring_round):
 @pytest.mark.parametrize(
     "trial_scene", [CerealPlacement.BACK_ON_THE_COUNTER], indirect=True
 )
+@pytest.mark.parametrize("trial_simulation", trial_simulators(), indirect=True)
 def test_the_phases_of_the_pour_are_read_from_the_held_cup(pouring_round, trial_scene):
     (plan,) = tried_round(pouring_round)["plans"]
     (query_neem,) = pouring_round.carried_knowledge()
@@ -296,6 +370,7 @@ def test_the_phases_of_the_pour_are_read_from_the_held_cup(pouring_round, trial_
 @pytest.mark.parametrize(
     "trial_scene", [CerealPlacement.BESIDE_THE_BOWL], indirect=True
 )
+@pytest.mark.parametrize("trial_simulation", trial_simulators(), indirect=True)
 def test_the_pour_fails_and_names_the_cereal_box_too_close(pouring_round, trial_scene):
     (plan,) = tried_round(pouring_round)["plans"]
 
@@ -311,6 +386,7 @@ def test_the_pour_fails_and_names_the_cereal_box_too_close(pouring_round, trial_
 @pytest.mark.parametrize(
     "trial_scene", [CerealPlacement.BESIDE_THE_BOWL], indirect=True
 )
+@pytest.mark.parametrize("trial_simulation", trial_simulators(), indirect=True)
 def test_the_pour_blocked_by_the_cereal_box_never_tilts(pouring_round):
     (plan,) = tried_round(pouring_round)["plans"]
 
