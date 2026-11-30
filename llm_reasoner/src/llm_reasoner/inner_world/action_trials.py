@@ -11,7 +11,6 @@ from datetime import timedelta
 
 from coraplex.plans.context_extensions import RobotAccess, StatementGrounding
 from coraplex.plans.executors import PhysicallySimulatedPlanExecutor
-from coraplex.plans.failures import PlanFailure
 from coraplex.robot_plans.actions.base import Action
 from cramph.context import StatechartContext
 from cramph.executor import Executor, StatechartExecutor, TickingExecutorExtension
@@ -77,11 +76,6 @@ class TriedAction:
     What was observed, from the start of the action to its last tick.
     """
 
-    failure: PlanFailure | None
-    """
-    Why the action failed, ``None`` when it succeeded.
-    """
-
     evidence: FailureEvidence | None
     """
     What tells why the action failed, read where it stopped; ``None`` when it succeeded.
@@ -92,7 +86,7 @@ class TriedAction:
 class TriedPlan:
     """
     How a plan went when its actions were tried one after the other, up to the first
-    that failed.
+    that failed; the actions after it were not tried.
     """
 
     tried_actions: list[TriedAction]
@@ -100,19 +94,14 @@ class TriedPlan:
     How each action tried went, in the order of the plan.
     """
 
-    untried_actions: list[Action]
-    """
-    The actions of the plan after the one that failed, which were not tried.
-    """
-
     @property
-    def failure(self) -> PlanFailure | None:
+    def evidence(self) -> FailureEvidence | None:
         """
-        Why the plan failed, ``None`` when every action succeeded.
+        What tells why the plan failed, ``None`` when every action succeeded.
         """
         if not self.tried_actions:
             return None
-        return self.tried_actions[-1].failure
+        return self.tried_actions[-1].evidence
 
 
 @dataclass(kw_only=True)
@@ -183,9 +172,7 @@ class ActionTrial:
         )
         world.collision_manager.take_temporary_rules_out_of_force(allowed)
         return TriedAction(
-            run=monitor.observed_run(until=executor.time),
-            failure=failure,
-            evidence=evidence,
+            run=monitor.observed_run(until=executor.time), evidence=evidence
         )
 
     def try_plan(self, *, actions: list[Action]) -> TriedPlan:
@@ -197,14 +184,12 @@ class ActionTrial:
         :return: How the plan went in :attr:`hypothetical`.
         """
         tried_actions = []
-        for index, action in enumerate(actions):
+        for action in actions:
             tried = self.try_action(action=action)
             tried_actions.append(tried)
-            if tried.failure is not None:
-                return TriedPlan(
-                    tried_actions=tried_actions, untried_actions=actions[index + 1 :]
-                )
-        return TriedPlan(tried_actions=tried_actions, untried_actions=[])
+            if tried.evidence is not None:
+                break
+        return TriedPlan(tried_actions=tried_actions)
 
     def create_allowed_collision_rules(self) -> list[CollisionRule]:
         """

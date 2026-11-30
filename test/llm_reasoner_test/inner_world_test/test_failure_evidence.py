@@ -54,7 +54,6 @@ def test_the_kind_of_failure_is_told(stalled_below_the_slab):
     tried, _ = stalled_below_the_slab
 
     assert tried.evidence.failure_kind == MotionMadeNoProgress.__name__
-    assert tried.evidence.message == tried.failure.error_message()
 
 
 def test_a_stalled_task_is_told_with_the_error_it_was_left_with(

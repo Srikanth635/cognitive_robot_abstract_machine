@@ -405,6 +405,15 @@ class PhysicsMirror:
         model.put_model_in_state()
         return model.simulation
 
+    def build_copy(self) -> None:
+        """
+        Build the copy of the believed world now, unless it is built.
+
+        :raises MirrorIsStopped: If the mirror was stopped.
+        """
+        self._require_running()
+        self._current_model()
+
     @contextmanager
     def hypothetical_world(self) -> Iterator[HypotheticalWorld]:
         """

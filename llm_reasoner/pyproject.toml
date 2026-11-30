@@ -22,6 +22,7 @@ dependencies = [
     "segmind>=26.10.0",
     "cramph>=26.10.0",
     "coraplex>=26.10.0",
+    "krrood_compute_resources>=26.10.0",
     "jsonschema",
     "rdflib",
     "pyshacl",

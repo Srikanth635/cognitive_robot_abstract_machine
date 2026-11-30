@@ -179,18 +179,25 @@ performs the action there in MuJoCo with coraplex's physically simulated executo
 observes the watched bodies before every tick. Giskard's collision avoidance keeps the
 robot clear of its surroundings but its floor; it keeps the robot's own bodies apart only
 with `self_collisions_avoided=True`. The action and the robot may be the believed
-world's; they are bound to the copy. The `TriedAction` holds the observed run and why the
-action failed, `None` when it succeeded, such as `MotionMadeNoProgress` where something
-is in its way, or `MotionViolatedCollisionAvoidance` where it starts too close to it.
-A failed action also leaves its `FailureEvidence`, read where the motion stopped: the
-tasks that stalled with the error each was left with, the joint limits that blocked
-them, the collisions reported as violated, and the bodies collision avoidance found near
-each other, each with its distance beside the distance it had to keep, the robot's body
-named first. The evidence holds names and numbers only.
-`trial.try_plan(actions=[...])` tries the actions of a plan one after the other in the
-same hypothetical world, each from where the one before left it, and stops at the first
-that fails; the `TriedPlan` holds how each tried action went, the actions not tried and
-the plan's failure.
+world's; they are bound to the copy. The `TriedAction` holds the observed run and, when
+the action failed, its `FailureEvidence`, read where the motion stopped: the kind of
+failure, such as `MotionMadeNoProgress` where something is in its way or
+`MotionViolatedCollisionAvoidance` where it starts too close to it, the tasks that
+stalled with the error each was left with, the joint limits that blocked them, the
+collisions reported as violated, and the bodies collision avoidance found near each
+other, each with its distance beside the distance it had to keep, the robot's body named
+first. `trial.try_plan(actions=[...])` tries the actions of a plan one after the other
+in the same hypothetical world, each from where the one before left it, and stops at the
+first that fails; the `TriedPlan` holds how each tried action went and the plan's
+evidence. Both hold names and numbers only.
+
+`PlanBatch(mirror=mirror, robot=robot, watched=...).try_plans(plans=[...])` tries plans
+side by side, each in a hypothetical world of its own, in worker processes forked from
+the caller once the mirror's copy is built, and gives how each went in the order of the
+plans. One worker tries one plan; there are at most `max_workers`, and no more than fit
+into the free memory with each taking up as much as the caller does when the batch
+starts, or `NotEnoughMemoryForWorkers` where not even one fits. With room for one, the
+plans are tried in the caller's process.
 
 `PhaseReader(action_kind=ActionKind.POURING).read_phases(run=run, individual=cup.id)`
 reads the phases a run went through from the events that happened to the individual. The

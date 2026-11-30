@@ -89,7 +89,7 @@ def test_a_tried_action_is_performed_in_the_hypothetical_world_alone(
         watched=WatchedBodies(bodies=[palm]),
     )
 
-    assert tried.failure is None
+    assert tried.evidence is None
     assert at_the_end == pytest.approx(
         torso_targets(robot=lone_robot, state=TorsoState.HIGH), abs=0.02
     )
@@ -122,25 +122,31 @@ def raising_the_torso_below_the_slab(
 
 
 def test_an_action_kept_from_what_is_in_its_way_fails(raising_the_torso_below_the_slab):
-    assert isinstance(raising_the_torso_below_the_slab.failure, MotionMadeNoProgress)
+    assert (
+        raising_the_torso_below_the_slab.evidence.failure_kind
+        == MotionMadeNoProgress.__name__
+    )
 
 
 def test_a_plan_stops_at_the_action_that_failed(
     pr2_world_copy, lone_robot, slab_above_the_lone_robot
 ):
-    lowering = MoveTorsoAction(torso_state=TorsoState.LOW)
     mirror = PhysicsMirror(believed_world=pr2_world_copy)
     with mirror.hypothetical_world() as hypothetical:
         tried = ActionTrial(
             hypothetical=hypothetical,
             robot=lone_robot,
             watched=WatchedBodies(bodies=[slab_above_the_lone_robot]),
-        ).try_plan(actions=[MoveTorsoAction(torso_state=TorsoState.HIGH), lowering])
+        ).try_plan(
+            actions=[
+                MoveTorsoAction(torso_state=TorsoState.HIGH),
+                MoveTorsoAction(torso_state=TorsoState.LOW),
+            ]
+        )
     mirror.stop()
 
     assert len(tried.tried_actions) == 1
-    assert tried.untried_actions == [lowering]
-    assert isinstance(tried.failure, MotionMadeNoProgress)
+    assert tried.evidence.failure_kind == MotionMadeNoProgress.__name__
 
 
 def test_what_is_in_the_way_of_an_action_is_not_touched(
@@ -179,9 +185,8 @@ def raising_and_lowering_the_torso(
 def test_a_plan_whose_actions_all_succeed_succeeds(raising_and_lowering_the_torso):
     tried, _ = raising_and_lowering_the_torso
 
-    assert [action.failure for action in tried.tried_actions] == [None, None]
-    assert tried.untried_actions == []
-    assert tried.failure is None
+    assert [action.evidence for action in tried.tried_actions] == [None, None]
+    assert tried.evidence is None
 
 
 def test_each_action_of_a_plan_starts_where_the_one_before_left_the_world(
@@ -273,7 +278,7 @@ def raising_the_held_cup(
 
 
 def test_an_action_kept_clear_of_the_countertop_succeeds(raising_the_held_cup):
-    assert raising_the_held_cup.failure is None
+    assert raising_the_held_cup.evidence is None
 
 
 def test_the_held_cup_touches_nothing_unexpected(raising_the_held_cup):
