@@ -15,13 +15,11 @@ from semantic_digital_twin.adapters.multi_sim import MujocoSim
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import FixedConnection
 from semantic_digital_twin.world_description.world_entity import Body
-from typing_extensions import Iterator
 
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 
 from ..development_world.pouring_scene import (
     ApartmentBodyName,
-    PouringScene,
     PouringSceneSetup,
 )
 from .scene_names import JointName, LooseStructureName
@@ -76,16 +74,6 @@ def assert_mirrors(*, mirror: PhysicsMirror) -> None:
         copied=mirror.world,
         simulation=mirror.simulation,
     )
-
-
-@pytest.fixture
-def scene_mirror(pouring_scene: PouringScene) -> Iterator[PhysicsMirror]:
-    """
-    :return: The mirror of the pouring scene, stopped after the test.
-    """
-    mirror = PhysicsMirror(believed_world=pouring_scene.world)
-    yield mirror
-    mirror.stop()
 
 
 # %% a change of state

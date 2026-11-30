@@ -39,10 +39,26 @@ class JointName(StrEnum):
 class BesideTheHeldCupName(StrEnum):
     """
     The bodies of the pouring scene the cup in the robot's right gripper touches,
-    besides the gripper.
+    besides the gripper, where it is held or once the robot's torso rises.
     """
 
     DRAWER = "cabinet11_drawer_top"
     """
     The front of the drawer below the counter.
+    """
+
+    COUNTERTOP = "island_countertop"
+    """
+    The top of the kitchen island, below which the cup is held.
+    """
+
+
+class RobotBodyName(StrEnum):
+    """
+    The bodies of the robot the tests watch.
+    """
+
+    RIGHT_PALM = "r_gripper_palm_link"
+    """
+    The palm of the right gripper.
     """

@@ -10,6 +10,7 @@ from datetime import timedelta
 
 import pytest
 
+from llm_reasoner.inner_world.monitors import WatchedBodies
 from llm_reasoner.inner_world.observed_runs import ForwardRunObserver
 from llm_reasoner.inner_world.situations import TimeSpan
 from llm_reasoner.ontology.vocabulary.generated.core.action_execution import (
@@ -34,7 +35,8 @@ def landing_second(*, box_on_a_table: BoxOnATable, height: float) -> float:
 def test_a_box_at_rest_touches_the_table_throughout(mirror, box_on_a_table):
     with mirror.hypothetical_world() as hypothetical:
         run = ForwardRunObserver(
-            hypothetical=hypothetical, watched=[box_on_a_table.box]
+            hypothetical=hypothetical,
+            watched=WatchedBodies(bodies=[box_on_a_table.box]),
         ).observed_run(duration=timedelta(seconds=0.5))
 
     contacts = [
@@ -54,7 +56,8 @@ def test_a_dropped_box_lands_when_it_falls_onto_the_table(mirror, box_on_a_table
     box_on_a_table.put_box(z=0.3)
     with mirror.hypothetical_world() as hypothetical:
         run = ForwardRunObserver(
-            hypothetical=hypothetical, watched=[box_on_a_table.box]
+            hypothetical=hypothetical,
+            watched=WatchedBodies(bodies=[box_on_a_table.box]),
         ).observed_run(duration=timedelta(seconds=1))
 
     landed = landing_second(box_on_a_table=box_on_a_table, height=0.3)
@@ -85,7 +88,8 @@ def test_a_dropped_box_is_told_to_start_moving_before_it_lands(mirror, box_on_a_
     box_on_a_table.put_box(z=0.3)
     with mirror.hypothetical_world() as hypothetical:
         run = ForwardRunObserver(
-            hypothetical=hypothetical, watched=[box_on_a_table.box]
+            hypothetical=hypothetical,
+            watched=WatchedBodies(bodies=[box_on_a_table.box]),
         ).observed_run(duration=timedelta(seconds=1))
 
     first = run.detected_events[0]
@@ -100,7 +104,8 @@ def test_a_run_lasts_as_long_as_asked_and_leaves_the_believed_world(
     box_on_a_table.put_box(z=0.3)
     with mirror.hypothetical_world() as hypothetical:
         run = ForwardRunObserver(
-            hypothetical=hypothetical, watched=[box_on_a_table.box]
+            hypothetical=hypothetical,
+            watched=WatchedBodies(bodies=[box_on_a_table.box]),
         ).observed_run(duration=timedelta(seconds=0.4))
 
     assert run.duration == 0.4

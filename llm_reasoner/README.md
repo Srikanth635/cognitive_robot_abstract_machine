@@ -80,7 +80,7 @@ orchestrator's model what it knows, and it says which individuals it holds and n
 |---|---|---|
 | `BeliefStateSubAgent` | Lookups and algorithms on the believed world | Built |
 | `GeneralKnowledgeSubAgent` | What the ontologies state of a kind of action; later also what a model writes, held to them | Built for what the ontologies state |
-| Inner world | Simulating the believed world in MuJoCo | Its mirror, hypothetical worlds and observed runs built; no sub-agent yet |
+| Inner world | Simulating the believed world in MuJoCo | Its mirror, hypothetical worlds, observed runs and action trials built; no sub-agent yet |
 | Episodic memory | Recorded runs | Planned |
 | Documents | Published sources | Planned |
 
@@ -158,9 +158,18 @@ events detected, in its event kinds (translation and rotation started or ended, 
 up, placed, inserted), at the second they were detected. Things are named by their ids.
 With a `ContactPolicy`, such as `OnlyTheHoldingHand(held=cup, hand=gripper)`, what the
 held body touches besides its hand is an unexpected contact of the hand, and an expected
-hold that ends is a lost hold. `ForwardRunObserver(hypothetical=..., watched=[...])` runs
-a hypothetical world forward with nothing done in it and observes it at its start, where
-it rests, and after each step: `observer.observed_run(duration=timedelta(seconds=1))`.
+hold that ends is a lost hold. `WatchedBodies(bodies=[...], contact_policy=...)` names
+what to watch in the believed world and creates a monitor of the same bodies in a copy.
+`ForwardRunObserver(hypothetical=..., watched=...)` runs a hypothetical world forward with
+nothing done in it and observes it at its start, where it rests, and after each step:
+`observer.observed_run(duration=timedelta(seconds=1))`.
+
+`ActionTrial(hypothetical=..., robot=robot, watched=...)` tries coraplex actions of the
+robot in a hypothetical world: `trial.try_action(action=action)` lets the world settle,
+performs the action there in MuJoCo with coraplex's physically simulated executor, and
+observes the watched bodies before every tick. The action and the robot may be the
+believed world's; they are bound to the copy. The `TriedAction` holds the observed run
+and why the action failed, `None` when it succeeded.
 
 The inner world is the adapter of the simulator and lies outside the package's core, as
 the belief state does.

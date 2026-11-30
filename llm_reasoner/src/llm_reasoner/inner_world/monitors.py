@@ -376,3 +376,34 @@ class SituationMonitor:
             relation=relation,
             individuals=tuple(individual.id for individual in individuals),
         )
+
+
+# %% what is watched
+@dataclass(kw_only=True)
+class WatchedBodies:
+    """
+    Bodies to watch and what is expected of them, in one world, to be watched in it or
+    in a copy of it.
+    """
+
+    bodies: list[Body]
+    """
+    The bodies watched.
+    """
+
+    contact_policy: ContactPolicy | None = None
+    """
+    Says what is expected, ``None`` when nothing the bodies do is unexpected.
+    """
+
+    def create_monitor(self, *, world: World) -> SituationMonitor:
+        """
+        :param world: The world watched, this one or a copy of it.
+        :return: A monitor of the bodies of the world with the ids of :attr:`bodies`,
+            expecting of them what :attr:`contact_policy` expects of those.
+        """
+        return SituationMonitor(
+            world=world,
+            bodies=world.rebind_world_entities(self.bodies),
+            contact_policy=world.rebind_world_entities(self.contact_policy),
+        )

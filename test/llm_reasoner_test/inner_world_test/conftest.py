@@ -10,6 +10,7 @@ from typing_extensions import Iterator
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 from llm_reasoner.inner_world.monitors import SituationMonitor
 
+from ..development_world.pouring_scene import PouringScene
 from .box_worlds import BoxOnATable
 
 
@@ -38,3 +39,14 @@ def monitor(box_on_a_table: BoxOnATable) -> SituationMonitor:
     :return: A monitor of the box, in the believed world itself.
     """
     return SituationMonitor(world=box_on_a_table.world, bodies=[box_on_a_table.box])
+
+
+# %% the pouring scene
+@pytest.fixture
+def scene_mirror(pouring_scene: PouringScene) -> Iterator[PhysicsMirror]:
+    """
+    :return: The mirror of the pouring scene, stopped after the test.
+    """
+    mirror = PhysicsMirror(believed_world=pouring_scene.world)
+    yield mirror
+    mirror.stop()

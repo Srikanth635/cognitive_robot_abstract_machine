@@ -7,10 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import timedelta
 
-from semantic_digital_twin.world_description.world_entity import Body
-
 from llm_reasoner.inner_world.mirror import HypotheticalWorld
-from llm_reasoner.inner_world.monitors import SituationMonitor
+from llm_reasoner.inner_world.monitors import WatchedBodies
 from llm_reasoner.inner_world.situations import SimulatedRun
 
 
@@ -27,10 +25,9 @@ class ForwardRunObserver:
     The world run forward.
     """
 
-    watched: list[Body]
+    watched: WatchedBodies
     """
-    The bodies watched, of the believed world or of :attr:`hypothetical`: each stands
-    for the body of the hypothetical world with its id.
+    What is watched, of the believed world or of :attr:`hypothetical`.
     """
 
     step: timedelta = field(default_factory=lambda: timedelta(milliseconds=20))
@@ -43,14 +40,7 @@ class ForwardRunObserver:
         :param duration: How long the world is run, rounded to whole steps.
         :return: The run as it was observed.
         """
-        world = self.hypothetical.world
-        monitor = SituationMonitor(
-            world=world,
-            bodies=[
-                world.get_kinematic_structure_entity_by_id(body.id)
-                for body in self.watched
-            ],
-        )
+        monitor = self.watched.create_monitor(world=self.hypothetical.world)
         period = self.step.total_seconds()
         monitor.set_observation_period(period=period)
         monitor.observe_start_at_rest(time=0.0)
