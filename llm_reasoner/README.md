@@ -160,8 +160,12 @@ events detected, in its event kinds (translation and rotation started or ended, 
 up, placed, inserted), at the second they were detected. Things are named by their ids.
 With a `ContactPolicy`, such as `OnlyTheHoldingHand(held=cup, hand=gripper)`, what the
 held body touches besides its hand is an unexpected contact of the hand, and an expected
-hold that ends is a lost hold. `WatchedBodies(bodies=[...], contact_policy=...)` names
-what to watch in the believed world and creates a monitor of the same bodies in a copy.
+hold that ends is a lost hold. A `TiltWatch` given as one of its `tilt_watches` tells
+when a body leans beyond a tilt and when it comes back within it: an `UprightWatch(body=cup)`
+tells the tilt started once the body leans more than its `upright_tolerance` (0.1 rad) from
+upright, and ended once it stands upright again. `WatchedBodies(bodies=[...],
+contact_policy=..., tilt_watches=[...])` names what to watch in the believed world and
+creates a monitor of the same bodies in a copy.
 `ForwardRunObserver(hypothetical=..., watched=...)` runs a hypothetical world forward with
 nothing done in it and observes it at its start, where it rests, and after each step:
 `observer.observed_run(duration=timedelta(seconds=1))`.

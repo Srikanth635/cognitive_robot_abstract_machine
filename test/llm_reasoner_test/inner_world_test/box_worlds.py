@@ -86,11 +86,13 @@ class BoxOnATable:
             spread_mass_evenly(body=body, mass=mass)
         return body
 
-    def put_box(self, *, x: float = 0.0, z: float) -> None:
+    def put_box(self, *, x: float = 0.0, z: float, pitch: float = 0.0) -> None:
         """
-        Puts the middle of the box at the place, upright.
+        Puts the middle of the box at the place, leaning by the pitch from upright.
+
+        :param pitch: The angle, in radians, the box is turned by about the y axis.
         """
-        put_body(body=self.box, x=x, z=z)
+        put_body(body=self.box, x=x, z=z, pitch=pitch)
 
     def add_bin(self) -> Body:
         """
@@ -132,10 +134,13 @@ class BoxOnATable:
 
 
 # %% placing
-def put_body(*, body: Body, x: float = 0.0, z: float) -> None:
+def put_body(*, body: Body, x: float = 0.0, z: float, pitch: float = 0.0) -> None:
     """
-    Puts a body that moves freely at the place in its parent's frame, upright.
+    Puts a body that moves freely at the place in its parent's frame, leaning by the
+    pitch from upright.
+
+    :param pitch: The angle, in radians, the body is turned by about the y axis.
     """
     body.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
-        x=x, z=z, reference_frame=body.parent_connection.parent
+        x=x, z=z, pitch=pitch, reference_frame=body.parent_connection.parent
     )

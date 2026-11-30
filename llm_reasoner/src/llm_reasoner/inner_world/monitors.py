@@ -42,6 +42,7 @@ from semantic_digital_twin.world_description.world_entity import (
     WorldEntityWithID,
 )
 
+from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.inner_world.contact_policy import ContactPolicy
 from llm_reasoner.inner_world.situations import (
     DetectedEvent,
@@ -50,6 +51,7 @@ from llm_reasoner.inner_world.situations import (
     Situation,
     TimeSpan,
 )
+from llm_reasoner.inner_world.tilt_watches import TiltWatch
 from llm_reasoner.ontology.vocabulary.generated.core.action_execution import (
     DetectedEventKind,
 )
@@ -84,6 +86,11 @@ class SituationMonitor:
     Says what is expected, ``None`` when nothing the bodies do is unexpected.
     """
 
+    tilt_watches: list[TiltWatch] = field(default_factory=list)
+    """
+    The bodies of :attr:`world` watched for how far they lean from upright.
+    """
+
     event_kinds: dict[type[EventWithTrackedObjects], DetectedEventKind] = field(
         default_factory=lambda: {
             TranslationEvent: DetectedEventKind.TRANSLATION_STARTED,
@@ -107,6 +114,11 @@ class SituationMonitor:
     _segmentation: Segmind = field(init=False)
     """
     The detectors.
+    """
+
+    _body_facts: BodyFacts = field(init=False)
+    """
+    The poses of the bodies of :attr:`world`.
     """
 
     _open_situations: dict[Situation, TimeSpan] = field(
@@ -151,6 +163,7 @@ class SituationMonitor:
             ),
         )
         self._events_before = len(self._segmentation.event_logger.get_events())
+        self._body_facts = BodyFacts(world=self.world)
         for detector in self._segmentation.detectors:
             if isinstance(detector, ContactDetector):
                 detector.exclude_robot = False
@@ -195,6 +208,7 @@ class SituationMonitor:
         self._segmentation.tick()
         holding = self._situations_now()
         self._keep_new_events(time=time)
+        self._keep_tilt_events(time=time)
         for situation in self._open_situations.keys() - holding:
             span = self._open_situations.pop(situation)
             self._ended_situations.append(HeldSituation(situation=situation, span=span))
@@ -247,6 +261,19 @@ class SituationMonitor:
             if type(event) in self.event_kinds
         )
         self._events_before = len(events)
+
+    def _keep_tilt_events(self, *, time: float) -> None:
+        """
+        Keep what the tilt watches tell of their bodies since the world was last
+        observed.
+
+        :param time: The second of the run it is.
+        """
+        for watch in self.tilt_watches:
+            pose = self._body_facts.pose(individual=watch.body)
+            event = watch.detect_event(tilt=pose.rotation.measure_tilt(), time=time)
+            if event is not None:
+                self._detected_events.append(event)
 
     @staticmethod
     def _bodies(*, event: EventWithTrackedObjects) -> list[Body]:
@@ -396,14 +423,21 @@ class WatchedBodies:
     Says what is expected, ``None`` when nothing the bodies do is unexpected.
     """
 
+    tilt_watches: list[TiltWatch] = field(default_factory=list)
+    """
+    The bodies watched for how far they lean from upright.
+    """
+
     def create_monitor(self, *, world: World) -> SituationMonitor:
         """
         :param world: The world watched, this one or a copy of it.
         :return: A monitor of the bodies of the world with the ids of :attr:`bodies`,
-            expecting of them what :attr:`contact_policy` expects of those.
+            expecting of them what :attr:`contact_policy` expects of those and watching
+            them as :attr:`tilt_watches` watch those.
         """
         return SituationMonitor(
             world=world,
             bodies=world.rebind_world_entities(self.bodies),
             contact_policy=world.rebind_world_entities(self.contact_policy),
+            tilt_watches=world.rebind_world_entities(self.tilt_watches),
         )
