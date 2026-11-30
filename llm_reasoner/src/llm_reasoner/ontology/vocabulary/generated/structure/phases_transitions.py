@@ -72,6 +72,19 @@ class PhaseKind(OpenValuePartition):
     """
 
     @property
+    def action_kind(self) -> action_description_core.ActionKind:
+        """
+        The kind of action a phase of this kind is a phase of.
+        """
+        return {
+            PhaseKind.APPROACH: action_description_core.ActionKind.POURING,
+            PhaseKind.RETURN_UPRIGHT: action_description_core.ActionKind.POURING,
+            PhaseKind.STEADY_POUR: action_description_core.ActionKind.POURING,
+            PhaseKind.TILT_TO_FLOW_ONSET: action_description_core.ActionKind.POURING,
+            PhaseKind.WITHDRAW: action_description_core.ActionKind.POURING,
+        }[self]
+
+    @property
     def beginning_event_kind(self) -> action_execution.DetectedEventKind:
         """
         The kind of event, detected or read off the recordings of a run, that a phase of this kind begins at.

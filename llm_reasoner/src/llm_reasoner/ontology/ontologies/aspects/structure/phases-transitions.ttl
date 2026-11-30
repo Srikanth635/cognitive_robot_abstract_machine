@@ -11,7 +11,7 @@
     rdfs:label "Phases and transitions"@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-execution.owl>,
         <http://aicor.knowledge/ontologies/conditions-outcomes.owl> ;
-    owl:versionInfo "0.9.0" .
+    owl:versionInfo "0.10.0" .
 
 pt:RecoveryPhase a owl:Class ;
     rdfs:label "Recovery Phase"@en ;
@@ -126,6 +126,12 @@ pt:hasPhaseKind a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain ac:PhaseSpecification ;
     rdfs:range pt:PhaseKind ;
     rdfs:subPropertyOf dul:definesTask .
+
+pt:actionKind a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Action Kind"@en ;
+    rdfs:comment "The kind of action a phase of this kind is a phase of."@en ;
+    rdfs:domain pt:PhaseKind ;
+    rdfs:range ac:ActionKind .
 
 # %% The events a phase of a kind begins and ends at, so that the phases of a run can be read from what happened in it.
 

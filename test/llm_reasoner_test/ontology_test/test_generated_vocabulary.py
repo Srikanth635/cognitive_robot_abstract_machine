@@ -24,6 +24,9 @@ from llm_reasoner.ontology.vocabulary.generated.core.action_description_core imp
     ActionKind,
     ParameterDefinition,
 )
+from llm_reasoner.ontology.vocabulary.generated.structure.phases_transitions import (
+    PhaseKind,
+)
 from llm_reasoner.ontology.vocabulary.lookup import Vocabulary
 from llm_reasoner.ontology.vocabulary.modules import GeneratedVocabularyLocation
 from llm_reasoner.ontology.vocabulary.terms import (
@@ -159,6 +162,17 @@ class TestLookup:
         term = PropertyTerm.of_field(clazz=description, field_name="has_parameter")
         assert term.iri.endswith("#hasParameter")
         assert vocabulary.field_meanings(python_type=description)["has_parameter"]
+
+    def test_a_kind_of_phase_names_the_kind_of_action_it_is_a_phase_of(self):
+        assert {
+            kind for kind in PhaseKind if kind.action_kind is ActionKind.POURING
+        } == {
+            PhaseKind.APPROACH,
+            PhaseKind.TILT_TO_FLOW_ONSET,
+            PhaseKind.STEADY_POUR,
+            PhaseKind.RETURN_UPRIGHT,
+            PhaseKind.WITHDRAW,
+        }
 
 
 # %% what a class entails

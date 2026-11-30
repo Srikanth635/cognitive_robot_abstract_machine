@@ -323,9 +323,11 @@ a mismatch leads away from the ordinary progression.
 - The kinds of event are those of `action-execution.ttl`, so that an event a description
   expects and an event detected in a run are of the same kinds.
 
-The pouring profile already states, for each of its kinds of phase, the kind of event a
-phase of the kind begins and ends at and the role it happens to; these are annotations,
-which the generated vocabulary does not carry yet.
+The pouring profile states, for each of its kinds of phase, the kind of action it is a
+phase of (`pt:actionKind`, here `mt:Pouring`) and the kind of event a phase of the kind
+begins and ends at, which the generated vocabulary carries as `PhaseKind.action_kind`,
+`beginning_event_kind` and `ending_event_kind`. The role the event happens to is an
+annotation, which the generated vocabulary does not carry.
 
 ## The generated vocabulary
 

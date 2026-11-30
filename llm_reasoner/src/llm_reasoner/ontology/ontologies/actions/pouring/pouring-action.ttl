@@ -31,7 +31,7 @@
     owl:imports <http://aicor.knowledge/ontologies/all-action-aspects.owl>,
         <http://aicor.knowledge/ontologies/material-transfer.owl>,
         <http://aicor.knowledge/ontologies/object-manipulation.owl> ;
-    owl:versionInfo "0.41.0" .
+    owl:versionInfo "0.42.0" .
 
 # %% The quantities a pouring gives a value for, each with the origin its value must have and its canonical unit.
 
@@ -377,26 +377,31 @@ mt:PouringDescription rdfs:subClassOf
 
 pour:Approach a pt:PhaseKind,
         owl:NamedIndividual ;
+    pt:actionKind mt:Pouring ;
     rdfs:label "Approach"@en ;
     rdfs:comment "Bringing the held source upright beside the destination, at the height it pours from."@en .
 
 pour:TiltToFlowOnset a pt:PhaseKind,
         owl:NamedIndividual ;
+    pt:actionKind mt:Pouring ;
     rdfs:label "Tilt to flow onset"@en ;
     rdfs:comment "Tilting the source until its content starts to flow out of it."@en .
 
 pour:SteadyPour a pt:PhaseKind,
         owl:NamedIndividual ;
+    pt:actionKind mt:Pouring ;
     rdfs:label "Steady pour"@en ;
     rdfs:comment "Keeping the source tilted while its content flows into the destination."@en .
 
 pour:ReturnUpright a pt:PhaseKind,
         owl:NamedIndividual ;
+    pt:actionKind mt:Pouring ;
     rdfs:label "Return upright"@en ;
     rdfs:comment "Tilting the source back upright, so its content stops flowing."@en .
 
 pour:Withdraw a pt:PhaseKind,
         owl:NamedIndividual ;
+    pt:actionKind mt:Pouring ;
     rdfs:label "Withdraw"@en ;
     rdfs:comment "Moving the source away from the destination."@en .
 
