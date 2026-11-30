@@ -39,7 +39,7 @@ class JointName(StrEnum):
 class BesideTheHeldCupName(StrEnum):
     """
     The bodies of the pouring scene the cup in the robot's right gripper touches,
-    besides the gripper, where it is held or once the robot's torso rises.
+    besides the gripper, with the robot where the apartment stands it.
     """
 
     DRAWER = "cabinet11_drawer_top"
@@ -49,7 +49,7 @@ class BesideTheHeldCupName(StrEnum):
 
     COUNTERTOP = "island_countertop"
     """
-    The top of the kitchen island, below which the cup is held.
+    The top of the kitchen island, which the cup stands on before it is held.
     """
 
 
@@ -61,4 +61,20 @@ class RobotBodyName(StrEnum):
     RIGHT_PALM = "r_gripper_palm_link"
     """
     The palm of the right gripper.
+    """
+
+
+class StructurePartName(StrEnum):
+    """
+    The bodies of the apartment the tests refer to as parts of a structure.
+    """
+
+    CABINET = "cabinet10"
+    """
+    The cabinet of the kitchen island its drawers slide in.
+    """
+
+    CABINET_DRAWER = "cabinet10_drawer_middle"
+    """
+    The middle drawer of :attr:`CABINET`.
     """

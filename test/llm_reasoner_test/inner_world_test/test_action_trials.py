@@ -1,17 +1,22 @@
 """
-An action of the robot tried in a hypothetical world: the PR2 raises its torso, alone,
-where nothing is in its way, and in the pouring scene with the cup in its right gripper,
-where the cup runs into the countertop above it.
+An action of the robot tried in a hypothetical world, kept clear of what is around it:
+
+the PR2 raises its torso alone, below a slab in its way, and in the pouring scene with
+the cup in its right gripper below the countertop.
 """
 
 from __future__ import annotations
 
 import pytest
 from coraplex.plans.failures import MotionMadeNoProgress
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.robots.pr2 import PR2
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
 from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connections import FixedConnection
+from semantic_digital_twin.world_description.geometry import Box, Scale
 from typing_extensions import Iterator
 
 from llm_reasoner.inner_world.action_trials import ActionTrial, TriedAction
@@ -27,7 +32,8 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
 )
 
 from ..development_world.pouring_scene import PouringScene
-from .scene_names import BesideTheHeldCupName, RobotBodyName
+from .box_worlds import BoxOnATable
+from .scene_names import RobotBodyName
 
 
 # %% the torso
@@ -115,14 +121,129 @@ def test_a_tried_action_is_performed_in_the_hypothetical_world_alone(
     )
 
 
-# %% where the held cup runs into the countertop
+# %% where something is in the way
+@pytest.fixture
+def slab_above_the_lone_robot(pr2_world_copy: World, lone_robot: PR2) -> BoxOnATable:
+    """
+    :return: A slab fixed 0.1 m above the highest point of the robot, lower than its
+        raised torso would lift its head.
+    """
+    highest = max(
+        body.collision.as_bounding_box_collection_in_frame(pr2_world_copy.root)
+        .bounding_box()
+        .max_z
+        for body in lone_robot.bodies_with_collision
+    )
+    slab = BoxOnATable.body_of(
+        name="slab", shapes=[Box(scale=Scale(x=2.0, y=2.0, z=0.05))]
+    )
+    with pr2_world_copy.modify_world():
+        pr2_world_copy.add_connection(
+            FixedConnection(
+                parent=pr2_world_copy.root,
+                child=slab,
+                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                    z=highest + 0.125, reference_frame=pr2_world_copy.root
+                ),
+            )
+        )
+    return slab
+
+
+@pytest.fixture
+def raising_the_torso_below_the_slab(
+    pr2_world_copy, lone_robot, slab_above_the_lone_robot
+) -> TriedAction:
+    """
+    :return: How raising the torso went below the slab, watching the slab.
+    """
+    mirror = PhysicsMirror(believed_world=pr2_world_copy)
+    tried, _ = try_raising_the_torso(
+        mirror=mirror,
+        robot=lone_robot,
+        watched=WatchedBodies(bodies=[slab_above_the_lone_robot]),
+    )
+    mirror.stop()
+    return tried
+
+
+def test_an_action_kept_from_what_is_in_its_way_fails(raising_the_torso_below_the_slab):
+    assert isinstance(raising_the_torso_below_the_slab.failure, MotionMadeNoProgress)
+
+
+def test_what_is_in_the_way_of_an_action_is_not_touched(
+    raising_the_torso_below_the_slab,
+):
+    assert [
+        held
+        for held in raising_the_torso_below_the_slab.run.held_situations
+        if held.situation.relation is RelationDefinition.IN_CONTACT_WITH
+    ] == []
+
+
+# %% what the robot may touch
+@pytest.fixture
+def robot_trial(scene_mirror, pouring_scene) -> Iterator[ActionTrial]:
+    """
+    :return: A trial of actions of the pouring scene's robot, in a hypothetical world in
+        use until the test ends.
+    """
+    with scene_mirror.hypothetical_world() as hypothetical:
+        yield ActionTrial(
+            hypothetical=hypothetical,
+            robot=pouring_scene.robot,
+            watched=WatchedBodies(bodies=[]),
+        )
+
+
+def checked_pairs(*, trial: ActionTrial) -> list[tuple[bool, bool]]:
+    """
+    :return: For every pair of bodies the trial's world is checked for while an action
+        is tried, whether each of the two is the robot's.
+    """
+    manager = trial.hypothetical.world.collision_manager
+    rules = trial.create_allowed_collision_rules()
+    manager.put_temporary_rules_in_force(rules)
+    robot_bodies = set(
+        trial.hypothetical.world.rebind_world_entities(trial.robot).bodies
+    )
+    floors = {
+        floor.root
+        for floor in trial.hypothetical.world.get_semantic_annotations_by_type(Floor)
+    }
+    pairs = [
+        (check.body_a in robot_bodies, check.body_b in robot_bodies)
+        for check in manager.collision_matrix.collision_checks
+        if not floors & {check.body_a, check.body_b}
+    ]
+    floor_pairs = [
+        check
+        for check in manager.collision_matrix.collision_checks
+        if floors & {check.body_a, check.body_b}
+    ]
+    manager.take_temporary_rules_out_of_force(rules)
+    assert floor_pairs == []
+    return pairs
+
+
+def test_the_robot_may_touch_itself_and_its_floor(robot_trial):
+    assert (True, True) not in checked_pairs(trial=robot_trial)
+
+
+def test_the_robot_kept_from_touching_itself_may_touch_its_floor_alone(robot_trial):
+    robot_trial.self_collisions_avoided = True
+
+    assert (True, True) in checked_pairs(trial=robot_trial)
+
+
+# %% where the held cup is below the countertop
 @pytest.fixture
 def raising_the_held_cup(
     pouring_scene_with_held_cup: PouringScene, scene_mirror: PhysicsMirror
 ) -> TriedAction:
     """
-    :return: How raising the torso went, with the cup expected to touch nothing but the
-        right gripper holding it.
+    :return: How raising the torso went in the pouring scene, with the cup expected to
+        touch nothing but the right gripper holding it.
     """
     scene = pouring_scene_with_held_cup
     tried, _ = try_raising_the_torso(
@@ -138,33 +259,16 @@ def raising_the_held_cup(
     return tried
 
 
-def test_an_action_that_is_stopped_fails(raising_the_held_cup):
-    assert isinstance(raising_the_held_cup.failure, MotionMadeNoProgress)
+def test_an_action_kept_clear_of_the_countertop_succeeds(raising_the_held_cup):
+    assert raising_the_held_cup.failure is None
 
 
-def test_what_stopped_the_action_is_an_unexpected_contact(
-    raising_the_held_cup, pouring_scene_with_held_cup
-):
-    """
-    The hand touches the countertop, through the cup it holds.
-    """
-    scene = pouring_scene_with_held_cup
-    unexpected = {
-        held.situation
+def test_the_held_cup_touches_nothing_unexpected(raising_the_held_cup):
+    assert [
+        held
         for held in raising_the_held_cup.run.held_situations
         if held.situation.relation is RelationDefinition.UNEXPECTED_CONTACT
-    }
-
-    assert (
-        Situation(
-            relation=RelationDefinition.UNEXPECTED_CONTACT,
-            individuals=(
-                scene.robot.right_arm.end_effector.id,
-                scene.world.get_body_by_name(BesideTheHeldCupName.COUNTERTOP).id,
-            ),
-        )
-        in unexpected
-    )
+    ] == []
 
 
 def test_the_cup_held_throughout_is_not_lost(

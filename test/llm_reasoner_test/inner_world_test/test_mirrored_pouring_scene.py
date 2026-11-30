@@ -22,7 +22,7 @@ from ..development_world.pouring_scene import (
     ApartmentBodyName,
     PouringSceneSetup,
 )
-from .scene_names import JointName, LooseStructureName
+from .scene_names import JointName, LooseStructureName, StructurePartName
 
 
 # %% where the bodies are
@@ -248,3 +248,21 @@ def test_a_hypothetical_world_collides_as_the_mirror_does(scene_mirror, pouring_
         ) == len(
             scene_mirror.world.get_kinematic_structure_entity_by_id(bowl_id).collision
         )
+
+
+# %% the drawers
+def test_a_drawer_stays_shut_in_its_cabinet_when_left_alone(
+    scene_mirror, pouring_scene
+):
+    """
+    Nothing pushes a drawer out of the cabinet it slides in, whose mesh MuJoCo fills,
+    when a hypothetical world is left to itself for a second.
+    """
+    drawer_id = pouring_scene.world.get_body_by_name(
+        StructurePartName.CABINET_DRAWER
+    ).id
+    with scene_mirror.hypothetical_world() as hypothetical:
+        hypothetical.simulation.step_simulation(timedelta(seconds=1))
+        drawer = hypothetical.world.get_kinematic_structure_entity_by_id(drawer_id)
+
+        assert drawer.parent_connection.position == pytest.approx(0.0, abs=0.005)

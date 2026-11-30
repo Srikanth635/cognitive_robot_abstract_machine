@@ -16,7 +16,13 @@ from coraplex.robot_plans.actions.base import Action
 from cramph.context import StatechartContext
 from cramph.executor import Executor, StatechartExecutor, TickingExecutorExtension
 from cramph.statechart import Statechart
+from semantic_digital_twin.collision_checking.collision_matrix import CollisionRule
+from semantic_digital_twin.collision_checking.collision_rules import (
+    AllowCollisionBetweenGroups,
+    AllowSelfCollisions,
+)
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
 
 from llm_reasoner.inner_world.mirror import HypotheticalWorld
 from llm_reasoner.inner_world.monitors import SituationMonitor, WatchedBodies
@@ -80,7 +86,8 @@ class TriedAction:
 class ActionTrial:
     """
     Tries actions of a robot in a hypothetical world, one after the other, each from
-    where the one before left the world.
+    where the one before left the world, with the robot keeping clear of its
+    surroundings but the floor it drives on.
     """
 
     hypothetical: HypotheticalWorld
@@ -105,6 +112,12 @@ class ActionTrial:
     starts at rest.
     """
 
+    self_collisions_avoided: bool = False
+    """
+    Whether the robot also keeps its own bodies clear of each other, and of what it
+    holds, while the actions are tried.
+    """
+
     def try_action(self, *, action: Action) -> TriedAction:
         """
         :param action: The action, of the believed world or of :attr:`hypothetical`.
@@ -112,23 +125,46 @@ class ActionTrial:
         """
         world = self.hypothetical.world
         simulation = self.hypothetical.simulation
+        robot = world.rebind_world_entities(self.robot)
         simulation.step_simulation(self.settling_time)
         monitor = self.watched.create_monitor(world=world)
         executor = PhysicallySimulatedPlanExecutor(
             context=StatechartContext.with_extensions(
                 world=world,
-                extensions=[
-                    RobotAccess(robot=world.rebind_world_entities(self.robot)),
-                    StatementGrounding(),
-                ],
+                extensions=[RobotAccess(robot=robot), StatementGrounding()],
             ),
             simulation=simulation,
+            collision_avoidance=True,
             extensions=[RunObservation(monitor=monitor)],
         )
         statechart = Statechart(context=executor.context)
         statechart.add_node(node=action.rebound_to(world=world))
         executor.compile(statechart=statechart)
+        allowed = self.create_allowed_collision_rules()
+        world.collision_manager.put_temporary_rules_in_force(allowed)
         failure = executor.attempt().failure
+        world.collision_manager.take_temporary_rules_out_of_force(allowed)
         return TriedAction(
             run=monitor.observed_run(until=executor.time), failure=failure
         )
+
+    def create_allowed_collision_rules(self) -> list[CollisionRule]:
+        """
+        :return: What the robot of :attr:`hypothetical` may touch while an action is
+            tried: its floors, and the robot's own bodies unless
+            :attr:`self_collisions_avoided`.
+        """
+        world = self.hypothetical.world
+        robot = world.rebind_world_entities(self.robot)
+        rules: list[CollisionRule] = [
+            AllowCollisionBetweenGroups(
+                body_group_a=robot.bodies_with_collision,
+                body_group_b=[
+                    floor.root
+                    for floor in world.get_semantic_annotations_by_type(Floor)
+                ],
+            )
+        ]
+        if not self.self_collisions_avoided:
+            rules.append(AllowSelfCollisions(robot=robot))
+        return rules

@@ -9,17 +9,25 @@ from __future__ import annotations
 from copy import deepcopy
 
 import pytest
+from semantic_digital_twin.adapters.multi_sim import ContactCategories, MujocoGeom
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
     FixedConnection,
 )
+from semantic_digital_twin.world_description.geometry import Shape
+from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 
 from ..development_world.pouring_scene import ApartmentBodyName, PouringScene
-from .scene_names import LooseStructureName
+from .scene_names import (
+    BesideTheHeldCupName,
+    LooseStructureName,
+    RobotBodyName,
+    StructurePartName,
+)
 
 
 # %% the worlds
@@ -170,3 +178,70 @@ def test_the_held_cup_stays_fixed_to_the_hand(pouring_scene_with_held_cup):
 
     assert isinstance(cup.parent_connection, FixedConnection)
     assert cup.parent_connection.parent is hand
+
+
+# %% what collides
+def contact_categories(*, shape: Shape) -> tuple[ContactCategories, ContactCategories]:
+    """
+    :return: The categories a shape offers and accepts a contact in, MuJoCo's defaults
+        where the shape declares none.
+    """
+    geom = shape.get_simulator_property_of_type(MujocoGeom)
+    if geom is None:
+        return ContactCategories.DEFAULT, ContactCategories.DEFAULT
+    return geom.contact_type, geom.contact_affinity
+
+
+def are_able_to_collide(*, first: Body, second: Body) -> bool:
+    """
+    :return: Whether MuJoCo checks a shape of one body for contact with a shape of the
+        other: where one offers a category the other accepts.
+    """
+    return any(
+        (offered & accepted) or (other_offered & other_accepted)
+        for first_shape in first.collision
+        for second_shape in second.collision
+        for (offered, other_accepted), (other_offered, accepted) in [
+            (
+                contact_categories(shape=first_shape),
+                contact_categories(shape=second_shape),
+            )
+        ]
+    )
+
+
+def test_the_parts_of_a_structure_do_not_collide_with_one_another(ready):
+    """
+    A drawer slides in its cabinet, whose mesh MuJoCo would fill.
+    """
+    assert not are_able_to_collide(
+        first=ready.get_body_by_name(StructurePartName.CABINET),
+        second=ready.get_body_by_name(StructurePartName.CABINET_DRAWER),
+    )
+
+
+def test_a_structure_collides_with_an_object_lying_free(ready, pouring_scene):
+    assert are_able_to_collide(
+        first=ready.get_body_by_name(BesideTheHeldCupName.COUNTERTOP),
+        second=ready.get_kinematic_structure_entity_by_id(pouring_scene.cup.root.id),
+    )
+
+
+def test_a_structure_collides_with_the_robot(ready):
+    assert are_able_to_collide(
+        first=ready.get_body_by_name(StructurePartName.CABINET_DRAWER),
+        second=ready.get_body_by_name(RobotBodyName.RIGHT_PALM),
+    )
+
+
+def test_a_structure_collides_with_what_the_robot_holds(pouring_scene_with_held_cup):
+    world = deepcopy(pouring_scene_with_held_cup.world)
+
+    PhysicsReadiness(world=world).make_ready()
+
+    assert are_able_to_collide(
+        first=world.get_body_by_name(BesideTheHeldCupName.COUNTERTOP),
+        second=world.get_kinematic_structure_entity_by_id(
+            pouring_scene_with_held_cup.cup.root.id
+        ),
+    )

@@ -11,6 +11,7 @@ from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Bowl,
     Cereal,
+    Floor,
     Milk,
     PouringCup,
 )
@@ -62,6 +63,38 @@ def test_the_counter_rests_on_none_of_the_objects(pouring_scene: PouringScene):
         SupportedBy(supported=pouring_scene.counter, supporting=scene_object.root)()
         for scene_object in pouring_scene.objects
     )
+
+
+# %% where the robot stands
+def too_close_to_the_robot(*, scene: PouringScene) -> list[tuple[str, str]]:
+    """
+    :return: The bodies of the robot and of its surroundings, but the floor it drives on,
+        that are closer to each other than its collision avoidance allows, by name.
+    """
+    manager = scene.world.collision_manager
+    manager.update_collision_matrix()
+    robot_bodies = set(scene.robot.bodies)
+    floors = {
+        floor.root for floor in scene.world.get_semantic_annotations_by_type(Floor)
+    }
+    return [
+        (contact.body_a.name.name, contact.body_b.name.name)
+        for contact in manager.compute_collisions().contacts
+        if (contact.body_a in robot_bodies) != (contact.body_b in robot_bodies)
+        and not floors & {contact.body_a, contact.body_b}
+        and contact.distance
+        < manager.get_violated_distance(contact.body_a, contact.body_b)
+    ]
+
+
+def test_the_robot_stands_clear_of_the_apartment(pouring_scene: PouringScene):
+    assert too_close_to_the_robot(scene=pouring_scene) == []
+
+
+def test_the_robot_holding_the_cup_stands_clear_of_the_apartment(
+    pouring_scene_with_held_cup: PouringScene,
+):
+    assert too_close_to_the_robot(scene=pouring_scene_with_held_cup) == []
 
 
 # %% the world the scene is built in

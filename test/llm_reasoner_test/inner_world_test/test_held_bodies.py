@@ -5,7 +5,9 @@ touch, on the cup in the right gripper of the pouring scene's robot.
 
 from __future__ import annotations
 
+import pytest
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import Connection6DoF
 
 from llm_reasoner.inner_world.contact_policy import OnlyTheHoldingHand
@@ -15,7 +17,7 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
     RelationDefinition,
 )
 
-from ..development_world.pouring_scene import PouringScene
+from ..development_world.pouring_scene import PouringScene, PouringSceneSetup
 from .scene_names import BesideTheHeldCupName
 from .test_situation_monitor import situations_of
 
@@ -134,14 +136,26 @@ def test_a_hold_not_expected_is_not_lost_when_it_ends(pouring_scene_with_held_cu
 
 
 # %% unexpected contacts
+@pytest.fixture
+def cup_held_against_the_drawer(pr2_apartment_world: World) -> PouringScene:
+    """
+    :return: The pouring scene with the robot where the apartment stands it, not
+        stepped back, and the cup in its right gripper, against a drawer's front.
+    """
+    setup = PouringSceneSetup(robot_step_back=0.0)
+    scene = setup.build_scene(apartment=pr2_apartment_world)
+    setup.take_cup_into_right_gripper(scene=scene)
+    return scene
+
+
 def test_what_a_held_cup_touches_besides_its_hand_is_unexpected(
-    pouring_scene_with_held_cup,
+    cup_held_against_the_drawer,
 ):
     """
     The drawer the cup touches is touched unexpectedly by the hand holding it, and the
     fingers it touches are not.
     """
-    scene = pouring_scene_with_held_cup
+    scene = cup_held_against_the_drawer
     monitor = cup_monitor(scene=scene, is_hold_expected=True)
     monitor.observe(time=0.0)
 
@@ -161,8 +175,8 @@ def test_what_a_held_cup_touches_besides_its_hand_is_unexpected(
     ]
 
 
-def test_nothing_is_unexpected_without_a_policy(pouring_scene_with_held_cup):
-    monitor = cup_monitor(scene=pouring_scene_with_held_cup, is_hold_expected=False)
+def test_nothing_is_unexpected_without_a_policy(cup_held_against_the_drawer):
+    monitor = cup_monitor(scene=cup_held_against_the_drawer, is_hold_expected=False)
     monitor.observe(time=0.0)
 
     assert (

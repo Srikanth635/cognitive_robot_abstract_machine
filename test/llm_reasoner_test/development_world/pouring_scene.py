@@ -198,6 +198,12 @@ class PouringSceneSetup:
     The mass of the cup, in kilograms, which its mesh does not state.
     """
 
+    robot_step_back: float = 0.1
+    """
+    How far the scene moves the robot back from where the apartment stands it, in
+    metres, so that its grippers stand clear of the kitchen island.
+    """
+
     held_cup_height: float = -0.08
     """
     Where the origin of the held cup sits along the z axis of the gripper's tool frame, in
@@ -207,7 +213,8 @@ class PouringSceneSetup:
     def build_scene(self, *, apartment: World) -> PouringScene:
         """
         :param apartment: The PR2 in the apartment, which is left unchanged.
-        :return: The pouring scene in a copy of the apartment.
+        :return: The pouring scene in a copy of the apartment, with the robot stepped
+            back by :attr:`robot_step_back`.
         """
         world = deepcopy(apartment)
         milk_body = world.get_body_by_name(ApartmentBodyName.MILK)
@@ -220,6 +227,12 @@ class PouringSceneSetup:
         cup_body.inertial = Inertial(mass=self.cup_mass)
         bowl_body = self.bowl.place_in(world=world)
         (robot,) = world.get_semantic_annotations_by_type(PR2)
+        placement = robot.root.parent_connection
+        stepped_back = placement.origin.to_np()
+        stepped_back[:3, 3] -= self.robot_step_back * stepped_back[:3, 0]
+        placement.origin = HomogeneousTransformationMatrix(
+            stepped_back, reference_frame=placement.parent
+        )
         return PouringScene(
             world=world,
             robot=robot,

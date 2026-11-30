@@ -139,8 +139,10 @@ entities have the ids of the believed ones, and `mirror.simulation` its MuJoCo m
 that state. The copy is made ready for physics (`PhysicsReadiness`): structures hanging
 loose from the root, such as a room or a robot's odometry, are fixed where they are,
 objects lying free below another body hang at the root, a robot's base is driven by
-servos, and every container collides as convex parts of its mesh, so that its opening
-stays free.
+servos, the parts of a structure, such as a room with its drawers and doors, collide
+with everything but one another, so that MuJoCo, taking each mesh as its convex hull,
+does not push a drawer out of its cabinet, and every container collides as convex parts
+of its mesh, so that its opening stays free.
 
 `with mirror.hypothetical_world() as hypothetical:` gives a copy in the mirror's state and
 at rest, whose physics advances only when stepped:
@@ -167,9 +169,12 @@ nothing done in it and observes it at its start, where it rests, and after each 
 `ActionTrial(hypothetical=..., robot=robot, watched=...)` tries coraplex actions of the
 robot in a hypothetical world: `trial.try_action(action=action)` lets the world settle,
 performs the action there in MuJoCo with coraplex's physically simulated executor, and
-observes the watched bodies before every tick. The action and the robot may be the
-believed world's; they are bound to the copy. The `TriedAction` holds the observed run
-and why the action failed, `None` when it succeeded.
+observes the watched bodies before every tick. Giskard's collision avoidance keeps the
+robot clear of its surroundings but its floor; it keeps the robot's own bodies apart only
+with `self_collisions_avoided=True`. The action and the robot may be the believed
+world's; they are bound to the copy. The `TriedAction` holds the observed run and why the
+action failed, `None` when it succeeded, such as `MotionMadeNoProgress` where something
+is in its way, or `MotionViolatedCollisionAvoidance` where it starts too close to it.
 
 The inner world is the adapter of the simulator and lies outside the package's core, as
 the belief state does.
