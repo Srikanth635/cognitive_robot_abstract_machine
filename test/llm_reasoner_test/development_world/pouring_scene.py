@@ -22,8 +22,9 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
 )
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import FixedConnection
-from semantic_digital_twin.world_description.inertial_properties import Inertial
 from semantic_digital_twin.world_description.world_entity import Body
+
+from .mass_distribution import spread_mass_evenly
 
 
 # %% names
@@ -230,7 +231,7 @@ class PouringSceneSetup:
             lowered, reference_frame=world.root
         )
         cup_body = self.cup.place_in(world=world)
-        cup_body.inertial = Inertial(mass=self.cup_mass)
+        spread_mass_evenly(body=cup_body, mass=self.cup_mass)
         bowl_body = self.bowl.place_in(world=world)
         (robot,) = world.get_semantic_annotations_by_type(PR2)
         robot.root.parent_connection.origin = (

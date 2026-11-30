@@ -14,10 +14,11 @@ from semantic_digital_twin.world_description.connections import (
     FixedConnection,
 )
 from semantic_digital_twin.world_description.geometry import Box, Scale
-from semantic_digital_twin.world_description.inertial_properties import Inertial
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Self
+
+from ..development_world.mass_distribution import spread_mass_evenly
 
 
 # %% a world of boxes
@@ -73,7 +74,8 @@ class BoxOnATable:
     def body_of(*, name: str, shapes: list[Box], mass: float | None = None) -> Body:
         """
         :param mass: The mass of the body, in kilograms, ``None`` for a body at rest.
-        :return: A body seen and touched by the shapes.
+        :return: A body seen and touched by the shapes, its mass spread evenly through
+            them.
         """
         body = Body(
             name=PrefixedName(name),
@@ -81,7 +83,7 @@ class BoxOnATable:
             collision=ShapeCollection(shapes),
         )
         if mass is not None:
-            body.inertial = Inertial(mass=mass)
+            spread_mass_evenly(body=body, mass=mass)
         return body
 
     def put_box(self, *, x: float = 0.0, z: float) -> None:
