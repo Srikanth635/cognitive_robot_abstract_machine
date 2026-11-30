@@ -199,6 +199,16 @@ into the free memory with each taking up as much as the caller does when the bat
 starts, or `NotEnoughMemoryForWorkers` where not even one fits. With room for one, the
 plans are tried in the caller's process.
 
+`PlanReader(action_kinds=[...], belief_state=belief_state).read_actions(stated_actions=[...])`
+reads a plan a model states into actions: each action an object naming its kind under
+`action` and giving values for any of its fields under `parameters`, the fields left out
+keeping their defaults. Values are read as the resolver reads a slot: plain values and
+enum members by name or value, and individuals by their handles in the belief state,
+among those of the field's type; lists element by element, `null` for a field that may
+be empty, and a pose on the floor as `{"x", "y", "yaw"}` in the believed world's root
+frame. A plan that cannot be read is refused as a `Rejection` naming the action by its
+position, counted from zero, and the field by its path, such as `actions[0].tilt_angle`.
+
 A query to the inner world leaves NEEMs: a `QueryNeem` holds when the query was asked,
 the believed world it was asked in, and a `TrialNeem` for every plan tried for it, with
 the round it was tried in, its actions and their parameters, why it was tried with them,
