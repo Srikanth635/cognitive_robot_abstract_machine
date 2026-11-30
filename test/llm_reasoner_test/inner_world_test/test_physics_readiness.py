@@ -7,11 +7,16 @@ its robot is driven.
 from __future__ import annotations
 
 from copy import deepcopy
+from dataclasses import replace
+from datetime import timedelta
 
 import pytest
 from semantic_digital_twin.adapters.multi_sim import ContactCategories, MujocoGeom
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connection_properties import (
+    JointDynamics,
+)
 from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
     FixedConnection,
@@ -20,12 +25,15 @@ from semantic_digital_twin.world_description.geometry import Shape
 from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
+from llm_reasoner.inner_world.physics_settings import PhysicsSettings
 
 from ..development_world.pouring_scene import ApartmentBodyName, PouringScene
 from .scene_names import (
     BesideTheHeldCupName,
     LooseStructureName,
+    JointName,
     RobotBodyName,
+    StructureJointName,
     StructurePartName,
 )
 
@@ -244,4 +252,59 @@ def test_a_structure_collides_with_what_the_robot_holds(pouring_scene_with_held_
         second=world.get_kinematic_structure_entity_by_id(
             pouring_scene_with_held_cup.cup.root.id
         ),
+    )
+
+
+# %% the joints of structures
+def test_a_structure_joint_declaring_no_dynamics_gets_the_readiness_dynamics(world):
+    readiness = PhysicsReadiness(world=world)
+    assert world.get_connection_by_name(StructureJointName.CABINET_DOOR).dynamics == (
+        JointDynamics()
+    )
+
+    readiness.make_ready()
+
+    for name in StructureJointName:
+        assert (
+            world.get_connection_by_name(name).dynamics
+            == readiness.structure_joint_dynamics
+        )
+
+
+def test_a_structure_joint_keeps_the_dynamics_its_world_declares(world):
+    declared = JointDynamics(dry_friction=0.3, damping=0.7)
+    door = world.get_connection_by_name(StructureJointName.CABINET_DOOR)
+    door.dynamics = declared
+
+    PhysicsReadiness(world=world).make_ready()
+
+    assert door.dynamics == declared
+
+
+def test_a_robot_joint_keeps_its_dynamics(world):
+    torso = world.get_connection_by_name(JointName.TORSO)
+    before = replace(torso.dynamics)
+
+    PhysicsReadiness(world=world).make_ready()
+
+    assert torso.dynamics == before
+
+
+def test_the_joints_of_structures_stay_where_they_are_under_physics(ready):
+    """
+    Nothing is commanded for two seconds: a door and a tap handle are held by their
+    joints' resistance alone.
+    """
+    # MuJoCo's dry friction is a soft constraint, which yields a little
+    position_tolerance = 0.01
+    joints = [ready.get_connection_by_name(name) for name in StructureJointName]
+    before = [joint.position for joint in joints]
+    simulation = PhysicsSettings().create_simulation(world=ready)
+    simulation.start_stepped_simulation()
+
+    simulation.step_simulation(timedelta(seconds=2))
+    simulation.stop_simulation()
+
+    assert [joint.position for joint in joints] == pytest.approx(
+        before, abs=position_tolerance
     )

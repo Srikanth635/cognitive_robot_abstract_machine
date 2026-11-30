@@ -141,8 +141,10 @@ loose from the root, such as a room or a robot's odometry, are fixed where they 
 objects lying free below another body hang at the root, a robot's base is driven by
 servos, the parts of a structure, such as a room with its drawers and doors, collide
 with everything but one another, so that MuJoCo, taking each mesh as its convex hull,
-does not push a drawer out of its cabinet, and every container collides as convex parts
-of its mesh, so that its opening stays free. `physics_settings` (`PhysicsSettings`) say
+does not push a drawer out of its cabinet, the joints of a structure that declare no
+friction or damping of their own get the readiness's `structure_joint_dynamics`, so that
+a door or a tap handle does not swing under its own weight, and every container collides
+as convex parts of its mesh, so that its opening stays free. `physics_settings` (`PhysicsSettings`) say
 how MuJoCo steps the mirror and its hypothetical worlds: the integrator, implicit in the
 velocity-dependent forces by default so that light, strongly damped parts such as the
 PR2's passive gripper joints stay within their limits, and the step size.

@@ -36,6 +36,23 @@ class JointName(StrEnum):
     """
 
 
+class StructureJointName(StrEnum):
+    """
+    The joints of the pouring scene's apartment that swing under the weight of what they
+    carry when nothing resists their motion.
+    """
+
+    CABINET_DOOR = "cabinet7_door_bottom_left_joint"
+    """
+    The hinge of a cabinet door.
+    """
+
+    TAP_HANDLE = "tap_handle_open_joint"
+    """
+    The joint of the handle that opens the tap.
+    """
+
+
 class BesideTheHeldCupName(StrEnum):
     """
     The bodies of the pouring scene the cup in the robot's right gripper touches,
