@@ -183,6 +183,16 @@ world's; they are bound to the copy. The `TriedAction` holds the observed run an
 action failed, `None` when it succeeded, such as `MotionMadeNoProgress` where something
 is in its way, or `MotionViolatedCollisionAvoidance` where it starts too close to it.
 
+`PhaseReader(action_kind=ActionKind.POURING).read_phases(run=run, individual=cup.id)`
+reads the phases a run went through from the events that happened to the individual. The
+kinds of phase of the action and their order come from the ontology (`PhaseChain`): the
+kinds whose `action_kind` is the action's, each beginning at the event the one before it
+ends at, or `PhasesWithoutOrder` where they form no one chain. Each phase begins at the
+first of its beginning events no earlier than the end of the phase read before it, and
+ends at the first of its ending events after that. The `PhaseReading` holds the phases
+read, each with its span of seconds, and for each phase not read the first of its events
+not found (`MissingEvent`).
+
 The inner world is the adapter of the simulator and lies outside the package's core, as
 the belief state does.
 
