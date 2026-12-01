@@ -12,6 +12,10 @@ from pathlib import Path
 import mujoco
 import numpy as np
 import pytest
+import trimesh
+from PIL import Image
+from trimesh.visual import ColorVisuals, TextureVisuals
+from trimesh.visual.material import PBRMaterial, SimpleMaterial
 
 from semantic_digital_twin.adapters.multi_sim import (
     ContactCategories,
@@ -54,7 +58,7 @@ from semantic_digital_twin.world_description.degree_of_freedom import (
     DegreeOfFreedom,
     DegreeOfFreedomLimits,
 )
-from semantic_digital_twin.world_description.geometry import Box, Mesh, Scale
+from semantic_digital_twin.world_description.geometry import Box, Color, Mesh, Scale
 from semantic_digital_twin.world_description.inertial_properties import Inertial
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import (
@@ -67,7 +71,7 @@ from semantic_digital_twin.world_description.world_entity import (
 from .usd_stages import PXR_AVAILABLE
 
 if PXR_AVAILABLE:
-    from pxr import Gf, Usd, UsdGeom, UsdLux, UsdPhysics
+    from pxr import Gf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade
 
 pytestmark = pytest.mark.skipif(
     not PXR_AVAILABLE, reason="usd-core (pxr) not installed"
@@ -1383,3 +1387,181 @@ def test_a_light_that_follows_its_body_other_than_fixed_to_it_is_refused(tmp_pat
     )
     with pytest.raises(UnsupportedFollowingModeError):
         built(hinge_world.world, tmp_path)
+
+
+# %% how shapes look
+def _block(visual: ColorVisuals | TextureVisuals) -> trimesh.Trimesh:
+    """
+    :return: A block of eight corners that looks as the visual says.
+    """
+    block = trimesh.creation.box(extents=(0.1, 0.2, 0.3))
+    block.visual = visual
+    return block
+
+
+def _texture_image() -> Image.Image:
+    """
+    :return: An image of four by four pixels, no two alike.
+    """
+    pixels = np.arange(48, dtype=np.uint8).reshape(4, 4, 3) * 5
+    return Image.fromarray(pixels, mode="RGB")
+
+
+def _textured() -> TextureVisuals:
+    """
+    :return: A texture laid over the eight corners of a block.
+    """
+    corner_coordinates = np.linspace(0.05, 0.95, 16).reshape(8, 2)
+    return TextureVisuals(uv=corner_coordinates, image=_texture_image())
+
+
+def drawn_as(body: Body, block: trimesh.Trimesh) -> Mesh:
+    """
+    :return: The mesh the body is now drawn as, made of the block.
+    """
+    mesh = Mesh.from_trimesh(
+        mesh=block, origin=HomogeneousTransformationMatrix(reference_frame=body)
+    )
+    with body._world.modify_world():
+        body.visual = ShapeCollection([mesh], reference_frame=body)
+    return mesh
+
+
+def drawn_mesh_of(stage: Usd.Stage, body: Body) -> UsdGeom.Mesh:
+    """
+    :return: The one mesh prim the body is drawn as.
+    """
+    [mesh] = children_of_type(stage, body, UsdGeom.Mesh)
+    return mesh
+
+
+def bound_material(mesh: UsdGeom.Mesh) -> UsdShade.Material:
+    """
+    :return: The material the mesh prim is bound to, invalid when it is bound to none.
+    """
+    return UsdShade.MaterialBindingAPI(mesh.GetPrim()).ComputeBoundMaterial()[0]
+
+
+def test_a_box_is_drawn_in_its_color(tmp_path):
+    hinge_world = _hinge_world()
+    [box] = hinge_world.free_box.collision.shapes
+    box.color = Color.from_rgba(red=0.2, green=0.4, blue=0.6)
+    stage = built(hinge_world.world, tmp_path)
+    [cube] = children_of_type(stage, hinge_world.free_box, UsdGeom.Cube)
+    color = cube.GetDisplayColorPrimvar()
+    assert color.GetInterpolation() == UsdGeom.Tokens.constant
+    assert np.array(color.Get()) == pytest.approx(np.array([[0.2, 0.4, 0.6]]))
+
+
+def test_a_mesh_coloured_at_its_vertices_is_drawn_with_those_colours(tmp_path):
+    hinge_world = _hinge_world()
+    corner_colours = np.arange(32, dtype=np.uint8).reshape(8, 4) * 7
+    corner_colours[:, 3] = 255
+    mesh = drawn_as(
+        hinge_world.free_box, _block(ColorVisuals(vertex_colors=corner_colours))
+    )
+    stage = built(hinge_world.world, tmp_path)
+    color = drawn_mesh_of(stage, hinge_world.free_box).GetDisplayColorPrimvar()
+    assert color.GetInterpolation() == UsdGeom.Tokens.vertex
+    assert np.array(color.Get()) == pytest.approx(
+        mesh.mesh.visual.vertex_colors[:, :3] / 255
+    )
+
+
+def test_a_textured_mesh_carries_where_each_vertex_lies_on_its_texture(tmp_path):
+    hinge_world = _hinge_world()
+    mesh = drawn_as(hinge_world.free_box, _block(_textured()))
+    stage = built(hinge_world.world, tmp_path)
+    drawn = drawn_mesh_of(stage, hinge_world.free_box)
+    coordinates = UsdGeom.PrimvarsAPI(drawn.GetPrim()).GetPrimvar("st")
+    assert coordinates.GetInterpolation() == UsdGeom.Tokens.vertex
+    assert np.array(coordinates.Get()) == pytest.approx(mesh.mesh.visual.uv)
+
+
+def test_a_textured_mesh_is_painted_with_its_image(tmp_path):
+    hinge_world = _hinge_world()
+    mesh = drawn_as(hinge_world.free_box, _block(_textured()))
+    stage = built(hinge_world.world, tmp_path)
+    material = bound_material(drawn_mesh_of(stage, hinge_world.free_box))
+    surface = material.ComputeSurfaceSource()[0]
+    [painted_by] = surface.GetInput("diffuseColor").GetConnectedSources()[0]
+    image_file = painted_by.source.GetInput("file").Get().resolvedPath
+    assert np.array(Image.open(image_file).convert("RGB")).tolist() == (
+        np.array(mesh.mesh.visual.material.baseColorTexture.convert("RGB")).tolist()
+    )
+
+
+def test_a_painted_mesh_is_as_rough_and_as_metallic_as_its_material_states(tmp_path):
+    hinge_world = _hinge_world()
+    corner_coordinates = np.linspace(0.05, 0.95, 16).reshape(8, 2)
+    mesh = drawn_as(
+        hinge_world.free_box,
+        _block(
+            TextureVisuals(
+                uv=corner_coordinates,
+                material=PBRMaterial(
+                    baseColorTexture=_texture_image(),
+                    roughnessFactor=0.25,
+                    metallicFactor=0.75,
+                ),
+            )
+        ),
+    )
+    stage = built(hinge_world.world, tmp_path)
+    material = bound_material(drawn_mesh_of(stage, hinge_world.free_box))
+    surface = material.ComputeSurfaceSource()[0]
+    stated = mesh.mesh.visual.material
+    assert (
+        surface.GetInput("roughness").Get(),
+        surface.GetInput("metallic").Get(),
+    ) == pytest.approx((stated.roughnessFactor, stated.metallicFactor))
+
+
+def test_meshes_painted_with_the_same_image_share_one_material(tmp_path):
+    hinge_world = _hinge_world()
+    for body in (hinge_world.free_box, hinge_world.base):
+        drawn_as(body, _block(_textured()))
+    stage = built(hinge_world.world, tmp_path)
+    materials = [
+        bound_material(drawn_mesh_of(stage, body)).GetPath()
+        for body in (hinge_world.free_box, hinge_world.base)
+    ]
+    assert materials[0] == materials[1]
+    assert bound_material(drawn_mesh_of(stage, hinge_world.base))
+
+
+def test_a_mesh_whose_material_has_no_image_is_drawn_in_the_materials_colour(tmp_path):
+    hinge_world = _hinge_world()
+    corner_coordinates = np.linspace(0.05, 0.95, 16).reshape(8, 2)
+    mesh = drawn_as(
+        hinge_world.free_box,
+        _block(
+            TextureVisuals(
+                uv=corner_coordinates,
+                material=SimpleMaterial(diffuse=[200, 30, 30, 255]),
+            )
+        ),
+    )
+    stage = built(hinge_world.world, tmp_path)
+    drawn = drawn_mesh_of(stage, hinge_world.free_box)
+    color = drawn.GetDisplayColorPrimvar()
+    assert color.GetInterpolation() == UsdGeom.Tokens.constant
+    assert np.array(color.Get()) == pytest.approx(
+        mesh.mesh.visual.material.main_color[None, :3] / 255
+    )
+    assert not bound_material(drawn)
+
+
+def test_a_mesh_that_is_not_drawn_is_painted_with_no_image(tmp_path):
+    hinge_world = _hinge_world()
+    free_box = hinge_world.free_box
+    shown = free_box.collision
+    textured = Mesh.from_trimesh(
+        mesh=_block(_textured()),
+        origin=HomogeneousTransformationMatrix(reference_frame=free_box),
+    )
+    with hinge_world.world.modify_world():
+        free_box.visual = shown
+        free_box.collision = ShapeCollection([textured], reference_frame=free_box)
+    stage = built(hinge_world.world, tmp_path)
+    assert not bound_material(drawn_mesh_of(stage, free_box))

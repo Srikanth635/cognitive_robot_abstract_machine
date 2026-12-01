@@ -63,6 +63,9 @@ The stepped API that coraplex and giskard use is not part of the generic layer:
 | `Body` | `Xform` with `UsdPhysics.RigidBodyAPI` (when it can move) and `MassAPI` from its inertial |
 | `Box`, `Sphere`, `Cylinder` | `UsdGeom.Cube` (scaled), `Sphere`, `Cylinder` with `CollisionAPI` |
 | `Mesh` | `UsdGeom.Mesh` with `CollisionAPI` and `MeshCollisionAPI` (convex hull, or decomposition for concave furniture) |
+| A shape's `color` | `displayColor` and `displayOpacity`, one value for the whole shape |
+| A `Mesh` coloured at its vertices | the same two, one value per vertex |
+| A `Mesh` painted with an image | an `st` primvar, one place on the image per vertex, and a `UsdPreviewSurface` material under `/World/materials` reading the image, written beside the stage |
 | `RevoluteConnection`, `PrismaticConnection` | `UsdPhysics.RevoluteJoint`, `PrismaticJoint`, limits from the degree of freedom |
 | `FixedConnection` | `UsdPhysics.FixedJoint`, or the child under its parent's rigid body |
 | `Connection6DoF` | a free rigid body, no joint |
@@ -90,9 +93,16 @@ angular drive are per degree, so radians are converted at the boundary.
   bodies of its own. The PR2 at the counter builds in
   under three seconds; written as `.usdc`, the scene is about 5 MB. The builder hands each
   part of the world to a writer of its own, all sharing one `WorldStage` (`usd/stage.py`):
-  `BodyWriter` (`usd/bodies.py`), `ContactGroupWriter` (`usd/contacts.py`), `JointWriter`
+  `BodyWriter` (`usd/bodies.py`), `SurfaceWriter` for how the shapes look
+  (`usd/surfaces.py`), `ContactGroupWriter` (`usd/contacts.py`), `JointWriter`
   for joints, drives and articulations (`usd/joints.py`) and `AppearanceWriter` for cameras
   and lights (`usd/appearance.py`).
+- **How shapes look.** A shape that is drawn takes the look its mesh states: the colours
+  at its vertices, or the image it is painted with, as rough and as metallic as its
+  material says; a mesh whose material names no image takes the material's colour, and
+  every other shape its own `color`. Meshes painted alike share one material, and its
+  image is written once, as a PNG in the builder's asset folder. A shape that only
+  collides keeps one colour.
 - **Articulations.** Moving bodies joined by joints are one articulation, hanging from an
   anchor fixed to the static body they stand on, with self-collisions off; a body on a
   single joint is one too, since Isaac Sim reads and drives joints only through
@@ -161,7 +171,8 @@ angular drive are per degree, so radians are converted at the boundary.
   `grasp_milk`, `pour_into_bowl` and `wipe_counter` move only the robot, and its joints and
   base end where MuJoCo's do.
 - **Not yet written:** contact stiffness and friction; cameras and lights that track their
-  body rather than being fixed to it.
+  body rather than being fixed to it; the `Texture` of a box, sphere or cylinder, whose
+  USD prims say nowhere how an image lies on them; a shape's `SurfaceFinish`.
 
 ## Checking a stage in Isaac Sim
 

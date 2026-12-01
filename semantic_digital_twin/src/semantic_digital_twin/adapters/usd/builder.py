@@ -6,6 +6,7 @@ Isaac Sim loads.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
@@ -22,6 +23,7 @@ from semantic_digital_twin.adapters.usd.bodies import BodySettings, BodyWriter
 from semantic_digital_twin.adapters.usd.contacts import ContactGroupWriter
 from semantic_digital_twin.adapters.usd.joints import JointSettings, JointWriter
 from semantic_digital_twin.adapters.usd.stage import UsdStagePath, WorldStage
+from semantic_digital_twin.adapters.usd.surfaces import SurfaceWriter
 from semantic_digital_twin.world_description.geometry import Shape
 from semantic_digital_twin.world_description.world_entity import (
     Actuator,
@@ -36,10 +38,10 @@ from semantic_digital_twin.world_description.world_entity import (
 @dataclass(kw_only=True)
 class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSettings):
     """
-    Writes a world as a USD stage with USD Physics: the bodies and their shapes
-    (:class:`BodyWriter`), the collision groups that keep contact categories apart
-    (:class:`ContactGroupWriter`), the joints, drives and articulations
-    (:class:`JointWriter`), and the cameras and lights (:class:`AppearanceWriter`).
+    Writes a world as a USD stage with USD Physics: bodies and shapes
+    (:class:`BodyWriter`), their look (:class:`SurfaceWriter`), collision groups
+    (:class:`ContactGroupWriter`), joints, drives and articulations
+    (:class:`JointWriter`), and cameras and lights (:class:`AppearanceWriter`).
     """
 
     _world_stage: WorldStage = field(init=False)
@@ -50,6 +52,11 @@ class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSetting
     _bodies: BodyWriter = field(init=False)
     """
     What writes the bodies and their shapes.
+    """
+
+    _surfaces: SurfaceWriter = field(init=False)
+    """
+    What writes how the shapes look.
     """
 
     _contact_groups: ContactGroupWriter = field(init=False)
@@ -78,12 +85,18 @@ class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSetting
         scene.CreateGravityDirectionAttr(Gf.Vec3f(0.0, 0.0, -1.0))
         scene.CreateGravityMagnitudeAttr(self.gravity)
         UsdGeom.Scope.Define(stage, UsdStagePath.JOINTS.value)
+        UsdGeom.Scope.Define(stage, UsdStagePath.MATERIALS.value)
         self._world_stage = WorldStage(stage=stage, world=self.world)
         self._contact_groups = ContactGroupWriter(world_stage=self._world_stage)
+        self._surfaces = SurfaceWriter(
+            world_stage=self._world_stage,
+            image_directory=Path(self.asset_folder_path),
+        )
         self._bodies = BodyWriter(
             world_stage=self._world_stage,
             settings=self,
             contact_groups=self._contact_groups,
+            surfaces=self._surfaces,
         )
         self._joints = JointWriter(world_stage=self._world_stage, settings=self)
         self._appearance = AppearanceWriter(

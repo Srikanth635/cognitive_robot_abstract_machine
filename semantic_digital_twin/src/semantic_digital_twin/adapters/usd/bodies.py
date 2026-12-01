@@ -24,6 +24,7 @@ from semantic_digital_twin.adapters.multi_sim import (
 )
 from semantic_digital_twin.adapters.usd.contacts import ContactGroupWriter
 from semantic_digital_twin.adapters.usd.parser import USDGeomPrimType
+from semantic_digital_twin.adapters.usd.surfaces import SurfaceWriter
 from semantic_digital_twin.adapters.usd.stage import (
     UsdCustomDataKey,
     UsdPhysxAttribute,
@@ -177,6 +178,11 @@ class BodyWriter:
     What keeps the collision shapes of categories that do not collide apart.
     """
 
+    surfaces: SurfaceWriter
+    """
+    What writes how the shapes look.
+    """
+
     def build_body(self, *, body: Body) -> None:
         """
         Write a body's prim where the world has it, and, for a moving body, its rigid
@@ -244,10 +250,11 @@ class BodyWriter:
             path=path, shape=shape, shape_props=shape_props
         )
         prim = geometry.GetPrim()
-        r, g, b, a = shape_props[UsdShapeConverter.rgba_str]
-        geometry.CreateDisplayColorAttr([Gf.Vec3f(r, g, b)])
-        geometry.CreateDisplayOpacityAttr([a])
-        if not is_visible:
+        shape_color = shape_props[UsdShapeConverter.rgba_str]
+        if is_visible:
+            self.surfaces.paint(geometry=geometry, shape=shape, shape_color=shape_color)
+        else:
+            self.surfaces.paint_in_one_color(geometry=geometry, color=shape_color)
             geometry.CreatePurposeAttr(UsdGeom.Tokens.guide)
         if not is_collidable:
             return

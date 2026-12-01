@@ -82,6 +82,11 @@ class UsdStagePath(StrEnum):
     The scope holding every joint.
     """
 
+    MATERIALS = "/World/materials"
+    """
+    The scope holding every material meshes are painted with.
+    """
+
     COLLISION_GROUPS = "/World/collisionGroups"
     """
     The scope holding the groups of shapes that do not collide with each other.
@@ -225,6 +230,129 @@ class UsdMimicJointProperty(StrEnum):
         :return: The property's name on that degree of freedom.
         """
         return f"physxMimicJoint:{axis}:{self.value}"
+
+
+class UsdShaderIdentifier(StrEnum):
+    """
+    The shaders of USD's preview material the builder writes, by their identifiers.
+    """
+
+    SURFACE = "UsdPreviewSurface"
+    """
+    What a surface looks like under light.
+    """
+
+    IMAGE = "UsdUVTexture"
+    """
+    Reads the colour of an image at a place on it.
+    """
+
+    TEXTURE_COORDINATES = "UsdPrimvarReader_float2"
+    """
+    Reads where on an image each point of a mesh lies.
+    """
+
+
+class UsdShaderPort(StrEnum):
+    """
+    The inputs and outputs of the shaders the builder writes, by their names.
+    """
+
+    DIFFUSE_COLOR = "diffuseColor"
+    """
+    The colour a surface scatters.
+    """
+
+    ROUGHNESS = "roughness"
+    """
+    How rough a surface is, from zero for a mirror to one for a matte surface.
+    """
+
+    METALNESS = "metallic"
+    """
+    How much a surface reflects like a metal, from zero to one.
+    """
+
+    IMAGE_FILE = "file"
+    """
+    The image a texture reads.
+    """
+
+    HORIZONTAL_WRAP = "wrapS"
+    """
+    What a texture reads beyond the left and right edge of its image.
+    """
+
+    VERTICAL_WRAP = "wrapT"
+    """
+    What a texture reads beyond the lower and upper edge of its image.
+    """
+
+    PLACE_ON_IMAGE = "st"
+    """
+    Where on its image a texture reads.
+    """
+
+    PRIMVAR_NAME = "varname"
+    """
+    The name of the mesh's values a reader reads.
+    """
+
+    READ_VALUE = "result"
+    """
+    What a reader read.
+    """
+
+    READ_COLOR = "rgb"
+    """
+    The colour a texture read.
+    """
+
+    SURFACE = "surface"
+    """
+    The surface a material is given by its surface shader.
+    """
+
+
+class UsdSurfaceName(StrEnum):
+    """
+    The names the builder gives what it writes of a surface.
+    """
+
+    TEXTURE_COORDINATES = "st"
+    """
+    A mesh's values saying where on its image each vertex lies.
+    """
+
+    MATERIAL = "material"
+    """
+    A material, followed by what tells it from the other materials.
+    """
+
+    SURFACE_SHADER = "surface"
+    """
+    The shader of a material stating what its surface looks like.
+    """
+
+    IMAGE_SHADER = "image"
+    """
+    The shader of a material reading its image.
+    """
+
+    COORDINATE_SHADER = "coordinates"
+    """
+    The shader of a material reading where on the image each point lies.
+    """
+
+    REPEATING = "repeat"
+    """
+    A texture reading its image over again beyond the image's edges.
+    """
+
+    IMAGE_FILE_SUFFIX = ".png"
+    """
+    The ending of the files the images are written to.
+    """
 
 
 # %% the stage being written
