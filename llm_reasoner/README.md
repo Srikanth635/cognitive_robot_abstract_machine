@@ -165,7 +165,10 @@ world, one after the other, each from where the one before left the world. `run_
 leaves the world to settle for a second, has coraplex perform a copy of the action bound to
 the hypothetical world under physics, with collision avoidance on and the robot allowed to
 touch the floor and itself, and returns an `ActionRun`: the action as it was run, coraplex's
-outcome, which holds why the action failed if it did, and the simulated seconds it took.
+outcome, which holds why the action failed if it did, the simulated seconds it took, and
+its `Trajectory` (`inner_world/trajectories.py`): where every degree of freedom of the
+world, joints and free objects alike, was at the start, before every control tick and at the
+end.
 The action is given on the believed world and left as it is; a pose among its parameters
 keeps the reference frame it was given with, since rebinding an action leaves poses alone.
 
@@ -178,7 +181,8 @@ shapes' contact categories are left out, which the scene holds), and the process
 hypothetical world of them in place of the one before. `run_action(robot=..., action=...)`
 sends an action by the ids of what it refers to
 (`inner_world/entity_referencing_pickle.py`) and returns an `ActionRunReport`: whether it
-succeeded, the kind of failure and what it says if not, and the simulated seconds it took.
+succeeded, the kind of failure and what it says if not, the simulated seconds it took, and
+the trajectory.
 On the other side `inner_world/hypothetical_world_server.py` answers these requests, after
 `inner_world/isaac_process_launch.py` started Isaac Sim; the messages are in
 `inner_world/process_messages.py`. A request the server cannot answer ends the process, and

@@ -144,6 +144,24 @@ def test_an_action_sent_to_the_process_is_run_and_reported_as_succeeded(
 
 
 @needs_isaac_sim
+def test_the_report_of_an_action_holds_where_everything_was_while_it_ran(
+    spawned: HypotheticalWorldProcess, believed_world: World, believed_robot: PR2
+) -> None:
+    report = spawned.run_action(
+        robot=believed_robot, action=driving_to(world=believed_world, x=1.2, y=2.3)
+    )
+
+    sideways = report.trajectory.degree_of_freedom_positions(
+        degree_of_freedom=believed_robot.drive.y
+    )
+    assert (report.trajectory.times[0], report.trajectory.times[-1]) == (
+        0.0,
+        report.duration,
+    )
+    assert (sideways[0], sideways[-1]) == pytest.approx((2.0, 2.3), abs=0.01)
+
+
+@needs_isaac_sim
 def test_an_action_the_robot_cannot_carry_out_is_reported_with_its_kind_of_failure(
     spawned: HypotheticalWorldProcess, believed_world: World, believed_robot: PR2
 ) -> None:

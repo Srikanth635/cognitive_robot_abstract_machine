@@ -167,6 +167,34 @@ def test_an_action_run_in_a_hypothetical_world_moves_nothing_in_believed_world_o
     ) == (believed_before, mirrored_before)
 
 
+# %% where everything was
+def test_the_trajectory_of_a_run_spans_the_action_from_its_start_to_its_end(
+    runner: ActionRunner, hypothetical: IsaacHypotheticalWorld, believed_world: World
+) -> None:
+    run = runner.run_action(action=driving_to(world=believed_world, x=1.2, y=2.3))
+
+    world = hypothetical.world
+    assert (run.trajectory.times[0], run.trajectory.times[-1]) == (0.0, run.duration)
+    assert run.trajectory.positions[-1] == pytest.approx(
+        [
+            world.state[dof_id].position
+            for dof_id in run.trajectory.degree_of_freedom_ids
+        ]
+    )
+
+
+def test_the_trajectory_of_a_drive_holds_the_way_the_base_went(
+    runner: ActionRunner, believed_world: World
+) -> None:
+    run = runner.run_action(action=driving_to(world=believed_world, x=1.2, y=2.3))
+
+    sideways = run.trajectory.degree_of_freedom_positions(
+        degree_of_freedom=runner.robot.drive.y
+    )
+    assert (sideways[0], sideways[-1]) == pytest.approx((2.0, 2.3), abs=0.01)
+    assert (sideways[1:] >= sideways[:-1] - 0.001).all()
+
+
 # %% the world settling first
 def test_the_world_is_left_to_settle_before_an_action_starts(
     runner: ActionRunner,

@@ -100,3 +100,25 @@ class NoHypotheticalWorldSpawned(LLMReasonerError):
 
     def suggest_correction(self) -> str:
         return "spawn a hypothetical world from a mirror before running an action"
+
+
+# %% the trajectory of a run
+@dataclass(kw_only=True)
+class DegreeOfFreedomNotRecorded(LLMReasonerError):
+    """
+    A trajectory was asked for a degree of freedom it does not hold.
+    """
+
+    degree_of_freedom_id: UUID
+    """
+    The id of the degree of freedom asked for.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the trajectory does not hold the degree of freedom "
+            f"{self.degree_of_freedom_id}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "ask for a degree of freedom of the world the action was run in"

@@ -15,6 +15,7 @@ from typing_extensions import TYPE_CHECKING, Self
 
 from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencingPickle
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
+from llm_reasoner.inner_world.trajectories import Trajectory
 
 if TYPE_CHECKING:
     from llm_reasoner.inner_world.action_runs import ActionRun
@@ -110,6 +111,11 @@ class ActionRunReport:
     How many simulated seconds the action took from its start to its end.
     """
 
+    trajectory: Trajectory
+    """
+    Where every degree of freedom of the hypothetical world was while the action ran.
+    """
+
     @classmethod
     def from_run(cls, *, run: ActionRun) -> Self:
         """
@@ -121,6 +127,7 @@ class ActionRunReport:
             failure_type=None if failure is None else type(failure),
             failure_message="" if failure is None else str(failure),
             duration=run.duration,
+            trajectory=run.trajectory,
         )
 
     @property
