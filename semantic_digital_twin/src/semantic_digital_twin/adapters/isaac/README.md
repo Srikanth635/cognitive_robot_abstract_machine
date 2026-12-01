@@ -170,6 +170,13 @@ angular drive are per degree, so radians are converted at the boundary.
   `face_the_cup`, `face_and_look_at_the_cup`, `go_to_the_counter`, `reach_for_milk`,
   `grasp_milk`, `pour_into_bowl` and `wipe_counter` move only the robot, and its joints and
   base end where MuJoCo's do.
+- **A stage kept as its world is.** `UsdBuilder.put_stage_in_world_state` puts the stage
+  the builder wrote last into the state its world is in now, in place, and saves it: where
+  the bodies are, the bodies a wheeled drive's base moves through, the frames fixed joints
+  hold their children by, and where the position servos aim; the joints themselves are
+  written at zero and do not change with the state. The world's structure must be as it
+  was when the stage was written. A world written again to the file of a stage the process
+  still has open is written into that stage, emptied first.
 - **Not yet written:** contact stiffness and friction; cameras and lights that track their
   body rather than being fixed to it; the `Texture` of a box, sphere or cylinder, whose
   USD prims say nowhere how an image lies on them; a shape's `SurfaceFinish`.

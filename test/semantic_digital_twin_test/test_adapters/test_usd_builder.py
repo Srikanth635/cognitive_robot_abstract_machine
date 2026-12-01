@@ -71,7 +71,7 @@ from semantic_digital_twin.world_description.world_entity import (
 from .usd_stages import PXR_AVAILABLE
 
 if PXR_AVAILABLE:
-    from pxr import Gf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade
+    from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade
 
 pytestmark = pytest.mark.skipif(
     not PXR_AVAILABLE, reason="usd-core (pxr) not installed"
@@ -1565,3 +1565,112 @@ def test_a_mesh_that_is_not_drawn_is_painted_with_no_image(tmp_path):
         free_box.collision = ShapeCollection([textured], reference_frame=free_box)
     stage = built(hinge_world.world, tmp_path)
     assert not bound_material(drawn_mesh_of(stage, free_box))
+
+
+# %% a written stage put in the world's state
+def state_of_the_stage(file_path: Path) -> tuple[list[str], list[float]]:
+    """
+    :return: What the file of a stage says of the state of its world, read from the
+        file itself: the names of the values and the values, which are where each prim
+        is, the frame each joint has on the body it hangs from, and where each drive
+        aims.
+    """
+    stage = Usd.Stage.Open(Sdf.Layer.OpenAsAnonymous(str(file_path)))
+    transforms = UsdGeom.XformCache()
+    names: list[str] = []
+    values: list[float] = []
+
+    def note(name: str, stated: list[float]) -> None:
+        names.extend(f"{name}[{index}]" for index in range(len(stated)))
+        values.extend(float(value) for value in stated)
+
+    for prim in stage.Traverse():
+        path = prim.GetPath().pathString
+        if prim.IsA(UsdGeom.Xformable):
+            placed = Gf.Transform(transforms.GetLocalToWorldTransform(prim))
+            note(f"{path} place", list(placed.GetTranslation()))
+            note(f"{path} turned", list(placed.GetRotation().GetQuat().GetImaginary()))
+        if not prim.IsA(UsdPhysics.Joint):
+            continue
+        joint = UsdPhysics.Joint(prim)
+        note(f"{path} frame place", list(joint.GetLocalPos0Attr().Get()))
+        note(
+            f"{path} frame turned",
+            list(joint.GetLocalRot0Attr().Get().GetImaginary()),
+        )
+        for axis in (UsdPhysics.Tokens.angular, UsdPhysics.Tokens.linear):
+            target = UsdPhysics.DriveAPI(prim, axis).GetTargetPositionAttr().Get()
+            if target is not None:
+                note(f"{path} {axis} target", [target])
+    return names, values
+
+
+def written_anew(world: World, tmp_path: Path) -> Path:
+    """
+    :return: The file of a stage written from the world as it is now.
+    """
+    file_path = tmp_path / "written_anew.usda"
+    UsdBuilder().build_world(world=world, file_path=str(file_path))
+    return file_path
+
+
+def test_a_stage_put_in_the_worlds_state_says_what_one_written_anew_says(tmp_path):
+    hinge_world = _hinge_world()
+    world = hinge_world.world
+    file_path = tmp_path / "scene.usda"
+    builder = UsdBuilder()
+    builder.build_world(world=world, file_path=str(file_path))
+
+    with world.modify_world():
+        world.state[hinge_world.hinge.raw_dof.id].position = 0.4
+        world.state[hinge_world.slide.raw_dof.id].position = 0.05
+    hinge_world.free_box.parent_connection.origin = (
+        HomogeneousTransformationMatrix.from_xyz_rpy(
+            x=0.3, z=0.6, yaw=0.5, reference_frame=world.root
+        )
+    )
+    world.notify_state_change()
+    builder.put_stage_in_world_state()
+
+    names, values = state_of_the_stage(file_path)
+    names_anew, values_anew = state_of_the_stage(written_anew(world, tmp_path))
+    assert names == names_anew
+    assert values == pytest.approx(values_anew, abs=1e-6)
+
+
+def test_a_driven_base_moved_in_the_world_is_moved_on_the_stage_put_in_its_state(
+    tmp_path,
+):
+    driven = _driven_base_world()
+    world = driven.world
+    file_path = tmp_path / "scene.usda"
+    builder = UsdBuilder()
+    builder.build_world(world=world, file_path=str(file_path))
+
+    with world.modify_world():
+        world.state[driven.drive.x.id].position = -0.7
+        world.state[driven.drive.y.id].position = 0.4
+        world.state[driven.drive.yaw.id].position = -1.1
+    world.notify_state_change()
+    builder.put_stage_in_world_state()
+
+    names, values = state_of_the_stage(file_path)
+    names_anew, values_anew = state_of_the_stage(written_anew(world, tmp_path))
+    assert names == names_anew
+    assert values == pytest.approx(values_anew, abs=1e-6)
+
+
+def test_a_world_is_written_again_into_the_file_of_a_stage_still_open(tmp_path):
+    hinge_world = _hinge_world()
+    world = hinge_world.world
+    file_path = tmp_path / "scene.usda"
+    first_builder = UsdBuilder()
+    first_builder.build_world(world=world, file_path=str(file_path))
+    crate = Body(name=PrefixedName("crate"))
+    with world.modify_world():
+        world.add_connection(FixedConnection(parent=hinge_world.base, child=crate))
+
+    UsdBuilder().build_world(world=world, file_path=str(file_path))
+
+    stage = Usd.Stage.Open(Sdf.Layer.OpenAsAnonymous(str(file_path)))
+    assert prim_of(stage, crate).IsValid()

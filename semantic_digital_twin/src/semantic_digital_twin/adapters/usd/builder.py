@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from pxr import Gf, Usd, UsdGeom, UsdPhysics
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 
 from semantic_digital_twin.adapters.multi_sim import (
     MultiSimBuilder,
@@ -74,8 +74,34 @@ class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSetting
     What writes the cameras and lights.
     """
 
+    def put_stage_in_world_state(self) -> None:
+        """
+        Put the stage written last into the state its world is in now, in place, and
+        save it to its file: where the bodies are, the frames children are held in place
+        by, and where the position servos aim.
+
+        .. warning::
+            The structure of the world must be as it was when the stage was written.
+        """
+        self._bodies.place_bodies()
+        self._joints.put_in_world_state()
+        self._world_stage.stage.Save()
+
+    @staticmethod
+    def _empty_stage(*, file_path: str) -> Usd.Stage:
+        """
+        :param file_path: The file a stage is to be written to.
+        :return: A stage with nothing on it that saves to the file; the one this
+            process already has open for the file, emptied, if there is one.
+        """
+        open_layer = Sdf.Layer.Find(file_path)
+        if open_layer is None:
+            return Usd.Stage.CreateNew(file_path)
+        open_layer.Clear()
+        return Usd.Stage.Open(open_layer)
+
     def _start_build(self, *, file_path: str) -> None:
-        stage = Usd.Stage.CreateNew(file_path)
+        stage = self._empty_stage(file_path=file_path)
         UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
         UsdGeom.SetStageMetersPerUnit(stage, 1.0)
         UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)

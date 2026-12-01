@@ -9,9 +9,9 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
-from pxr import Gf, Sdf, Usd, UsdPhysics
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 from scipy.spatial.transform import Rotation
-from typing_extensions import Any
+from typing_extensions import TYPE_CHECKING, Any
 
 from semantic_digital_twin.adapters.multi_sim import (
     ConnectionScrewAxisConverter,
@@ -46,6 +46,9 @@ from semantic_digital_twin.world_description.world_entity import (
     PositionServo,
     VelocityServo,
 )
+
+if TYPE_CHECKING:
+    from semantic_digital_twin.world import World
 
 # %% converters
 
@@ -123,14 +126,58 @@ class DrivenJoint(TurningOrSlidingJoint):
     A joint a servo can drive, as the stage has it.
     """
 
-    position: float
-    """
-    Where the world holds the joint, in radians or metres.
-    """
-
     measured: DegreeOfFreedom
     """
     The degree of freedom whose position the joint's position is.
+    """
+
+    connection: ScrewAxisConnection | None = None
+    """
+    The connection the joint was written for; ``None`` for an axis of a wheeled drive.
+    """
+
+    def held_position(self, *, world: World) -> float:
+        """
+        :param world: The world the joint was written from.
+        :return: Where the world holds the joint now, in radians or metres.
+        """
+        if self.connection is not None:
+            return float(self.connection.position)
+        return float(world.state[self.measured.id].position)
+
+
+@dataclass(frozen=True, kw_only=True)
+class HeldChild:
+    """
+    A fixed joint holding a moving body where the world has it relative to its parent.
+    """
+
+    path: Sdf.Path
+    """
+    The fixed joint's prim.
+    """
+
+    connection: Connection
+    """
+    The connection whose child is held.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class DriveLinks:
+    """
+    The bodies the stage adds for a wheeled drive's base to move across the floor
+    through, one between each two axes of the drive.
+    """
+
+    drive: WheeledDrive
+    """
+    The drive.
+    """
+
+    paths: list[Sdf.Path]
+    """
+    The prims of the bodies, in the order of the drive's axes.
     """
 
 
@@ -202,6 +249,21 @@ class JointWriter:
     _axis_joints: list[AxisJoint] = field(init=False, default_factory=list)
     """
     Every joint written for a screw axis connection.
+    """
+
+    _position_driven_joints: list[DrivenJoint] = field(init=False, default_factory=list)
+    """
+    Every joint a position servo drives.
+    """
+
+    _held_children: list[HeldChild] = field(init=False, default_factory=list)
+    """
+    Every fixed joint written to hold a moving child in place.
+    """
+
+    _drive_links: list[DriveLinks] = field(init=False, default_factory=list)
+    """
+    The bodies added for each wheeled drive servos drive.
     """
 
     _articulation_tops: set[Body] = field(init=False, default_factory=set)
@@ -282,6 +344,29 @@ class JointWriter:
                 UsdCustomDataKey.COMMANDED_DEGREE_OF_FREEDOM.value, str(commanded.id)
             )
 
+    def put_in_world_state(self) -> None:
+        """
+        Put what this writer wrote into the state the world is in now: the bodies
+        wheeled drives move their bases through, the frames children are held in place
+        by, and where the position servos aim.
+        """
+        stage = self.world_stage.stage
+        for links in self._drive_links:
+            poses = self._drive_link_poses(
+                drive=links.drive, axes=self.joints_of(connection=links.drive).axes
+            )
+            for path, pose in zip(links.paths, poses):
+                self.world_stage.move_prim(
+                    xformable=UsdGeom.Xformable(stage.GetPrimAtPath(path)), pose=pose
+                )
+        for held in self._held_children:
+            self._hold_where_the_world_has(
+                joint=UsdPhysics.FixedJoint(stage.GetPrimAtPath(held.path)),
+                connection=held.connection,
+            )
+        for joint in self._position_driven_joints:
+            self._aim_position_drive(joint=joint)
+
     # %% joints and drives
 
     def _hold_in_place(self, *, connection: Connection) -> None:
@@ -303,14 +388,29 @@ class JointWriter:
             parent_path=self.world_stage.body_paths[connection.parent],
             child_path=self.world_stage.body_paths[connection.child],
         )
+        self._hold_where_the_world_has(joint=joint, connection=connection)
+        joint.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0))
+        joint.CreateLocalRot1Attr(Gf.Quatf(1.0))
+        self._held_children.append(
+            HeldChild(path=joint.GetPath(), connection=connection)
+        )
+
+    def _hold_where_the_world_has(
+        self, *, joint: UsdPhysics.FixedJoint, connection: Connection
+    ) -> None:
+        """
+        Give a fixed joint the frame on the parent that puts the connection's child
+        where the world has it now.
+
+        :param joint: The fixed joint.
+        :param connection: The connection whose child it holds.
+        """
         parent_T_child = Gf.Transform(
             self.world_stage.world_pose(body=connection.child)
             * self.world_stage.world_pose(body=connection.parent).GetInverse()
         )
         joint.CreateLocalPos0Attr(Gf.Vec3f(parent_T_child.GetTranslation()))
         joint.CreateLocalRot0Attr(Gf.Quatf(parent_T_child.GetRotation().GetQuat()))
-        joint.CreateLocalPos1Attr(Gf.Vec3f(0.0, 0.0, 0.0))
-        joint.CreateLocalRot1Attr(Gf.Quatf(1.0))
 
     def _build_axis_joint(self, *, connection: ScrewAxisConnection) -> None:
         """
@@ -350,8 +450,8 @@ class JointWriter:
         driven_joint = DrivenJoint(
             path=joint.GetPath(),
             turns=turns,
-            position=float(connection.position),
             measured=connection.raw_dof,
+            connection=connection,
         )
         if connection.name.name == connection.raw_dof.name.name:
             self._driven_joints[connection.raw_dof] = driven_joint
@@ -443,18 +543,16 @@ class JointWriter:
         if not axes:
             self._hold_in_place(connection=drive)
             return
-        world_T_odom = Gf.Matrix4d(
-            drive.parent_T_connection_expression.to_np().T.tolist()
-        ) * self.world_stage.world_pose(body=drive.parent)
+        link_poses = self._drive_link_poses(drive=drive, axes=axes)
+        links = DriveLinks(drive=drive, paths=[])
+        self._drive_links.append(links)
         parent_path = self._parent_path(connection=drive)
         parent_T_odom = Gf.Matrix4d(
             drive.parent_T_connection_expression.to_np().T.tolist()
         )
-        travelled = np.zeros(3)
         for index, axis in enumerate(axes):
             alignment = self.world_stage.x_turned_onto(direction=axis.direction)
             joint_frame = Gf.Matrix4d().SetRotate(alignment)
-            position = self.world_stage.world.state[axis.measured.id].position
             name = realisation.joint_name_of(axis.measured)
             if index == len(axes) - 1:
                 child_path = self.world_stage.body_paths[drive.child]
@@ -465,13 +563,10 @@ class JointWriter:
                 )
                 child_T_joint = joint_frame * child_T_odom
             else:
-                travelled = travelled + position * axis.direction
-                link_pose = (
-                    Gf.Matrix4d().SetTranslate(Gf.Vec3d(*travelled)) * world_T_odom
-                )
                 child_path = self._define_drive_link(
-                    name=name, pose=link_pose
+                    name=name, pose=link_poses[index]
                 ).GetPath()
+                links.paths.append(child_path)
                 child_T_joint = joint_frame
             joint = self._define_axis_joint(
                 name=name,
@@ -488,11 +583,32 @@ class JointWriter:
                 self._driven_joints[axis.commanded] = DrivenJoint(
                     path=joint.GetPath(),
                     turns=axis.turns,
-                    position=position,
                     measured=axis.measured,
                 )
             parent_path = child_path
             parent_T_odom = Gf.Matrix4d(1.0)
+
+    def _drive_link_poses(
+        self, *, drive: WheeledDrive, axes: list[DriveAxis]
+    ) -> list[Gf.Matrix4d]:
+        """
+        :param drive: A wheeled drive servos drive.
+        :param axes: The axes its base moves along and turns about.
+        :return: Where the world has each body the base moves through now, one between
+            each two axes, in the axes' order.
+        """
+        world_T_odom = Gf.Matrix4d(
+            drive.parent_T_connection_expression.to_np().T.tolist()
+        ) * self.world_stage.world_pose(body=drive.parent)
+        travelled = np.zeros(3)
+        poses = []
+        for axis in axes[:-1]:
+            position = self.world_stage.world.state[axis.measured.id].position
+            travelled = travelled + position * axis.direction
+            poses.append(
+                Gf.Matrix4d().SetTranslate(Gf.Vec3d(*travelled)) * world_T_odom
+            )
+        return poses
 
     def _define_drive_link(self, *, name: str, pose: Gf.Matrix4d) -> Usd.Prim:
         """
@@ -666,8 +782,21 @@ class JointWriter:
         drive.CreateStiffnessAttr(
             servo.gains.stiffness / joint.stage_units_per_world_unit
         )
-        drive.CreateTargetPositionAttr(
-            joint.position * joint.stage_units_per_world_unit
+        self._position_driven_joints.append(joint)
+        self._aim_position_drive(joint=joint)
+
+    def _aim_position_drive(self, *, joint: DrivenJoint) -> None:
+        """
+        Aim the drive of a joint a position servo drives at where the world holds the
+        joint now.
+
+        :param joint: The joint.
+        """
+        UsdPhysics.DriveAPI(
+            self.world_stage.stage.GetPrimAtPath(joint.path), joint.axis_instance
+        ).CreateTargetPositionAttr(
+            joint.held_position(world=self.world_stage.world)
+            * joint.stage_units_per_world_unit
         )
 
     def _connect(

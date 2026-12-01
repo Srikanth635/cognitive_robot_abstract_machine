@@ -223,6 +223,16 @@ class BodyWriter:
         w, x, y, z = map(float, body_props[UsdBodyConverter.inertia_quat_str])
         mass.CreatePrincipalAxesAttr(Gf.Quatf(w, Gf.Vec3f(x, y, z)))
 
+    def place_bodies(self) -> None:
+        """
+        Put the prim of every body written so far where the world has the body now.
+        """
+        for body, path in self.world_stage.body_paths.items():
+            self.world_stage.move_prim(
+                xformable=UsdGeom.Xformable(self.world_stage.stage.GetPrimAtPath(path)),
+                pose=self.world_stage.world_pose(body=body),
+            )
+
     def build_shape(
         self,
         *,

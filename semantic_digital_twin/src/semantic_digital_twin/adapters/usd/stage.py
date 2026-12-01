@@ -488,3 +488,16 @@ class WorldStage:
         xformable.AddTranslateOp().Set(transform.GetTranslation())
         xformable.AddOrientOp().Set(Gf.Quatf(transform.GetRotation().GetQuat()))
         xformable.AddScaleOp().Set(Gf.Vec3f(scale))
+
+    @staticmethod
+    def move_prim(*, xformable: UsdGeom.Xformable, pose: Gf.Matrix4d) -> None:
+        """
+        Put a prim placed by :meth:`set_pose` at another pose, keeping its scale.
+
+        :param xformable: The prim to move.
+        :param pose: Its new pose relative to its parent prim.
+        """
+        translation, orientation, _ = xformable.GetOrderedXformOps()
+        transform = Gf.Transform(pose)
+        translation.Set(transform.GetTranslation())
+        orientation.Set(Gf.Quatf(transform.GetRotation().GetQuat()))
