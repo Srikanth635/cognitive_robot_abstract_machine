@@ -14,6 +14,7 @@ from typing_extensions import TYPE_CHECKING, Self
 
 from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencingPickle
 from llm_reasoner.inner_world.failure_details import FailureDetail
+from llm_reasoner.inner_world.run_observations import DetectedEvent
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
 from llm_reasoner.inner_world.trajectories import Trajectory
 
@@ -111,6 +112,12 @@ class ActionRunReport:
     Where every degree of freedom of the hypothetical world was while the action ran.
     """
 
+    detected_events: list[DetectedEvent]
+    """
+    What happened to the objects lying free in the hypothetical world while the action
+    ran, in the order it was detected.
+    """
+
     @classmethod
     def from_run(cls, *, run: ActionRun) -> Self:
         """
@@ -121,6 +128,7 @@ class ActionRunReport:
             failure=run.failure_detail,
             duration=run.duration,
             trajectory=run.trajectory,
+            detected_events=run.detected_events,
         )
 
     @property

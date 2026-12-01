@@ -169,6 +169,10 @@ outcome, which holds why the action failed if it did, the simulated seconds it t
 its `Trajectory` (`inner_world/trajectories.py`): where every degree of freedom of the
 world, joints and free objects alike, was at the start, before every control tick and at the
 end.
+It also holds the `DetectedEvent`s of the run (`inner_world/run_observations.py`): segmind's
+detectors watch the objects lying free, ticked every half second of simulated time, and each
+event keeps its segmind kind (contact, support, motion, pick-up, placing, insertion, …), the
+second it was detected at and the ids of the bodies involved.
 If the action failed, the run also holds a `FailureDetail` (`inner_world/failure_details.py`):
 the kind of failure, its message, the actions that had started but not succeeded, and what the
 failure says of its cause as data referring to the world by ids — the tasks that stalled, the
@@ -186,7 +190,8 @@ shapes' contact categories are left out, which the scene holds), and the process
 hypothetical world of them in place of the one before. `run_action(robot=..., action=...)`
 sends an action by the ids of what it refers to
 (`inner_world/entity_referencing_pickle.py`) and returns an `ActionRunReport`: whether it
-succeeded, the failure detail if not, the simulated seconds it took, and the trajectory.
+succeeded, the failure detail if not, the simulated seconds it took, the trajectory and the
+detected events.
 On the other side `inner_world/hypothetical_world_server.py` answers these requests, after
 `inner_world/isaac_process_launch.py` started Isaac Sim; the messages are in
 `inner_world/process_messages.py`. A request the server cannot answer ends the process, and

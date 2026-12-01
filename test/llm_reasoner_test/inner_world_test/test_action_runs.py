@@ -9,6 +9,7 @@ imported, and are skipped where it is not installed.
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -23,16 +24,23 @@ from coraplex.plans.failures import MotionMadeNoProgress
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
 from cramph.data_types import LifeCycleValue
-from krrood_spatial_math.spatial_types import Pose2D
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix, Pose2D
+from segmind.datastructures.events import (
+    StopTranslationEvent,
+    SupportEvent,
+    TranslationEvent,
+)
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Iterator
 
 from llm_reasoner.inner_world.action_runs import ActionRunner
 from llm_reasoner.inner_world.failure_details import NodeEnding, StalledTasks
 from llm_reasoner.inner_world.isaac_hypothetical_world import IsaacHypotheticalWorld
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
+from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithBowlAndCup,
     Pr2InApartmentWithBowlAndCup,
@@ -223,6 +231,76 @@ def test_an_action_starts_where_the_one_before_left_the_robot(
     assert robot_place(world=hypothetical.world, robot=runner.robot) == pytest.approx(
         [1.2, 2.1], abs=0.01
     )
+
+
+# %% what happened during a run
+@pytest.fixture
+def lifted_cup(
+    believed_world: World, apartment: ApartmentWithBowlAndCup
+) -> Iterator[Body]:
+    """
+    :return: The cup of the believed world, held 10 cm above where it rests and put
+        back after the test.
+    """
+    cup = believed_world.get_body_by_name(apartment.cup.body_name)
+    resting = cup.parent_connection.origin
+    cup.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
+        x=apartment.cup.x,
+        y=apartment.cup.y,
+        z=apartment.cup.z + 0.1,
+        reference_frame=cup.parent_connection.parent,
+    )
+    yield cup
+    cup.parent_connection.origin = resting
+
+
+def test_objects_resting_at_the_start_of_a_run_are_reported_as_supported(
+    runner: ActionRunner, believed_world: World
+) -> None:
+    run = runner.run_action(action=driving_to(world=believed_world, x=1.2, y=2.3))
+
+    supported_at_the_start = {
+        event.body_id
+        for event in run.detected_events
+        if event.event_type is SupportEvent and event.time == 0.0
+    }
+    assert supported_at_the_start == {
+        body.id for body in PhysicsReadiness(world=believed_world).free_objects()
+    }
+
+
+def test_a_cup_falling_during_a_run_is_reported_as_moving_and_then_stopping(
+    lifted_cup: Body,
+    mirror: IsaacMirror,
+    believed_robot: PR2,
+    believed_world: World,
+    tmp_path: Path,
+) -> None:
+    hypothetical = IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror, scene_directory=tmp_path
+    )
+    runner = ActionRunner(
+        hypothetical=hypothetical, robot=believed_robot, settling_time=timedelta(0)
+    )
+
+    run = runner.run_action(action=driving_to(world=believed_world, x=1.2, y=2.3))
+    hypothetical.stop()
+
+    motions_of_the_cup = [
+        event.event_type
+        for event in run.detected_events
+        if event.body_id == lifted_cup.id
+        and event.event_type in (TranslationEvent, StopTranslationEvent)
+    ]
+    assert motions_of_the_cup == [TranslationEvent, StopTranslationEvent]
+
+
+def test_every_event_of_a_run_happens_within_it(
+    runner: ActionRunner, believed_world: World
+) -> None:
+    run = runner.run_action(action=driving_to(world=believed_world, x=1.2, y=2.3))
+
+    assert all(0.0 <= event.time <= run.duration for event in run.detected_events)
 
 
 # %% an action that fails

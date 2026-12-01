@@ -10,12 +10,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import timedelta
 
-import numpy as np
 from coraplex.plans.context_extensions import RobotAccess, StatementGrounding
 from coraplex.plans.executors import PhysicallySimulatedPlanExecutor, PlanOutcome
 from coraplex.robot_plans.actions.base import Action
 from cramph.context import StatechartContext
-from cramph.executor import Executor, StatechartExecutor, TickingExecutorExtension
 from cramph.statechart import Statechart
 from semantic_digital_twin.collision_checking.collision_matrix import CollisionRule
 from semantic_digital_twin.collision_checking.collision_rules import (
@@ -24,10 +22,16 @@ from semantic_digital_twin.collision_checking.collision_rules import (
 )
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
-from semantic_digital_twin.world import World
+from segmind.event_segmentation import Segmind
 from typing_extensions import TYPE_CHECKING
 
 from llm_reasoner.inner_world.failure_details import FailureDetail
+from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
+from llm_reasoner.inner_world.run_observations import (
+    DetectedEvent,
+    EventRecording,
+    TrajectoryRecording,
+)
 from llm_reasoner.inner_world.trajectories import Trajectory
 
 if TYPE_CHECKING:
@@ -70,70 +74,11 @@ class ActionRun:
     Why the action failed, as data; ``None`` if it succeeded.
     """
 
-
-# %% recording where everything is
-@dataclass(kw_only=True)
-class TrajectoryRecording(TickingExecutorExtension):
+    detected_events: list[DetectedEvent]
     """
-    Records where every degree of freedom of the world an action is run in is: once the
-    action is compiled, before every tick but the first, and when it is told the run
-    ended.
+    What happened to the objects lying free in the hypothetical world while the action
+    ran, in the order it was detected.
     """
-
-    world: World
-    """
-    The world the action is run in.
-    """
-
-    _times: list[float] = field(default_factory=list, init=False)
-    """
-    The seconds of the run recorded so far.
-    """
-
-    _positions: list[np.ndarray] = field(default_factory=list, init=False)
-    """
-    The positions of the degrees of freedom at each second in :attr:`_times`.
-    """
-
-    def after_compile(self, *, executor: Executor) -> None:
-        self._record(time=0.0)
-
-    def after_recompile(self, *, executor: StatechartExecutor) -> None:
-        """
-        Differs from :meth:`~cramph.executor.TickingExecutorExtension.after_recompile`
-        in recording nothing, since the run goes on.
-        """
-        return None
-
-    def before_tick(self, *, executor: StatechartExecutor) -> None:
-        if executor.tick_count > 0:
-            self._record(time=executor.time)
-
-    def record_end_of_run(self, *, time: float) -> None:
-        """
-        Record where the run left the world, unless it ended before its first tick.
-
-        :param time: The second of the run it ended at, counted from its start.
-        """
-        if time > self._times[-1]:
-            self._record(time=time)
-
-    def _record(self, *, time: float) -> None:
-        """
-        :param time: The second of the run the world is at, counted from its start.
-        """
-        self._times.append(time)
-        self._positions.append(self.world.state.positions.copy())
-
-    def recorded_trajectory(self) -> Trajectory:
-        """
-        :return: The trajectory recorded so far.
-        """
-        return Trajectory(
-            times=np.array(self._times),
-            degree_of_freedom_ids=list(self.world.state.ids),
-            positions=np.array(self._positions),
-        )
 
 
 # %% running actions
@@ -181,7 +126,12 @@ class ActionRunner:
         robot = world.rebind_world_entities(self.robot)
         action_in_the_hypothetical_world = action.rebound_to(world=world)
         simulation.step_simulation(self.settling_time)
-        recording = TrajectoryRecording(world=world)
+        trajectory_recording = TrajectoryRecording(world=world)
+        event_recording = EventRecording(
+            segmentation=Segmind.create_for_bodies(
+                world, PhysicsReadiness(world=world).free_objects()
+            )
+        )
         executor = PhysicallySimulatedPlanExecutor(
             context=StatechartContext.with_extensions(
                 world=world,
@@ -189,7 +139,7 @@ class ActionRunner:
             ),
             simulation=simulation,
             collision_avoidance=True,
-            extensions=[recording],
+            extensions=[trajectory_recording, event_recording],
         )
         statechart = Statechart(context=executor.context)
         statechart.add_node(node=action_in_the_hypothetical_world)
@@ -197,13 +147,14 @@ class ActionRunner:
         allowed = self._allowed_contacts(robot=robot)
         world.collision_manager.put_temporary_rules_in_force(allowed)
         outcome = executor.attempt()
-        recording.record_end_of_run(time=executor.time)
+        trajectory_recording.observe_end(time=executor.time)
+        event_recording.observe_end(time=executor.time)
         world.collision_manager.take_temporary_rules_out_of_force(allowed)
         return ActionRun(
             action=action_in_the_hypothetical_world,
             outcome=outcome,
             duration=executor.time,
-            trajectory=recording.recorded_trajectory(),
+            trajectory=trajectory_recording.recorded_trajectory(),
             failure_detail=(
                 None
                 if outcome.failure is None
@@ -211,6 +162,7 @@ class ActionRunner:
                     failure=outcome.failure, statechart=statechart
                 )
             ),
+            detected_events=event_recording.detected_events(),
         )
 
     def _allowed_contacts(self, *, robot: AbstractRobot) -> list[CollisionRule]:

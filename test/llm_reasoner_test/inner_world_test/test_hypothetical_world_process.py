@@ -17,6 +17,7 @@ pytest.importorskip("pxr")
 from coraplex.plans.failures import MotionMadeNoProgress
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
 from krrood_spatial_math.spatial_types import Pose2D
+from segmind.datastructures.events import SupportEvent
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.world import World
 from typing_extensions import Iterator
@@ -32,6 +33,7 @@ from llm_reasoner.inner_world.hypothetical_world_process import (
     ProcessEnvironmentVariable,
 )
 from llm_reasoner.inner_world.failure_details import StalledTasks
+from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
 
@@ -156,6 +158,24 @@ def test_the_report_of_an_action_holds_where_everything_was_while_it_ran(
         report.duration,
     )
     assert (sideways[0], sideways[-1]) == pytest.approx((2.0, 2.3), abs=0.01)
+
+
+@needs_isaac_sim
+def test_the_report_of_an_action_holds_what_happened_while_it_ran(
+    spawned: HypotheticalWorldProcess, believed_world: World, believed_robot: PR2
+) -> None:
+    report = spawned.run_action(
+        robot=believed_robot, action=driving_to(world=believed_world, x=1.2, y=2.3)
+    )
+
+    supported_at_the_start = {
+        event.body_id
+        for event in report.detected_events
+        if event.event_type is SupportEvent and event.time == 0.0
+    }
+    assert supported_at_the_start == {
+        body.id for body in PhysicsReadiness(world=believed_world).free_objects()
+    }
 
 
 @needs_isaac_sim
