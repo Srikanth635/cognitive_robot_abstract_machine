@@ -1,0 +1,623 @@
+"""
+The PR2 in the apartment: the robot on its drive, the apartment with a floor and its
+objects, that apartment given a bowl and a cup, and the robot in an apartment.
+
+The descriptions are read from the ROS packages ``iai_pr2_description``,
+``iai_apartment`` and ``iai_objects`` installed on the machine.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import PurePosixPath
+
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from semantic_digital_twin.adapters.mesh import MeshParser
+from semantic_digital_twin.adapters.urdf import URDFParser
+from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
+from semantic_digital_twin.robots.pr2 import PR2
+from semantic_digital_twin.robots.robot_part_mixins import TGenericMobileBase
+from semantic_digital_twin.semantic_annotations.semantic_annotations import (
+    Bowl,
+    Cereal,
+    Drawer,
+    Floor,
+    Handle,
+    Milk,
+    PouringCup,
+    SemanticEnvironmentAnnotation,
+    Spoon,
+)
+from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connections import (
+    Connection6DoF,
+    FixedConnection,
+)
+from semantic_digital_twin.world_description.geometry import (
+    Color,
+    Mesh,
+    Scale,
+    Shape,
+)
+from semantic_digital_twin.world_description.world_entity import Body
+from semantic_digital_twin.world_source import WorldSource
+
+
+# %% names
+class DescriptionFile(StrEnum):
+    """
+    The files the apartment and its objects are read from, as ROS package paths.
+    """
+
+    APARTMENT = "package://iai_apartment/urdf/apartment.urdf"
+    """
+    The apartment with its furniture, drawers and doors.
+    """
+
+    MILK = "package://iai_objects/objects/milk.stl"
+    """
+    The mesh of the milk carton.
+    """
+
+    CEREAL = "package://iai_objects/objects/breakfast_cereal.stl"
+    """
+    The mesh of the cereal box.
+    """
+
+    SPOON = "package://iai_objects/objects/spoon.stl"
+    """
+    The mesh of the spoon.
+    """
+
+    BOWL = "package://iai_objects/objects/bowl.stl"
+    """
+    The mesh of the bowl.
+    """
+
+    CUP = "package://iai_objects/objects/jeroen_cup.stl"
+    """
+    The mesh of the cup.
+    """
+
+
+class WorldBodyName(StrEnum):
+    """
+    The bodies the sources add by name or refer to by the name a description gives them.
+    """
+
+    MAP = "map"
+    """
+    The body the robot is localised in, the root of its world.
+    """
+
+    FLOOR = "apartment_floor"
+    """
+    The floor laid under the apartment.
+    """
+
+    SPOON_DRAWER = "cabinet10_drawer_top"
+    """
+    The apartment's drawer the spoon lies in.
+    """
+
+    SPOON_DRAWER_HANDLE = "handle_cab10_t"
+    """
+    The handle of :attr:`SPOON_DRAWER`.
+    """
+
+
+class FurniturePart(StrEnum):
+    """
+    The parts of the apartment's furniture that are given a color, each by what the
+    names of its bodies contain.
+    """
+
+    TAP = "tap"
+    """
+    The tap with its handles.
+    """
+
+    SINK = "sink"
+    """
+    The sink.
+    """
+
+    DISHWASHER = "dishwasher"
+    """
+    What the dishwasher pulls out.
+    """
+
+    COOKTOP = "cooktop"
+    """
+    The cooktop.
+    """
+
+    HANDLE = "handle"
+    """
+    A handle of a drawer or a door.
+    """
+
+    COUNTERTOP = "countertop"
+    """
+    A counter's top.
+    """
+
+    ISLAND_SIDE = "island_waterfall"
+    """
+    A side of the island its top runs down.
+    """
+
+    ISLAND_BACK = "island_back"
+    """
+    The back of the island.
+    """
+
+    SIDE_PANEL = "side_A"
+    """
+    A panel closing a row of cabinets.
+    """
+
+    PLINTH = "underbar"
+    """
+    The board between the cabinets and the floor.
+    """
+
+    DRAWER = "drawer"
+    """
+    A drawer.
+    """
+
+    DOOR = "door"
+    """
+    A door of a cabinet.
+    """
+
+    SHELF = "coloksu"
+    """
+    A shelf inside a cabinet.
+    """
+
+    CABINET = "cabinet"
+    """
+    A cabinet without its drawers, doors and shelves.
+    """
+
+
+# %% objects read from a mesh
+@dataclass(frozen=True, kw_only=True)
+class MeshObject:
+    """
+    An object of one body read from a mesh, and where it is put relative to the body
+    it is placed in.
+    """
+
+    mesh_file: DescriptionFile
+    """
+    The mesh of the object.
+    """
+
+    x: float
+    """
+    Where the object is along the x axis of the body it is placed in, in metres.
+    """
+
+    y: float
+    """
+    Where the object is along the y axis of the body it is placed in, in metres.
+    """
+
+    z: float
+    """
+    Where the object is along the z axis of the body it is placed in, in metres.
+    """
+
+    color: Color | None = None
+    """
+    The one color the object is drawn in; ``None`` to draw it as its mesh states.
+    """
+
+    @property
+    def body_name(self) -> str:
+        """
+        The name of the object's body, which is the file name of its mesh.
+        """
+        return PurePosixPath(self.mesh_file).name
+
+    def read_mesh(self) -> World:
+        """
+        :return: A world holding nothing but the object's body.
+        """
+        world = MeshParser(str(self.mesh_file)).create_world()
+        if self.color is not None:
+            world.root.visual.dye_shapes(self.color)
+        return world
+
+    def add_as_free_object(self, *, world: World) -> None:
+        """
+        Add the object to the world, placed in the world's root and free to move.
+        """
+        world.merge_world_at_pose(
+            self.read_mesh(),
+            HomogeneousTransformationMatrix.from_xyz_rpy(
+                self.x, self.y, self.z, reference_frame=world.root
+            ),
+        )
+
+
+# %% the colors of the furniture
+@dataclass(frozen=True, kw_only=True)
+class PartColor:
+    """
+    The color a part of the furniture is drawn in.
+    """
+
+    part: FurniturePart
+    """
+    The part.
+    """
+
+    color: Color
+    """
+    Its color.
+    """
+
+
+@dataclass(kw_only=True)
+class FurnitureColors:
+    """
+    The colors the furniture of the apartment is drawn in where its shapes state no
+    look of their own.
+    """
+
+    part_colors: list[PartColor] = field(
+        default_factory=lambda: [
+            PartColor(
+                part=FurniturePart.TAP,
+                color=Color.from_rgba(red=0.72, green=0.74, blue=0.77),
+            ),
+            PartColor(
+                part=FurniturePart.SINK,
+                color=Color.from_rgba(red=0.72, green=0.74, blue=0.77),
+            ),
+            PartColor(
+                part=FurniturePart.DISHWASHER,
+                color=Color.from_rgba(red=0.72, green=0.74, blue=0.77),
+            ),
+            PartColor(
+                part=FurniturePart.COOKTOP,
+                color=Color.from_rgba(red=0.08, green=0.08, blue=0.09),
+            ),
+            PartColor(
+                part=FurniturePart.HANDLE,
+                color=Color.from_rgba(red=0.2, green=0.2, blue=0.22),
+            ),
+            PartColor(
+                part=FurniturePart.COUNTERTOP,
+                color=Color.from_rgba(red=0.25, green=0.26, blue=0.28),
+            ),
+            PartColor(
+                part=FurniturePart.ISLAND_SIDE,
+                color=Color.from_rgba(red=0.25, green=0.26, blue=0.28),
+            ),
+            PartColor(
+                part=FurniturePart.ISLAND_BACK,
+                color=Color.from_rgba(red=0.92, green=0.9, blue=0.85),
+            ),
+            PartColor(
+                part=FurniturePart.SIDE_PANEL,
+                color=Color.from_rgba(red=0.92, green=0.9, blue=0.85),
+            ),
+            PartColor(
+                part=FurniturePart.PLINTH,
+                color=Color.from_rgba(red=0.3, green=0.3, blue=0.32),
+            ),
+            PartColor(
+                part=FurniturePart.DRAWER,
+                color=Color.from_rgba(red=0.78, green=0.62, blue=0.42),
+            ),
+            PartColor(
+                part=FurniturePart.DOOR,
+                color=Color.from_rgba(red=0.78, green=0.62, blue=0.42),
+            ),
+            PartColor(
+                part=FurniturePart.SHELF,
+                color=Color.from_rgba(red=0.85, green=0.8, blue=0.7),
+            ),
+            PartColor(
+                part=FurniturePart.CABINET,
+                color=Color.from_rgba(red=0.92, green=0.9, blue=0.85),
+            ),
+        ]
+    )
+    """
+    The color of each part; a body belongs to the first part its name contains.
+    """
+
+    def dye_furniture(self, *, world: World) -> None:
+        """
+        Give every shape the furniture of the world is drawn with the color of its part,
+        unless the shape states what it looks like itself.
+        """
+        for body in world.bodies:
+            stated = [
+                part_color.color
+                for part_color in self.part_colors
+                if part_color.part in body.name.name
+            ]
+            if not stated:
+                continue
+            for shape in body.visual:
+                if not self._states_its_look(shape=shape):
+                    shape.color = stated[0]
+
+    @staticmethod
+    def _states_its_look(*, shape: Shape) -> bool:
+        """
+        :return: Whether the shape has a color other than the white a shape starts
+            with, or is a mesh whose file paints it.
+        """
+        return shape.color != Color() or (isinstance(shape, Mesh) and shape.is_textured)
+
+
+# %% the robot
+@dataclass(kw_only=True)
+class Pr2OnItsDrive(WorldSource):
+    """
+    The PR2 alone, as its description states it, driving below the body its odometry is
+    reported relative to, which moves freely on :attr:`WorldBodyName.MAP`.
+    """
+
+    def create_world(self) -> World:
+        world = URDFParser.from_file(
+            file_path=PR2.get_ros_file_path(),
+            use_visual_as_collision_backup=PR2.uses_visual_as_collision_backup,
+        ).create_world()
+        PR2.from_world(world)
+        mobile_base = PR2.get_type_of_generic_parameter(parameter=TGenericMobileBase)
+        with world.modify_world():
+            robot_root = world.root
+            odometry_body = Body(name=PrefixedName(mobile_base.odometry_body_name))
+            world.add_connection(
+                Connection6DoF.create_with_dofs(
+                    world=world,
+                    parent=Body(name=PrefixedName(WorldBodyName.MAP)),
+                    child=odometry_body,
+                )
+            )
+            drive = mobile_base.get_drive_connection_type().create_with_dofs(
+                parent=odometry_body, child=robot_root, world=world
+            )
+            world.add_connection(drive)
+            world.set_dofs_has_hardware_interface(drive.active_dofs, True)
+        return world
+
+
+# %% the apartment
+@dataclass(kw_only=True)
+class FurnishedApartment(WorldSource):
+    """
+    The apartment with a floor under it, a milk carton and a cereal box free to move
+    on its counter, and a spoon lying in a drawer.
+    """
+
+    milk: MeshObject = field(
+        default_factory=lambda: MeshObject(
+            mesh_file=DescriptionFile.MILK, x=2.37, y=2.0, z=1.05
+        )
+    )
+    """
+    The milk carton, placed in the apartment's root.
+    """
+
+    cereal: MeshObject = field(
+        default_factory=lambda: MeshObject(
+            mesh_file=DescriptionFile.CEREAL, x=2.37, y=2.5, z=1.05
+        )
+    )
+    """
+    The cereal box, placed in the apartment's root.
+    """
+
+    spoon: MeshObject = field(
+        default_factory=lambda: MeshObject(
+            mesh_file=DescriptionFile.SPOON, x=-0.05, y=-0.05, z=-0.02
+        )
+    )
+    """
+    The spoon, placed in :attr:`WorldBodyName.SPOON_DRAWER`, which it moves with.
+    """
+
+    floor_thickness: float = 0.01
+    """
+    How thick the floor laid under the apartment is, in metres.
+    """
+
+    def create_world(self) -> World:
+        world = URDFParser.from_file(DescriptionFile.APARTMENT).create_world()
+        self._put_objects_in(world=world)
+        with world.modify_world():
+            self._lay_floor_under(world=world)
+            self._annotate(world=world)
+        return world
+
+    def _put_objects_in(self, *, world: World) -> None:
+        """
+        Add the milk carton and the cereal box where they stand, free to move, and the
+        spoon fixed to its drawer.
+        """
+        self.milk.add_as_free_object(world=world)
+        self.cereal.add_as_free_object(world=world)
+        spoon_world = self.spoon.read_mesh()
+        world.merge_world(
+            spoon_world,
+            FixedConnection(
+                parent=world.get_body_by_name(WorldBodyName.SPOON_DRAWER),
+                child=spoon_world.root,
+                parent_T_connection_expression=(
+                    HomogeneousTransformationMatrix.from_xyz_rpy(
+                        self.spoon.x, self.spoon.y, self.spoon.z
+                    )
+                ),
+            ),
+        )
+
+    def _lay_floor_under(self, *, world: World) -> None:
+        """
+        Add a floor as wide and deep as everything in the world, its top at the height
+        of the world's root.
+        """
+        footprint = (
+            SemanticEnvironmentAnnotation(root=world.root, _world=world)
+            .as_bounding_box_collection_at_origin(
+                HomogeneousTransformationMatrix(reference_frame=world.root)
+            )
+            .bounding_box()
+        )
+        Floor.create_with_new_body_in_world(
+            name=WorldBodyName.FLOOR,
+            world=world,
+            scale=Scale(footprint.depth, footprint.width, self.floor_thickness),
+            world_root_T_self=HomogeneousTransformationMatrix.from_xyz_rpy(
+                float(footprint.center.x),
+                float(footprint.center.y),
+                -self.floor_thickness / 2,
+                reference_frame=world.root,
+            ),
+        )
+
+    def _annotate(self, *, world: World) -> None:
+        """
+        Annotate the milk carton, the spoon and the spoon's drawer with its handle.
+        """
+        world.add_semantic_annotations(
+            [
+                Milk(root=world.get_body_by_name(self.milk.body_name)),
+                Spoon(root=world.get_body_by_name(self.spoon.body_name)),
+            ]
+        )
+        world.add_semantic_annotation_recursively(
+            Drawer(
+                root=world.get_body_by_name(WorldBodyName.SPOON_DRAWER),
+                handle=Handle(
+                    root=world.get_body_by_name(WorldBodyName.SPOON_DRAWER_HANDLE)
+                ),
+            )
+        )
+
+
+@dataclass(kw_only=True)
+class ApartmentWithBowlAndCup(WorldSource):
+    """
+    The furnished apartment with a bowl to pour into and a cup to pour from, free to
+    move on its counter beside the milk carton and the cereal box; the cereal box is
+    annotated, and the objects and the furniture are drawn in colors.
+    """
+
+    apartment: FurnishedApartment = field(
+        default_factory=lambda: FurnishedApartment(
+            milk=MeshObject(
+                mesh_file=DescriptionFile.MILK,
+                x=2.37,
+                y=2.0,
+                z=1.05,
+                color=Color.from_rgba(red=0.25, green=0.5, blue=0.9),
+            ),
+            cereal=MeshObject(
+                mesh_file=DescriptionFile.CEREAL,
+                x=2.37,
+                y=2.5,
+                z=1.05,
+                color=Color.from_rgba(red=0.95, green=0.7, blue=0.15),
+            ),
+        )
+    )
+    """
+    Creates the apartment the bowl is added to.
+    """
+
+    furniture_colors: FurnitureColors = field(default_factory=FurnitureColors)
+    """
+    The colors the furniture is drawn in.
+    """
+
+    bowl: MeshObject = field(
+        default_factory=lambda: MeshObject(
+            mesh_file=DescriptionFile.BOWL,
+            x=2.37,
+            y=1.75,
+            z=0.98062,
+            color=Color.from_rgba(red=0.75, green=0.15, blue=0.15),
+        )
+    )
+    """
+    The bowl, placed in the apartment's root.
+    """
+
+    cup: MeshObject = field(
+        default_factory=lambda: MeshObject(
+            mesh_file=DescriptionFile.CUP,
+            x=2.37,
+            y=1.5,
+            z=0.9481,
+            color=Color.from_rgba(red=0.2, green=0.65, blue=0.35),
+        )
+    )
+    """
+    The cup, placed in the apartment's root.
+    """
+
+    def create_world(self) -> World:
+        world = self.apartment.create_world()
+        self.furniture_colors.dye_furniture(world=world)
+        self.bowl.add_as_free_object(world=world)
+        self.cup.add_as_free_object(world=world)
+        with world.modify_world():
+            world.add_semantic_annotations(
+                [
+                    Cereal(
+                        root=world.get_body_by_name(self.apartment.cereal.body_name)
+                    ),
+                    Bowl(root=world.get_body_by_name(self.bowl.body_name)),
+                    PouringCup(root=world.get_body_by_name(self.cup.body_name)),
+                ]
+            )
+        return world
+
+
+# %% the robot in the apartment
+@dataclass(kw_only=True)
+class Pr2InApartment(WorldSource):
+    """
+    The PR2 standing in an apartment, the apartment attached to the root of the robot's
+    world.
+    """
+
+    robot: Pr2OnItsDrive = field(default_factory=Pr2OnItsDrive)
+    """
+    Creates the robot on its drive.
+    """
+
+    apartment: WorldSource = field(default_factory=FurnishedApartment)
+    """
+    Creates the apartment the robot stands in, with its objects.
+    """
+
+    robot_x: float = 1.3
+    """
+    Where the robot stands along the x axis of the body it drives below, in metres.
+    """
+
+    robot_y: float = 2.0
+    """
+    Where the robot stands along the y axis of the body it drives below, in metres.
+    """
+
+    def create_world(self) -> World:
+        world = self.robot.create_world()
+        world.merge_world(self.apartment.create_world())
+        (robot,) = world.get_semantic_annotations_by_type(PR2)
+        robot.root.parent_connection.origin = (
+            HomogeneousTransformationMatrix.from_xyz_rpy(self.robot_x, self.robot_y, 0)
+        )
+        return world
