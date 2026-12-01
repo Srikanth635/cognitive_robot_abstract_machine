@@ -61,6 +61,13 @@ class SimulatedWorld(Generic[SimulationType], SubClassSafeGeneric, ABC):
             state.set_derivative(derivative, np.zeros(len(state)))
 
     @abstractmethod
+    def restart_servo_set_points(self) -> None:
+        """
+        Command every servo to hold its joint where the world has it now, whatever the
+        servo was commanded towards before.
+        """
+
+    @abstractmethod
     def stop(self) -> None:
         """
         Simulate the world no longer.

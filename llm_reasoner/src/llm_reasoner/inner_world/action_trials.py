@@ -220,8 +220,8 @@ class PlanDivergence:
 class ActionTrial:
     """
     Tries actions of a robot in a hypothetical world, one after the other, each from
-    where the one before left the world, with the robot keeping clear of its
-    surroundings but the floor it drives on.
+    where the one before left the world and with the servos holding their joints there,
+    with the robot keeping clear of its surroundings but the floor it drives on.
     """
 
     hypothetical: SimulatedWorld
@@ -260,6 +260,7 @@ class ActionTrial:
         world = self.hypothetical.world
         simulation = self.hypothetical.simulation
         robot = world.rebind_world_entities(self.robot)
+        self.hypothetical.restart_servo_set_points()
         simulation.step_simulation(self.settling_time)
         monitor = self.watched.create_monitor(world=world)
         recording = TrajectoryRecording(world=world)

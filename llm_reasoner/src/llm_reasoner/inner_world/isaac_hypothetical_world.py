@@ -93,5 +93,8 @@ class IsaacHypotheticalWorld(SimulatedWorld[IsaacSim]):
         self.world.notify_state_change()
         self.simulation.rewind_to_world()
 
+    def restart_servo_set_points(self) -> None:
+        self.simulation.synchronizer.command_actuators_from_world_state()
+
     def stop(self) -> None:
         self.simulation.stop_simulation()

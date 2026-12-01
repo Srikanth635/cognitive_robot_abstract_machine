@@ -31,7 +31,8 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
 )
 
 from ..development_world.pouring_scene import PouringScene
-from .scene_names import RobotBodyName
+from .commanded_joints import CommandedJoint
+from .scene_names import JointName, RobotBodyName
 
 
 # %% the torso
@@ -102,6 +103,28 @@ def test_a_tried_action_is_performed_in_the_hypothetical_world_alone(
         DetectedEventKind.TRANSLATION_STARTED,
         (palm.id,),
     )
+
+
+# %% the servos from one action to the next
+def test_a_servo_pressed_against_its_joint_limit_follows_again_once_an_action_is_tried(
+    lone_robot: PR2, lone_robot_mirror: PhysicsMirror
+) -> None:
+    with lone_robot_mirror.hypothetical_world() as hypothetical:
+        head_tilt = CommandedJoint(
+            hypothetical=hypothetical, joint_name=JointName.HEAD_TILT
+        )
+        head_tilt.press_against_lower_limit(commanded_beyond=1.0)
+
+        ActionTrial(
+            hypothetical=hypothetical,
+            robot=lone_robot,
+            watched=WatchedBodies(bodies=[]),
+        ).try_action(action=MoveTorsoAction(torso_state=TorsoState.LOW))
+        head_tilt.command_move(distance=0.2)
+
+        assert head_tilt.settled_position() == pytest.approx(
+            head_tilt.lower_limit + 0.2, abs=0.01
+        )
 
 
 # %% where something is in the way

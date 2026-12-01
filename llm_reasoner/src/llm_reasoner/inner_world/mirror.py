@@ -72,6 +72,9 @@ class SimulatedCopy(SimulatedWorld[MujocoSim]):
             physics_settings=physics_settings,
         )
 
+    def restart_servo_set_points(self) -> None:
+        self.simulation.synchronizer.command_actuators_from_world_state()
+
     def stop(self) -> None:
         self.simulation.stop_simulation()
 
@@ -173,7 +176,7 @@ class MirroredModel(SimulatedCopy):
         world of the copy is in.
         """
         joint_positions = self.joint_positions()
-        self.simulation.synchronizer.command_actuators_from_world_state()
+        self.restart_servo_set_points()
         snapshot = self.simulation.take_snapshot()
         start = PhysicsStateStart.JOINT_POSITIONS
         snapshot.physics_state[start : start + len(joint_positions)] = joint_positions

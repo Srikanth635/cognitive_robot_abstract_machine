@@ -16,6 +16,8 @@ from llm_reasoner.inner_world.exceptions import MirrorIsStopped
 from llm_reasoner.inner_world.mirror import PhysicsMirror
 
 from .box_worlds import BoxOnATable, put_body
+from .commanded_joints import CommandedJoint
+from .scene_names import JointName
 
 
 # %% reading the worlds
@@ -307,3 +309,21 @@ def test_a_hypothetical_world_is_read_back_once_per_step(mirror):
         hypothetical.simulation.step_simulation(timedelta(milliseconds=20))
 
         assert hypothetical.world.state.version == before + 1
+
+
+# %% the servos of a hypothetical world
+def test_a_restarted_servo_follows_again_after_pressing_against_its_joint_limit(
+    lone_robot_mirror: PhysicsMirror,
+) -> None:
+    with lone_robot_mirror.hypothetical_world() as hypothetical:
+        head_tilt = CommandedJoint(
+            hypothetical=hypothetical, joint_name=JointName.HEAD_TILT
+        )
+        head_tilt.press_against_lower_limit(commanded_beyond=1.0)
+
+        hypothetical.restart_servo_set_points()
+        head_tilt.command_move(distance=0.2)
+
+        assert head_tilt.settled_position() == pytest.approx(
+            head_tilt.lower_limit + 0.2, abs=0.01
+        )

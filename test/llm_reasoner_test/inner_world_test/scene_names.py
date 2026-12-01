@@ -40,6 +40,11 @@ class JointName(StrEnum):
     A joint of the right gripper that moves with the finger joint a servo drives.
     """
 
+    HEAD_TILT = "head_tilt_joint"
+    """
+    The joint nodding the robot's head.
+    """
+
 
 class UnservoedJointName(StrEnum):
     """
