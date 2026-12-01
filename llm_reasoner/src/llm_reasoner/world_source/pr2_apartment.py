@@ -40,6 +40,7 @@ from semantic_digital_twin.world_description.geometry import (
     Scale,
     Shape,
 )
+from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 from semantic_digital_twin.world_source import WorldSource
 
@@ -104,6 +105,23 @@ class WorldBodyName(StrEnum):
     SPOON_DRAWER_HANDLE = "handle_cab10_t"
     """
     The handle of :attr:`SPOON_DRAWER`.
+    """
+
+
+class ThinWallPanelName(StrEnum):
+    """
+    The bodies of the apartment that are wall panels three millimetres thick and
+    several metres long.
+    """
+
+    ALONG_THE_ROOM = "wall_coloksu_wall1"
+    """
+    The panel along the long side of the room.
+    """
+
+    BEHIND_THE_KITCHEN = "wall_coloksu_wall2"
+    """
+    The panel along the short side of the room, behind the kitchen's cabinets.
     """
 
 
@@ -511,7 +529,8 @@ class ApartmentWithBowlAndCup(WorldSource):
     """
     The furnished apartment with a bowl to pour into and a cup to pour from, free to
     move on its counter beside the milk carton and the cereal box; the cereal box is
-    annotated, and the objects and the furniture are drawn in colors.
+    annotated, the objects and the furniture are drawn in colors, and the thin wall
+    panels collide with nothing.
     """
 
     apartment: FurnishedApartment = field(
@@ -570,6 +589,7 @@ class ApartmentWithBowlAndCup(WorldSource):
     def create_world(self) -> World:
         world = self.apartment.create_world()
         self.furniture_colors.dye_furniture(world=world)
+        self._let_everything_pass_the_thin_wall_panels(world=world)
         self.bowl.add_as_free_object(world=world)
         self.cup.add_as_free_object(world=world)
         with world.modify_world():
@@ -583,6 +603,19 @@ class ApartmentWithBowlAndCup(WorldSource):
                 ]
             )
         return world
+
+    @staticmethod
+    def _let_everything_pass_the_thin_wall_panels(*, world: World) -> None:
+        """
+        Take the collision shapes off the bodies of :class:`ThinWallPanelName`.
+
+        .. note:: Isaac Sim's PhysX reports bodies that stand a metre and more away
+            from these panels as deep inside them, and pushes them away.
+        """
+        with world.modify_world():
+            for name in ThinWallPanelName:
+                panel = world.get_body_by_name(name)
+                panel.collision = ShapeCollection([], reference_frame=panel)
 
 
 # %% the robot in the apartment
@@ -621,3 +654,22 @@ class Pr2InApartment(WorldSource):
             HomogeneousTransformationMatrix.from_xyz_rpy(self.robot_x, self.robot_y, 0)
         )
         return world
+
+
+@dataclass(kw_only=True)
+class Pr2InApartmentWithBowlAndCup(Pr2InApartment):
+    """
+    The PR2 standing in the apartment with the bowl and the cup, clear of the
+    furniture: where :class:`Pr2InApartment` stands it, its left gripper starts inside
+    the handle of a drawer.
+    """
+
+    apartment: WorldSource = field(default_factory=ApartmentWithBowlAndCup)
+    """
+    Creates the apartment with the bowl and the cup.
+    """
+
+    robot_x: float = 1.2
+    """
+    Where the robot stands along the x axis of the body it drives below, in metres.
+    """

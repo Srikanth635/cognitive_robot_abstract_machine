@@ -202,10 +202,11 @@ class PhysicsReadiness:
         """
         Give every object of :meth:`free_objects` that states no inertial the mass, the
         centre of mass and the inertia of a solid of :attr:`free_object_density` filling
-        its collision shapes.
+        its collision shapes; an object without collision shapes fills nothing and is
+        left as it is.
         """
         for body in self.free_objects():
-            if body.inertial is not None:
+            if body.inertial is not None or not body.collision.shapes:
                 continue
             solid = body.collision.combined_mesh
             inertia = solid.moment_inertia * self.free_object_density

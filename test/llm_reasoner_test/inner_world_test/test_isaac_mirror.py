@@ -28,7 +28,7 @@ from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithBowlAndCup,
-    Pr2InApartment,
+    Pr2InApartmentWithBowlAndCup,
 )
 
 from .scene_names import JointName, LooseStructureName
@@ -74,7 +74,7 @@ def believed_world() -> World:
     """
     :return: The PR2 in the apartment with its objects, created once.
     """
-    return Pr2InApartment(apartment=ApartmentWithBowlAndCup()).create_world()
+    return Pr2InApartmentWithBowlAndCup().create_world()
 
 
 @pytest.fixture(scope="module")
@@ -196,7 +196,7 @@ def changing_world() -> World:
     """
     :return: The PR2 in the apartment with its objects, created for one test to change.
     """
-    return Pr2InApartment(apartment=ApartmentWithBowlAndCup()).create_world()
+    return Pr2InApartmentWithBowlAndCup().create_world()
 
 
 @pytest.fixture

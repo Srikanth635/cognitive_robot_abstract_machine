@@ -12,6 +12,7 @@ from enum import StrEnum
 import numpy as np
 import pytest
 from semantic_digital_twin.reasoning.predicates import SupportedBy
+from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Bowl,
     Cereal,
@@ -26,6 +27,8 @@ from llm_reasoner.world_source.pr2_apartment import (
     FurniturePart,
     MeshObject,
     Pr2InApartment,
+    Pr2InApartmentWithBowlAndCup,
+    ThinWallPanelName,
 )
 
 
@@ -164,7 +167,9 @@ def world_with_bowl_and_cup(
     :return: The PR2 in the apartment given a bowl, created once for the tests that only
         read it.
     """
-    return Pr2InApartment(apartment=apartment_with_bowl_and_cup).create_world()
+    return Pr2InApartmentWithBowlAndCup(
+        apartment=apartment_with_bowl_and_cup
+    ).create_world()
 
 
 def added_objects(*, source: ApartmentWithBowlAndCup) -> list[MeshObject]:
@@ -308,3 +313,40 @@ def test_a_part_whose_mesh_states_what_it_looks_like_is_given_no_colour(
     )
 
     assert [shape.color for shape in wardrobe_door.visual] == [Color()]
+
+
+# %% the thin wall panels
+def test_the_thin_wall_panels_collide_with_nothing(
+    world_with_bowl_and_cup: World, created_world: World
+) -> None:
+    def collision_shapes(world: World) -> list[int]:
+        return [
+            len(world.get_body_by_name(name).collision.shapes)
+            for name in ThinWallPanelName
+        ]
+
+    assert (
+        collision_shapes(created_world),
+        collision_shapes(world_with_bowl_and_cup),
+    ) == (
+        [1, 1],
+        [0, 0],
+    )
+
+
+# %% where the robot stands
+def test_the_robot_stands_clear_of_the_drawer_handle_where_its_source_states(
+    world_with_bowl_and_cup: World, created_world: World
+) -> None:
+    def robot_place(world: World) -> list[float]:
+        (robot,) = world.get_semantic_annotations_by_type(PR2)
+        return robot.root.global_pose.to_np()[:2, 3].tolist()
+
+    stated = Pr2InApartmentWithBowlAndCup()
+    assert robot_place(world_with_bowl_and_cup) == pytest.approx(
+        [stated.robot_x, stated.robot_y]
+    )
+    assert stated.robot_x < Pr2InApartment().robot_x
+    assert robot_place(created_world) == pytest.approx(
+        [Pr2InApartment().robot_x, Pr2InApartment().robot_y]
+    )

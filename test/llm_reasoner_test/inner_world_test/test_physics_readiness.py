@@ -23,13 +23,14 @@ from semantic_digital_twin.world_description.connections import (
 )
 from semantic_digital_twin.world_description.geometry import Shape
 from semantic_digital_twin.world_description.inertial_properties import Inertial
+from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithBowlAndCup,
     MeshObject,
-    Pr2InApartment,
+    Pr2InApartmentWithBowlAndCup,
 )
 
 from .container_openings import is_closed
@@ -57,7 +58,7 @@ def believed_world(apartment: ApartmentWithBowlAndCup) -> World:
     """
     :return: The PR2 in the apartment, created once and changed by no test.
     """
-    return Pr2InApartment(apartment=apartment).create_world()
+    return Pr2InApartmentWithBowlAndCup(apartment=apartment).create_world()
 
 
 @pytest.fixture
@@ -427,6 +428,18 @@ def test_an_object_lying_free_keeps_the_inertial_it_states(world, apartment):
     PhysicsReadiness(world=world).make_ready()
 
     assert cup.inertial is stated
+
+
+def test_an_object_lying_free_that_collides_with_nothing_is_given_no_inertial(
+    world, apartment
+):
+    milk = world.get_body_by_name(apartment.apartment.milk.body_name)
+    with world.modify_world():
+        milk.collision = ShapeCollection([], reference_frame=milk)
+
+    PhysicsReadiness(world=world).make_ready()
+
+    assert milk.inertial is None
 
 
 def test_a_part_of_a_structure_is_given_no_inertial(ready):

@@ -1,0 +1,216 @@
+"""
+A hypothetical world of the PR2 in the apartment under Isaac Sim: it starts as the
+mirror has the believed world, time passes in it, and what happens in it stays in it.
+
+The tests need Isaac Sim, which starts once, headless, before its modules can be
+imported, and are skipped where it is not installed.
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+pytest.importorskip("isaacsim")
+
+from physics_simulators.isaac_application import IsaacApplication
+
+IsaacApplication(headless=True).start()
+
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from semantic_digital_twin.adapters.usd.builder import UsdBuilder
+from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.world_entity import Body
+from typing_extensions import Iterator
+
+from llm_reasoner.inner_world.isaac_hypothetical_world import IsaacHypotheticalWorld
+from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
+from llm_reasoner.world_source.pr2_apartment import (
+    ApartmentWithBowlAndCup,
+    Pr2InApartmentWithBowlAndCup,
+)
+
+from .scene_names import RobotBodyName
+
+
+# %% the mirror and a hypothetical world of it
+@pytest.fixture(scope="module")
+def apartment() -> ApartmentWithBowlAndCup:
+    """
+    :return: The source of the apartment with its objects, with its defaults.
+    """
+    return ApartmentWithBowlAndCup()
+
+
+@pytest.fixture(scope="module")
+def believed_world(apartment: ApartmentWithBowlAndCup) -> World:
+    """
+    :return: The PR2 in the apartment, created once.
+    """
+    return Pr2InApartmentWithBowlAndCup(apartment=apartment).create_world()
+
+
+@pytest.fixture(scope="module")
+def mirror(
+    believed_world: World, tmp_path_factory: pytest.TempPathFactory
+) -> Iterator[IsaacMirror]:
+    """
+    :return: The mirror of the believed world, stopped after the tests.
+    """
+    mirror = IsaacMirror(
+        believed_world=believed_world,
+        scene_directory=tmp_path_factory.mktemp("isaac_mirror"),
+    )
+    yield mirror
+    mirror.stop()
+
+
+@pytest.fixture
+def scenes_written_anew(monkeypatch: pytest.MonkeyPatch, mirror: IsaacMirror) -> list:
+    """
+    :return: The files scenes are written to from scratch during the test, once the
+        mirror has its scene.
+    """
+    mirror.scene_file
+    written = []
+    monkeypatch.setattr(
+        UsdBuilder,
+        "build_world",
+        lambda builder, world, file_path: written.append(file_path),
+    )
+    return written
+
+
+@pytest.fixture
+def hypothetical(
+    mirror: IsaacMirror, tmp_path: Path
+) -> Iterator[IsaacHypotheticalWorld]:
+    """
+    :return: A hypothetical world of the mirror, stopped after the test.
+    """
+    hypothetical = IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror, scene_directory=tmp_path
+    )
+    yield hypothetical
+    hypothetical.stop()
+
+
+def places(*, world: World, bodies: list[Body]) -> np.ndarray:
+    """
+    :return: Where the world has the entities standing for the bodies.
+    """
+    return np.array(
+        [
+            world.get_kinematic_structure_entity_by_id(body.id).global_pose.to_np()[
+                :3, 3
+            ]
+            for body in bodies
+        ]
+    )
+
+
+def milk_of(*, world: World, apartment: ApartmentWithBowlAndCup) -> Body:
+    """
+    :return: The milk carton of the world, which the apartment stands above the counter.
+    """
+    return world.get_body_by_name(apartment.apartment.milk.body_name)
+
+
+# %% where it starts
+def test_isaac_sim_holds_everything_where_the_mirror_has_it_before_time_passes(
+    hypothetical: IsaacHypotheticalWorld, mirror: IsaacMirror
+) -> None:
+    hypothetical.simulation.synchronizer.read_back()
+
+    assert places(
+        world=hypothetical.world, bodies=mirror.world.bodies
+    ) == pytest.approx(places(world=mirror.world, bodies=mirror.world.bodies), abs=1e-4)
+
+
+def test_a_hypothetical_world_loads_the_scene_of_its_mirror_and_writes_none(
+    scenes_written_anew: list, hypothetical: IsaacHypotheticalWorld
+) -> None:
+    assert scenes_written_anew == []
+
+
+# %% time passing
+def test_what_stands_above_the_counter_falls_onto_it_as_time_passes(
+    hypothetical: IsaacHypotheticalWorld, apartment: ApartmentWithBowlAndCup
+) -> None:
+    milk = milk_of(world=hypothetical.world, apartment=apartment)
+    height_before = float(milk.global_pose.z)
+
+    hypothetical.simulation.step_simulation(timedelta(seconds=1))
+
+    assert height_before - float(milk.global_pose.z) == pytest.approx(0.0155, abs=0.003)
+
+
+def test_the_robot_stays_where_it_stands_as_time_passes(
+    hypothetical: IsaacHypotheticalWorld, mirror: IsaacMirror
+) -> None:
+    palm = [mirror.world.get_body_by_name(RobotBodyName.RIGHT_PALM)]
+
+    hypothetical.simulation.step_simulation(timedelta(seconds=1))
+
+    assert places(world=hypothetical.world, bodies=palm) == pytest.approx(
+        places(world=mirror.world, bodies=palm), abs=0.005
+    )
+
+
+# %% what happens in it stays in it
+def test_what_happens_in_a_hypothetical_world_reaches_neither_mirror_nor_believed_world(
+    hypothetical: IsaacHypotheticalWorld,
+    mirror: IsaacMirror,
+    believed_world: World,
+    apartment: ApartmentWithBowlAndCup,
+) -> None:
+    believed_before = places(world=believed_world, bodies=believed_world.bodies)
+    mirrored_before = places(world=mirror.world, bodies=believed_world.bodies)
+
+    hypothetical.simulation.step_simulation(timedelta(seconds=1))
+
+    assert places(world=believed_world, bodies=believed_world.bodies) == pytest.approx(
+        believed_before, abs=0.0
+    )
+    assert places(world=mirror.world, bodies=believed_world.bodies) == pytest.approx(
+        mirrored_before, abs=0.0
+    )
+
+
+def test_a_later_change_of_the_believed_world_does_not_reach_a_hypothetical_world(
+    hypothetical: IsaacHypotheticalWorld,
+    mirror: IsaacMirror,
+    believed_world: World,
+    apartment: ApartmentWithBowlAndCup,
+) -> None:
+    cereal = believed_world.get_body_by_name(apartment.apartment.cereal.body_name)
+    in_the_hypothetical_before = places(world=hypothetical.world, bodies=[cereal])
+    origin_before = cereal.parent_connection.origin
+
+    cereal.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
+        x=2.6, y=3.2, z=1.05, reference_frame=cereal.parent_connection.parent
+    )
+    mirror.scene_file
+    moved_in_the_mirror = places(world=mirror.world, bodies=[cereal])
+    cereal.parent_connection.origin = origin_before
+
+    assert moved_in_the_mirror == pytest.approx(np.array([[2.6, 3.2, 1.05]]))
+    assert places(world=hypothetical.world, bodies=[cereal]) == pytest.approx(
+        in_the_hypothetical_before, abs=0.0
+    )
+
+
+# %% its end
+def test_a_stopped_hypothetical_world_leaves_no_scene_behind(
+    mirror: IsaacMirror, tmp_path: Path
+) -> None:
+    hypothetical = IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror, scene_directory=tmp_path
+    )
+
+    hypothetical.stop()
+
+    assert list(tmp_path.iterdir()) == []

@@ -80,7 +80,7 @@ orchestrator's model what it knows, and it says which individuals it holds and n
 |---|---|---|
 | `BeliefStateSubAgent` | Lookups and algorithms on the believed world | Built |
 | `GeneralKnowledgeSubAgent` | What the ontologies state of a kind of action; later also what a model writes, held to them | Built for what the ontologies state |
-| Inner world | Simulating the believed world | The mirror for Isaac Sim built, following the believed world; nothing is simulated yet |
+| Inner world | Simulating the believed world | The mirror for Isaac Sim and a hypothetical world of it, in which time passes; no action is run in it yet, and no sub-agent |
 | Episodic memory | Recorded runs | Planned |
 | Documents | Published sources | Planned |
 
@@ -151,6 +151,15 @@ world's structure, or a move of something the copy holds in place, makes copy an
 anew when the mirror is next looked at, the scene again in the same file. `stop()` leaves
 the mirror as the believed world is then.
 
+`IsaacHypotheticalWorld` (`inner_world/isaac_hypothetical_world.py`) is a world in which
+time passes. `from_mirror` copies the mirror's world and its scene file, loads the copy of
+the scene in Isaac Sim, and puts every joint and object where the mirror has it; its
+`simulation` then steps Isaac Sim's PhysX, and its `world` is read back from it after each
+step. What happens in it reaches neither the mirror nor the believed world, and a later
+change of the believed world does not reach it. `stop()` ends the simulation and removes
+its scene. Its module imports Isaac Sim, so it can be imported only in a process that has
+started Isaac Sim, and Isaac Sim holds one scene per process.
+
 A world built for planning leaves open what physics needs. `PhysicsReadiness`
 (`inner_world/physics_readiness.py`) supplies it, changing the world it is given:
 
@@ -167,8 +176,8 @@ A world built for planning leaves open what physics needs. `PhysicsReadiness`
 - the parts of structures do not collide with one another, and the joints of structures
   resist motion.
 
-It names no robot, room or object, and it is tested on the PR2 in the apartment of
-`world_source/pr2_apartment.py`.
+It names no robot, room or object, and it is tested on the PR2 in the apartment with a
+bowl and a cup, `Pr2InApartmentWithBowlAndCup` of `world_source/pr2_apartment.py`.
 
 ## Tools for a model
 
