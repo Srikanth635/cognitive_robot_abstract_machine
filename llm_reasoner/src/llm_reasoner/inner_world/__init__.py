@@ -1,7 +1,6 @@
 """
-The inner world: the believed world mirrored in a physics simulator, in which no time
-passes, and the hypothetical worlds set from the mirror, in which what would happen is
-simulated.
+The inner world: the world as the robot believes it, replicated with the physics a
+simulator needs.
 
 It is the adapter of the simulator and outside the package's core.
 """

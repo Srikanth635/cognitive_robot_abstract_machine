@@ -80,7 +80,7 @@ orchestrator's model what it knows, and it says which individuals it holds and n
 |---|---|---|
 | `BeliefStateSubAgent` | Lookups and algorithms on the believed world | Built |
 | `GeneralKnowledgeSubAgent` | What the ontologies state of a kind of action; later also what a model writes, held to them | Built for what the ontologies state |
-| Inner world | Simulating the believed world in MuJoCo | Its mirror, hypothetical worlds, observed runs and action trials built; no sub-agent yet |
+| Inner world | Simulating the believed world | The mirror for Isaac Sim built, following the believed world; nothing is simulated yet |
 | Episodic memory | Recorded runs | Planned |
 | Documents | Published sources | Planned |
 
@@ -130,163 +130,45 @@ a way of holding that the caller gives.
 
 ## The inner world
 
-`PhysicsMirror(believed_world=world)` mirrors a semantic digital twin world, given from
-outside, in MuJoCo. It never changes that world: each change of the world's state is made
-in its copy, and a change of the world's model (a body added, removed or attached
-elsewhere) has the copy built anew when it is next looked at. No time passes in the
-mirror, so it is always as the believed world is. `mirror.world` is the copy, whose
-entities have the ids of the believed ones, and `mirror.simulation` its MuJoCo model in
-that state. The copy is made ready for physics (`PhysicsReadiness`): structures hanging
-loose from the root, such as a room or a robot's odometry, are fixed where they are,
-objects lying free below another body hang at the root, a robot's base is driven by
-servos, the parts of a structure, such as a room with its drawers and doors, collide
-with everything but one another, so that MuJoCo, taking each mesh as its convex hull,
-does not push a drawer out of its cabinet, the joints of a structure that declare no
-friction or damping of their own get the readiness's `structure_joint_dynamics`, so that
-a door or a tap handle does not swing under its own weight, and every container collides
-as convex parts of its mesh, so that its opening stays free. `physics_settings`
-(`MujocoPhysicsSettings`) say how MuJoCo steps the mirror and its hypothetical worlds,
-which stays MuJoCo whatever simulator tries plans: the integrator, implicit in the
-velocity-dependent forces by default so that light, strongly damped parts such as the
-PR2's passive gripper joints stay within their limits, and the step size.
+The inner world replicates the world as the robot believes it with the physics a
+simulator needs. So far it holds the mirror for Isaac Sim and the step that makes a world
+fit for physics.
 
-`with mirror.hypothetical_world() as hypothetical:` gives a copy in the mirror's state and
-at rest, whose physics advances only when stepped:
-`hypothetical.simulation.step_simulation(duration)` steps it and tells its world of one
-change per step. What happens in it stays there. A copy is put back for the next use and
-set from the mirror's state by a snapshot, so it is built once for a model; one whose own
-model was changed is thrown away. A stopped mirror (`mirror.stop()`) follows the believed
-world no longer and simulates nothing (`MirrorIsStopped`).
+`IsaacMirror` (`inner_world/isaac_mirror.py`) is built from a believed world and a
+directory. When it is first looked at, it copies the world, makes the copy ready, and
+writes the copy as a USD scene into the directory, `believed_world.usdc`, with the images
+its meshes are painted with beside it. Its `world` is the ready copy: every entity of the
+believed world has one of the same id in it, below the root body the scene's writer puts on
+top. Its `scene_file` is the file Isaac Sim loads. No time passes in the mirror, nothing is
+simulated in it, and the believed world is left as it is. Writing the scene needs USD's
+Python modules (`usd-core`), not Isaac Sim.
 
-A `SituationMonitor(world=world, bodies=[...])` watches bodies with segmind's detectors
-each time it is told to `observe(time=...)`, and `monitor.observed_run(until=...)` gives
-the `SimulatedRun`: the situations they were in, in the ontology's relations (in contact
-with, supports, contained in, holds), each with the span of seconds it held, and the
-events detected, in its event kinds (translation and rotation started or ended, picked
-up, placed, inserted), at the second they were detected. Things are named by their ids.
-With a `ContactPolicy`, such as `OnlyTheHoldingHand(held=cup, hand=gripper)`, what the
-held body touches besides its hand is an unexpected contact of the hand, and an expected
-hold that ends is a lost hold. A `TiltWatch` given as one of its `tilt_watches` tells
-when a body leans beyond a tilt and when it comes back within it: an `UprightWatch(body=cup)`
-tells the tilt started once the body leans more than its `upright_tolerance` (0.1 rad) from
-upright, and ended once it stands upright again. A `FlowOnsetWatch(body=cup,
-flow_onset_tilt=...)` reads the flow off the tilt: it tells the flow started once the
-container leans beyond its flow-onset tilt, such as the belief state derives, and ended
-once it is back within it; the flow is inferred, not simulated. `WatchedBodies(bodies=[...],
-contact_policy=..., tilt_watches=[...])` names what to watch in the believed world and
-creates a monitor of the same bodies in a copy.
-`ForwardRunObserver(hypothetical=..., watched=...)` runs a hypothetical world forward with
-nothing done in it and observes it at its start, where it rests, and after each step:
-`observer.observed_run(duration=timedelta(seconds=1))`.
+The mirror follows the believed world. A change of its state, a joint or an object moved,
+is made in the copy at once (`inner_world/world_correspondence.py` knows what of the copy
+stands for what); when the scene is next asked for, the scene the mirror keeps open is put
+in that state and saved to the same file, without being written anew. A change of the
+world's structure, or a move of something the copy holds in place, makes copy and scene
+anew when the mirror is next looked at, the scene again in the same file. `stop()` leaves
+the mirror as the believed world is then.
 
-`ActionTrial(hypothetical=..., robot=robot, watched=...)` tries coraplex actions of the
-robot in a hypothetical world: `trial.try_action(action=action)` lets the world settle,
-performs the action there in MuJoCo with coraplex's physically simulated executor, and
-observes the watched bodies before every tick. Giskard's collision avoidance keeps the
-robot clear of its surroundings but its floor; it keeps the robot's own bodies apart only
-with `self_collisions_avoided=True`. The action and the robot may be the believed
-world's; they are bound to the copy. The `TriedAction` holds the observed run and, when
-the action failed, its `FailureEvidence`, read where the motion stopped: the kind of
-failure, such as `MotionMadeNoProgress` where something is in its way or
-`MotionViolatedCollisionAvoidance` where it starts too close to it, the tasks that
-stalled with the error each was left with, the joint limits that blocked them, the
-collisions reported as violated, and the bodies collision avoidance found near each
-other, each with its distance beside the distance it had to keep, the robot's body named
-first. `trial.try_plan(actions=[...])` tries the actions of a plan one after the other
-in the same hypothetical world, each from where the one before left it, and stops at the
-first that fails; the `TriedPlan` holds how each tried action went and the plan's
-evidence. Both hold names and numbers only.
+A world built for planning leaves open what physics needs. `PhysicsReadiness`
+(`inner_world/physics_readiness.py`) supplies it, changing the world it is given:
 
-`PlanBatch(mirror=mirror, robot=robot, watched=...).try_plans(plans=[...])` tries plans
-side by side, each in a hypothetical world of its own, in worker processes forked from
-the caller once the mirror's copy is built, and gives how each went in the order of the
-plans. One worker tries one plan; there are at most `max_workers`, and no more than fit
-into the free memory with each taking up as much as the caller does when the batch
-starts, or `NotEnoughMemoryForWorkers` where not even one fits. With room for one, the
-plans are tried in the caller's process.
+- a structure hanging loose from the root, such as the apartment or the robot's odometry,
+  is fixed where it is;
+- an object lying free below another body is attached to the root, where a simulator lets
+  a body move freely;
+- the base of every robot gets the servos of its drive;
+- a joint of a robot that no servo drives is held by dry friction;
+- a container is split into convex parts, remembered for the process
+  (`inner_world/remembered_convex_parts.py`), so that its opening stays free;
+- an object lying free that states no inertial is weighed as a solid of one density
+  filling its collision shapes;
+- the parts of structures do not collide with one another, and the joints of structures
+  resist motion.
 
-`PlanReader(action_kinds=[...], belief_state=belief_state).read_actions(stated_actions=[...])`
-reads a plan a model states into actions: each action an object naming its kind under
-`action` and giving values for any of its fields under `parameters`, the fields left out
-keeping their defaults. Values are read as the resolver reads a slot: plain values and
-enum members by name or value, and individuals by their handles in the belief state,
-among those of the field's type; lists element by element, `null` for a field that may
-be empty, and a pose on the floor as `{"x", "y", "yaw"}` in the believed world's root
-frame. A plan that cannot be read is refused as a `Rejection` naming the action by its
-position, counted from zero, and the field by its path, such as `actions[0].tilt_angle`.
-`describe_actions()` tells a model each kind and how a plan states each of its fields,
-from the same readers that read them.
-
-A model asks the inner world by two tools. `describe_actions` answers the actions a plan
-may use. `try_plans` tries a round of plans, each with the reason it is tried for, and
-answers for every plan whether it succeeded, which action failed, the failure evidence
-and the phases each action went through with the event missing for the next; the phases
-are read for actions whose class an ontology profile describes, from the body the action
-names that went furthest through them (`ProfiledPhaseReader`). Every body a round names,
-other than the robot's, is watched for leaning out of upright, and a container given
-under `flow_onset_tilts` also for the flow of its contents. A query may use `max_rounds`
-rounds of at most `max_plans_per_round` plans; a refused call uses no round, and the
-tool keeps a `TrialNeem` of every plan tried.
-
-`InnerWorldSubAgent(belief_state=..., robot=..., mirror=..., action_kinds=[...],
-phase_reader=..., client=...)` is the third sub-agent an orchestrator asks, in words,
-beside the belief state and the general knowledge. It cannot look anything up: the
-question gives it the handles, named as the belief state names them, and the facts its
-trials need. Every question is a query of its own with its own rounds; once it is
-answered, also when no plan succeeded, its `QueryNeem` is kept as carried knowledge of
-the resolution and recorded in `neem_store`, by default the store the environment
-names (see NEEMs). Its answer gives the values of a plan that succeeded, each citing the
-`try_plans` call that tried it.
-
-`PhaseReader(action_kind=ActionKind.POURING).read_phases(run=run, individual=cup.id)`
-reads the phases a run went through from the events that happened to the individual. The
-kinds of phase of the action and their order come from the ontology (`PhaseChain`): the
-kinds whose `action_kind` is the action's, each beginning at the event the one before it
-ends at, or `PhasesWithoutOrder` where they form no one chain. Each phase begins at the
-first of its beginning events no earlier than the end of the phase read before it, and
-ends at the first of its ending events after that. No phase is read after the first one
-not found. The `PhaseReading` holds the phases read, each with its span of seconds, and
-the event the reading stopped at (`MissingEvent`), `None` when every phase was read.
-
-The inner world is the adapter of the simulator and lies outside the package's core, as
-the belief state does.
-
-## NEEMs
-
-`llm_reasoner.neems` keeps what was run and observed, for later reference. A query to the
-inner world leaves a `QueryNeem`. It holds when the query was asked and answered, the
-machine (`host_name`), the git commit the code ran from and whether tracked files differed
-from it (`CodeVersion`, `None` outside a git checkout), how MuJoCo stepped the
-mirror (`mirror_physics_settings`, `MujocoPhysicsSettings`: integrator and step size),
-how the simulator that tried the plans stepped their hypothetical worlds
-(`trial_physics_settings`: `MujocoPhysicsSettings` or `IsaacPhysicsSettings`), what
-moved in a hypothetical world left to run with nothing commanded when the query was asked
-(`SettlingReport`: the `SettlingCheck`'s duration and tolerance and an
-`UncommandedMotion` for every degree of freedom that moved further than the tolerance,
-such as a door swinging open or an object settling), the believed world the query was
-asked in, and a `TrialNeem` for every plan tried for it, with the round, the
-actions and their parameters, why it was tried with them, and the `TriedPlan`. Every plan
-starts from the believed world of its query.
-
-Each `TriedAction` keeps its `Trajectory`: the position of every degree of freedom of the
-hypothetical world, the robot's, the furniture's and every free object's, at every
-control tick from the start of the action on. `degree_of_freedom_positions(name=...)`
-reads one of them over time. `first_divergence(other=..., tolerance=...)` tells the first
-tick at which two trajectories are further apart than the tolerance, with the degree of
-freedom furthest apart, and `TriedPlan.first_divergence(other=...)` the first action at
-which two tries of one plan parted.
-
-`NeemStore(database_url="sqlite:///neems.sqlite").record(neem=query_neem)` stores a
-query's NEEM with its children, and `read_query_neems()` reads them back. They are stored
-through the package's own ORM interface, generated by `llm_reasoner/scripts/generate_orm.py`
-for the NEEMs and what they record alone, and built like every other interface with
-`scripts/regenerate_all_orm.py`. The database must be a file: a mesh the believed world
-holds that SDT exported into its process's own storage, removed when that process exits,
-is copied beside it (`neems_meshes/` for `neems.sqlite`), and the meshes read back use
-those copies (`KeptMeshFiles`), so any process can read a stored world. The inner world records every query in the database the
-environment variable `LLM_REASONER_NEEM_DATABASE` names, such as
-`sqlite:////path/to/cognitive_robot_abstract_machine/llm_reasoner/neem_database/neems.sqlite`
-(the directory is ignored by git), and in none when it is not set.
+It names no robot, room or object, and it is tested on the PR2 in the apartment of
+`world_source/pr2_apartment.py`.
 
 ## Tools for a model
 

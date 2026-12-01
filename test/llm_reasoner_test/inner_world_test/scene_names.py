@@ -1,5 +1,6 @@
 """
-The names of the bodies and joints of the pouring scene the inner world's tests refer to.
+The names of the bodies and joints of the PR2 in the apartment the inner world's tests
+refer to.
 """
 
 from __future__ import annotations
@@ -10,8 +11,7 @@ from enum import StrEnum
 # %% names
 class LooseStructureName(StrEnum):
     """
-    The bodies of the pouring scene whose connection to the root lets several bodies
-    move freely.
+    The bodies whose connection to the root lets several bodies move freely.
     """
 
     APARTMENT = "apartment_root"
@@ -27,29 +27,24 @@ class LooseStructureName(StrEnum):
 
 class JointName(StrEnum):
     """
-    The joints of the pouring scene's robot the tests move or look at.
+    The joints of the robot the tests look at.
     """
 
     TORSO = "torso_lift_joint"
     """
-    The joint lifting the robot's torso.
+    The joint lifting the robot's torso, which a servo drives.
     """
 
     FINGER_TIP = "r_gripper_r_finger_tip_joint"
     """
-    A joint of the right gripper that moves with the finger joint a servo drives.
-    """
-
-    HEAD_TILT = "head_tilt_joint"
-    """
-    The joint nodding the robot's head.
+    A joint of the right gripper that no servo drives but that moves with one a servo
+    drives.
     """
 
 
 class UnservoedJointName(StrEnum):
     """
-    Joints of the pouring scene's robot that no servo drives and that move with no joint
-    a servo drives.
+    Joints of the robot that no servo drives and that move with no joint a servo drives.
     """
 
     GRIPPER_MOTOR_SLIDER = "r_gripper_motor_slider_joint"
@@ -65,8 +60,8 @@ class UnservoedJointName(StrEnum):
 
 class StructureJointName(StrEnum):
     """
-    The joints of the pouring scene's apartment that swing under the weight of what they
-    carry when nothing resists their motion.
+    The joints of the apartment that swing under the weight of what they carry when
+    nothing resists their motion.
     """
 
     CABINET_DOOR = "cabinet7_door_bottom_left_joint"
@@ -80,31 +75,19 @@ class StructureJointName(StrEnum):
     """
 
 
-class BesideTheHeldCupName(StrEnum):
-    """
-    The bodies of the pouring scene the cup in the robot's right gripper touches,
-    besides the gripper, with the robot where the apartment stands it.
-    """
-
-    DRAWER = "cabinet11_drawer_top"
-    """
-    The front of the drawer below the counter.
-    """
-
-    COUNTERTOP = "island_countertop"
-    """
-    The top of the kitchen island, which the cup stands on before it is held.
-    """
-
-
 class RobotBodyName(StrEnum):
     """
-    The bodies of the robot the tests watch.
+    The bodies of the robot the tests refer to.
     """
 
     RIGHT_PALM = "r_gripper_palm_link"
     """
     The palm of the right gripper.
+    """
+
+    RIGHT_TOOL_FRAME = "r_gripper_tool_frame"
+    """
+    The frame between the fingers of the right gripper, where it holds things.
     """
 
 
@@ -121,4 +104,9 @@ class StructurePartName(StrEnum):
     CABINET_DRAWER = "cabinet10_drawer_middle"
     """
     The middle drawer of :attr:`CABINET`.
+    """
+
+    COUNTERTOP = "island_countertop"
+    """
+    The top of the kitchen island, which the objects stand on.
     """

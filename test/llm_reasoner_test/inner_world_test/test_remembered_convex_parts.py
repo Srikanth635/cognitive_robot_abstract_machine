@@ -1,13 +1,12 @@
 """
 The convex parts of a mesh, remembered once a decomposer has split it: the bowl of the
-pouring scene, split twice.
+apartment, split twice.
 """
 
 from __future__ import annotations
 
 import pytest
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
-from semantic_digital_twin.adapters.mesh import STLParser
 from semantic_digital_twin.pipeline.mesh_decomposition.vhacd import VHACDMeshDecomposer
 from semantic_digital_twin.world_description.geometry import Mesh
 
@@ -15,7 +14,7 @@ from llm_reasoner.inner_world.remembered_convex_parts import (
     RememberingVHACDMeshDecomposer,
 )
 
-from ..development_world.pouring_scene import ObjectMesh
+from llm_reasoner.world_source.pr2_apartment import ApartmentWithBowlAndCup
 
 
 # %% the bowl and how often it is decomposed
@@ -23,7 +22,7 @@ def bowl_mesh() -> Mesh:
     """
     :return: The mesh of the bowl, read anew from its file.
     """
-    (mesh,) = STLParser(str(ObjectMesh.BOWL)).create_world().root.visual
+    (mesh,) = ApartmentWithBowlAndCup().bowl.read_mesh().root.visual
     return mesh
 
 

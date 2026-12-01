@@ -18,13 +18,7 @@ dependencies = [
     "krrood-core>=26.10.0",
     "krrood-eql>=26.10.0",
     "krrood-code-generation>=26.10.0",
-    "krrood-ormatic>=26.10.0",
-    "sqlalchemy",
     "semantic_digital_twin>=26.10.0",
-    "segmind>=26.10.0",
-    "cramph>=26.10.0",
-    "coraplex>=26.10.0",
-    "krrood_compute_resources>=26.10.0",
     "jsonschema",
     "rdflib",
     "pyshacl",
@@ -51,8 +45,6 @@ llm_reasoner = [
     "general_knowledge/prompts/*.md",
     "general_knowledge/description/tool_definitions/*.json",
     "general_knowledge/description/prompts/*.md",
-    "inner_world/tool_definitions/*.json",
-    "inner_world/prompts/*.md",
     "ontology/vocabulary/translation/templates/*.jinja",
 ]
 
@@ -61,8 +53,8 @@ version = { attr = "llm_reasoner._version.__version__" }
 
 [tool.krrood.core-boundary]
 # Everything but the belief state, the inner world and the world sources: they are the
-# adapters of the semantic digital twin and its simulators, and the only parts that may
-# load them at module level.
+# adapters of the semantic digital twin, and the only parts that may load it at module
+# level.
 core = [
     "llm_reasoner._version",
     "llm_reasoner.agent",

@@ -1,15 +1,15 @@
 """
-A copy of the pouring scene made ready to be simulated under physics: what hangs loose
-from its root is fixed where it is, its free objects hang at the root, and the base of
-its robot is driven.
+A copy of the PR2 in the apartment made ready to be simulated under physics: what hangs
+loose from its root is fixed where it is, its free objects hang at the root and are
+weighed, the base of its robot is driven and its containers are open.
 """
 
 from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import replace
-from datetime import timedelta
 
+import numpy as np
 import pytest
 from semantic_digital_twin.adapters.multi_sim import ContactCategories, MujocoGeom
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
@@ -22,17 +22,20 @@ from semantic_digital_twin.world_description.connections import (
     FixedConnection,
 )
 from semantic_digital_twin.world_description.geometry import Shape
+from semantic_digital_twin.world_description.inertial_properties import Inertial
 from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
-from llm_reasoner.inner_world.physics_settings import MujocoPhysicsSettings
+from llm_reasoner.world_source.pr2_apartment import (
+    ApartmentWithBowlAndCup,
+    MeshObject,
+    Pr2InApartment,
+)
 
-from ..development_world.pouring_scene import ApartmentBodyName, PouringScene
 from .container_openings import is_closed
 from .scene_names import (
-    BesideTheHeldCupName,
-    LooseStructureName,
     JointName,
+    LooseStructureName,
     RobotBodyName,
     StructureJointName,
     StructurePartName,
@@ -41,12 +44,28 @@ from .scene_names import (
 
 
 # %% the worlds
+@pytest.fixture(scope="module")
+def apartment() -> ApartmentWithBowlAndCup:
+    """
+    :return: The source of the apartment with its objects, with its defaults.
+    """
+    return ApartmentWithBowlAndCup()
+
+
+@pytest.fixture(scope="module")
+def believed_world(apartment: ApartmentWithBowlAndCup) -> World:
+    """
+    :return: The PR2 in the apartment, created once and changed by no test.
+    """
+    return Pr2InApartment(apartment=apartment).create_world()
+
+
 @pytest.fixture
-def world(pouring_scene: PouringScene) -> World:
+def world(believed_world: World) -> World:
     """
-    :return: A copy of the pouring scene's world, which a test may change.
+    :return: A copy of the world, which a test may change.
     """
-    return deepcopy(pouring_scene.world)
+    return deepcopy(believed_world)
 
 
 @pytest.fixture
@@ -56,6 +75,43 @@ def ready(world: World) -> World:
     """
     PhysicsReadiness(world=world).make_ready()
     return world
+
+
+def objects_on_the_counter(*, apartment: ApartmentWithBowlAndCup) -> list[MeshObject]:
+    """
+    :return: The milk carton, the cereal box, the bowl and the cup.
+    """
+    return [
+        apartment.apartment.milk,
+        apartment.apartment.cereal,
+        apartment.bowl,
+        apartment.cup,
+    ]
+
+
+def bodies_on_the_counter(
+    *, world: World, apartment: ApartmentWithBowlAndCup
+) -> list[Body]:
+    """
+    :return: The bodies of :func:`objects_on_the_counter` in the world.
+    """
+    return [
+        world.get_body_by_name(placed.body_name)
+        for placed in objects_on_the_counter(apartment=apartment)
+    ]
+
+
+def hold_in_the_right_gripper(*, world: World, held: Body) -> Body:
+    """
+    Fix a body lying free to the right gripper of the world's robot.
+
+    :return: The frame of the gripper the body is fixed to.
+    """
+    hand = world.get_body_by_name(RobotBodyName.RIGHT_TOOL_FRAME)
+    with world.modify_world():
+        world.remove_connection(held.parent_connection)
+        world.add_connection(FixedConnection(parent=hand, child=held))
+    return hand
 
 
 def driven_degrees_of_freedom(*, world: World) -> set:
@@ -79,10 +135,6 @@ def robot_drive_degrees_of_freedom(*, world: World) -> set:
 
 # %% loose structures
 def test_the_apartment_and_the_odometry_hang_loose(world):
-    """
-    The pouring scene attaches the apartment and the robot's odometry to its root by
-    connections free to move.
-    """
     loose = PhysicsReadiness(world=world).loose_structures()
 
     assert {connection.child.name.name for connection in loose} == set(
@@ -108,25 +160,9 @@ def test_a_loose_structure_is_fixed_where_it_was(world):
         assert body.global_pose.to_np() == pytest.approx(pose, abs=1e-9)
 
 
-def test_an_object_standing_alone_stays_free(ready, pouring_scene):
-    """
-    The cup and the bowl are single bodies, free to move as before.
-    """
-    for standing in (pouring_scene.cup, pouring_scene.bowl):
-        copied = ready.get_kinematic_structure_entity_by_id(standing.root.id)
-        assert isinstance(copied.parent_connection, Connection6DoF)
-
-
 # %% objects lying free
-def test_objects_lying_free_hang_at_the_root_where_they_were(world):
-    """
-    The milk and the cereal hang free below the apartment, where no simulation lets a
-    body move freely.
-    """
-    free = [
-        world.get_body_by_name(ApartmentBodyName.MILK),
-        world.get_body_by_name(ApartmentBodyName.CEREAL),
-    ]
+def test_objects_lying_free_hang_at_the_root_where_they_were(world, apartment):
+    free = bodies_on_the_counter(world=world, apartment=apartment)
     before = {body.id: body.global_pose.to_np() for body in free}
     assert {body.parent_connection.parent.name.name for body in free} == {
         LooseStructureName.APARTMENT
@@ -174,15 +210,9 @@ def test_making_a_ready_world_ready_changes_nothing(ready):
 
 
 # %% what the robot holds
-def test_the_held_cup_stays_fixed_to_the_hand(pouring_scene_with_held_cup):
-    """
-    What the robot holds is no object lying free.
-    """
-    world = deepcopy(pouring_scene_with_held_cup.world)
-    cup = world.get_kinematic_structure_entity_by_id(
-        pouring_scene_with_held_cup.cup.root.id
-    )
-    hand = cup.parent_connection.parent
+def test_what_the_robot_holds_stays_fixed_to_its_hand(world, apartment):
+    cup = world.get_body_by_name(apartment.cup.body_name)
+    hand = hold_in_the_right_gripper(world=world, held=cup)
 
     PhysicsReadiness(world=world).make_ready()
 
@@ -193,7 +223,7 @@ def test_the_held_cup_stays_fixed_to_the_hand(pouring_scene_with_held_cup):
 # %% what collides
 def contact_categories(*, shape: Shape) -> tuple[ContactCategories, ContactCategories]:
     """
-    :return: The categories a shape offers and accepts a contact in, MuJoCo's defaults
+    :return: The categories a shape offers and accepts a contact in, the defaults
         where the shape declares none.
     """
     geom = shape.get_simulator_property_of_type(MujocoGeom)
@@ -204,8 +234,8 @@ def contact_categories(*, shape: Shape) -> tuple[ContactCategories, ContactCateg
 
 def are_able_to_collide(*, first: Body, second: Body) -> bool:
     """
-    :return: Whether MuJoCo checks a shape of one body for contact with a shape of the
-        other: where one offers a category the other accepts.
+    :return: Whether a simulator checks a shape of one body for contact with a shape of
+        the other: where one offers a category the other accepts.
     """
     return any(
         (offered & accepted) or (other_offered & other_accepted)
@@ -221,19 +251,16 @@ def are_able_to_collide(*, first: Body, second: Body) -> bool:
 
 
 def test_the_parts_of_a_structure_do_not_collide_with_one_another(ready):
-    """
-    A drawer slides in its cabinet, whose mesh MuJoCo would fill.
-    """
     assert not are_able_to_collide(
         first=ready.get_body_by_name(StructurePartName.CABINET),
         second=ready.get_body_by_name(StructurePartName.CABINET_DRAWER),
     )
 
 
-def test_a_structure_collides_with_an_object_lying_free(ready, pouring_scene):
+def test_a_structure_collides_with_an_object_lying_free(ready, apartment):
     assert are_able_to_collide(
-        first=ready.get_body_by_name(BesideTheHeldCupName.COUNTERTOP),
-        second=ready.get_kinematic_structure_entity_by_id(pouring_scene.cup.root.id),
+        first=ready.get_body_by_name(StructurePartName.COUNTERTOP),
+        second=ready.get_body_by_name(apartment.cup.body_name),
     )
 
 
@@ -244,16 +271,14 @@ def test_a_structure_collides_with_the_robot(ready):
     )
 
 
-def test_a_structure_collides_with_what_the_robot_holds(pouring_scene_with_held_cup):
-    world = deepcopy(pouring_scene_with_held_cup.world)
+def test_a_structure_collides_with_what_the_robot_holds(world, apartment):
+    cup = world.get_body_by_name(apartment.cup.body_name)
+    hold_in_the_right_gripper(world=world, held=cup)
 
     PhysicsReadiness(world=world).make_ready()
 
     assert are_able_to_collide(
-        first=world.get_body_by_name(BesideTheHeldCupName.COUNTERTOP),
-        second=world.get_kinematic_structure_entity_by_id(
-            pouring_scene_with_held_cup.cup.root.id
-        ),
+        first=world.get_body_by_name(StructurePartName.COUNTERTOP), second=cup
     )
 
 
@@ -290,26 +315,6 @@ def test_a_robot_joint_keeps_its_dynamics(world):
     PhysicsReadiness(world=world).make_ready()
 
     assert torso.dynamics == before
-
-
-def test_the_joints_of_structures_stay_where_they_are_under_physics(ready):
-    """
-    Nothing is commanded for two seconds: a door and a tap handle are held by their
-    joints' resistance alone.
-    """
-    # MuJoCo's dry friction is a soft constraint, which yields a little
-    position_tolerance = 0.01
-    joints = [ready.get_connection_by_name(name) for name in StructureJointName]
-    before = [joint.position for joint in joints]
-    simulation = MujocoPhysicsSettings().create_simulation(world=ready)
-    simulation.start_stepped_simulation()
-
-    simulation.step_simulation(timedelta(seconds=2))
-    simulation.stop_simulation()
-
-    assert [joint.position for joint in joints] == pytest.approx(
-        before, abs=position_tolerance
-    )
 
 
 # %% the robot's joints no servo drives
@@ -352,18 +357,18 @@ def test_a_robot_joint_moving_with_a_servoed_one_keeps_its_dynamics(world):
 
 
 # %% the openings of containers
-def test_the_opening_of_a_container_is_open_in_a_ready_world(ready, pouring_scene):
-    believed = pouring_scene.bowl.root
-    made_ready = ready.get_kinematic_structure_entity_by_id(believed.id)
-
-    assert is_closed(container=believed)
-    assert not is_closed(container=made_ready)
-
-
-def test_a_container_of_a_world_made_ready_again_collides_as_before(
-    ready, pouring_scene
+@pytest.mark.parametrize("container_name", ["bowl", "cup"])
+def test_the_opening_of_a_container_is_open_in_a_ready_world(
+    believed_world, ready, apartment, container_name
 ):
-    bowl = ready.get_kinematic_structure_entity_by_id(pouring_scene.bowl.root.id)
+    body_name = vars(apartment)[container_name].body_name
+
+    assert is_closed(container=believed_world.get_body_by_name(body_name))
+    assert not is_closed(container=ready.get_body_by_name(body_name))
+
+
+def test_a_container_of_a_world_made_ready_again_collides_as_before(ready, apartment):
+    bowl = ready.get_body_by_name(apartment.bowl.body_name)
     parts = [part.mesh.vertices.tolist() for part in bowl.collision]
 
     PhysicsReadiness(world=ready).make_ready()
@@ -372,26 +377,32 @@ def test_a_container_of_a_world_made_ready_again_collides_as_before(
 
 
 # %% the weight of objects lying free
-@pytest.mark.parametrize("object_name", ["milk", "cereal", "bowl"])
-def test_an_object_lying_free_that_states_no_inertial_weighs_as_a_solid_of_the_readiness_density(
-    ready, pouring_scene, object_name
-):
-    believed = vars(pouring_scene)[object_name].root
-    weighed = ready.get_kinematic_structure_entity_by_id(believed.id)
-    solid = weighed.collision.combined_mesh
-    density = PhysicsReadiness(world=ready).free_object_density
+def test_no_object_on_the_counter_states_an_inertial(believed_world, apartment):
+    assert [
+        body.inertial
+        for body in bodies_on_the_counter(world=believed_world, apartment=apartment)
+    ] == [None, None, None, None]
 
-    assert believed.inertial is None
-    assert (
-        weighed.inertial.mass,
-        list(weighed.inertial.center_of_mass.to_np()[:3]),
-    ) == pytest.approx((density * solid.volume, list(solid.center_mass)))
+
+def test_an_object_lying_free_that_states_no_inertial_weighs_as_a_solid_of_the_readiness_density(
+    ready, apartment
+):
+    density = PhysicsReadiness(world=ready).free_object_density
+    weighed = bodies_on_the_counter(world=ready, apartment=apartment)
+    solids = [body.collision.combined_mesh for body in weighed]
+
+    assert [body.inertial.mass for body in weighed] == pytest.approx(
+        [density * solid.volume for solid in solids]
+    )
+    assert np.array(
+        [body.inertial.center_of_mass.to_np()[:3] for body in weighed]
+    ) == pytest.approx(np.array([solid.center_mass for solid in solids]))
 
 
 def test_an_object_lying_free_turns_as_a_solid_of_the_readiness_density(
-    ready, pouring_scene
+    ready, apartment
 ):
-    milk = ready.get_kinematic_structure_entity_by_id(pouring_scene.milk.root.id)
+    milk = ready.get_body_by_name(apartment.apartment.milk.body_name)
     inertia = milk.collision.combined_mesh.moment_inertia * (
         PhysicsReadiness(world=ready).free_object_density
     )
@@ -408,14 +419,15 @@ def test_an_object_lying_free_turns_as_a_solid_of_the_readiness_density(
     )
 
 
-def test_an_object_lying_free_keeps_the_inertial_it_states(ready, pouring_scene):
-    believed = pouring_scene.cup.root
-    made_ready = ready.get_kinematic_structure_entity_by_id(believed.id)
+def test_an_object_lying_free_keeps_the_inertial_it_states(world, apartment):
+    cup = world.get_body_by_name(apartment.cup.body_name)
+    stated = Inertial(mass=0.25)
+    cup.inertial = stated
 
-    assert made_ready.inertial.mass == believed.inertial.mass
+    PhysicsReadiness(world=world).make_ready()
+
+    assert cup.inertial is stated
 
 
-def test_a_part_of_a_structure_is_given_no_inertial(ready, pouring_scene):
-    counter = ready.get_kinematic_structure_entity_by_id(pouring_scene.counter.id)
-
-    assert counter.inertial is None
+def test_a_part_of_a_structure_is_given_no_inertial(ready):
+    assert ready.get_body_by_name(StructurePartName.COUNTERTOP).inertial is None

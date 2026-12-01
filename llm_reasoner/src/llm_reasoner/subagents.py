@@ -36,11 +36,6 @@ class SubAgentName(StrEnum):
     What an action of a kind needs, whatever the scene.
     """
 
-    INNER_WORLD = "inner_world"
-    """
-    How actions of the robot would go if it carried them out now.
-    """
-
 
 class SubAgentInputKey(StrEnum):
     """
