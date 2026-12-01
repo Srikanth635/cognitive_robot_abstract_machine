@@ -508,3 +508,34 @@ def test_adding_a_body_while_isaac_simulates_the_world_is_refused():
                 )
     finally:
         simulation.stop_simulation()
+
+
+# %% a stage already written
+def test_a_simulation_loads_a_stage_already_written_for_its_world(
+    tmp_path, monkeypatch
+):
+    driven = _driven_base_world()
+    world = driven.world
+    drive = driven.drive
+    axes = (drive.x, drive.y, drive.yaw)
+    before = [world.state[dof.id].position for dof in axes]
+    stage_file = tmp_path / "scene.usdc"
+    UsdBuilder().build_world(world=world, file_path=str(stage_file))
+    written_again = []
+    monkeypatch.setattr(
+        UsdBuilder,
+        "build_world",
+        lambda builder, world, file_path: written_again.append(file_path),
+    )
+
+    simulation = IsaacSim(world=world, written_stage=stage_file)
+    simulation.start_stepped_simulation()
+    try:
+        simulation.step_simulation(timedelta(milliseconds=100))
+    finally:
+        simulation.stop_simulation()
+
+    assert written_again == []
+    assert [world.state[dof.id].position for dof in axes] == pytest.approx(
+        before, abs=0.005
+    )

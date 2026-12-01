@@ -22,6 +22,7 @@ from semantic_digital_twin.adapters.multi_sim import (
     MultiSim,
     MultiSimBuilder,
     MultiSimSynchronizer,
+    SimulatorModelNames,
     SteppedSimulation,
 )
 from semantic_digital_twin.adapters.usd.builder import UsdBuilder
@@ -89,6 +90,7 @@ class IsaacSim(MultiSim, SteppedSimulation):
         headless: bool = True,
         step_size: float = 1.0 / 200.0,
         file_path: Path | None = None,
+        written_stage: Path | None = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -98,9 +100,21 @@ class IsaacSim(MultiSim, SteppedSimulation):
             it divides every duration the simulation is stepped by.
         :param file_path: The file the stage is written to; if not given, a temporary
             one, removed with the simulation.
+        :param written_stage: The file of a stage :class:`UsdBuilder` already wrote
+            from this world or from one with the same entities; it is loaded as it is,
+            and no stage is written.
         :param kwargs: Settings of :class:`IsaacSimulator`, such as its ``device``.
         """
         self._stage_directory = None
+        if written_stage is not None:
+            self._simulate_written_stage(
+                world=world,
+                written_stage=written_stage,
+                headless=headless,
+                step_size=step_size,
+                simulator_settings=kwargs,
+            )
+            return
         if file_path is None:
             self._stage_directory = tempfile.TemporaryDirectory(
                 prefix=TemporaryStage.DIRECTORY_PREFIX
@@ -112,6 +126,41 @@ class IsaacSim(MultiSim, SteppedSimulation):
             step_size=step_size,
             file_path=file_path,
             **kwargs,
+        )
+
+    def _simulate_written_stage(
+        self,
+        *,
+        world: World,
+        written_stage: Path,
+        headless: bool,
+        step_size: float,
+        simulator_settings: dict[str, Any],
+    ) -> None:
+        """
+        Set the simulation up on a stage already written, as :class:`MultiSim` sets one
+        up on the stage it writes.
+
+        :param world: The world to simulate.
+        :param written_stage: The file of the stage written for it.
+        :param headless: Whether the simulation runs without a window.
+        :param step_size: How much simulated time, in seconds, one physics step
+            advances.
+        :param simulator_settings: Settings of :class:`IsaacSimulator`.
+        """
+        self.world = world
+        self._scene_directory = None
+        self.file_path = Path(written_stage)
+        self.simulator = self.simulator_class(
+            file_path=str(self.file_path),
+            _headless=headless,
+            _step_size=step_size,
+            config=simulator_settings,
+        )
+        self.synchronizer = self.synchronizer_class(
+            _world=world,
+            simulator=self.simulator,
+            element_names=SimulatorModelNames(),
         )
 
     def start_stepped_simulation(self) -> None:

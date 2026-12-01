@@ -177,6 +177,9 @@ angular drive are per degree, so radians are converted at the boundary.
   written at zero and do not change with the state. The world's structure must be as it
   was when the stage was written. A world written again to the file of a stage the process
   still has open is written into that stage, emptied first.
+- **A stage already written.** `IsaacSim(world, written_stage=...)` loads the file of a
+  stage `UsdBuilder` wrote from the world, or from one with the same entities, and writes
+  none; the synchronizer finds the prims by the ids the builder left on them.
 - **Not yet written:** contact stiffness and friction; cameras and lights that track their
   body rather than being fixed to it; the `Texture` of a box, sphere or cylinder, whose
   USD prims say nowhere how an image lies on them; a shape's `SurfaceFinish`.
