@@ -27,6 +27,7 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import Floo
 from semantic_digital_twin.world import World
 from typing_extensions import TYPE_CHECKING
 
+from llm_reasoner.inner_world.failure_details import FailureDetail
 from llm_reasoner.inner_world.trajectories import Trajectory
 
 if TYPE_CHECKING:
@@ -62,6 +63,11 @@ class ActionRun:
     trajectory: Trajectory
     """
     Where every degree of freedom of the hypothetical world was while the action ran.
+    """
+
+    failure_detail: FailureDetail | None
+    """
+    Why the action failed, as data; ``None`` if it succeeded.
     """
 
 
@@ -198,6 +204,13 @@ class ActionRunner:
             outcome=outcome,
             duration=executor.time,
             trajectory=recording.recorded_trajectory(),
+            failure_detail=(
+                None
+                if outcome.failure is None
+                else FailureDetail.from_failure(
+                    failure=outcome.failure, statechart=statechart
+                )
+            ),
         )
 
     def _allowed_contacts(self, *, robot: AbstractRobot) -> list[CollisionRule]:

@@ -31,6 +31,7 @@ from llm_reasoner.inner_world.hypothetical_world_process import (
     IsaacInterpreter,
     ProcessEnvironmentVariable,
 )
+from llm_reasoner.inner_world.failure_details import StalledTasks
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
 
@@ -135,11 +136,7 @@ def test_an_action_sent_to_the_process_is_run_and_reported_as_succeeded(
         robot=believed_robot, action=driving_to(world=believed_world, x=1.2, y=2.3)
     )
 
-    assert (report.succeeded, report.failure_type, report.failure_message) == (
-        True,
-        None,
-        "",
-    )
+    assert (report.succeeded, report.failure) == (True, None)
     assert 0.5 < report.duration < 10.0
 
 
@@ -169,8 +166,11 @@ def test_an_action_the_robot_cannot_carry_out_is_reported_with_its_kind_of_failu
         robot=believed_robot, action=driving_to(world=believed_world, x=2.6, y=2.0)
     )
 
-    assert (report.succeeded, report.failure_type) == (False, MotionMadeNoProgress)
-    assert report.failure_message != ""
+    assert (report.succeeded, report.failure.failure_type) == (
+        False,
+        MotionMadeNoProgress,
+    )
+    assert type(report.failure.cause) is StalledTasks
 
 
 @needs_isaac_sim

@@ -8,12 +8,12 @@ from dataclasses import dataclass
 from multiprocessing.connection import Connection
 from pathlib import Path
 
-from coraplex.plans.failures import PlanFailure
 from coraplex.robot_plans.actions.base import Action
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from typing_extensions import TYPE_CHECKING, Self
 
 from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencingPickle
+from llm_reasoner.inner_world.failure_details import FailureDetail
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
 from llm_reasoner.inner_world.trajectories import Trajectory
 
@@ -96,14 +96,9 @@ class ActionRunReport:
     How an action went in the hypothetical world of the process.
     """
 
-    failure_type: type[PlanFailure] | None
+    failure: FailureDetail | None
     """
-    The kind of failure the action ended with; ``None`` if it succeeded.
-    """
-
-    failure_message: str
-    """
-    What the failure says of itself; empty if the action succeeded.
+    Why the action failed; ``None`` if it succeeded.
     """
 
     duration: float
@@ -122,10 +117,8 @@ class ActionRunReport:
         :param run: How an action went.
         :return: The run as it is sent to the reasoner.
         """
-        failure = run.outcome.failure
         return cls(
-            failure_type=None if failure is None else type(failure),
-            failure_message="" if failure is None else str(failure),
+            failure=run.failure_detail,
             duration=run.duration,
             trajectory=run.trajectory,
         )
@@ -135,7 +128,7 @@ class ActionRunReport:
         """
         Whether the action succeeded.
         """
-        return self.failure_type is None
+        return self.failure is None
 
 
 # %% the pipes

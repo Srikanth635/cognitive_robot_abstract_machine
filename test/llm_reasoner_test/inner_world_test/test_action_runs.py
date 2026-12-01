@@ -22,6 +22,7 @@ IsaacApplication(headless=True).start()
 from coraplex.plans.failures import MotionMadeNoProgress
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
+from cramph.data_types import LifeCycleValue
 from krrood_spatial_math.spatial_types import Pose2D
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.robots.pr2 import PR2
@@ -29,6 +30,7 @@ from semantic_digital_twin.world import World
 from typing_extensions import Iterator
 
 from llm_reasoner.inner_world.action_runs import ActionRunner
+from llm_reasoner.inner_world.failure_details import NodeEnding, StalledTasks
 from llm_reasoner.inner_world.isaac_hypothetical_world import IsaacHypotheticalWorld
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.world_source.pr2_apartment import (
@@ -234,3 +236,37 @@ def test_a_drive_into_the_counter_is_reported_as_making_no_progress(
     assert not run.outcome.succeeded
     assert type(run.outcome.failure) is MotionMadeNoProgress
     assert robot_place(world=hypothetical.world, robot=runner.robot)[0] < 2.0
+
+
+def test_a_drive_that_made_no_progress_names_the_tasks_that_stalled(
+    runner: ActionRunner, believed_world: World
+) -> None:
+    run = runner.run_action(action=driving_to(world=believed_world, x=2.6, y=2.0))
+
+    stalled = run.outcome.failure.no_progress.stalled_tasks
+    assert run.failure_detail.cause == StalledTasks(
+        task_names=[task.unique_name for task in stalled]
+    )
+    assert run.failure_detail.failure_type is MotionMadeNoProgress
+
+
+def test_a_failed_run_names_the_action_that_did_not_finish(
+    runner: ActionRunner, believed_world: World
+) -> None:
+    run = runner.run_action(action=driving_to(world=believed_world, x=2.6, y=2.0))
+
+    assert run.failure_detail.unfinished_actions == [
+        NodeEnding(
+            node_name=run.action.unique_name,
+            life_cycle_state=run.action.life_cycle_state,
+        )
+    ]
+    assert run.action.life_cycle_state != LifeCycleValue.SUCCEEDED
+
+
+def test_a_run_that_succeeded_has_no_failure_detail(
+    runner: ActionRunner, believed_world: World
+) -> None:
+    run = runner.run_action(action=driving_to(world=believed_world, x=1.2, y=2.3))
+
+    assert run.failure_detail is None
