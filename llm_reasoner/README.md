@@ -80,7 +80,7 @@ orchestrator's model what it knows, and it says which individuals it holds and n
 |---|---|---|
 | `BeliefStateSubAgent` | Lookups and algorithms on the believed world | Built |
 | `GeneralKnowledgeSubAgent` | What the ontologies state of a kind of action; later also what a model writes, held to them | Built for what the ontologies state |
-| Inner world | Simulating the believed world | The mirror for Isaac Sim and a hypothetical world of it, in which time passes; no action is run in it yet, and no sub-agent |
+| Inner world | Simulating the believed world | The mirror for Isaac Sim, a hypothetical world of it, and actions of the robot run in that; no sub-agent yet |
 | Episodic memory | Recorded runs | Planned |
 | Documents | Published sources | Planned |
 
@@ -159,6 +159,15 @@ step. What happens in it reaches neither the mirror nor the believed world, and 
 change of the believed world does not reach it. `stop()` ends the simulation and removes
 its scene. Its module imports Isaac Sim, so it can be imported only in a process that has
 started Isaac Sim, and Isaac Sim holds one scene per process.
+
+`ActionRunner` (`inner_world/action_runs.py`) runs actions of a robot in a hypothetical
+world, one after the other, each from where the one before left the world. `run_action`
+leaves the world to settle for a second, has coraplex perform a copy of the action bound to
+the hypothetical world under physics, with collision avoidance on and the robot allowed to
+touch the floor and itself, and returns an `ActionRun`: the action as it was run, coraplex's
+outcome, which holds why the action failed if it did, and the simulated seconds it took.
+The action is given on the believed world and left as it is; a pose among its parameters
+keeps the reference frame it was given with, since rebinding an action leaves poses alone.
 
 A world built for planning leaves open what physics needs. `PhysicsReadiness`
 (`inner_world/physics_readiness.py`) supplies it, changing the world it is given:

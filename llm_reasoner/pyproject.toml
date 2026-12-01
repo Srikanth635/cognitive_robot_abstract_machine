@@ -19,6 +19,8 @@ dependencies = [
     "krrood-eql>=26.10.0",
     "krrood-code-generation>=26.10.0",
     "semantic_digital_twin>=26.10.0",
+    "cramph>=26.10.0",
+    "coraplex>=26.10.0",
     "jsonschema",
     "rdflib",
     "pyshacl",
