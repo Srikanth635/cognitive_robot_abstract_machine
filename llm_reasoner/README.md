@@ -80,7 +80,7 @@ orchestrator's model what it knows, and it says which individuals it holds and n
 |---|---|---|
 | `BeliefStateSubAgent` | Lookups and algorithms on the believed world | Built |
 | `GeneralKnowledgeSubAgent` | What the ontologies state of a kind of action; later also what a model writes, held to them | Built for what the ontologies state |
-| Inner world | Simulating the believed world | The mirror for Isaac Sim, a hypothetical world of it, and actions of the robot run in that; no sub-agent yet |
+| Inner world | Simulating the believed world | The mirror for Isaac Sim, and a process of its own in which a hypothetical world of it is spawned and actions of the robot are run; no sub-agent yet |
 | Episodic memory | Recorded runs | Planned |
 | Documents | Published sources | Planned |
 
@@ -168,6 +168,21 @@ touch the floor and itself, and returns an `ActionRun`: the action as it was run
 outcome, which holds why the action failed if it did, and the simulated seconds it took.
 The action is given on the believed world and left as it is; a pose among its parameters
 keeps the reference frame it was given with, since rebinding an action leaves poses alone.
+
+Isaac Sim cannot be loaded into the reasoner's own process, so the reasoner starts a
+process for it. `HypotheticalWorldProcess` (`inner_world/hypothetical_world_process.py`) is
+launched under the interpreter the environment variable `LLM_REASONER_ISAAC_PYTHON` names,
+and kept running. `spawn_hypothetical_world(mirror=...)` sends it the mirror's scene file
+and the mirror's ready world written out as data (`inner_world/serialized_world.py`; the
+shapes' contact categories are left out, which the scene holds), and the process holds a
+hypothetical world of them in place of the one before. `run_action(robot=..., action=...)`
+sends an action by the ids of what it refers to
+(`inner_world/entity_referencing_pickle.py`) and returns an `ActionRunReport`: whether it
+succeeded, the kind of failure and what it says if not, and the simulated seconds it took.
+On the other side `inner_world/hypothetical_world_server.py` answers these requests, after
+`inner_world/isaac_process_launch.py` started Isaac Sim; the messages are in
+`inner_world/process_messages.py`. A request the server cannot answer ends the process, and
+its output stays in a log file the error names.
 
 A world built for planning leaves open what physics needs. `PhysicsReadiness`
 (`inner_world/physics_readiness.py`) supplies it, changing the world it is given:

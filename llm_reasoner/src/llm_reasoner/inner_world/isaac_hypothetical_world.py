@@ -70,14 +70,42 @@ class IsaacHypotheticalWorld:
         :return: A hypothetical world as the mirror is now, loaded in Isaac Sim with
             every joint and object where the mirror has it, headless.
         """
-        scene_file = scene_directory / HypotheticalSceneFile.NAME
-        shutil.copyfile(mirror.scene_file, scene_file)
-        world = deepcopy(mirror.world)
+        return cls.from_scene(
+            scene_file=mirror.scene_file,
+            world=deepcopy(mirror.world),
+            scene_directory=scene_directory,
+            step_size=step_size,
+        )
+
+    @classmethod
+    def from_scene(
+        cls,
+        *,
+        scene_file: Path,
+        world: World,
+        scene_directory: Path,
+        step_size: float = 1 / 200,
+    ) -> Self:
+        """
+        :param scene_file: The file of a scene written from a world.
+        :param world: That world or one with the same entities, which the hypothetical
+            world takes as its own.
+        :param scene_directory: The directory the hypothetical world keeps its copy of
+            the scene in.
+        :param step_size: How many seconds one physics step simulates.
+        :return: A hypothetical world of the scene, loaded in Isaac Sim with every
+            joint and object where the world has it, headless.
+        """
+        own_scene_file = scene_directory / HypotheticalSceneFile.NAME
+        shutil.copyfile(scene_file, own_scene_file)
         simulation = IsaacSim(
-            world=world, headless=True, step_size=step_size, written_stage=scene_file
+            world=world,
+            headless=True,
+            step_size=step_size,
+            written_stage=own_scene_file,
         )
         simulation.start_stepped_simulation()
-        return cls(world=world, simulation=simulation, scene_file=scene_file)
+        return cls(world=world, simulation=simulation, scene_file=own_scene_file)
 
     def stop(self) -> None:
         """
