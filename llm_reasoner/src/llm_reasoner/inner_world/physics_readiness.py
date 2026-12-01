@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from enum import IntFlag
 
+from krrood_spatial_math.spatial_types import Point3
 from semantic_digital_twin.adapters.multi_sim import ContactCategories, MujocoGeom
 from semantic_digital_twin.pipeline.mesh_decomposition.base import MeshDecomposer
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
@@ -20,6 +21,10 @@ from semantic_digital_twin.world_description.connections import (
     ActiveConnection1DOF,
     Connection6DoF,
     FixedConnection,
+)
+from semantic_digital_twin.world_description.inertial_properties import (
+    InertiaTensor,
+    Inertial,
 )
 from semantic_digital_twin.world_description.world_entity import (
     Body,
@@ -51,8 +56,8 @@ class InnerWorldContactCategory(IntFlag):
 class PhysicsReadiness:
     """
     What a world needs before physics moves it: its structures held in place, its free
-    objects at its root, the base of every robot driven by servos, the joints of
-    robots no servo drives held by friction, and its containers open.
+    objects at its root and weighed, the base of every robot driven by servos, the
+    joints of robots no servo drives held by friction, and its containers open.
     """
 
     world: World
@@ -75,6 +80,12 @@ class PhysicsReadiness:
     Splits the mesh of a container into the convex parts the container collides as.
     """
 
+    free_object_density: float = 1000.0
+    """
+    The density, in kilograms per cubic metre, of an object lying free that states no
+    inertial: that of water.
+    """
+
     unservoed_robot_joint_dry_friction: float = 1.0
     """
     The force or torque, in newtons or newton metres, up to which a joint of a robot
@@ -85,14 +96,15 @@ class PhysicsReadiness:
         """
         Fix every loose structure where it is, attach every free object to the root,
         drive the base of every robot, hold the joints of robots no servo drives,
-        split the containers, keep the parts of structures from colliding with one
-        another and have the joints of structures resist motion.
+        split the containers, weigh the free objects, keep the parts of structures from
+        colliding with one another and have the joints of structures resist motion.
         """
         self.fix_loose_structures()
         self.attach_free_objects_to_root()
         self.drive_robot_bases()
         self.hold_unservoed_robot_joints()
         self.split_containers()
+        self.weigh_free_objects()
         self.keep_structures_from_colliding_with_themselves()
         self.resist_motion_of_structure_joints()
 
@@ -171,6 +183,45 @@ class PhysicsReadiness:
         with self.world.modify_world():
             for container in containers:
                 self.container_decomposer.apply_to_body(container.root)
+
+    def free_objects(self) -> list[Body]:
+        """
+        :return: The objects lying free: each a single body free to move, where a
+            connection free to move that attaches more than one body is a structure.
+        """
+        return [
+            connection.child
+            for connection in self.world.get_connections_by_type(Connection6DoF)
+            if len(
+                self.world.get_kinematic_structure_entities_of_branch(connection.child)
+            )
+            == 1
+        ]
+
+    def weigh_free_objects(self) -> None:
+        """
+        Give every object of :meth:`free_objects` that states no inertial the mass, the
+        centre of mass and the inertia of a solid of :attr:`free_object_density` filling
+        its collision shapes.
+        """
+        for body in self.free_objects():
+            if body.inertial is not None:
+                continue
+            solid = body.collision.combined_mesh
+            inertia = solid.moment_inertia * self.free_object_density
+            x, y, z = map(float, solid.center_mass)
+            body.inertial = Inertial(
+                mass=self.free_object_density * solid.volume,
+                center_of_mass=Point3(x, y, z),
+                inertia=InertiaTensor.from_values(
+                    ixx=inertia[0, 0],
+                    iyy=inertia[1, 1],
+                    izz=inertia[2, 2],
+                    ixy=inertia[0, 1],
+                    ixz=inertia[0, 2],
+                    iyz=inertia[1, 2],
+                ),
+            )
 
     def moving_with_robots_or_free_objects(self) -> set[KinematicStructureEntity]:
         """

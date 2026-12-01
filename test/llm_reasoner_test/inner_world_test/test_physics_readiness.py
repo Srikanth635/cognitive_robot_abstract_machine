@@ -369,3 +369,53 @@ def test_a_container_of_a_world_made_ready_again_collides_as_before(
     PhysicsReadiness(world=ready).make_ready()
 
     assert [part.mesh.vertices.tolist() for part in bowl.collision] == parts
+
+
+# %% the weight of objects lying free
+@pytest.mark.parametrize("object_name", ["milk", "cereal", "bowl"])
+def test_an_object_lying_free_that_states_no_inertial_weighs_as_a_solid_of_the_readiness_density(
+    ready, pouring_scene, object_name
+):
+    believed = vars(pouring_scene)[object_name].root
+    weighed = ready.get_kinematic_structure_entity_by_id(believed.id)
+    solid = weighed.collision.combined_mesh
+    density = PhysicsReadiness(world=ready).free_object_density
+
+    assert believed.inertial is None
+    assert (
+        weighed.inertial.mass,
+        list(weighed.inertial.center_of_mass.to_np()[:3]),
+    ) == pytest.approx((density * solid.volume, list(solid.center_mass)))
+
+
+def test_an_object_lying_free_turns_as_a_solid_of_the_readiness_density(
+    ready, pouring_scene
+):
+    milk = ready.get_kinematic_structure_entity_by_id(pouring_scene.milk.root.id)
+    inertia = milk.collision.combined_mesh.moment_inertia * (
+        PhysicsReadiness(world=ready).free_object_density
+    )
+
+    assert milk.inertial.inertia.to_values() == pytest.approx(
+        (
+            inertia[0, 0],
+            inertia[1, 1],
+            inertia[2, 2],
+            inertia[0, 1],
+            inertia[0, 2],
+            inertia[1, 2],
+        )
+    )
+
+
+def test_an_object_lying_free_keeps_the_inertial_it_states(ready, pouring_scene):
+    believed = pouring_scene.cup.root
+    made_ready = ready.get_kinematic_structure_entity_by_id(believed.id)
+
+    assert made_ready.inertial.mass == believed.inertial.mass
+
+
+def test_a_part_of_a_structure_is_given_no_inertial(ready, pouring_scene):
+    counter = ready.get_kinematic_structure_entity_by_id(pouring_scene.counter.id)
+
+    assert counter.inertial is None
