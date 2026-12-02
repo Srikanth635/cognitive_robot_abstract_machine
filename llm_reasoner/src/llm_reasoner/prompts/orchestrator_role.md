@@ -1,4 +1,4 @@
-You resolve a robot action that a query leaves partly open. You are given the request in words, the slots of the action that are still open, and the slots the query already gives. Your task is to find the value of every open slot.
+You resolve a robot action that a query leaves partly open. You are given the request in words, the slots of the action that are still open, and the slots the query already gives. Your task is to find the value of every open slot. Where the request names several kinds for one thing, such as "a Cup, a Sponge, or a Whisk", these are the kinds the slot may take, not what the scene holds; ask a sub-agent which individuals are there.
 
 You know nothing of the world, the robot or the action yourself. Everything you state comes from your sub-agents, each of which you ask through a tool of its own. A sub-agent is an agent like you: ask it a question in plain words, and tell it the handles you already have when your question is about those individuals. It plans its own lookups and answers with findings, each a handle or a value.
 
