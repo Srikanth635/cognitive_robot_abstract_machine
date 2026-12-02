@@ -65,6 +65,13 @@ class SlotKind(enum.Enum):
     outright.
     """
 
+    UNSTATABLE = enum.auto()
+    """
+    Not named by the caller and declared by the queried class itself or by a parameter
+    mixin it inherits, but of a type no model states, so it always keeps its default;
+    shown for information only.
+    """
+
     INHERITED = enum.auto()
     """
     Not named by the caller and declared by a class the queried class specialises other
@@ -193,7 +200,12 @@ class Slot:
         """
         Whether a model has to answer for the slot.
         """
-        return self.kind not in (SlotKind.BOUND, SlotKind.DEFAULTED, SlotKind.INHERITED)
+        return self.kind not in (
+            SlotKind.BOUND,
+            SlotKind.DEFAULTED,
+            SlotKind.UNSTATABLE,
+            SlotKind.INHERITED,
+        )
 
     @property
     def is_given(self) -> bool:
@@ -282,10 +294,9 @@ class SlotReflector:
     def defaulted_slots(self, *, expression: Match) -> list[Slot]:
         """
         :param expression: The match to reflect over.
-        :return: One slot per field of the matched class that the match does not name,
-            that declares a default and that takes a value a model may state outright or
-            a sub-agent states in its own form, in the order the class declares them; defaulted when the class itself or a
-            :class:`ParameterMixin` it inherits declares the field, inherited otherwise.
+        :return: One slot per field of the matched class that the match does not name
+            and that declares a default, in the order the class declares them, of the
+            kind :meth:`_default_kind` gives.
         """
         owner = expression._type_
         if not dataclasses.is_dataclass(owner):
@@ -308,16 +319,31 @@ class SlotReflector:
         return [
             dataclasses.replace(
                 slot,
-                kind=SlotKind.DEFAULTED
-                if slot.attribute_name in parameter_names
-                else SlotKind.INHERITED,
+                kind=self._default_kind(
+                    slot=slot,
+                    declared_as_parameter=slot.attribute_name in parameter_names,
+                ),
             )
             for slot in self.reflect(
                 expression=the(owner)(**{name: ... for name in left_out})
             )
-            if slot.kind in (SlotKind.VALUE, SlotKind.STATED)
-            and slot.declared_default is not None
+            if slot.declared_default is not None
         ]
+
+    @staticmethod
+    def _default_kind(*, slot: Slot, declared_as_parameter: bool) -> SlotKind:
+        """
+        :param slot: The slot of a field left to its default, reflected as left open.
+        :param declared_as_parameter: Whether the queried class or a
+            :class:`ParameterMixin` it inherits declares the field.
+        :return: Defaulted for a parameter a model may state, unstatable for any other
+            parameter, inherited for a field of a class the queried class specialises.
+        """
+        if not declared_as_parameter:
+            return SlotKind.INHERITED
+        if slot.kind in (SlotKind.VALUE, SlotKind.STATED):
+            return SlotKind.DEFAULTED
+        return SlotKind.UNSTATABLE
 
     def _slot(self, *, attribute_match: AttributeMatch) -> Slot:
         """

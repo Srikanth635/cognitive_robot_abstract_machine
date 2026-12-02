@@ -157,7 +157,7 @@ class TestDefaultedSlots:
         slots = defaulted_slots(
             the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
         )
-        assert [slot.path for slot in slots] == [
+        assert [slot.path for slot in slots if slot.kind is SlotKind.DEFAULTED] == [
             slot_path(ActionWithADefaultChoice, "side"),
             slot_path(ActionWithADefaultChoice, "depth"),
         ]
@@ -169,14 +169,15 @@ class TestDefaultedSlots:
             )
         )
         assert [slot.path for slot in slots] == [
-            slot_path(ActionWithADefaultChoice, "side")
+            slot_path(ActionWithADefaultChoice, "side"),
+            slot_path(ActionWithADefaultChoice, "support"),
         ]
 
     def test_a_field_declaring_no_default_is_no_defaulted_slot(self):
         assert defaulted_slots(the(ActionWithAValueOfSeveralTypes)()) == []
 
     def test_a_defaulted_slot_keeps_its_fields_default_and_is_not_open(self, jug):
-        side, _ = defaulted_slots(
+        side, *_ = defaulted_slots(
             the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
         )
         assert (side.kind, side.is_open, side.declared_default.value) == (
@@ -184,6 +185,22 @@ class TestDefaultedSlots:
             False,
             declared_field(ActionWithADefaultChoice, "side").default,
         )
+
+    def test_a_field_left_out_that_no_model_can_state_is_kept_unstatable(self, jug):
+        slots = defaulted_slots(
+            the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
+        )
+        assert {slot.attribute_name: slot.kind for slot in slots} == {
+            "side": SlotKind.DEFAULTED,
+            "depth": SlotKind.DEFAULTED,
+            "support": SlotKind.UNSTATABLE,
+        }
+
+    def test_an_unstatable_default_is_not_open(self, jug):
+        *_, support = defaulted_slots(
+            the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
+        )
+        assert support.is_open is False
 
     def test_a_field_a_specialised_class_declares_is_inherited_not_defaulted(self):
         slots = defaulted_slots(the(ActionDocumentedInParagraphs)())

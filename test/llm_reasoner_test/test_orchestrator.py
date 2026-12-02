@@ -9,6 +9,7 @@ import pytest
 from krrood.entity_query_language.factories import the, variable
 from krrood.entity_query_language.query.match import Match
 
+from llm_reasoner.attribute_docstrings import AttributeDocstrings
 from llm_reasoner.agent import (
     AgentAnswer,
     AgentPromptSection,
@@ -356,6 +357,7 @@ class TestDefaultsTold:
                 PromptBuilder.answer_form(value=Side.RIGHT),
             ),
             (slot_path(ActionWithADefaultChoice, "depth"), None),
+            (slot_path(ActionWithADefaultChoice, "support"), None),
         ]
 
     def test_a_default_is_told_with_the_values_that_may_replace_it(self, jug):
@@ -367,8 +369,29 @@ class TestDefaultsTold:
         with pytest.raises(OpenSlotsUnresolved):
             resolved(orchestrator, query, [], [giving(unknown=(source,))])
         asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
-        (depth,) = asked.data(section=PromptSection.DEFAULTS)
+        depth, _ = asked.data(section=PromptSection.DEFAULTS)
         assert depth[SlotKey.ACCEPTS] == [{AcceptKey.TYPE: AcceptedType.NUMBER}]
+
+    def test_an_unstatable_default_is_told_without_what_may_replace_it(self, jug):
+        orchestrator = orchestrator_over(jug)
+        query = the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
+        source = slot_path(ActionWithADefaultChoice, "source")
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(orchestrator, query, [], [giving(unknown=(source,))])
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        (support,) = [
+            entry
+            for entry in asked.data(section=PromptSection.DEFAULTS)
+            if entry[SlotKey.PATH] == slot_path(ActionWithADefaultChoice, "support")
+        ]
+        assert support == {
+            SlotKey.PATH: slot_path(ActionWithADefaultChoice, "support"),
+            SlotKey.TYPE: CandidateBody.__name__,
+            SlotKey.MEANING: AttributeDocstrings(
+                described_class=ActionWithADefaultChoice
+            ).by_attribute_name()["support"],
+            SlotKey.DEFAULT: None,
+        }
 
     def test_an_inherited_field_is_told_apart_from_the_defaults(self, jug):
         orchestrator = orchestrator_over(jug)
@@ -820,6 +843,32 @@ class TestDefaultsReplaced:
             ],
         )
         assert rejection == SlotAnsweredTwice(slot_path=choice_path("depth"))
+
+    def test_an_unstatable_default_given_a_value_is_refused(self, jug):
+        orchestrator = orchestrator_over(jug, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        support = choice_path("support")
+        rejection = last_rejection_of(
+            orchestrator,
+            choice_query(jug),
+            [listing(), answering(finding(handle, call=1))],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(choice_path("source"), handle),
+                    slot_finding(support, handle),
+                ),
+            ],
+        )
+        assert rejection == UnknownSlotInResponse(
+            slot_path=support,
+            known_paths=[
+                choice_path("source"),
+                choice_path("side"),
+                choice_path("depth"),
+            ],
+        )
 
     def test_an_inherited_field_given_a_value_is_refused(self, jug):
         orchestrator = orchestrator_over(jug, max_repairs=0)

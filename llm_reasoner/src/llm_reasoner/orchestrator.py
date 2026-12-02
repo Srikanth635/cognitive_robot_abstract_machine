@@ -330,7 +330,8 @@ class Orchestrator(Agent):
                 "unless a finding of a sub-agent gives it a value: then list it under "
                 f'"{AnswerKey.FINDINGS}" with its "{SlotFindingKey.SLOT}" path, at '
                 f'most once, and never under "{AnswerKey.UNKNOWN}"; a field under '
-                f'"{PromptSection.INHERITED}" always keeps its default.',
+                f'"{PromptSection.DEFAULTS}" without "{SlotKey.ACCEPTS}" and a field '
+                f'under "{PromptSection.INHERITED}" always keep their defaults.',
             ),
         ]
 
@@ -398,7 +399,7 @@ class Orchestrator(Agent):
                 [
                     self._default_entry(slot=slot)
                     for slot in self.slots
-                    if slot.kind is SlotKind.DEFAULTED
+                    if slot.kind in (SlotKind.DEFAULTED, SlotKind.UNSTATABLE)
                 ],
             ),
             (
