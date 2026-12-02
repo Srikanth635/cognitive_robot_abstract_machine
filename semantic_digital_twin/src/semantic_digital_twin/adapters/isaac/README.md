@@ -180,6 +180,8 @@ angular drive are per degree, so radians are converted at the boundary.
 - **A stage already written.** `IsaacSim(world, written_stage=...)` loads the file of a
   stage `UsdBuilder` wrote from the world, or from one with the same entities, and writes
   none; the synchronizer finds the prims by the ids the builder left on them.
+- **The device.** `IsaacSim(world, device=PhysicsDevice.CUDA)` has PhysX simulate on the
+  GPU, which particles need; the CPU otherwise.
 - **Not yet written:** contact stiffness and friction; cameras and lights that track their
   body rather than being fixed to it; the `Texture` of a box, sphere or cylinder, whose
   USD prims say nowhere how an image lies on them; a shape's `SurfaceFinish`.

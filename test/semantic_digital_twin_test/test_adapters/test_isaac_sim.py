@@ -22,6 +22,7 @@ IsaacApplication(headless=True).start()
 
 import omni.usd
 from isaacsim.core.experimental.prims import Articulation
+from physics_simulators.isaac_simulator import PhysicsDevice
 from pxr import UsdPhysics
 
 from semantic_digital_twin.adapters.isaac.simulation import IsaacSim
@@ -539,3 +540,24 @@ def test_a_simulation_loads_a_stage_already_written_for_its_world(
     assert [world.state[dof.id].position for dof in axes] == pytest.approx(
         before, abs=0.005
     )
+
+
+# %% the device physics runs on
+def test_a_simulation_runs_physics_on_the_device_asked_for() -> None:
+    simulation = IsaacSim(world=_driven_base_world().world, device=PhysicsDevice.CUDA)
+
+    assert simulation.simulator.device is PhysicsDevice.CUDA
+
+
+def test_a_simulation_of_a_stage_already_written_runs_physics_on_the_device_asked_for(
+    tmp_path,
+) -> None:
+    world = _driven_base_world().world
+    stage_file = tmp_path / "scene.usdc"
+    UsdBuilder().build_world(world=world, file_path=str(stage_file))
+
+    simulation = IsaacSim(
+        world=world, written_stage=stage_file, device=PhysicsDevice.CUDA
+    )
+
+    assert simulation.simulator.device is PhysicsDevice.CUDA

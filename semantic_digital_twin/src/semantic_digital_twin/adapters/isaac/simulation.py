@@ -12,7 +12,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from physics_simulators.base_simulator import BaseSimulator, SimulatorState
-from physics_simulators.isaac_simulator import IsaacSimulator
+from physics_simulators.isaac_simulator import IsaacSimulator, PhysicsDevice
 from krrood.patterns.called_positionally import called_positionally
 from typing_extensions import Any, ClassVar
 
@@ -91,6 +91,7 @@ class IsaacSim(MultiSim, SteppedSimulation):
         step_size: float = 1.0 / 200.0,
         file_path: Path | None = None,
         written_stage: Path | None = None,
+        device: PhysicsDevice = PhysicsDevice.CPU,
         **kwargs: Any,
     ) -> None:
         """
@@ -103,7 +104,9 @@ class IsaacSim(MultiSim, SteppedSimulation):
         :param written_stage: The file of a stage :class:`UsdBuilder` already wrote
             from this world or from one with the same entities; it is loaded as it is,
             and no stage is written.
-        :param kwargs: Settings of :class:`IsaacSimulator`, such as its ``device``.
+        :param device: The device PhysX simulates on; particles need
+            :attr:`PhysicsDevice.CUDA`.
+        :param kwargs: Further settings of :class:`IsaacSimulator`.
         """
         self._stage_directory = None
         if written_stage is not None:
@@ -114,6 +117,7 @@ class IsaacSim(MultiSim, SteppedSimulation):
                 step_size=step_size,
                 simulator_settings=kwargs,
             )
+            self.simulator.device = device
             return
         if file_path is None:
             self._stage_directory = tempfile.TemporaryDirectory(
@@ -127,6 +131,7 @@ class IsaacSim(MultiSim, SteppedSimulation):
             file_path=file_path,
             **kwargs,
         )
+        self.simulator.device = device
 
     def _simulate_written_stage(
         self,
