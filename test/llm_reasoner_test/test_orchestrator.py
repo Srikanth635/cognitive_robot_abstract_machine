@@ -640,3 +640,143 @@ class TestRefusedValues:
             ],
         )
         assert refused == rejection
+
+
+# %% defaults replaced by findings
+def choice_query(*candidates: CandidateBody) -> Match:
+    """
+    :return: A query whose one open slot asks for a body, its side and depth left to
+        their defaults.
+    """
+    return the(ActionWithADefaultChoice)(
+        source=variable(CandidateBody, list(candidates))
+    )
+
+
+def choice_path(attribute_name: str) -> str:
+    """
+    :return: The path of a field of the action working on one side of a body.
+    """
+    return slot_path(ActionWithADefaultChoice, attribute_name)
+
+
+class TestDefaultsReplaced:
+    def test_a_default_is_replaced_by_a_value_a_subagent_found(self, jug):
+        orchestrator = orchestrator_over(jug)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        mass = ToolWeighingACup().mass
+        assignments = resolved(
+            orchestrator,
+            choice_query(jug),
+            [
+                listing(),
+                weighing(),
+                answering(finding(handle, call=1), finding(mass, call=2)),
+            ],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(choice_path("source"), handle),
+                    slot_finding(choice_path("depth"), mass),
+                ),
+            ],
+        )
+        assert assignments == [{choice_path("source"): jug, choice_path("depth"): mass}]
+
+    def test_a_default_the_answer_leaves_out_keeps_its_default(self, jug):
+        orchestrator = orchestrator_over(jug)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        assignments = resolved(
+            orchestrator,
+            choice_query(jug),
+            [listing(), answering(finding(handle, call=1))],
+            [asking(subagent), giving(slot_finding(choice_path("source"), handle))],
+        )
+        assert assignments == [{choice_path("source"): jug}]
+
+    def test_a_default_given_a_value_of_another_type_is_refused(self, jug):
+        orchestrator = orchestrator_over(jug, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        rejection = last_rejection_of(
+            orchestrator,
+            choice_query(jug),
+            [listing(), answering(finding(handle, call=1))],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(choice_path("source"), handle),
+                    slot_finding(choice_path("depth"), handle),
+                ),
+            ],
+        )
+        assert rejection == SlotValueRejected(
+            slot_path=choice_path("depth"),
+            value=handle,
+            reason=SlotValueProblem.NOT_OF_THE_SLOTS_TYPE,
+        )
+
+    def test_a_default_listed_as_unknown_is_refused(self, jug):
+        orchestrator = orchestrator_over(jug, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        rejection = last_rejection_of(
+            orchestrator,
+            choice_query(jug),
+            [listing(), answering(finding(handle, call=1))],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(choice_path("source"), handle),
+                    unknown=(choice_path("depth"),),
+                ),
+            ],
+        )
+        assert rejection == UnknownSlotInResponse(
+            slot_path=choice_path("depth"), known_paths=[choice_path("source")]
+        )
+
+    def test_a_default_given_twice_is_refused(self, jug):
+        orchestrator = orchestrator_over(jug, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        mass = ToolWeighingACup().mass
+        rejection = last_rejection_of(
+            orchestrator,
+            choice_query(jug),
+            [
+                listing(),
+                weighing(),
+                answering(finding(handle, call=1), finding(mass, call=2)),
+            ],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(choice_path("source"), handle),
+                    slot_finding(choice_path("depth"), mass),
+                    slot_finding(choice_path("depth"), mass),
+                ),
+            ],
+        )
+        assert rejection == SlotAnsweredTwice(slot_path=choice_path("depth"))
+
+    def test_an_inherited_field_given_a_value_is_refused(self, jug):
+        orchestrator = orchestrator_over(jug, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        mass = ToolWeighingACup().mass
+        tilt = slot_path(ActionDocumentedInParagraphs, "tilt")
+        speed_limit = slot_path(ActionDocumentedInParagraphs, "speed_limit")
+        rejection = last_rejection_of(
+            orchestrator,
+            the(ActionDocumentedInParagraphs)(tilt=...),
+            [weighing(), answering(finding(mass, call=1))],
+            [
+                asking(subagent),
+                giving(slot_finding(tilt, mass), slot_finding(speed_limit, mass)),
+            ],
+        )
+        assert rejection == UnknownSlotInResponse(
+            slot_path=speed_limit, known_paths=[tilt]
+        )

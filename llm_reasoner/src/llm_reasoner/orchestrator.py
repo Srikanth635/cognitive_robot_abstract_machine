@@ -98,6 +98,11 @@ class OrchestratorRuleName(StrEnum):
     What to do when nothing decides between several individuals.
     """
 
+    DEFAULTS = "defaults"
+    """
+    When a field left to its default is given a value, and when it keeps its default.
+    """
+
 
 # %% answers
 @dataclass(frozen=True, kw_only=True)
@@ -228,8 +233,8 @@ class Orchestrator(Agent):
     def rules(self) -> list[PromptRule]:
         """
         Adds to :meth:`Agent.rules` how every open slot is accounted for, where a
-        slot's value comes from, and what to do when nothing decides between several
-        individuals.
+        slot's value comes from, what to do when nothing decides between several
+        individuals, and when a field left to its default is given a value.
         """
         return [
             *super().rules(),
@@ -251,6 +256,14 @@ class Orchestrator(Agent):
                 text="when several individuals could fill a slot and neither the "
                 "request nor a finding decides between them, list the slot as "
                 "unknown and say so; never pick one.",
+            ),
+            PromptRule(
+                name=OrchestratorRuleName.DEFAULTS,
+                text=f'a field under "{PromptSection.DEFAULTS}" keeps its default '
+                "unless a finding of a sub-agent gives it a value: then list it under "
+                f'"{AnswerKey.FINDINGS}" with its "{SlotFindingKey.SLOT}" path, at '
+                f'most once, and never under "{AnswerKey.UNKNOWN}"; a field under '
+                f'"{PromptSection.INHERITED}" always keeps its default.',
             ),
         ]
 
@@ -339,6 +352,17 @@ class Orchestrator(Agent):
         :return: The slots the query being resolved leaves open.
         """
         return [slot for slot in self.slots if slot.is_open]
+
+    def _answerable_slots(self) -> list[Slot]:
+        """
+        :return: The slots a finding may give a value: the open slots of the query
+            being resolved and the fields it leaves to defaults that may be replaced.
+        """
+        return [
+            slot
+            for slot in self.slots
+            if slot.is_open or slot.kind is SlotKind.DEFAULTED
+        ]
 
     # %% what the model is told of the slots
     def _slot_entry(self, *, slot: Slot) -> dict[str, Any]:
@@ -441,21 +465,24 @@ class Orchestrator(Agent):
         """
         :param stated: An answer as the model gave it.
         :return: Why the answer does not account for every open slot exactly once, or
-            ``None`` when it does.
+            gives a field left to its default a value more than once or lists it as
+            unknown; ``None`` when it does neither.
         """
         open_paths = [slot.path for slot in self._open_slots()]
-        accounted_for = Counter(
-            [
-                *(
-                    finding[SlotFindingKey.SLOT]
-                    for finding in stated[AnswerKey.FINDINGS]
-                ),
-                *stated[AnswerKey.UNKNOWN],
-            ]
-        )
-        for path, times in accounted_for.items():
+        found_paths = [
+            finding[SlotFindingKey.SLOT] for finding in stated[AnswerKey.FINDINGS]
+        ]
+        answerable_paths = [slot.path for slot in self._answerable_slots()]
+        for path in stated[AnswerKey.UNKNOWN]:
             if path not in open_paths:
                 return UnknownSlotInResponse(slot_path=path, known_paths=open_paths)
+        for path in found_paths:
+            if path not in answerable_paths:
+                return UnknownSlotInResponse(
+                    slot_path=path, known_paths=answerable_paths
+                )
+        accounted_for = Counter([*found_paths, *stated[AnswerKey.UNKNOWN]])
+        for path, times in accounted_for.items():
             if times > 1:
                 return SlotAnsweredTwice(slot_path=path)
         for path in open_paths:
@@ -504,12 +531,13 @@ class Orchestrator(Agent):
         self, *, finding: Mapping[str, Any], call: ToolCall
     ) -> StatedSlotValue:
         """
-        :param finding: One finding as the model stated it, naming an open slot.
+        :param finding: One finding as the model stated it, naming an open slot or a
+            field left to a default that may be replaced.
         :param call: The call of a sub-agent the finding cites.
         :return: The value the finding offers its slot, named as that sub-agent names
             individuals.
         """
-        slots_by_path = {slot.path: slot for slot in self._open_slots()}
+        slots_by_path = {slot.path: slot for slot in self._answerable_slots()}
         subagents_by_tool_name = {
             subagent.definition.name: subagent for subagent in self.subagents
         }
