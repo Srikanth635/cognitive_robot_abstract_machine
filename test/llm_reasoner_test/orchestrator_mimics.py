@@ -15,13 +15,18 @@ from typing_extensions import Any
 
 from llm_reasoner.orchestrator import Orchestrator
 from llm_reasoner.resolver.reflection import Slot
-from llm_reasoner.subagents import SubAgent, SubAgentName
+from llm_reasoner.subagents import StatementForm, SubAgent, SubAgentName
 from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
 from llm_reasoner.world.naming import HandleRegistry
 
 from .resolver_mimics import Place
 from .scripted_client import ScriptedToolClient
-from .tool_mimics import ToolDefinitionFile, ToolWeighingACup
+from .tool_mimics import (
+    PlaceKey,
+    ToolDefinitionFile,
+    ToolLocatingAPlace,
+    ToolWeighingACup,
+)
 
 
 # %% an orchestrator whose findings are fixed
@@ -183,13 +188,55 @@ class SubAgentCarryingKnowledge(SubAgentOverGivenBodies):
         return list(self.worked_out)
 
 
+class PlaceProblem(StrEnum):
+    """
+    Why a place a model states cannot be read.
+    """
+
+    NOT_A_PLACE = "Expected an object of the numbers x and y."
+    """
+    Something other than a place is given where a place is taken.
+    """
+
+
 @dataclass(kw_only=True)
-class SubAgentStatingPlaces(SubAgentOverGivenBodies):
+class PlaceStatementForm(StatementForm):
     """
-    A sub-agent over given bodies whose model states a place by its coordinates.
+    States a place by its coordinates, as the tool locating a place answers it.
     """
+
+    @property
+    def stated_types(self) -> tuple[type, ...]:
+        return (Place,)
 
     def state_value(self, *, value: Any) -> Any:
         if not isinstance(value, Place):
             return None
-        return {"x": value.x, "y": value.y}
+        return {PlaceKey.X: value.x, PlaceKey.Y: value.y}
+
+    def statement_problem(self, *, value_type: type, statement: Any) -> str | None:
+        if not isinstance(statement, Mapping) or set(statement) != set(PlaceKey):
+            return PlaceProblem.NOT_A_PLACE
+        return None
+
+    def read_statement(self, *, value_type: type, statement: Any) -> Any:
+        return Place(x=statement[PlaceKey.X], y=statement[PlaceKey.Y])
+
+
+@dataclass(kw_only=True)
+class SubAgentStatingPlaces(SubAgentOverGivenBodies):
+    """
+    A sub-agent over given bodies that also locates a place, and whose model states a
+    place by its coordinates.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        Adds the tool locating a place to those over the given bodies.
+        """
+        super().__post_init__()
+        self.tools.append(ToolLocatingAPlace())
+
+    @property
+    def statement_form(self) -> StatementForm:
+        return PlaceStatementForm()

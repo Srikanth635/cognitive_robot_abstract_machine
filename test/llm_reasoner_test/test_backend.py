@@ -12,18 +12,24 @@ from krrood.entity_query_language.verbalization.pipeline import verbalize_expres
 from llm_reasoner.exceptions import OpenSlotsUnresolved
 from llm_reasoner.orchestrator import Orchestrator
 from llm_reasoner.resolver.backend import LanguageModelBackend
+from llm_reasoner.resolver.reflection import SlotKind
 from llm_reasoner.resolver.exceptions import (
     NoCandidateReferents,
     ReferentSlotHasNoDomain,
 )
 
-from .orchestrator_mimics import OrchestratorAnsweringAsScripted
+from .orchestrator_mimics import (
+    OrchestratorAnsweringAsScripted,
+    SubAgentStatingPlaces,
+)
 from .resolver_mimics import (
+    ActionToAPlace,
     ActionWithADefaultChoice,
     ActionWithANestedDescription,
     ActionWithBodyAndValueSlots,
     CandidateBody,
     Grip,
+    Place,
 )
 from .resolver_queries import (
     declared_field,

@@ -9,7 +9,7 @@ import pytest
 from krrood_spatial_math.spatial_types import Pose, Pose2D
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Bowl
 
-from llm_reasoner.belief_state.poses import PoseKey, StatedPose
+from llm_reasoner.belief_state.poses import PoseKey, PoseProblem, StatedPose
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
 
@@ -99,16 +99,54 @@ def test_a_pose_stated_is_read_back_as_the_pose_it_was_stated_from(
     )
 
 
-# %% the belief state stating a value
+# %% the belief state's form of stating poses
+def test_the_belief_state_states_poses_in_space_and_on_the_floor(
+    belief_state: BeliefState,
+) -> None:
+    assert belief_state.statement_form.stated_types == (Pose, Pose2D)
+
+
 def test_the_belief_state_states_a_pose_in_the_models_form(
     belief_state: BeliefState,
 ) -> None:
     pose = Pose2D.from_xy_yaw(x=1.2, y=2.3, yaw=0.5, reference_frame=None)
 
-    assert belief_state.state_value(value=pose) == stated(pose, belief_state).statement
+    assert (
+        belief_state.statement_form.state_value(value=pose)
+        == stated(pose, belief_state).statement
+    )
 
 
 def test_the_belief_state_states_no_value_it_has_no_form_for(
     belief_state: BeliefState,
 ) -> None:
-    assert belief_state.state_value(value=belief_state) is None
+    assert belief_state.statement_form.state_value(value=belief_state) is None
+
+
+def test_the_belief_state_reads_a_stated_pose_of_the_type_asked_for(
+    belief_state: BeliefState,
+) -> None:
+    pose = Pose2D.from_xy_yaw(
+        x=1.2, y=2.3, yaw=0.5, reference_frame=belief_state.world.root
+    )
+
+    read_back = belief_state.statement_form.read_statement(
+        value_type=Pose2D, statement=stated(pose, belief_state).statement
+    )
+
+    assert (type(read_back), float(read_back.x), float(read_back.y)) == (
+        Pose2D,
+        pytest.approx(1.2),
+        pytest.approx(2.3),
+    )
+
+
+def test_the_belief_state_tells_why_a_stated_pose_cannot_be_read(
+    belief_state: BeliefState,
+) -> None:
+    assert (
+        belief_state.statement_form.statement_problem(
+            value_type=Pose, statement={PoseKey.X: 1.0}
+        )
+        is PoseProblem.NOT_A_POSE
+    )

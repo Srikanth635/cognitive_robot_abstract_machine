@@ -6,6 +6,7 @@ slot's own type.
 from __future__ import annotations
 
 import enum
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -118,10 +119,9 @@ class SlotValueProblem(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class StatedSlotValue:
+class OfferedSlotValue(ABC):
     """
-    A value a sub-agent's finding states, offered for a slot: the handle of an
-    individual, the name of a kind, or a plain value.
+    A value a finding offers for a slot.
     """
 
     slot: Slot
@@ -134,15 +134,32 @@ class StatedSlotValue:
     The value as the finding states it.
     """
 
+    @abstractmethod
+    def rejection(self) -> SlotValueRejected | None:
+        """
+        :return: Why the slot does not accept the value, or ``None`` when it does.
+        """
+
+    @abstractmethod
+    def decode(self) -> Any:
+        """
+        :return: The value in the slot's own type. The slot has to accept the value.
+        """
+
+
+@dataclass(frozen=True, kw_only=True)
+class StatedSlotValue(OfferedSlotValue):
+    """
+    A value a sub-agent's finding states, offered for a slot: the handle of an
+    individual, the name of a kind, or a plain value.
+    """
+
     handles: HandleRegistry
     """
     Names the individuals of the sub-agent the finding came from.
     """
 
     def rejection(self) -> SlotValueRejected | None:
-        """
-        :return: Why the slot does not accept the value, or ``None`` when it does.
-        """
         problem = self._problem()
         if problem is None:
             return None
@@ -151,11 +168,6 @@ class StatedSlotValue:
         )
 
     def decode(self) -> Any:
-        """
-        :return: The value in the slot's own type: the individual a handle names, the
-            kind a name names, or a plain value as the slot's type. The slot has to
-            accept the value.
-        """
         if self.slot.kind is SlotKind.REFERENT:
             return self.handles.individual_of(handle=self.offered)
         if self.slot.kind is SlotKind.SORTAL:

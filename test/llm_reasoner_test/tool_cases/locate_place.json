@@ -1,0 +1,12 @@
+{
+  "name": "locate_place",
+  "description": {
+    "purpose": "Gives the place to go to.",
+    "returns": "The place by its coordinates on the floor, in metres."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

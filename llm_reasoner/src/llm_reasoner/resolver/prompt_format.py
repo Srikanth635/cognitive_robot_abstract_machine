@@ -251,6 +251,11 @@ class AcceptKey(StrEnum):
     What an accepted value names, such as a candidate's token.
     """
 
+    FORM = "form"
+    """
+    The type an accepted object states a value of, in the form a sub-agent states it.
+    """
+
 
 class AcceptedType(StrEnum):
     """
@@ -270,6 +275,11 @@ class AcceptedType(StrEnum):
     BOOLEAN = "boolean"
     """
     A JSON boolean.
+    """
+
+    OBJECT = "object"
+    """
+    A JSON object.
     """
 
     NULL = "null"

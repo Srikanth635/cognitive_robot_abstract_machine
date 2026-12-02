@@ -241,6 +241,23 @@ class ActionToAPlace(Symbol):
     """
 
 
+@dataclass(eq=False, kw_only=True)
+class ActionPassingAPlace(Symbol):
+    """
+    Go to a place, passing another on the way when one is given.
+    """
+
+    destination: Place
+    """
+    Where to go.
+    """
+
+    waypoint: Place | None = None
+    """
+    Where to pass on the way, or nowhere in particular.
+    """
+
+
 # %% a slot inside a nested description
 @dataclass(eq=False)
 class Grip(Symbol):

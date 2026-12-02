@@ -41,10 +41,15 @@ from llm_reasoner.resolver.prompts import PromptBuilder
 from llm_reasoner.resolver.reflection import Slot, SlotKind
 from llm_reasoner.resolver.rejections import (
     MissingSlotInResponse,
+    SlotValueRejected,
     UnknownSlotInResponse,
 )
-from llm_reasoner.resolver.slot_values import StatedSlotValue
-from llm_reasoner.subagents import SubAgent
+from llm_reasoner.resolver.slot_values import (
+    OfferedSlotValue,
+    SlotValueProblem,
+    StatedSlotValue,
+)
+from llm_reasoner.subagents import StatementForm, SubAgent
 from llm_reasoner.tools import Tool, ToolCall
 
 
@@ -151,6 +156,54 @@ class CitedAnswer(CitedResult):
         return [*findings, *(finding[FindingKey.VALUE] for finding in findings)]
 
 
+@dataclass(frozen=True, kw_only=True)
+class SubAgentStatement(OfferedSlotValue):
+    """
+    A value a sub-agent's finding states in the sub-agent's own form, offered for a
+    slot of a type it states in that form, and read back by that sub-agent.
+    """
+
+    form: StatementForm
+    """
+    How the sub-agent the finding came from states values.
+    """
+
+    @property
+    def stated_type(self) -> type | None:
+        """
+        The first type the slot declares that the sub-agent states, or ``None`` when it
+        states none of them.
+        """
+        return next(
+            (
+                value_type
+                for value_type in self.slot.decodable_types
+                if issubclass(value_type, self.form.stated_types)
+            ),
+            None,
+        )
+
+    def rejection(self) -> SlotValueRejected | None:
+        stated_type = self.stated_type
+        problem = (
+            SlotValueProblem.NOT_OF_THE_SLOTS_TYPE
+            if stated_type is None
+            else self.form.statement_problem(
+                value_type=stated_type, statement=self.offered
+            )
+        )
+        if problem is None:
+            return None
+        return SlotValueRejected(
+            slot_path=self.slot.path, value=self.offered, reason=problem
+        )
+
+    def decode(self) -> Any:
+        return self.form.read_statement(
+            value_type=self.stated_type, statement=self.offered
+        )
+
+
 # %% the orchestrator
 @dataclass(frozen=True, kw_only=True)
 class QueryResolution:
@@ -222,6 +275,20 @@ class Orchestrator(Agent):
         self.role = OrchestratorFile.ROLE.read_text().strip()
         self.tools = list(self.subagents)
         super().__post_init__()
+
+    @property
+    def stated_types(self) -> tuple[type, ...]:
+        """
+        The types whose values some sub-agent states in a form of its own, in the order
+        the sub-agents are given.
+        """
+        return tuple(
+            dict.fromkeys(
+                stated_type
+                for subagent in self.subagents
+                for stated_type in subagent.statement_form.stated_types
+            )
+        )
 
     @classproperty
     def answer_tool(cls) -> Tool:
@@ -384,12 +451,12 @@ class Orchestrator(Agent):
             )
         return entry
 
-    @staticmethod
-    def _accepted_answers(*, slot: Slot) -> list[dict[str, Any]]:
+    def _accepted_answers(self, *, slot: Slot) -> list[dict[str, Any]]:
         """
         :param slot: An open slot.
         :return: What the slot may be given: the handle of an individual, the name of
-            one of its kinds, or one entry per type a plain value may take.
+            one of its kinds, or one entry per type a value may take, an object in the
+            form a sub-agent states it for a stated value.
         """
         if slot.kind is SlotKind.REFERENT:
             return [
@@ -400,10 +467,30 @@ class Orchestrator(Agent):
             ]
         if slot.kind is SlotKind.SORTAL:
             return [{AcceptKey.ENUM: [kind.__name__ for kind in slot.candidates]}]
+        if self._takes_a_statement(slot=slot):
+            return [
+                {
+                    AcceptKey.TYPE: AcceptedType.OBJECT,
+                    AcceptKey.FORM: value_type.__name__,
+                }
+                for value_type in slot.decodable_types
+            ]
         return [
             PromptBuilder.accepted_values(value_type=value_type)
             for value_type in slot.decodable_types
         ]
+
+    def _takes_a_statement(self, *, slot: Slot) -> bool:
+        """
+        :param slot: A slot a finding may give a value, open or left to its default.
+        :return: Whether the slot takes a value some sub-agent states in a form of its
+            own.
+        """
+        return any(
+            issubclass(value_type, self.stated_types)
+            for value_type in slot.decodable_types
+            if isinstance(value_type, type)
+        )
 
     def _default_entry(self, *, slot: Slot) -> dict[str, Any]:
         """
@@ -450,7 +537,8 @@ class Orchestrator(Agent):
         statements = [
             statement
             for subagent in self.subagents
-            if (statement := subagent.state_value(value=value)) is not None
+            if (statement := subagent.statement_form.state_value(value=value))
+            is not None
         ]
         if not statements:
             return {SlotKey.PATH: slot.path, SlotKey.TYPE: type(value).__name__}
@@ -537,20 +625,26 @@ class Orchestrator(Agent):
 
     def _stated_slot_value(
         self, *, finding: Mapping[str, Any], call: ToolCall
-    ) -> StatedSlotValue:
+    ) -> OfferedSlotValue:
         """
         :param finding: One finding as the model stated it, naming an open slot or a
             field left to a default that may be replaced.
         :param call: The call of a sub-agent the finding cites.
         :return: The value the finding offers its slot, named as that sub-agent names
-            individuals.
+            individuals, or in that sub-agent's form for a stated value.
         """
-        slots_by_path = {slot.path: slot for slot in self._answerable_slots()}
-        subagents_by_tool_name = {
-            subagent.definition.name: subagent for subagent in self.subagents
-        }
+        slot = {slot.path: slot for slot in self._answerable_slots()}[
+            finding[SlotFindingKey.SLOT]
+        ]
+        subagent = {subagent.definition.name: subagent for subagent in self.subagents}[
+            call.request.tool_name
+        ]
+        if self._takes_a_statement(slot=slot):
+            return SubAgentStatement(
+                slot=slot,
+                offered=finding[FindingKey.VALUE],
+                form=subagent.statement_form,
+            )
         return StatedSlotValue(
-            slot=slots_by_path[finding[SlotFindingKey.SLOT]],
-            offered=finding[FindingKey.VALUE],
-            handles=subagents_by_tool_name[call.request.tool_name].handles,
+            slot=slot, offered=finding[FindingKey.VALUE], handles=subagent.handles
         )

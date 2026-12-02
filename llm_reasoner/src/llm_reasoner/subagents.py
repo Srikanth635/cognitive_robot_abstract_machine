@@ -80,6 +80,69 @@ class CitedLookup(CitedResult):
         )
 
 
+# %% how a sub-agent states values that are neither plain nor individuals
+@dataclass(kw_only=True)
+class StatementForm(ABC):
+    """
+    How a sub-agent's model states values of some types that are neither plain nor
+    individuals, such as poses, and how such a statement is read back.
+    """
+
+    @property
+    @abstractmethod
+    def stated_types(self) -> tuple[type, ...]:
+        """
+        The types whose values are stated in this form.
+        """
+
+    @abstractmethod
+    def state_value(self, *, value: Any) -> Any:
+        """
+        :param value: Any value.
+        :return: The value as a model states it, or ``None`` when it is of none of
+            :attr:`stated_types`.
+        """
+
+    @abstractmethod
+    def statement_problem(self, *, value_type: type, statement: Any) -> str | None:
+        """
+        :param value_type: One of :attr:`stated_types`.
+        :param statement: A value of that type as a model states it.
+        :return: Why the statement cannot be read, as the model is told, or ``None``
+            when it can.
+        """
+
+    @abstractmethod
+    def read_statement(self, *, value_type: type, statement: Any) -> Any:
+        """
+        :param value_type: One of :attr:`stated_types`.
+        :param statement: A value of that type as a model states it, which has no
+            problem.
+        :return: The value the statement states.
+        """
+
+
+@dataclass(kw_only=True)
+class NoStatementForm(StatementForm):
+    """
+    The form of a sub-agent whose model states no value beyond plain ones and
+    individuals.
+    """
+
+    @property
+    def stated_types(self) -> tuple[type, ...]:
+        return ()
+
+    def state_value(self, *, value: Any) -> Any:
+        return None
+
+    def statement_problem(self, *, value_type: type, statement: Any) -> str | None:
+        return None
+
+    def read_statement(self, *, value_type: type, statement: Any) -> Any:
+        return statement
+
+
 # %% the interface
 @dataclass(kw_only=True)
 class SubAgent(Agent, Tool, ABC):
@@ -118,14 +181,13 @@ class SubAgent(Agent, Tool, ABC):
         :return: Whether the sub-agent's subsystem holds the individual.
         """
 
-    def state_value(self, *, value: Any) -> Any:
+    @property
+    def statement_form(self) -> StatementForm:
         """
-        :param value: A value that is neither plain nor an individual, such as a pose.
-        :return: The value in the form the sub-agent's model states it, or ``None``
-            when the sub-agent has no form for it; none unless a sub-agent says
-            otherwise.
+        How the sub-agent's model states values that are neither plain nor
+        individuals; none unless a sub-agent says otherwise.
         """
-        return None
+        return NoStatementForm()
 
     def carried_knowledge(self) -> list[Any]:
         """

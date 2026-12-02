@@ -47,6 +47,12 @@ class SlotKind(enum.Enum):
     its subclasses.
     """
 
+    STATED = enum.auto()
+    """
+    A value that is neither plain nor an individual, such as a pose, which a sub-agent
+    states in a form of its own and reads back.
+    """
+
     BOUND = enum.auto()
     """
     Already given by the caller, and so context rather than a question.
@@ -229,6 +235,11 @@ class SlotReflector:
     Flattens a match into the slots a model has to answer for.
     """
 
+    stated_types: tuple[type, ...] = ()
+    """
+    The types whose values a sub-agent states in a form of its own.
+    """
+
     docstrings_by_class: dict[type, dict[str, str]] = field(
         default_factory=dict, init=False
     )
@@ -272,8 +283,8 @@ class SlotReflector:
         """
         :param expression: The match to reflect over.
         :return: One slot per field of the matched class that the match does not name,
-            that declares a default and that takes a value a model may state outright,
-            in the order the class declares them; defaulted when the class itself or a
+            that declares a default and that takes a value a model may state outright or
+            a sub-agent states in its own form, in the order the class declares them; defaulted when the class itself or a
             :class:`ParameterMixin` it inherits declares the field, inherited otherwise.
         """
         owner = expression._type_
@@ -304,7 +315,8 @@ class SlotReflector:
             for slot in self.reflect(
                 expression=the(owner)(**{name: ... for name in left_out})
             )
-            if slot.kind is SlotKind.VALUE and slot.declared_default is not None
+            if slot.kind in (SlotKind.VALUE, SlotKind.STATED)
+            and slot.declared_default is not None
         ]
 
     def _slot(self, *, attribute_match: AttributeMatch) -> Slot:
@@ -394,7 +406,8 @@ class SlotReflector:
         :param assigned_value: What the caller wrote in the slot.
         :param sortal_base: The class a sortal slot ranges over, when it is one.
         :return: What kind of knowledge the slot is missing. A union of generatable
-            branches is a value, since a model can choose the branch from context.
+            branches is a value, since a model can choose the branch from context; a
+            slot with a branch of a stated type is stated.
         """
         if isinstance(assigned_value, SymbolicExpression):
             return SlotKind.REFERENT
@@ -403,6 +416,11 @@ class SlotReflector:
         if sortal_base is not None:
             return SlotKind.SORTAL
         generated_types = [declared_type] if alternatives is None else alternatives
+        if any(
+            isinstance(generated, type) and issubclass(generated, self.stated_types)
+            for generated in generated_types
+        ):
+            return SlotKind.STATED
         if all(
             self.is_generatable(declared_type=generated)
             for generated in generated_types

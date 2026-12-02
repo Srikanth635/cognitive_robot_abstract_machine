@@ -19,7 +19,7 @@ from llm_reasoner.belief_state.tools import (
 )
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.prompt_structure import PromptRule
-from llm_reasoner.subagents import SubAgent, SubAgentName
+from llm_reasoner.subagents import StatementForm, SubAgent, SubAgentName
 from llm_reasoner.tools import Tool
 from llm_reasoner.world.naming import HandleRegistry
 
@@ -114,8 +114,9 @@ class BeliefStateSubAgent(SubAgent):
     def handles(self) -> HandleRegistry:
         return self.belief_state.handles
 
-    def state_value(self, *, value: Any) -> Any:
-        return self.belief_state.state_value(value=value)
+    @property
+    def statement_form(self) -> StatementForm:
+        return self.belief_state.statement_form
 
     def answers_about(self, *, individual: Any) -> bool:
         return any(

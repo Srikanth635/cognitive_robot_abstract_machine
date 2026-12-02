@@ -29,6 +29,7 @@ class ToolDefinitionFile(StrEnum):
     WEIGH_CUP = "weigh_cup"
     LIST_BODIES = "list_bodies"
     ASK_ABOUT_BODIES = "ask_about_bodies"
+    LOCATE_PLACE = "locate_place"
 
     @property
     def path(self) -> Path:
@@ -46,6 +47,15 @@ class AddNumbersKey(StrEnum):
     FIRST = "first"
     SECOND = "second"
     SUM = "sum"
+
+
+class PlaceKey(StrEnum):
+    """
+    The keys of a place as the tool locating it answers it.
+    """
+
+    X = "x"
+    Y = "y"
 
 
 class CountCallsKey(StrEnum):
@@ -130,3 +140,27 @@ class ToolWeighingACup(Tool):
                 GradedValueKey.UNIT: Unit.KILOGRAM,
             }
         )
+
+
+@dataclass(kw_only=True)
+class ToolLocatingAPlace(Tool):
+    """
+    A tool taking nothing and answering a place by its coordinates.
+    """
+
+    x: float = 1.2
+    """
+    The place's coordinate along the floor's x axis, in metres.
+    """
+
+    y: float = 2.3
+    """
+    The place's coordinate along the floor's y axis, in metres.
+    """
+
+    @property
+    def definition(self) -> ToolDefinition:
+        return ToolDefinition.from_file(path=ToolDefinitionFile.LOCATE_PLACE.path)
+
+    def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        return ToolOutcome(content={PlaceKey.X: self.x, PlaceKey.Y: self.y})

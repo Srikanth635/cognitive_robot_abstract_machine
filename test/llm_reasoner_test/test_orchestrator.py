@@ -47,15 +47,18 @@ from llm_reasoner.subagents import SubAgentInputKey
 from llm_reasoner.tools import ToolCall, ToolDefinition, ToolOutcome, ToolRequest
 
 from .orchestrator_mimics import (
+    PlaceProblem,
     SubAgentCarryingKnowledge,
     SubAgentOverGivenBodies,
     SubAgentStatingPlaces,
 )
 from .prompt_sections import RenderedPrompt
 from llm_reasoner.resolver.prompts import PromptBuilder
+from llm_reasoner.resolver.reflection import SlotReflector
 from .resolver_mimics import (
     ActionDocumentedInParagraphs,
     ActionInheritingItsPlan,
+    ActionPassingAPlace,
     ActionToAPlace,
     ActionWithADefaultChoice,
     ActionWithBodyAndValueSlots,
@@ -72,7 +75,12 @@ from .resolver_queries import (
 )
 from .scripted_client import ScriptedToolClient
 from .test_agent import answering, finding, weighing
-from .tool_mimics import ToolDefinitionFile, ToolWeighingACup
+from .tool_mimics import (
+    PlaceKey,
+    ToolDefinitionFile,
+    ToolLocatingAPlace,
+    ToolWeighingACup,
+)
 
 
 # %% the slots of the queries resolved
@@ -178,8 +186,13 @@ def resolved(
     (subagent,) = orchestrator.subagents
     subagent.client.turns.extend(subagent_turns)
     orchestrator.client.turns.extend(orchestrator_turns)
+    reflector = SlotReflector(stated_types=orchestrator.stated_types)
     return orchestrator.slot_assignments(
-        request=request, slots=[*reflected(query), *defaulted_slots(query)]
+        request=request,
+        slots=[
+            *reflector.reflect(expression=query),
+            *reflector.defaulted_slots(expression=query),
+        ],
     )
 
 
@@ -301,7 +314,7 @@ def test_a_given_value_a_subagent_states_is_told_as_it_states_it(jug):
     assert asked.data(section=PromptSection.GIVEN) == [
         {
             SlotKey.PATH: slot_path(ActionToAPlace, "destination"),
-            SlotKey.VALUE: subagent.state_value(value=place),
+            SlotKey.VALUE: subagent.statement_form.state_value(value=place),
         }
     ]
 
@@ -825,4 +838,149 @@ class TestDefaultsReplaced:
         )
         assert rejection == UnknownSlotInResponse(
             slot_path=speed_limit, known_paths=[tilt]
+        )
+
+
+# %% values a sub-agent states in a form of its own
+def locating() -> ModelTurn:
+    """
+    :return: A turn in which a sub-agent's model locates the place.
+    """
+    return ModelTurn(
+        tool_requests=[
+            ToolRequest(
+                call_id="locating",
+                tool_name=ToolLocatingAPlace().definition.name,
+                arguments={},
+            )
+        ]
+    )
+
+
+def located_place() -> dict:
+    """
+    :return: The place the locating tool answers, as it states it.
+    """
+    place = ToolLocatingAPlace()
+    return {PlaceKey.X: place.x, PlaceKey.Y: place.y}
+
+
+def orchestrator_stating_places(jug: CandidateBody, **settings) -> Orchestrator:
+    """
+    :return: An orchestrator whose one sub-agent states places, both with models that
+        have no turns yet.
+    """
+    return Orchestrator(
+        subagents=[SubAgentStatingPlaces(bodies=[jug])],
+        client=ScriptedToolClient(),
+        **settings,
+    )
+
+
+class TestStatedValues:
+    def test_the_types_stated_are_those_the_subagents_state(self, jug):
+        assert orchestrator_stating_places(jug).stated_types == (Place,)
+
+    def test_a_stated_slot_is_told_to_take_an_object_in_its_types_form(self, jug):
+        orchestrator = orchestrator_stating_places(jug)
+        path = slot_path(ActionToAPlace, "destination")
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(
+                orchestrator,
+                the(ActionToAPlace)(destination=...),
+                [],
+                [giving(unknown=(path,))],
+            )
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert asked.slot_entry(path=path)[SlotKey.ACCEPTS] == [
+            {AcceptKey.TYPE: AcceptedType.OBJECT, AcceptKey.FORM: Place.__name__}
+        ]
+
+    def test_a_stated_default_is_told_to_take_an_object_in_its_types_form(self, jug):
+        orchestrator = orchestrator_stating_places(jug)
+        destination = slot_path(ActionPassingAPlace, "destination")
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(
+                orchestrator,
+                the(ActionPassingAPlace)(destination=...),
+                [],
+                [giving(unknown=(destination,))],
+            )
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        (waypoint,) = asked.data(section=PromptSection.DEFAULTS)
+        assert waypoint[SlotKey.ACCEPTS] == [
+            {AcceptKey.TYPE: AcceptedType.OBJECT, AcceptKey.FORM: Place.__name__}
+        ]
+
+    def test_a_stated_slot_is_given_what_the_citing_subagent_reads(self, jug):
+        orchestrator = orchestrator_stating_places(jug)
+        (subagent,) = orchestrator.subagents
+        path = slot_path(ActionToAPlace, "destination")
+        ((place,),) = (
+            assignment.values()
+            for assignment in resolved(
+                orchestrator,
+                the(ActionToAPlace)(destination=...),
+                [locating(), answering(finding(located_place(), call=1))],
+                [asking(subagent), giving(slot_finding(path, located_place()))],
+            )
+        )
+        assert subagent.statement_form.state_value(value=place) == located_place()
+
+    def test_a_stated_default_is_replaced_by_what_the_citing_subagent_reads(self, jug):
+        orchestrator = orchestrator_stating_places(jug)
+        (subagent,) = orchestrator.subagents
+        destination = slot_path(ActionPassingAPlace, "destination")
+        waypoint = slot_path(ActionPassingAPlace, "waypoint")
+        (assignment,) = resolved(
+            orchestrator,
+            the(ActionPassingAPlace)(destination=...),
+            [locating(), answering(finding(located_place(), call=1))],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(destination, located_place()),
+                    slot_finding(waypoint, located_place()),
+                ),
+            ],
+        )
+        assert (
+            subagent.statement_form.state_value(value=assignment[waypoint])
+            == located_place()
+        )
+
+    def test_a_statement_the_citing_subagent_cannot_read_is_refused(self, jug):
+        orchestrator = orchestrator_stating_places(jug, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        path = slot_path(ActionToAPlace, "destination")
+        mass = ToolWeighingACup().mass
+        rejection = last_rejection_of(
+            orchestrator,
+            the(ActionToAPlace)(destination=...),
+            [weighing(), answering(finding(mass, call=1))],
+            [asking(subagent), giving(slot_finding(path, mass))],
+        )
+        assert rejection == SlotValueRejected(
+            slot_path=path, value=mass, reason=PlaceProblem.NOT_A_PLACE
+        )
+
+    def test_a_statement_of_a_subagent_stating_no_such_type_is_refused(self, jug):
+        orchestrator = Orchestrator(
+            subagents=[SubAgentOverGivenBodies(bodies=[jug])],
+            client=ScriptedToolClient(),
+            max_repairs=0,
+        )
+        (subagent,) = orchestrator.subagents
+        path = slot_path(ActionToAPlace, "destination")
+        mass = ToolWeighingACup().mass
+        query = the(ActionToAPlace)(destination=...)
+        subagent.client.turns.extend([weighing(), answering(finding(mass, call=1))])
+        orchestrator.client.turns.extend(
+            [asking(subagent), giving(slot_finding(path, mass))]
+        )
+        (destination,) = SlotReflector(stated_types=(Place,)).reflect(expression=query)
+        with pytest.raises(AnswerRepairsExhausted) as raised:
+            orchestrator.slot_assignments(request="Go.", slots=[destination])
+        assert raised.value.last_rejection == SlotValueRejected(
+            slot_path=path, value=mass, reason=SlotValueProblem.NOT_OF_THE_SLOTS_TYPE
         )

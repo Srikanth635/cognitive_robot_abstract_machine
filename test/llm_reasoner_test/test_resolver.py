@@ -32,7 +32,7 @@ from llm_reasoner.resolver.prompt_format import (
 )
 from llm_reasoner.resolver.prompts import PromptBuilder, RequestAnswerKey, SourceDetail
 from llm_reasoner.resolver.referents import IntegerTokens, ReferentAnswerKey
-from llm_reasoner.resolver.reflection import SlotGroup, SlotKind
+from llm_reasoner.resolver.reflection import SlotGroup, SlotKind, SlotReflector
 from llm_reasoner.rejection import Rejection
 from llm_reasoner.resolver.rejections import (
     AnswerMalformed,
@@ -48,6 +48,8 @@ from .resolver_mimics import (
     ActionDocumentedInParagraphs,
     ActionInheritingItsPlan,
     ActionOnAKindOfContainer,
+    ActionPassingAPlace,
+    ActionToAPlace,
     ActionPlannedByItsParent,
     ActionWithADefaultChoice,
     ActionWithANestedDescription,
@@ -60,6 +62,7 @@ from .resolver_mimics import (
     Cup,
     Grip,
     LimitsSpeed,
+    Place,
     Side,
 )
 from .resolver_queries import (
@@ -196,6 +199,27 @@ class TestDefaultedSlots:
             "clearance": SlotKind.DEFAULTED,
             "tilt": SlotKind.DEFAULTED,
         }
+
+
+# %% slots a sub-agent states in a form of its own
+class TestStatedSlots:
+    def test_an_open_slot_of_a_type_a_subagent_states_is_stated_and_open(self):
+        (destination,) = SlotReflector(stated_types=(Place,)).reflect(
+            expression=the(ActionToAPlace)(destination=...)
+        )
+        assert (destination.kind, destination.is_open) == (SlotKind.STATED, True)
+
+    def test_an_open_slot_of_a_type_no_subagent_states_is_no_stated_slot(self):
+        (destination,) = reflected(the(ActionToAPlace)(destination=...))
+        assert destination.kind is not SlotKind.STATED
+
+    def test_a_field_left_out_of_a_type_a_subagent_states_is_a_defaulted_slot(self):
+        slots = SlotReflector(stated_types=(Place,)).defaulted_slots(
+            expression=the(ActionPassingAPlace)(destination=...)
+        )
+        assert [(slot.path, slot.kind) for slot in slots] == [
+            (slot_path(ActionPassingAPlace, "waypoint"), SlotKind.DEFAULTED)
+        ]
 
 
 # %% the request prompt

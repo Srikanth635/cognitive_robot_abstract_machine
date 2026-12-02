@@ -43,7 +43,7 @@ class LanguageModelBackend(GenerativeBackend):
     # %% evaluation
     def _evaluate(self, *, expression: Match[T]) -> Iterable[T]:
         self._warn_or_raise_on_unresolved_cause_(expression=expression)
-        reflector = SlotReflector()
+        reflector = SlotReflector(stated_types=self.orchestrator.stated_types)
         slots = [
             *reflector.reflect(expression=expression),
             *reflector.defaulted_slots(expression=expression),

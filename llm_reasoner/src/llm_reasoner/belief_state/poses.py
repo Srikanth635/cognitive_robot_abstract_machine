@@ -15,6 +15,7 @@ from semantic_digital_twin.world_description.world_entity import (
 )
 from typing_extensions import Any
 
+from llm_reasoner.subagents import StatementForm
 from llm_reasoner.world.naming import HandleRegistry
 
 
@@ -225,3 +226,52 @@ class StatedPose:
         if not isinstance(handle, str) or self.handles.naming_error(handle=handle):
             return None
         return self.handles.individual_of(handle=handle)
+
+
+# %% the form poses are stated in
+@dataclass(kw_only=True)
+class PoseStatementForm(StatementForm):
+    """
+    States poses in space and on the floor of the believed world as
+    :class:`StatedPose` does.
+    """
+
+    handles: HandleRegistry
+    """
+    The handles naming the bodies a pose may be given in.
+    """
+
+    world_frame: KinematicStructureEntity
+    """
+    The frame of a pose that names none.
+    """
+
+    @property
+    def stated_types(self) -> tuple[type, ...]:
+        return (Pose, Pose2D)
+
+    def state_value(self, *, value: Any) -> Any:
+        if not isinstance(value, (Pose, Pose2D)):
+            return None
+        return StatedPose.from_pose(
+            pose=value, handles=self.handles, world_frame=self.world_frame
+        ).statement
+
+    def statement_problem(self, *, value_type: type, statement: Any) -> str | None:
+        return self._stated_pose(value_type=value_type, statement=statement).problem()
+
+    def read_statement(self, *, value_type: type, statement: Any) -> Any:
+        return self._stated_pose(value_type=value_type, statement=statement).decode()
+
+    def _stated_pose(self, *, value_type: type, statement: Any) -> StatedPose:
+        """
+        :param value_type: One of :attr:`stated_types`.
+        :param statement: A pose of that type as a model states it.
+        :return: The pose as stated, in the believed world.
+        """
+        return StatedPose(
+            pose_type=value_type,
+            statement=statement,
+            handles=self.handles,
+            world_frame=self.world_frame,
+        )
