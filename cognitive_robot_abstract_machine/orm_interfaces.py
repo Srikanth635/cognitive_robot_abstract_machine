@@ -583,6 +583,11 @@ class OrmPackage(StrEnum):
     Its interface builds on :attr:`CORAPLEX`'s.
     """
 
+    LLM_REASONER = "llm_reasoner"
+    """
+    Its interface builds on :attr:`CORAPLEX`'s.
+    """
+
 
 WORKSPACE_ORM_INTERFACES = WorkspaceOrmInterfaces(
     (
@@ -593,6 +598,7 @@ WORKSPACE_ORM_INTERFACES = WorkspaceOrmInterfaces(
         OrmInterface(OrmPackage.GISKARDPY, REPOSITORY_ROOT),
         OrmInterface(OrmPackage.CORAPLEX, REPOSITORY_ROOT),
         OrmInterface(OrmPackage.EXPERIMENTS, REPOSITORY_ROOT),
+        OrmInterface(OrmPackage.LLM_REASONER, REPOSITORY_ROOT),
     )
 )
 """

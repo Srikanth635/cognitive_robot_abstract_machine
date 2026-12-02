@@ -8,6 +8,7 @@ Sim is named.
 
 from __future__ import annotations
 
+from pathlib import Path
 import os
 
 import pytest
@@ -34,6 +35,7 @@ from llm_reasoner.inner_world.hypothetical_world_process import (
 )
 from llm_reasoner.inner_world.failure_details import StalledTasks
 from llm_reasoner.inner_world.liquid import LiquidFilling
+from llm_reasoner.inner_world.recorded_runs import RunStore
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.world_source.pr2_apartment import (
@@ -202,6 +204,41 @@ def test_the_report_of_an_action_holds_where_the_liquid_was(
     assert (
         flow.samples[-1].particles_in_containers[cup.id] / flow.particle_count >= 0.99
     )
+
+
+@pytest.fixture
+def recording(process: HypotheticalWorldProcess, tmp_path: Path) -> Iterator[RunStore]:
+    """
+    :return: A store of runs in an SQLite file of its own, which the process keeps its
+        runs in during the test.
+    """
+    store = RunStore(database_url=f"sqlite:///{tmp_path / 'runs.sqlite'}")
+    process.run_store = store
+    yield store
+    process.run_store = None
+
+
+@needs_isaac_sim
+def test_a_run_of_a_process_with_a_store_is_kept_there(
+    recording: RunStore,
+    process: HypotheticalWorldProcess,
+    mirror: IsaacMirror,
+    believed_world: World,
+    believed_robot: PR2,
+) -> None:
+    process.spawn_hypothetical_world(mirror=mirror)
+    drive = driving_to(world=believed_world, x=1.2, y=2.3)
+
+    report = process.run_action(robot=believed_robot, action=drive)
+
+    (kept,) = recording.read_recorded_runs()
+    goal = kept.action.planar_goal_pose
+    assert (kept.report.duration, kept.filling, (float(goal.x), float(goal.y))) == (
+        report.duration,
+        None,
+        pytest.approx((1.2, 2.3)),
+    )
+    assert goal.reference_frame.id == believed_world.root.id
 
 
 @needs_isaac_sim

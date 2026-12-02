@@ -22,6 +22,8 @@ dependencies = [
     "cramph>=26.10.0",
     "coraplex>=26.10.0",
     "segmind>=26.10.0",
+    "krrood-ormatic>=26.10.0",
+    "sqlalchemy",
     "jsonschema",
     "rdflib",
     "pyshacl",

@@ -12,7 +12,8 @@ import subprocess
 import sys
 import tempfile
 import termios
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
 from multiprocessing import Pipe
 from multiprocessing.connection import Connection
@@ -29,6 +30,7 @@ from llm_reasoner.inner_world.exceptions import (
 )
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.inner_world.liquid import LiquidFilling
+from llm_reasoner.inner_world.recorded_runs import RecordedRun, RunStore
 from llm_reasoner.inner_world.process_messages import (
     ActionRunReport,
     HypotheticalWorldSpawned,
@@ -152,6 +154,17 @@ class HypotheticalWorldProcess:
     The file the process's output is written to.
     """
 
+    run_store: RunStore | None = None
+    """
+    Where every run is kept with the world its hypothetical world started as; ``None``
+    to keep none.
+    """
+
+    _spawn_request: SpawnHypotheticalWorld | None = field(default=None, init=False)
+    """
+    What the hypothetical world the process holds was spawned from.
+    """
+
     @classmethod
     def launch(cls, *, interpreter: IsaacInterpreter) -> Self:
         """
@@ -212,13 +225,12 @@ class HypotheticalWorldProcess:
         :raises HypotheticalWorldProcessExited: If the process ended before the world
             stood.
         """
-        self.requests.send(
-            SpawnHypotheticalWorld(
-                scene_file=mirror.scene_file,
-                world=SerializedWorld.from_world(world=mirror.world),
-                filling=filling,
-            )
+        self._spawn_request = SpawnHypotheticalWorld(
+            scene_file=mirror.scene_file,
+            world=SerializedWorld.from_world(world=mirror.world),
+            filling=filling,
         )
+        self.requests.send(self._spawn_request)
         spawned: HypotheticalWorldSpawned = self._receive_answer()
         del spawned
 
@@ -227,10 +239,12 @@ class HypotheticalWorldProcess:
         :param robot: The robot performing the action, of the believed world or of the
             mirror.
         :param action: The action, of the believed world or of the mirror.
-        :return: How the action went in the hypothetical world the process holds.
+        :return: How the action went in the hypothetical world the process holds; kept
+            in :attr:`run_store` unless it is ``None``.
         :raises HypotheticalWorldProcessExited: If the process ended before answering,
             as it does when it holds no hypothetical world.
         """
+        started_at = datetime.now()
         self.requests.send(
             RunAction(
                 robot_action=EntityReferencingPickle.from_object(
@@ -238,7 +252,28 @@ class HypotheticalWorldProcess:
                 )
             )
         )
-        return self._receive_answer()
+        report: ActionRunReport = self._receive_answer()
+        if self.run_store is not None:
+            self._keep_run(started_at=started_at, action=action, report=report)
+        return report
+
+    def _keep_run(
+        self, *, started_at: datetime, action: Action, report: ActionRunReport
+    ) -> None:
+        """
+        Keep a run in :attr:`run_store`, with the world the hypothetical world started
+        as and the action bound to that world.
+        """
+        world = self._spawn_request.world.to_world()
+        self.run_store.record(
+            run=RecordedRun(
+                started_at=started_at,
+                world=world,
+                filling=self._spawn_request.filling,
+                action=action.rebound_to(world=world),
+                report=report,
+            )
+        )
 
     def stop(self) -> None:
         """

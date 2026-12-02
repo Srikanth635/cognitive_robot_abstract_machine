@@ -2,6 +2,7 @@ import logging
 from pathlib import Path
 
 import coraplex.locations.costmaps
+import coraplex.robot_plans.actions.core.exceptions
 import giskardpy.orm.ormatic_interface
 
 from krrood.ormatic.ormatic import ORMatic
@@ -12,7 +13,9 @@ from krrood.ormatic.utils import classes_of_module
 # ----------------------------------------------------------------------------------------------------------------------
 
 
-ignored_classes = set(classes_of_module(coraplex.locations.costmaps))
+ignored_classes = set(classes_of_module(coraplex.locations.costmaps)) | {
+    coraplex.robot_plans.actions.core.exceptions.DetectionTargetMissing
+}
 
 dependencies = [giskardpy.orm.ormatic_interface]
 
