@@ -59,6 +59,17 @@ class PromptSection(StrEnum):
     The values the query fixes, as data.
     """
 
+    DEFAULTS = "defaults"
+    """
+    The fields the query leaves to defaults that may be replaced, as data.
+    """
+
+    INHERITED = "inherited"
+    """
+    The fields the query leaves to defaults inherited from the classes the queried
+    class specialises, which always stay, as data.
+    """
+
     OUTPUT = "output"
     """
     The shape of the answer.

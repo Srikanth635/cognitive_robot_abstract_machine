@@ -296,7 +296,8 @@ class Orchestrator(Agent):
         """
         :param request: The query, in words.
         :return: What the model is asked for the query being resolved: the request, its
-            open slots and the slots it gives, the last two as data.
+            open slots, the slots it gives and the fields it leaves to their defaults,
+            the last four as data, each block only when it holds something.
         """
         blocks = [
             PromptBlock(section=PromptSection.REQUEST, body=request),
@@ -307,14 +308,30 @@ class Orchestrator(Agent):
                 ),
             ),
         ]
-        given = [slot for slot in self.slots if slot.is_given]
-        if given:
-            blocks.append(
-                PromptBlock(
-                    section=PromptSection.GIVEN,
-                    body=json.dumps([self._given_entry(slot=slot) for slot in given]),
-                )
-            )
+        for section, entries in (
+            (
+                PromptSection.GIVEN,
+                [self._given_entry(slot=slot) for slot in self.slots if slot.is_given],
+            ),
+            (
+                PromptSection.DEFAULTS,
+                [
+                    self._default_entry(slot=slot)
+                    for slot in self.slots
+                    if slot.kind is SlotKind.DEFAULTED
+                ],
+            ),
+            (
+                PromptSection.INHERITED,
+                [
+                    self._default_entry(slot=slot)
+                    for slot in self.slots
+                    if slot.kind is SlotKind.INHERITED
+                ],
+            ),
+        ):
+            if entries:
+                blocks.append(PromptBlock(section=section, body=json.dumps(entries)))
         return Prompt(blocks=blocks)
 
     def _open_slots(self) -> list[Slot]:
@@ -363,6 +380,22 @@ class Orchestrator(Agent):
             PromptBuilder.accepted_values(value_type=value_type)
             for value_type in slot.decodable_types
         ]
+
+    def _default_entry(self, *, slot: Slot) -> dict[str, Any]:
+        """
+        :param slot: A field the query leaves to its default.
+        :return: The field as data: its path, type and meaning, what may replace its
+            default when it may be replaced, and the default itself.
+        """
+        entry: dict[str, Any] = {SlotKey.PATH: slot.path, SlotKey.TYPE: slot.type_name}
+        if slot.docstring:
+            entry[SlotKey.MEANING] = slot.docstring
+        if slot.kind is SlotKind.DEFAULTED:
+            entry[SlotKey.ACCEPTS] = self._accepted_answers(slot=slot)
+        entry[SlotKey.DEFAULT] = PromptBuilder.answer_form(
+            value=slot.declared_default.value
+        )
+        return entry
 
     def _given_entry(self, *, slot: Slot) -> dict[str, Any]:
         """

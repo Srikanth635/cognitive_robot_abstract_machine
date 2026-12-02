@@ -42,7 +42,11 @@ class LanguageModelBackend(GenerativeBackend):
     # %% evaluation
     def _evaluate(self, *, expression: Match[T]) -> Iterable[T]:
         self._warn_or_raise_on_unresolved_cause_(expression=expression)
-        slots = SlotReflector().reflect(expression=expression)
+        reflector = SlotReflector()
+        slots = [
+            *reflector.reflect(expression=expression),
+            *reflector.defaulted_slots(expression=expression),
+        ]
         self._refuse_slots_without_candidates(slots=slots)
         assignments: list[dict[str, Any]] = [{}]
         if any(slot.is_open for slot in slots):

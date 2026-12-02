@@ -48,12 +48,22 @@ from llm_reasoner.tools import ToolCall, ToolDefinition, ToolOutcome, ToolReques
 
 from .orchestrator_mimics import SubAgentCarryingKnowledge, SubAgentOverGivenBodies
 from .prompt_sections import RenderedPrompt
+from llm_reasoner.resolver.prompts import PromptBuilder
 from .resolver_mimics import (
+    ActionDocumentedInParagraphs,
     ActionInheritingItsPlan,
+    ActionWithADefaultChoice,
     ActionWithBodyAndValueSlots,
     CandidateBody,
+    Side,
 )
-from .resolver_queries import declared_field, reflected, slot_path, tilt_query
+from .resolver_queries import (
+    declared_field,
+    defaulted_slots,
+    reflected,
+    slot_path,
+    tilt_query,
+)
 from .scripted_client import ScriptedToolClient
 from .test_agent import answering, finding, weighing
 from .tool_mimics import ToolDefinitionFile, ToolWeighingACup
@@ -162,7 +172,9 @@ def resolved(
     (subagent,) = orchestrator.subagents
     subagent.client.turns.extend(subagent_turns)
     orchestrator.client.turns.extend(orchestrator_turns)
-    return orchestrator.slot_assignments(request=request, slots=reflected(query))
+    return orchestrator.slot_assignments(
+        request=request, slots=[*reflected(query), *defaulted_slots(query)]
+    )
 
 
 def handle_of(orchestrator: Orchestrator, body: CandidateBody) -> str:
@@ -265,6 +277,75 @@ class TestWhatTheModelIsTold:
         assert asked.data(section=PromptSection.GIVEN) == [
             {SlotKey.PATH: source_path(), SlotKey.TYPE: CandidateBody.__name__}
         ]
+
+
+# %% what the model is told of the fields left to their defaults
+class TestDefaultsTold:
+    def test_the_fields_left_to_their_defaults_are_told_with_their_defaults(self, jug):
+        orchestrator = orchestrator_over(jug)
+        query = the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
+        source = slot_path(ActionWithADefaultChoice, "source")
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(orchestrator, query, [], [giving(unknown=(source,))])
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert [
+            (entry[SlotKey.PATH], entry[SlotKey.DEFAULT])
+            for entry in asked.data(section=PromptSection.DEFAULTS)
+        ] == [
+            (
+                slot_path(ActionWithADefaultChoice, "side"),
+                PromptBuilder.answer_form(value=Side.RIGHT),
+            ),
+            (slot_path(ActionWithADefaultChoice, "depth"), None),
+        ]
+
+    def test_a_default_is_told_with_the_values_that_may_replace_it(self, jug):
+        orchestrator = orchestrator_over(jug)
+        query = the(ActionWithADefaultChoice)(
+            source=variable(CandidateBody, [jug]), side=Side.LEFT
+        )
+        source = slot_path(ActionWithADefaultChoice, "source")
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(orchestrator, query, [], [giving(unknown=(source,))])
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        (depth,) = asked.data(section=PromptSection.DEFAULTS)
+        assert depth[SlotKey.ACCEPTS] == [{AcceptKey.TYPE: AcceptedType.NUMBER}]
+
+    def test_an_inherited_field_is_told_apart_from_the_defaults(self, jug):
+        orchestrator = orchestrator_over(jug)
+        query = the(ActionDocumentedInParagraphs)(tilt=...)
+        tilt = slot_path(ActionDocumentedInParagraphs, "tilt")
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(orchestrator, query, [], [giving(unknown=(tilt,))])
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        (speed_limit,) = asked.data(section=PromptSection.INHERITED)
+        assert (
+            asked.bodies(section=PromptSection.DEFAULTS),
+            speed_limit,
+        ) == (
+            [],
+            {
+                SlotKey.PATH: slot_path(ActionDocumentedInParagraphs, "speed_limit"),
+                SlotKey.TYPE: speed_limit[SlotKey.TYPE],
+                SlotKey.MEANING: speed_limit[SlotKey.MEANING],
+                SlotKey.DEFAULT: None,
+            },
+        )
+
+    def test_a_query_naming_every_field_is_told_no_defaults(self, jug):
+        orchestrator = orchestrator_over(jug)
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(
+                orchestrator,
+                tilt_query(jug),
+                [],
+                [giving(unknown=(source_path(), angle_path()))],
+            )
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert (
+            asked.bodies(section=PromptSection.DEFAULTS),
+            asked.bodies(section=PromptSection.INHERITED),
+        ) == ([], [])
 
 
 # %% asking sub-agents

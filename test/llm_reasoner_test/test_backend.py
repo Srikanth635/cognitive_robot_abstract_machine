@@ -19,12 +19,19 @@ from llm_reasoner.resolver.exceptions import (
 
 from .orchestrator_mimics import OrchestratorAnsweringAsScripted
 from .resolver_mimics import (
+    ActionWithADefaultChoice,
     ActionWithANestedDescription,
     ActionWithBodyAndValueSlots,
     CandidateBody,
     Grip,
 )
-from .resolver_queries import declared_field, open_slots, slot_path, tilt_query
+from .resolver_queries import (
+    declared_field,
+    defaulted_slots,
+    open_slots,
+    slot_path,
+    tilt_query,
+)
 from .scripted_client import ScriptedToolClient
 from .test_orchestrator import giving
 
@@ -58,6 +65,19 @@ class TestResolutionThroughTheOrchestrator:
         (slots,) = backend.orchestrator.slots_asked_about
         assert [slot.path for slot in slots] == [
             slot.path for slot in open_slots(query)
+        ]
+
+    def test_the_fields_left_to_their_defaults_are_handed_to_the_orchestrator(
+        self, jug
+    ):
+        query = the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
+        backend = backend_resolving_with(
+            {slot_path(ActionWithADefaultChoice, "source"): jug}
+        )
+        list(query.evaluate(backend=backend))
+        (slots,) = backend.orchestrator.slots_asked_about
+        assert [slot.path for slot in slots if not slot.is_open] == [
+            slot.path for slot in defaulted_slots(query)
         ]
 
     def test_the_orchestrator_is_asked_with_the_query_in_words(self, jug):
