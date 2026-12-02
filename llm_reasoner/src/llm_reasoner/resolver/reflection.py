@@ -14,6 +14,7 @@ import types
 from dataclasses import dataclass, field
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+from krrood.entity_query_language.factories import the
 from krrood.entity_query_language.operators.causal import Cause
 from krrood.entity_query_language.query.match import AttributeMatch, Match
 from krrood.patterns.classproperty import classproperty
@@ -48,6 +49,18 @@ class SlotKind(enum.Enum):
     BOUND = enum.auto()
     """
     Already given by the caller, and so context rather than a question.
+    """
+
+    DEFAULTED = enum.auto()
+    """
+    Not named by the caller and declared by the queried class itself, so it keeps its
+    default unless given a value a model may state outright.
+    """
+
+    INHERITED = enum.auto()
+    """
+    Not named by the caller and declared by a class the queried class specialises, so it
+    always keeps its default; shown for information only.
     """
 
 
@@ -172,7 +185,14 @@ class Slot:
         """
         Whether a model has to answer for the slot.
         """
-        return self.kind is not SlotKind.BOUND
+        return self.kind not in (SlotKind.BOUND, SlotKind.DEFAULTED, SlotKind.INHERITED)
+
+    @property
+    def is_given(self) -> bool:
+        """
+        Whether the caller gave the slot's value.
+        """
+        return self.kind is SlotKind.BOUND
 
     @property
     def may_be_empty(self) -> bool:
@@ -244,6 +264,40 @@ class SlotReflector:
         return [
             self._slot(attribute_match=attribute_match)
             for attribute_match in expression._matches_with_variables_
+        ]
+
+    def defaulted_slots(self, *, expression: Match) -> list[Slot]:
+        """
+        :param expression: The match to reflect over.
+        :return: One slot per field of the matched class that the match does not name,
+            that declares a default and that takes a value a model may state outright,
+            in the order the class declares them; defaulted when the class itself
+            declares the field, inherited otherwise.
+        """
+        owner = expression._type_
+        if not dataclasses.is_dataclass(owner):
+            return []
+        left_out = [
+            declared.name
+            for declared in dataclasses.fields(owner)
+            if declared.init
+            and not declared.name.startswith("_")
+            and declared.name not in expression._kwargs_
+        ]
+        if not left_out:
+            return []
+        declared_here = inspect.get_annotations(owner)
+        return [
+            dataclasses.replace(
+                slot,
+                kind=SlotKind.DEFAULTED
+                if slot.attribute_name in declared_here
+                else SlotKind.INHERITED,
+            )
+            for slot in self.reflect(
+                expression=the(owner)(**{name: ... for name in left_out})
+            )
+            if slot.kind is SlotKind.VALUE and slot.declared_default is not None
         ]
 
     def _slot(self, *, attribute_match: AttributeMatch) -> Slot:

@@ -41,6 +41,13 @@ def reflected(query: Match) -> list[Slot]:
     return SlotReflector().reflect(expression=query)
 
 
+def defaulted_slots(query: Match) -> list[Slot]:
+    """
+    :return: The slots of the fields the query leaves to their defaults.
+    """
+    return SlotReflector().defaulted_slots(expression=query)
+
+
 def open_slots(query: Match) -> list[Slot]:
     """
     :return: The slots the query leaves open.

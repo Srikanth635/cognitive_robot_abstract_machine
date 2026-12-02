@@ -307,7 +307,7 @@ class Orchestrator(Agent):
                 ),
             ),
         ]
-        given = [slot for slot in self.slots if not slot.is_open]
+        given = [slot for slot in self.slots if slot.is_given]
         if given:
             blocks.append(
                 PromptBlock(

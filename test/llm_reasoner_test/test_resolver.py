@@ -63,6 +63,7 @@ from .resolver_mimics import (
 )
 from .resolver_queries import (
     declared_field,
+    defaulted_slots,
     open_slots,
     reflected,
     slot_path,
@@ -144,6 +145,48 @@ class TestSlotReflection:
             described_type=Grip,
             docstring=documented.by_attribute_name()["grip"],
         )
+
+
+# %% the fields a query leaves to their defaults
+class TestDefaultedSlots:
+    def test_the_fields_left_out_that_a_model_can_state_are_defaulted_slots(self, jug):
+        slots = defaulted_slots(
+            the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
+        )
+        assert [slot.path for slot in slots] == [
+            slot_path(ActionWithADefaultChoice, "side"),
+            slot_path(ActionWithADefaultChoice, "depth"),
+        ]
+
+    def test_a_field_the_query_names_is_no_defaulted_slot(self, jug):
+        slots = defaulted_slots(
+            the(ActionWithADefaultChoice)(
+                source=variable(CandidateBody, [jug]), depth=...
+            )
+        )
+        assert [slot.path for slot in slots] == [
+            slot_path(ActionWithADefaultChoice, "side")
+        ]
+
+    def test_a_field_declaring_no_default_is_no_defaulted_slot(self):
+        assert defaulted_slots(the(ActionWithAValueOfSeveralTypes)()) == []
+
+    def test_a_defaulted_slot_keeps_its_fields_default_and_is_not_open(self, jug):
+        side, _ = defaulted_slots(
+            the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
+        )
+        assert (side.kind, side.is_open, side.declared_default.value) == (
+            SlotKind.DEFAULTED,
+            False,
+            declared_field(ActionWithADefaultChoice, "side").default,
+        )
+
+    def test_a_field_a_specialised_class_declares_is_inherited_not_defaulted(self):
+        slots = defaulted_slots(the(ActionDocumentedInParagraphs)())
+        assert {slot.attribute_name: slot.kind for slot in slots} == {
+            "speed_limit": SlotKind.INHERITED,
+            "tilt": SlotKind.DEFAULTED,
+        }
 
 
 # %% the request prompt

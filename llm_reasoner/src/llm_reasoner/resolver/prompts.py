@@ -253,7 +253,7 @@ class PromptBuilder:
         :return: The prompt asking for the open slots.
         """
         open_slots = [slot for slot in slots if slot.is_open]
-        bound_slots = [slot for slot in slots if not slot.is_open]
+        bound_slots = [slot for slot in slots if slot.is_given]
         blocks = [
             *self._type_blocks(queried_type=expression._type_, slots=slots),
             PromptBlock(
