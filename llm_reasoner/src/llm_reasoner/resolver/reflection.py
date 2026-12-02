@@ -18,6 +18,7 @@ from krrood.entity_query_language.factories import the
 from krrood.entity_query_language.operators.causal import Cause
 from krrood.entity_query_language.query.match import AttributeMatch, Match
 from krrood.patterns.classproperty import classproperty
+from krrood.patterns.mixin import ParameterMixin
 from krrood.utils import recursive_subclasses
 from typing_extensions import Any, Union, get_args, get_origin
 
@@ -53,14 +54,15 @@ class SlotKind(enum.Enum):
 
     DEFAULTED = enum.auto()
     """
-    Not named by the caller and declared by the queried class itself, so it keeps its
-    default unless given a value a model may state outright.
+    Not named by the caller and declared by the queried class itself or by a parameter
+    mixin it inherits, so it keeps its default unless given a value a model may state
+    outright.
     """
 
     INHERITED = enum.auto()
     """
-    Not named by the caller and declared by a class the queried class specialises, so it
-    always keeps its default; shown for information only.
+    Not named by the caller and declared by a class the queried class specialises other
+    than a parameter mixin, so it always keeps its default; shown for information only.
     """
 
 
@@ -271,8 +273,8 @@ class SlotReflector:
         :param expression: The match to reflect over.
         :return: One slot per field of the matched class that the match does not name,
             that declares a default and that takes a value a model may state outright,
-            in the order the class declares them; defaulted when the class itself
-            declares the field, inherited otherwise.
+            in the order the class declares them; defaulted when the class itself or a
+            :class:`ParameterMixin` it inherits declares the field, inherited otherwise.
         """
         owner = expression._type_
         if not dataclasses.is_dataclass(owner):
@@ -286,12 +288,17 @@ class SlotReflector:
         ]
         if not left_out:
             return []
-        declared_here = inspect.get_annotations(owner)
+        parameter_names = {
+            name
+            for ancestor in owner.__mro__
+            if ancestor is owner or issubclass(ancestor, ParameterMixin)
+            for name in inspect.get_annotations(ancestor)
+        }
         return [
             dataclasses.replace(
                 slot,
                 kind=SlotKind.DEFAULTED
-                if slot.attribute_name in declared_here
+                if slot.attribute_name in parameter_names
                 else SlotKind.INHERITED,
             )
             for slot in self.reflect(

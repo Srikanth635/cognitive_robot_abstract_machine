@@ -51,6 +51,7 @@ from .resolver_mimics import (
     ActionPlannedByItsParent,
     ActionWithADefaultChoice,
     ActionWithANestedDescription,
+    ActionWithAParameterFromAMixin,
     ActionWithAValueOfSeveralTypes,
     ActionWithBodyAndValueSlots,
     Bowl,
@@ -185,6 +186,14 @@ class TestDefaultedSlots:
         slots = defaulted_slots(the(ActionDocumentedInParagraphs)())
         assert {slot.attribute_name: slot.kind for slot in slots} == {
             "speed_limit": SlotKind.INHERITED,
+            "tilt": SlotKind.DEFAULTED,
+        }
+
+    def test_a_field_a_parameter_mixin_declares_is_defaulted_not_inherited(self):
+        slots = defaulted_slots(the(ActionWithAParameterFromAMixin)())
+        assert {slot.attribute_name: slot.kind for slot in slots} == {
+            "speed_limit": SlotKind.INHERITED,
+            "clearance": SlotKind.DEFAULTED,
             "tilt": SlotKind.DEFAULTED,
         }
 

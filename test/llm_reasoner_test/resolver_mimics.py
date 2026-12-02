@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from krrood.entity_query_language.predicate import Symbol
+from krrood.patterns.mixin import ParameterMixin
 
 
 # %% individuals and kinds chosen among candidates
@@ -177,6 +178,31 @@ class ActionDocumentedInParagraphs(Symbol, LimitsSpeed):
     How far the vessel is tilted, in radians.
 
     Measured from upright.
+    """
+
+
+# %% a parameter added by a parameter mixin
+@dataclass(eq=False, kw_only=True)
+class HasClearanceParameter(ParameterMixin):
+    """
+    Adds the clearance an action keeps from what it approaches.
+    """
+
+    clearance: float = 0.1
+    """
+    How far the effector stays from what it approaches, in metres.
+    """
+
+
+@dataclass(eq=False, kw_only=True)
+class ActionWithAParameterFromAMixin(Symbol, LimitsSpeed, HasClearanceParameter):
+    """
+    Pour from a held vessel, keeping clear of the rim it pours over.
+    """
+
+    tilt: float = 1.85
+    """
+    How far the vessel is tilted, in radians.
     """
 
 
