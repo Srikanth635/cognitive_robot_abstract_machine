@@ -2,7 +2,7 @@
   "name": "try_actions",
   "description": {
     "purpose": "Runs actions one after another in a hypothetical world that starts as the robot believes the world is now, optionally with a container filled with water first, and stops after the first action that fails. Nothing happens to the real world.",
-    "returns": "The \"trial\" number and, under \"actions\", for each action that ran its \"kind\", whether it \"succeeded\", its \"duration\" in simulated seconds, its \"event_count\", the \"failure\" with its \"kind\", \"message\", \"unfinished_actions\" and \"cause\" if it failed, and, with a liquid, the share of it each container held at the action's start and end and the share spilled at its end. Under \"actions_not_run\", the kinds that never ran.",
+    "returns": "The \"trial\" number and, under \"actions\", for each action that ran its \"kind\", the \"fields\" it was tried with as you stated them, whether it \"succeeded\", its \"duration\" in simulated seconds, its \"event_count\", the \"failure\" with its \"kind\", \"message\", \"unfinished_actions\" and \"cause\" if it failed, and, with a liquid, the share of it each container held at the action's start and end and the share spilled at its end. Under \"actions_not_run\", the kinds that never ran.",
     "use_when": "You are asked what would happen if the robot did something, or whether it can.",
     "avoid": "Do not answer what would happen without a trial; a trial takes minutes, so try only what the question needs."
   },

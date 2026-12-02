@@ -194,3 +194,40 @@ def test_a_question_is_answered_from_what_a_trial_reported(
 
     (failure,) = answer.findings
     assert failure.value == MotionMadeNoProgress.__name__
+
+
+def test_the_values_a_trial_tried_can_be_cited(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    goal = {"x": 2.6, "y": 2.0}
+    threshold = 0.05
+    trying = ModelTurn(
+        tool_requests=[
+            ToolRequest(
+                call_id=InnerWorldToolFile.TRY_ACTIONS.stem,
+                tool_name=InnerWorldToolFile.TRY_ACTIONS.stem,
+                arguments={
+                    InnerWorldInputKey.ACTIONS: [
+                        {
+                            InnerWorldInputKey.KIND: NavigateAction.__name__,
+                            InnerWorldInputKey.FIELDS: {
+                                "planar_goal_pose": goal,
+                                "threshold": threshold,
+                            },
+                        }
+                    ]
+                },
+            )
+        ]
+    )
+    subagent = subagent_whose_model_takes(
+        believed_world,
+        failed_drive,
+        trying,
+        answering(finding(goal, call=1), finding(threshold, call=1)),
+        max_repairs=0,
+    )
+
+    answer = subagent.ask(question="Does a drive to x 2.6, y 2.0 work?")
+
+    assert [cited.value for cited in answer.findings] == [goal, threshold]

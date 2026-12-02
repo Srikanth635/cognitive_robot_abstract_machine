@@ -32,7 +32,7 @@ from llm_reasoner.inner_world.rejections import (
     UnknownActionKind,
     UnknownTrial,
 )
-from llm_reasoner.inner_world.trials import TrialReading, TrialRunner
+from llm_reasoner.inner_world.trials import TrialReading, TrialRunner, TriedAction
 from llm_reasoner.rejection import Rejection
 from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
 
@@ -389,16 +389,20 @@ class TryActions(InnerWorldTool):
         return InnerWorldToolFile.TRY_ACTIONS
 
     def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
-        actions = []
+        tried_actions = []
         for stated in arguments[InnerWorldInputKey.ACTIONS]:
             action = self._stated_action(stated=stated)
             if isinstance(action, Rejection):
                 return ToolOutcome.from_rejection(rejection=action)
-            actions.append(action)
+            tried_actions.append(
+                TriedAction(
+                    action=action, stated_fields=dict(stated[InnerWorldInputKey.FIELDS])
+                )
+            )
         filling = self._filling(stated=arguments.get(InnerWorldInputKey.FILLING))
         if isinstance(filling, Rejection):
             return ToolOutcome.from_rejection(rejection=filling)
-        trial = self.runner.run_trial(actions=actions, filling=filling)
+        trial = self.runner.run_trial(tried_actions=tried_actions, filling=filling)
         return ToolOutcome(content=self.reading.summary(trial=trial))
 
     def _stated_action(self, *, stated: Mapping[str, Any]) -> Action | Rejection:

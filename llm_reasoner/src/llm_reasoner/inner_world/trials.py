@@ -31,6 +31,24 @@ from llm_reasoner.inner_world.run_observations import DetectedEvent
 
 # %% a trial
 @dataclass(frozen=True, kw_only=True)
+class TriedAction:
+    """
+    An action asked for in a trial, with the values a model stated for it.
+    """
+
+    action: Action
+    """
+    The action of the believed world.
+    """
+
+    stated_fields: dict[str, Any]
+    """
+    The value of each field as the model stated it, by field name; a field left out
+    kept its default.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class Trial:
     """
     Actions run one after another in a hypothetical world, until one failed.
@@ -46,7 +64,7 @@ class Trial:
     The container filled with a liquid before the first action ran, if any.
     """
 
-    actions: list[Action]
+    tried_actions: list[TriedAction]
     """
     The actions asked for, in the order they were to run.
     """
@@ -57,11 +75,11 @@ class Trial:
     """
 
     @property
-    def actions_not_run(self) -> list[Action]:
+    def actions_not_run(self) -> list[TriedAction]:
         """
         The actions that never ran, because one before them failed.
         """
-        return self.actions[len(self.reports) :]
+        return self.tried_actions[len(self.reports) :]
 
 
 @dataclass(kw_only=True)
@@ -88,18 +106,21 @@ class TrialRunner(ABC):
         """
 
     def run_trial(
-        self, *, actions: list[Action], filling: LiquidFilling | None
+        self, *, tried_actions: list[TriedAction], filling: LiquidFilling | None
     ) -> Trial:
         """
-        :param actions: Actions of the believed world, in the order they are to run.
+        :param tried_actions: Actions of the believed world, in the order they are to
+            run.
         :param filling: A container to fill with a liquid before the first action.
         :return: The trial, which is kept in :attr:`trials`.
         """
         trial = Trial(
             number=len(self.trials) + 1,
             filling=filling,
-            actions=actions,
-            reports=self.run_actions(actions=actions, filling=filling),
+            tried_actions=tried_actions,
+            reports=self.run_actions(
+                actions=[tried.action for tried in tried_actions], filling=filling
+            ),
         )
         self.trials.append(trial)
         return trial
@@ -154,6 +175,11 @@ class TrialResultKey(StrEnum):
     ACTIONS = "actions"
     """
     The actions that ran, in the order they ran.
+    """
+
+    FIELDS = "fields"
+    """
+    The value of each field an action was tried with, as the model stated it.
     """
 
     ACTIONS_NOT_RUN = "actions_not_run"
@@ -289,11 +315,11 @@ class TrialReading:
         return {
             TrialResultKey.TRIAL: trial.number,
             TrialResultKey.ACTIONS: [
-                self._action_summary(action=action, report=report)
-                for action, report in zip(trial.actions, trial.reports)
+                self._action_summary(tried=tried, report=report)
+                for tried, report in zip(trial.tried_actions, trial.reports)
             ],
             TrialResultKey.ACTIONS_NOT_RUN: [
-                type(action).__name__ for action in trial.actions_not_run
+                type(tried.action).__name__ for tried in trial.actions_not_run
             ],
         }
 
@@ -307,7 +333,7 @@ class TrialReading:
             TrialResultKey.TRIAL: trial.number,
             TrialResultKey.ACTIONS: [
                 {
-                    TrialResultKey.KIND: type(action).__name__,
+                    TrialResultKey.KIND: type(tried.action).__name__,
                     TrialResultKey.EVENTS: [
                         self._event(event=event) for event in report.detected_events
                     ],
@@ -318,18 +344,19 @@ class TrialReading:
                         for sample in report.liquid_flow.samples
                     ],
                 }
-                for action, report in zip(trial.actions, trial.reports)
+                for tried, report in zip(trial.tried_actions, trial.reports)
             ],
         }
 
     def _action_summary(
-        self, *, action: Action, report: ActionRunReport
+        self, *, tried: TriedAction, report: ActionRunReport
     ) -> dict[str, Any]:
         """
-        :return: How one action went.
+        :return: How one action went, with the values it was tried with.
         """
         summary = {
-            TrialResultKey.KIND: type(action).__name__,
+            TrialResultKey.KIND: type(tried.action).__name__,
+            TrialResultKey.FIELDS: tried.stated_fields,
             TrialResultKey.SUCCEEDED: report.succeeded,
             TrialResultKey.DURATION: report.duration,
             TrialResultKey.EVENT_COUNT: len(report.detected_events),
