@@ -425,8 +425,9 @@ class Orchestrator(Agent):
         """
         :param slot: A slot the query gives.
         :return: The slot's path with its value as data: a plain value as it is, a kind
-            by its name, and an individual by the handle of the sub-agent holding it,
-            or by its kind alone when none holds it.
+            by its name, an individual by the handle of the sub-agent holding it, any
+            other value as the first sub-agent stating it states it, and otherwise by
+            its kind alone.
         """
         value = slot.bound_value
         if value is None or isinstance(value, (enum.Enum, bool, int, float, str)):
@@ -441,12 +442,19 @@ class Orchestrator(Agent):
             for subagent in self.subagents
             if subagent.answers_about(individual=value)
         ]
-        if not holding:
+        if holding:
+            return {
+                SlotKey.PATH: slot.path,
+                SlotKey.VALUE: holding[0].handles.handle_of(individual=value),
+            }
+        statements = [
+            statement
+            for subagent in self.subagents
+            if (statement := subagent.state_value(value=value)) is not None
+        ]
+        if not statements:
             return {SlotKey.PATH: slot.path, SlotKey.TYPE: type(value).__name__}
-        return {
-            SlotKey.PATH: slot.path,
-            SlotKey.VALUE: holding[0].handles.handle_of(individual=value),
-        }
+        return {SlotKey.PATH: slot.path, SlotKey.VALUE: statements[0]}
 
     # %% judging an answer
     def _judged(self, *, stated: Mapping[str, Any]) -> AgentAnswer | Rejection:

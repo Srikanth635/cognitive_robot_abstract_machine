@@ -7,12 +7,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from krrood_spatial_math.spatial_types import Pose, Pose2D
 from semantic_digital_twin.world import World
 from typing_extensions import Any
 
 from llm_reasoner.belief_state.composite_queries import CompositeQueries
 from llm_reasoner.belief_state.derived_quantities import DerivedQuantities
 from llm_reasoner.belief_state.facts import BodyFacts
+from llm_reasoner.belief_state.poses import StatedPose
 from llm_reasoner.belief_state.relation_queries import RelationQueries
 from llm_reasoner.world.facts import WorldFacts
 from llm_reasoner.world.naming import HandleRegistry
@@ -111,6 +113,18 @@ class BeliefState:
             statements=self.statements,
         )
         self.derived = DerivedQuantities(facts=self.facts)
+
+    def state_value(self, *, value: Any) -> Any:
+        """
+        :param value: A value of the world.
+        :return: The value in the form a model states it, or ``None`` when no model
+            states such a value.
+        """
+        if not isinstance(value, (Pose, Pose2D)):
+            return None
+        return StatedPose.from_pose(
+            pose=value, handles=self.handles, world_frame=self.world.root
+        ).statement
 
     def handles_of(self, *, kind: type) -> list[str]:
         """

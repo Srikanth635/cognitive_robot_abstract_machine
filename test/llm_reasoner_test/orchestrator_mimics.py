@@ -19,6 +19,7 @@ from llm_reasoner.subagents import SubAgent, SubAgentName
 from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
 from llm_reasoner.world.naming import HandleRegistry
 
+from .resolver_mimics import Place
 from .scripted_client import ScriptedToolClient
 from .tool_mimics import ToolDefinitionFile, ToolWeighingACup
 
@@ -180,3 +181,15 @@ class SubAgentCarryingKnowledge(SubAgentOverGivenBodies):
 
     def carried_knowledge(self) -> list[Any]:
         return list(self.worked_out)
+
+
+@dataclass(kw_only=True)
+class SubAgentStatingPlaces(SubAgentOverGivenBodies):
+    """
+    A sub-agent over given bodies whose model states a place by its coordinates.
+    """
+
+    def state_value(self, *, value: Any) -> Any:
+        if not isinstance(value, Place):
+            return None
+        return {"x": value.x, "y": value.y}

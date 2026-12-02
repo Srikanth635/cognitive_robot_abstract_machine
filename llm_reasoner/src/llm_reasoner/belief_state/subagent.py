@@ -114,6 +114,9 @@ class BeliefStateSubAgent(SubAgent):
     def handles(self) -> HandleRegistry:
         return self.belief_state.handles
 
+    def state_value(self, *, value: Any) -> Any:
+        return self.belief_state.state_value(value=value)
+
     def answers_about(self, *, individual: Any) -> bool:
         return any(
             individual is known for known in self.belief_state.source.individuals()

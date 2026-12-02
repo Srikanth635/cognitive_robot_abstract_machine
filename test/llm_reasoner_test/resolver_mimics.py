@@ -206,6 +206,41 @@ class ActionWithAParameterFromAMixin(Symbol, LimitsSpeed, HasClearanceParameter)
     """
 
 
+# %% a value of a structure of its own
+@dataclass(eq=False, kw_only=True)
+class Place:
+    """
+    A place on the floor, as a structure of its own rather than an individual.
+    """
+
+    x: float
+    """
+    How far along the floor's x axis the place is, in metres.
+    """
+
+    y: float
+    """
+    How far along the floor's y axis the place is, in metres.
+    """
+
+
+@dataclass(eq=False, kw_only=True)
+class ActionToAPlace(Symbol):
+    """
+    Go to a place.
+    """
+
+    destination: Place
+    """
+    Where to go.
+    """
+
+    speed: float = 0.5
+    """
+    How fast to go, in metres per second.
+    """
+
+
 # %% a slot inside a nested description
 @dataclass(eq=False)
 class Grip(Symbol):

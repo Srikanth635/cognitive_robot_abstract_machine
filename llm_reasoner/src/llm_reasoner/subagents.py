@@ -118,6 +118,15 @@ class SubAgent(Agent, Tool, ABC):
         :return: Whether the sub-agent's subsystem holds the individual.
         """
 
+    def state_value(self, *, value: Any) -> Any:
+        """
+        :param value: A value that is neither plain nor an individual, such as a pose.
+        :return: The value in the form the sub-agent's model states it, or ``None``
+            when the sub-agent has no form for it; none unless a sub-agent says
+            otherwise.
+        """
+        return None
+
     def carried_knowledge(self) -> list[Any]:
         """
         :return: What the sub-agent worked out in its conversation that a resolution

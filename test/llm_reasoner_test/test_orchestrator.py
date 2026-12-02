@@ -46,15 +46,21 @@ from llm_reasoner.resolver.slot_values import SlotValueProblem
 from llm_reasoner.subagents import SubAgentInputKey
 from llm_reasoner.tools import ToolCall, ToolDefinition, ToolOutcome, ToolRequest
 
-from .orchestrator_mimics import SubAgentCarryingKnowledge, SubAgentOverGivenBodies
+from .orchestrator_mimics import (
+    SubAgentCarryingKnowledge,
+    SubAgentOverGivenBodies,
+    SubAgentStatingPlaces,
+)
 from .prompt_sections import RenderedPrompt
 from llm_reasoner.resolver.prompts import PromptBuilder
 from .resolver_mimics import (
     ActionDocumentedInParagraphs,
     ActionInheritingItsPlan,
+    ActionToAPlace,
     ActionWithADefaultChoice,
     ActionWithBodyAndValueSlots,
     CandidateBody,
+    Place,
     Side,
 )
 from .resolver_queries import (
@@ -277,6 +283,46 @@ class TestWhatTheModelIsTold:
         assert asked.data(section=PromptSection.GIVEN) == [
             {SlotKey.PATH: source_path(), SlotKey.TYPE: CandidateBody.__name__}
         ]
+
+
+def test_a_given_value_a_subagent_states_is_told_as_it_states_it(jug):
+    subagent = SubAgentStatingPlaces(bodies=[jug])
+    orchestrator = Orchestrator(subagents=[subagent], client=ScriptedToolClient())
+    place = Place(x=1.2, y=2.3)
+    speed = slot_path(ActionToAPlace, "speed")
+    with pytest.raises(OpenSlotsUnresolved):
+        resolved(
+            orchestrator,
+            the(ActionToAPlace)(destination=place, speed=...),
+            [],
+            [giving(unknown=(speed,))],
+        )
+    asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+    assert asked.data(section=PromptSection.GIVEN) == [
+        {
+            SlotKey.PATH: slot_path(ActionToAPlace, "destination"),
+            SlotKey.VALUE: subagent.state_value(value=place),
+        }
+    ]
+
+
+def test_a_given_value_no_subagent_states_is_told_by_its_kind(jug):
+    orchestrator = orchestrator_over(jug)
+    speed = slot_path(ActionToAPlace, "speed")
+    with pytest.raises(OpenSlotsUnresolved):
+        resolved(
+            orchestrator,
+            the(ActionToAPlace)(destination=Place(x=1.2, y=2.3), speed=...),
+            [],
+            [giving(unknown=(speed,))],
+        )
+    asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+    assert asked.data(section=PromptSection.GIVEN) == [
+        {
+            SlotKey.PATH: slot_path(ActionToAPlace, "destination"),
+            SlotKey.TYPE: Place.__name__,
+        }
+    ]
 
 
 # %% what the model is told of the fields left to their defaults

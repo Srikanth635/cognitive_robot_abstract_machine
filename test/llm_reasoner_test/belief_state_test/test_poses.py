@@ -97,3 +97,18 @@ def test_a_pose_stated_is_read_back_as_the_pose_it_was_stated_from(
         pytest.approx(1.0),
         bowl.root,
     )
+
+
+# %% the belief state stating a value
+def test_the_belief_state_states_a_pose_in_the_models_form(
+    belief_state: BeliefState,
+) -> None:
+    pose = Pose2D.from_xy_yaw(x=1.2, y=2.3, yaw=0.5, reference_frame=None)
+
+    assert belief_state.state_value(value=pose) == stated(pose, belief_state).statement
+
+
+def test_the_belief_state_states_no_value_it_has_no_form_for(
+    belief_state: BeliefState,
+) -> None:
+    assert belief_state.state_value(value=belief_state) is None
