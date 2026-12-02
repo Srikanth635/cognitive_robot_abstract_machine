@@ -33,9 +33,13 @@ from llm_reasoner.inner_world.hypothetical_world_process import (
     ProcessEnvironmentVariable,
 )
 from llm_reasoner.inner_world.failure_details import StalledTasks
+from llm_reasoner.inner_world.liquid import LiquidFilling
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
-from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
+from llm_reasoner.world_source.pr2_apartment import (
+    ApartmentWithBowlAndCup,
+    Pr2InApartmentWithBowlAndCup,
+)
 
 needs_isaac_sim = pytest.mark.skipif(
     not os.environ.get(ProcessEnvironmentVariable.ISAAC_INTERPRETER),
@@ -176,6 +180,28 @@ def test_the_report_of_an_action_holds_what_happened_while_it_ran(
     assert supported_at_the_start == {
         body.id for body in PhysicsReadiness(world=believed_world).free_objects()
     }
+
+
+@needs_isaac_sim
+def test_the_report_of_an_action_holds_where_the_liquid_was(
+    process: HypotheticalWorldProcess,
+    mirror: IsaacMirror,
+    believed_world: World,
+    believed_robot: PR2,
+) -> None:
+    cup = believed_world.get_body_by_name(ApartmentWithBowlAndCup().cup.body_name)
+    process.spawn_hypothetical_world(
+        mirror=mirror, filling=LiquidFilling(container_id=cup.id, fill_share=0.5)
+    )
+
+    report = process.run_action(
+        robot=believed_robot, action=driving_to(world=believed_world, x=1.2, y=2.3)
+    )
+
+    flow = report.liquid_flow
+    assert (
+        flow.samples[-1].particles_in_containers[cup.id] / flow.particle_count >= 0.99
+    )
 
 
 @needs_isaac_sim

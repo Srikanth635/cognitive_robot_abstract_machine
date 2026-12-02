@@ -26,10 +26,13 @@ from segmind.event_segmentation import Segmind
 from typing_extensions import TYPE_CHECKING
 
 from llm_reasoner.inner_world.failure_details import FailureDetail
+from llm_reasoner.inner_world.liquid import LiquidFlow
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.inner_world.run_observations import (
     DetectedEvent,
     EventRecording,
+    LiquidRecording,
+    RunObservation,
     TrajectoryRecording,
 )
 from llm_reasoner.inner_world.trajectories import Trajectory
@@ -78,6 +81,12 @@ class ActionRun:
     """
     What happened to the objects lying free in the hypothetical world while the action
     ran, in the order it was detected.
+    """
+
+    liquid_flow: LiquidFlow | None
+    """
+    Where the liquid of the hypothetical world was while the action ran; ``None`` if it
+    holds none.
     """
 
 
@@ -132,6 +141,11 @@ class ActionRunner:
                 world, PhysicsReadiness(world=world).free_objects()
             )
         )
+        liquid = self.hypothetical.liquid
+        liquid_recording = None if liquid is None else LiquidRecording(liquid=liquid)
+        observations: list[RunObservation] = [trajectory_recording, event_recording]
+        if liquid_recording is not None:
+            observations.append(liquid_recording)
         executor = PhysicallySimulatedPlanExecutor(
             context=StatechartContext.with_extensions(
                 world=world,
@@ -139,7 +153,7 @@ class ActionRunner:
             ),
             simulation=simulation,
             collision_avoidance=True,
-            extensions=[trajectory_recording, event_recording],
+            extensions=list(observations),
         )
         statechart = Statechart(context=executor.context)
         statechart.add_node(node=action_in_the_hypothetical_world)
@@ -147,8 +161,8 @@ class ActionRunner:
         allowed = self._allowed_contacts(robot=robot)
         world.collision_manager.put_temporary_rules_in_force(allowed)
         outcome = executor.attempt()
-        trajectory_recording.observe_end(time=executor.time)
-        event_recording.observe_end(time=executor.time)
+        for observation in observations:
+            observation.observe_end(time=executor.time)
         world.collision_manager.take_temporary_rules_out_of_force(allowed)
         return ActionRun(
             action=action_in_the_hypothetical_world,
@@ -163,6 +177,9 @@ class ActionRunner:
                 )
             ),
             detected_events=event_recording.detected_events(),
+            liquid_flow=(
+                None if liquid_recording is None else liquid_recording.recorded_flow()
+            ),
         )
 
     def _allowed_contacts(self, *, robot: AbstractRobot) -> list[CollisionRule]:

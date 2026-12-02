@@ -12,6 +12,7 @@ from __future__ import annotations
 from datetime import timedelta
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 pytest.importorskip("isaacsim")
@@ -40,6 +41,7 @@ from llm_reasoner.inner_world.action_runs import ActionRunner
 from llm_reasoner.inner_world.failure_details import NodeEnding, StalledTasks
 from llm_reasoner.inner_world.isaac_hypothetical_world import IsaacHypotheticalWorld
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
+from llm_reasoner.inner_world.liquid import LiquidFilling, LiquidFlow
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithBowlAndCup,
@@ -301,6 +303,95 @@ def test_every_event_of_a_run_happens_within_it(
     run = runner.run_action(action=driving_to(world=believed_world, x=1.2, y=2.3))
 
     assert all(0.0 <= event.time <= run.duration for event in run.detected_events)
+
+
+# %% where the liquid was during a run
+def liquid_run_flow(
+    *, mirror: IsaacMirror, robot: PR2, world: World, cup: Body, scene_directory: Path
+) -> tuple[LiquidFlow, float]:
+    """
+    :return: Where the liquid of a hypothetical world whose cup is filled to half went
+        while the robot drove, and how long the drive took.
+    """
+    hypothetical = IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror,
+        scene_directory=scene_directory,
+        filling=LiquidFilling(container_id=cup.id, fill_share=0.5),
+    )
+    run = ActionRunner(hypothetical=hypothetical, robot=robot).run_action(
+        action=driving_to(world=world, x=1.2, y=2.3)
+    )
+    hypothetical.stop()
+    return run.liquid_flow, run.duration
+
+
+@pytest.fixture
+def tipped_cup(
+    believed_world: World, apartment: ApartmentWithBowlAndCup
+) -> Iterator[Body]:
+    """
+    :return: The cup of the believed world, turned three quarters over with its opening
+        facing down, above where it stands, put back after the test.
+    """
+    cup = believed_world.get_body_by_name(apartment.cup.body_name)
+    standing = cup.parent_connection.origin
+    cup.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
+        x=apartment.cup.x,
+        y=apartment.cup.y,
+        z=apartment.cup.z + 0.06,
+        roll=3 * np.pi / 4,
+        reference_frame=cup.parent_connection.parent,
+    )
+    yield cup
+    cup.parent_connection.origin = standing
+
+
+def test_liquid_in_the_cup_stays_there_while_the_robot_drives(
+    mirror: IsaacMirror,
+    believed_robot: PR2,
+    believed_world: World,
+    apartment: ApartmentWithBowlAndCup,
+    tmp_path: Path,
+) -> None:
+    cup = believed_world.get_body_by_name(apartment.cup.body_name)
+
+    flow, duration = liquid_run_flow(
+        mirror=mirror,
+        robot=believed_robot,
+        world=believed_world,
+        cup=cup,
+        scene_directory=tmp_path,
+    )
+
+    last = flow.samples[-1]
+    assert (flow.samples[0].time, last.time) == (0.0, duration)
+    assert last.particles_in_containers[cup.id] / flow.particle_count >= 0.99
+
+
+def test_liquid_of_a_cup_turned_over_is_reported_as_spilled(
+    tipped_cup: Body,
+    mirror: IsaacMirror,
+    believed_robot: PR2,
+    believed_world: World,
+    tmp_path: Path,
+) -> None:
+    flow, _ = liquid_run_flow(
+        mirror=mirror,
+        robot=believed_robot,
+        world=believed_world,
+        cup=tipped_cup,
+        scene_directory=tmp_path,
+    )
+
+    assert flow.samples[-1].spilled_particles / flow.particle_count >= 0.5
+
+
+def test_a_run_in_a_world_without_liquid_has_no_liquid_flow(
+    runner: ActionRunner, believed_world: World
+) -> None:
+    run = runner.run_action(action=driving_to(world=believed_world, x=1.2, y=2.3))
+
+    assert run.liquid_flow is None
 
 
 # %% an action that fails

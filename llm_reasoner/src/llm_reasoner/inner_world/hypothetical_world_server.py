@@ -117,6 +117,7 @@ class HypotheticalWorldServer:
             scene_file=request.scene_file,
             world=request.world.to_world(),
             scene_directory=Path(self.scene_directory.name),
+            filling=request.filling,
         )
         return HypotheticalWorldSpawned()
 

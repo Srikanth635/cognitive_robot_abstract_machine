@@ -14,6 +14,7 @@ from typing_extensions import TYPE_CHECKING, Self
 
 from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencingPickle
 from llm_reasoner.inner_world.failure_details import FailureDetail
+from llm_reasoner.inner_world.liquid import LiquidFilling, LiquidFlow
 from llm_reasoner.inner_world.run_observations import DetectedEvent
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
 from llm_reasoner.inner_world.trajectories import Trajectory
@@ -37,6 +38,11 @@ class SpawnHypotheticalWorld:
     world: SerializedWorld
     """
     The mirror's world, which the scene was written from.
+    """
+
+    filling: LiquidFilling | None
+    """
+    A container of the mirror's world to fill with a liquid first; ``None`` for none.
     """
 
 
@@ -118,6 +124,12 @@ class ActionRunReport:
     ran, in the order it was detected.
     """
 
+    liquid_flow: LiquidFlow | None
+    """
+    Where the liquid of the hypothetical world was while the action ran; ``None`` if it
+    holds none.
+    """
+
     @classmethod
     def from_run(cls, *, run: ActionRun) -> Self:
         """
@@ -129,6 +141,7 @@ class ActionRunReport:
             duration=run.duration,
             trajectory=run.trajectory,
             detected_events=run.detected_events,
+            liquid_flow=run.liquid_flow,
         )
 
     @property

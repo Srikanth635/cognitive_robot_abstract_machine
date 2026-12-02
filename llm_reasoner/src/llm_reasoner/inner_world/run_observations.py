@@ -15,9 +15,14 @@ from segmind.datastructures.events import EventWithTrackedObjects, InsertionEven
 from segmind.event_segmentation import Segmind
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
-from typing_extensions import Self
+from typing_extensions import TYPE_CHECKING, Self
+
+from llm_reasoner.inner_world.liquid import LiquidFlow, LiquidSample
 
 from llm_reasoner.inner_world.trajectories import Trajectory
+
+if TYPE_CHECKING:
+    from llm_reasoner.inner_world.isaac_liquid import IsaacLiquid
 
 
 # %% observing a run
@@ -71,6 +76,50 @@ class RunObservation(TickingExecutorExtension, ABC):
 
         :param time: The second of the run it ended at.
         """
+
+
+@dataclass(kw_only=True)
+class PeriodicRunObservation(RunObservation, ABC):
+    """
+    Observes the world at the start of a run, then whenever a period of the run has
+    passed since it last observed, and at the end.
+    """
+
+    _next_observation: float = field(default=0.0, init=False)
+    """
+    The second of the run the world is next observed at.
+    """
+
+    @property
+    @abstractmethod
+    def observation_period(self) -> float:
+        """
+        The seconds of the run from one observation to the next.
+        """
+
+    @abstractmethod
+    def observe_now(self, *, time: float) -> None:
+        """
+        Observe the world as it is.
+
+        :param time: The second of the run it is.
+        """
+
+    def observe_start(self) -> None:
+        self.observe_now(time=0.0)
+        self._next_observation = self.observation_period
+
+    def observe(self, *, time: float) -> None:
+        """
+        Only once the period has passed since the last observation.
+        """
+        if time < self._next_observation:
+            return
+        self.observe_now(time=time)
+        self._next_observation = time + self.observation_period
+
+    def observe_end(self, *, time: float) -> None:
+        self.observe_now(time=time)
 
 
 # %% where everything was
@@ -170,7 +219,7 @@ class DetectedEvent:
 
 
 @dataclass(kw_only=True)
-class EventRecording(RunObservation):
+class EventRecording(PeriodicRunObservation):
     """
     Has segmind's detectors watch bodies of the world, ticked every
     :attr:`Segmind.tick_period` seconds of the run, and keeps what they detect.
@@ -191,36 +240,36 @@ class EventRecording(RunObservation):
     How many of the events segmind stated are in :attr:`_detected_events`.
     """
 
-    _next_observation: float = field(default=0.0, init=False)
-    """
-    The second of the run the detectors are next ticked at.
-    """
+    @property
+    def observation_period(self) -> float:
+        return self.segmentation.tick_period
+
+    def observe_now(self, *, time: float) -> None:
+        self.segmentation.tick()
+        self._keep_new_events(time=time)
 
     def observe_start(self) -> None:
         """
-        Tick the detectors as often on the world as it is as they need to see it at
+        Tick the detectors on the world as it is as often as they need to see it at
         rest, so that what holds at the start and any motion from it on are detected.
         """
-        for _ in range(self.segmentation.ticks_to_see_the_world_at_rest):
-            self.segmentation.tick()
-        self._keep_new_events(time=0.0)
-        self._next_observation = self.segmentation.tick_period
-
-    def observe(self, *, time: float) -> None:
-        if time < self._next_observation:
-            return
-        self.segmentation.tick()
-        self._keep_new_events(time=time)
-        self._next_observation = time + self.segmentation.tick_period
+        self._see_the_world_at_rest()
+        super().observe_start()
 
     def observe_end(self, *, time: float) -> None:
         """
         Tick the detectors as often as they need to see the world at rest, so that what
         the run ended in is detected.
         """
-        for _ in range(self.segmentation.ticks_to_see_the_world_at_rest):
+        self._see_the_world_at_rest()
+        super().observe_end(time=time)
+
+    def _see_the_world_at_rest(self) -> None:
+        """
+        Tick the detectors once less than they need to see the world at rest.
+        """
+        for _ in range(self.segmentation.ticks_to_see_the_world_at_rest - 1):
             self.segmentation.tick()
-        self._keep_new_events(time=time)
 
     def _keep_new_events(self, *, time: float) -> None:
         """
@@ -240,3 +289,44 @@ class EventRecording(RunObservation):
         :return: What was detected so far, in the order it was detected.
         """
         return list(self._detected_events)
+
+
+# %% where the liquid was
+@dataclass(kw_only=True)
+class LiquidRecording(PeriodicRunObservation):
+    """
+    Counts where the particles of the world's liquid are, every :attr:`sampling_period`
+    seconds of the run.
+    """
+
+    liquid: IsaacLiquid
+    """
+    The liquid of the world the action is run in.
+    """
+
+    sampling_period: float = 0.1
+    """
+    The seconds of the run from one count to the next.
+    """
+
+    _samples: list[LiquidSample] = field(default_factory=list, init=False)
+    """
+    The counts so far, in the order of the run.
+    """
+
+    @property
+    def observation_period(self) -> float:
+        return self.sampling_period
+
+    def observe_now(self, *, time: float) -> None:
+        self._samples.append(self.liquid.sample(time=time))
+
+    def recorded_flow(self) -> LiquidFlow:
+        """
+        :return: Where the liquid was so far.
+        """
+        return LiquidFlow(
+            particle_count=len(self.liquid.start_positions),
+            particle_volume=self.liquid.filling.liquid.particle_volume,
+            samples=list(self._samples),
+        )

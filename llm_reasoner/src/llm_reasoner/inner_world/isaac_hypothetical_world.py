@@ -14,11 +14,14 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
+from physics_simulators.isaac_simulator import PhysicsDevice
 from semantic_digital_twin.adapters.isaac.simulation import IsaacSim
 from semantic_digital_twin.world import World
 from typing_extensions import Self
 
+from llm_reasoner.inner_world.isaac_liquid import IsaacLiquid
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
+from llm_reasoner.inner_world.liquid import LiquidFilling
 
 
 # %% names
@@ -58,15 +61,26 @@ class IsaacHypotheticalWorld:
     The file of the scene Isaac Sim loaded, a copy of the mirror's.
     """
 
+    liquid: IsaacLiquid | None = None
+    """
+    The liquid the world was spawned with; ``None`` if it holds none.
+    """
+
     @classmethod
     def from_mirror(
-        cls, *, mirror: IsaacMirror, scene_directory: Path, step_size: float = 1 / 200
+        cls,
+        *,
+        mirror: IsaacMirror,
+        scene_directory: Path,
+        step_size: float = 1 / 200,
+        filling: LiquidFilling | None = None,
     ) -> Self:
         """
         :param mirror: The mirror of the believed world.
         :param scene_directory: The directory the hypothetical world keeps its copy of
             the mirror's scene in.
         :param step_size: How many seconds one physics step simulates.
+        :param filling: A container of the mirror's world to fill with a liquid first.
         :return: A hypothetical world as the mirror is now, loaded in Isaac Sim with
             every joint and object where the mirror has it, headless.
         """
@@ -75,6 +89,7 @@ class IsaacHypotheticalWorld:
             world=deepcopy(mirror.world),
             scene_directory=scene_directory,
             step_size=step_size,
+            filling=filling,
         )
 
     @classmethod
@@ -85,6 +100,7 @@ class IsaacHypotheticalWorld:
         world: World,
         scene_directory: Path,
         step_size: float = 1 / 200,
+        filling: LiquidFilling | None = None,
     ) -> Self:
         """
         :param scene_file: The file of a scene written from a world.
@@ -92,20 +108,28 @@ class IsaacHypotheticalWorld:
             world takes as its own.
         :param scene_directory: The directory the hypothetical world keeps its copy of
             the scene in.
-        :param step_size: How many seconds one physics step simulates.
+        :param step_size: How many seconds one physics step simulates without a
+            liquid; with one, the liquid's :attr:`~llm_reasoner.inner_world.liquid.Liquid.step_size`.
+        :param filling: A container of the world to fill with a liquid first.
         :return: A hypothetical world of the scene, loaded in Isaac Sim with every
             joint and object where the world has it, headless.
         """
         own_scene_file = scene_directory / HypotheticalSceneFile.NAME
         shutil.copyfile(scene_file, own_scene_file)
+        liquid = None if filling is None else IsaacLiquid(world=world, filling=filling)
+        if liquid is not None:
+            liquid.write_to_scene(scene_file=own_scene_file)
         simulation = IsaacSim(
             world=world,
             headless=True,
-            step_size=step_size,
+            step_size=step_size if filling is None else filling.liquid.step_size,
             written_stage=own_scene_file,
+            device=PhysicsDevice.CPU if liquid is None else PhysicsDevice.CUDA,
         )
         simulation.start_stepped_simulation()
-        return cls(world=world, simulation=simulation, scene_file=own_scene_file)
+        return cls(
+            world=world, simulation=simulation, scene_file=own_scene_file, liquid=liquid
+        )
 
     def stop(self) -> None:
         """

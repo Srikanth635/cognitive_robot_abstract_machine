@@ -159,6 +159,12 @@ step. What happens in it reaches neither the mirror nor the believed world, and 
 change of the believed world does not reach it. `stop()` ends the simulation and removes
 its scene. Its module imports Isaac Sim, so it can be imported only in a process that has
 started Isaac Sim, and Isaac Sim holds one scene per process.
+`from_mirror(..., filling=LiquidFilling(container_id=..., fill_share=...))` first fills a
+container with a liquid (`inner_world/liquid.py`, `inner_world/isaac_liquid.py`): PhysX fluid
+particles, 3 mm apart by default, written into the copy of the scene in the space the
+container's convex collision parts enclose, passing through the robots' end effectors. Such a
+world is solved on the GPU at steps of 1/600 s, and particles that reach the floor are held
+still below it.
 
 `ActionRunner` (`inner_world/action_runs.py`) runs actions of a robot in a hypothetical
 world, one after the other, each from where the one before left the world. `run_action`
@@ -173,6 +179,8 @@ It also holds the `DetectedEvent`s of the run (`inner_world/run_observations.py`
 detectors watch the objects lying free, ticked every half second of simulated time, and each
 event keeps its segmind kind (contact, support, motion, pick-up, placing, insertion, …), the
 second it was detected at and the ids of the bodies involved.
+In a world with a liquid the run also holds its `LiquidFlow`: every 0.1 s of simulated time,
+how many particles each container held and how many none did.
 If the action failed, the run also holds a `FailureDetail` (`inner_world/failure_details.py`):
 the kind of failure, its message, the actions that had started but not succeeded, and what the
 failure says of its cause as data referring to the world by ids — the tasks that stalled, the
@@ -190,8 +198,8 @@ shapes' contact categories are left out, which the scene holds), and the process
 hypothetical world of them in place of the one before. `run_action(robot=..., action=...)`
 sends an action by the ids of what it refers to
 (`inner_world/entity_referencing_pickle.py`) and returns an `ActionRunReport`: whether it
-succeeded, the failure detail if not, the simulated seconds it took, the trajectory and the
-detected events.
+succeeded, the failure detail if not, the simulated seconds it took, the trajectory, the
+detected events and the liquid flow. `spawn_hypothetical_world` takes a `filling` too.
 On the other side `inner_world/hypothetical_world_server.py` answers these requests, after
 `inner_world/isaac_process_launch.py` started Isaac Sim; the messages are in
 `inner_world/process_messages.py`. A request the server cannot answer ends the process, and

@@ -28,6 +28,7 @@ from llm_reasoner.inner_world.exceptions import (
     IsaacInterpreterNotNamed,
 )
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
+from llm_reasoner.inner_world.liquid import LiquidFilling
 from llm_reasoner.inner_world.process_messages import (
     ActionRunReport,
     HypotheticalWorldSpawned,
@@ -199,12 +200,15 @@ class HypotheticalWorldProcess:
         ready: ProcessReady = self._receive_answer()
         del ready
 
-    def spawn_hypothetical_world(self, *, mirror: IsaacMirror) -> None:
+    def spawn_hypothetical_world(
+        self, *, mirror: IsaacMirror, filling: LiquidFilling | None = None
+    ) -> None:
         """
         Have the process hold a hypothetical world as the mirror is now, at rest, in
         place of the one it held.
 
         :param mirror: The mirror of the believed world.
+        :param filling: A container of the mirror's world to fill with a liquid first.
         :raises HypotheticalWorldProcessExited: If the process ended before the world
             stood.
         """
@@ -212,6 +216,7 @@ class HypotheticalWorldProcess:
             SpawnHypotheticalWorld(
                 scene_file=mirror.scene_file,
                 world=SerializedWorld.from_world(world=mirror.world),
+                filling=filling,
             )
         )
         spawned: HypotheticalWorldSpawned = self._receive_answer()
