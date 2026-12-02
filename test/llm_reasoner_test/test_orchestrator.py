@@ -24,6 +24,7 @@ from llm_reasoner.clients.conversation import ModelTurn, UserMessage
 from llm_reasoner.exceptions import AnswerRepairsExhausted, OpenSlotsUnresolved
 from llm_reasoner.orchestrator import (
     CitedAnswer,
+    DescriptionValuesRejected,
     Orchestrator,
     OrchestratorFile,
     OrchestratorRuleName,
@@ -48,8 +49,11 @@ from llm_reasoner.subagents import SubAgentInputKey
 from llm_reasoner.tools import ToolCall, ToolDefinition, ToolOutcome, ToolRequest
 
 from .orchestrator_mimics import (
+    HoldForceCheck,
+    HoldProblem,
     PlaceProblem,
     SubAgentCarryingKnowledge,
+    SubAgentCheckingHolds,
     SubAgentOverGivenBodies,
     SubAgentStatingPlaces,
 )
@@ -58,12 +62,14 @@ from llm_reasoner.resolver.prompts import PromptBuilder
 from llm_reasoner.resolver.reflection import SlotReflector
 from .resolver_mimics import (
     ActionDocumentedInParagraphs,
+    ActionHoldingABody,
     ActionInheritingItsPlan,
     ActionPassingAPlace,
     ActionToAPlace,
     ActionWithADefaultChoice,
     ActionWithBodyAndValueSlots,
     CandidateBody,
+    HoldOnABody,
     Place,
     Side,
 )
@@ -1018,4 +1024,109 @@ class TestStatedValues:
             orchestrator.slot_assignments(request="Go.", slots=[destination])
         assert raised.value.last_rejection == SlotValueRejected(
             slot_path=path, value=mass, reason=SlotValueProblem.NOT_OF_THE_SLOTS_TYPE
+        )
+
+
+# %% the values of a nested description checked together
+def hold_query(*candidates: CandidateBody) -> Match:
+    """
+    :return: A query for holding one of the bodies, how firmly left open.
+    """
+    return the(ActionHoldingABody)(
+        hold=the(HoldOnABody)(body=variable(CandidateBody, list(candidates)), force=...)
+    )
+
+
+def orchestrator_checking_holds(
+    jug: CandidateBody, force_limit: float, **settings
+) -> Orchestrator:
+    """
+    :return: An orchestrator whose one sub-agent bears holding the jug only up to the
+        force limit.
+    """
+    return Orchestrator(
+        subagents=[
+            SubAgentCheckingHolds(
+                bodies=[jug],
+                check=HoldForceCheck(
+                    fragile_body_name=jug.name, force_limit=force_limit
+                ),
+            )
+        ],
+        client=ScriptedToolClient(),
+        **settings,
+    )
+
+
+class TestDescriptionsChecked:
+    def test_values_a_subagent_finds_wrong_together_are_refused(self, jug):
+        mass = ToolWeighingACup().mass
+        orchestrator = orchestrator_checking_holds(
+            jug, force_limit=mass / 2, max_repairs=0
+        )
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        rejection = last_rejection_of(
+            orchestrator,
+            hold_query(jug),
+            [
+                listing(),
+                weighing(),
+                answering(finding(handle, call=1), finding(mass, call=2)),
+            ],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(slot_path(ActionHoldingABody, "hold", "body"), handle),
+                    slot_finding(slot_path(ActionHoldingABody, "hold", "force"), mass),
+                ),
+            ],
+        )
+        assert rejection == DescriptionValuesRejected(
+            description_path=slot_path(ActionHoldingABody, "hold"),
+            reason=HoldProblem.TOO_FIRM,
+        )
+
+    def test_values_no_subagent_finds_wrong_together_are_kept(self, jug):
+        mass = ToolWeighingACup().mass
+        orchestrator = orchestrator_checking_holds(jug, force_limit=mass * 2)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        body = slot_path(ActionHoldingABody, "hold", "body")
+        force = slot_path(ActionHoldingABody, "hold", "force")
+        assignments = resolved(
+            orchestrator,
+            hold_query(jug),
+            [
+                listing(),
+                weighing(),
+                answering(finding(handle, call=1), finding(mass, call=2)),
+            ],
+            [
+                asking(subagent),
+                giving(slot_finding(body, handle), slot_finding(force, mass)),
+            ],
+        )
+        assert assignments == [{body: jug, force: mass}]
+
+    def test_a_given_value_is_checked_with_the_values_found(self, jug):
+        mass = ToolWeighingACup().mass
+        orchestrator = orchestrator_checking_holds(
+            jug, force_limit=mass / 2, max_repairs=0
+        )
+        (subagent,) = orchestrator.subagents
+        rejection = last_rejection_of(
+            orchestrator,
+            the(ActionHoldingABody)(hold=the(HoldOnABody)(body=jug, force=...)),
+            [weighing(), answering(finding(mass, call=1))],
+            [
+                asking(subagent),
+                giving(
+                    slot_finding(slot_path(ActionHoldingABody, "hold", "force"), mass)
+                ),
+            ],
+        )
+        assert rejection == DescriptionValuesRejected(
+            description_path=slot_path(ActionHoldingABody, "hold"),
+            reason=HoldProblem.TOO_FIRM,
         )

@@ -15,11 +15,16 @@ from typing_extensions import Any
 
 from llm_reasoner.orchestrator import Orchestrator
 from llm_reasoner.resolver.reflection import Slot
-from llm_reasoner.subagents import StatementForm, SubAgent, SubAgentName
+from llm_reasoner.subagents import (
+    DescriptionCheck,
+    StatementForm,
+    SubAgent,
+    SubAgentName,
+)
 from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
 from llm_reasoner.world.naming import HandleRegistry
 
-from .resolver_mimics import Place
+from .resolver_mimics import HoldOnABody, Place
 from .scripted_client import ScriptedToolClient
 from .tool_mimics import (
     PlaceKey,
@@ -240,3 +245,68 @@ class SubAgentStatingPlaces(SubAgentOverGivenBodies):
     @property
     def statement_form(self) -> StatementForm:
         return PlaceStatementForm()
+
+
+# %% a sub-agent checking the values of a nested description together
+class HoldProblem(StrEnum):
+    """
+    Why a hold on a body cannot be taken.
+    """
+
+    TOO_FIRM = "The body cannot be held that firmly."
+    """
+    The force exceeds what the body bears.
+    """
+
+
+@dataclass(kw_only=True)
+class HoldForceCheck(DescriptionCheck):
+    """
+    Refuses a hold on the fragile body firmer than it bears.
+    """
+
+    fragile_body_name: str
+    """
+    The name of the body that bears only a limited force.
+    """
+
+    force_limit: float
+    """
+    The largest force the fragile body bears, in newtons.
+    """
+
+    def description_problem(
+        self, *, described_type: type, field_values: Mapping[str, Any]
+    ) -> str | None:
+        if not issubclass(described_type, HoldOnABody):
+            return None
+        if field_values[HoldField.BODY].name != self.fragile_body_name:
+            return None
+        if field_values[HoldField.FORCE] <= self.force_limit:
+            return None
+        return HoldProblem.TOO_FIRM
+
+
+class HoldField(StrEnum):
+    """
+    The fields of a hold on a body.
+    """
+
+    BODY = "body"
+    FORCE = "force"
+
+
+@dataclass(kw_only=True)
+class SubAgentCheckingHolds(SubAgentOverGivenBodies):
+    """
+    A sub-agent over given bodies that knows how firmly a body may be held.
+    """
+
+    check: HoldForceCheck
+    """
+    The check of a hold on a body.
+    """
+
+    @property
+    def description_check(self) -> DescriptionCheck:
+        return self.check

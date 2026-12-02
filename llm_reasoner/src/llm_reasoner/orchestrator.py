@@ -141,6 +141,24 @@ class SlotAnsweredTwice(Rejection):
 
 
 @dataclass(frozen=True, kw_only=True)
+class DescriptionValuesRejected(Rejection):
+    """
+    The values an answer gives the fields of one nested description, with those the
+    query gives, do not fit together as a sub-agent's subsystem knows.
+    """
+
+    description_path: str
+    """
+    The access path of the nested description.
+    """
+
+    reason: str
+    """
+    Why the values do not fit together.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class CitedAnswer(CitedResult):
     """
     The answer of a sub-agent, as a finding of the orchestrator citing it is checked
@@ -545,12 +563,52 @@ class Orchestrator(Agent):
     def _judged(self, *, stated: Mapping[str, Any]) -> AgentAnswer | Rejection:
         """
         Unlike :meth:`Agent._judged`, first refuses an answer that does not account for
-        every open slot exactly once.
+        every open slot exactly once, and last one whose values of a nested description
+        do not fit together.
         """
         rejection = self._slot_coverage_rejection(stated=stated)
         if rejection is not None:
             return rejection
-        return super()._judged(stated=stated)
+        judged = super()._judged(stated=stated)
+        if isinstance(judged, Rejection):
+            return judged
+        description_rejection = self._description_rejection(answer=judged)
+        if description_rejection is not None:
+            return description_rejection
+        return judged
+
+    def _description_rejection(
+        self, *, answer: AgentAnswer
+    ) -> DescriptionValuesRejected | None:
+        """
+        :param answer: An answer whose findings hold.
+        :return: Why the values of the first nested description that some sub-agent
+            finds wrong do not fit together, taken with the values the query gives;
+            ``None`` when no sub-agent finds any wrong.
+        """
+        found = {finding.slot_path: finding.slot_value for finding in answer.findings}
+        groups = {
+            slot.group.path: slot.group for slot in self.slots if slot.group is not None
+        }
+        for group in groups.values():
+            field_values = {
+                slot.attribute_name: found[slot.path]
+                if slot.path in found
+                else slot.bound_value
+                for slot in self.slots
+                if slot.group is not None
+                and slot.group.path == group.path
+                and (slot.path in found or slot.is_given)
+            }
+            for subagent in self.subagents:
+                problem = subagent.description_check.description_problem(
+                    described_type=group.described_type, field_values=field_values
+                )
+                if problem is not None:
+                    return DescriptionValuesRejected(
+                        description_path=group.path, reason=problem
+                    )
+        return None
 
     def _slot_coverage_rejection(
         self, *, stated: Mapping[str, Any]

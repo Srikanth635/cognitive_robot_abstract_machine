@@ -143,6 +143,38 @@ class NoStatementForm(StatementForm):
         return statement
 
 
+# %% how a sub-agent checks the values of one nested description together
+@dataclass(kw_only=True)
+class DescriptionCheck(ABC):
+    """
+    What a sub-agent's subsystem knows of how the values of one nested description have
+    to fit together, such as a grasp pose and the thing it grasps.
+    """
+
+    @abstractmethod
+    def description_problem(
+        self, *, described_type: type, field_values: Mapping[str, Any]
+    ) -> str | None:
+        """
+        :param described_type: The type of the nested description.
+        :param field_values: Values of some of its fields, by field name.
+        :return: Why the values do not fit together, as the model is told, or ``None``
+            when nothing the subsystem knows speaks against them.
+        """
+
+
+@dataclass(kw_only=True)
+class NoDescriptionCheck(DescriptionCheck):
+    """
+    The check of a sub-agent that knows nothing against any values.
+    """
+
+    def description_problem(
+        self, *, described_type: type, field_values: Mapping[str, Any]
+    ) -> str | None:
+        return None
+
+
 # %% the interface
 @dataclass(kw_only=True)
 class SubAgent(Agent, Tool, ABC):
@@ -188,6 +220,14 @@ class SubAgent(Agent, Tool, ABC):
         individuals; none unless a sub-agent says otherwise.
         """
         return NoStatementForm()
+
+    @property
+    def description_check(self) -> DescriptionCheck:
+        """
+        How the sub-agent's subsystem checks the values of one nested description
+        together; it finds nothing wrong unless a sub-agent says otherwise.
+        """
+        return NoDescriptionCheck()
 
     def carried_knowledge(self) -> list[Any]:
         """

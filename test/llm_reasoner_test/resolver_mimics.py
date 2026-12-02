@@ -281,3 +281,33 @@ class ActionWithANestedDescription(Symbol):
     """
     The grip the hand takes, which decides how firmly the thing is held.
     """
+
+
+# %% a nested description whose values are checked together
+@dataclass(eq=False, kw_only=True)
+class HoldOnABody(Symbol):
+    """
+    How firmly a hand holds one body.
+    """
+
+    body: CandidateBody
+    """
+    The body held.
+    """
+
+    force: float
+    """
+    How hard the hand closes on the body, in newtons.
+    """
+
+
+@dataclass(eq=False, kw_only=True)
+class ActionHoldingABody(Symbol):
+    """
+    Hold a body.
+    """
+
+    hold: HoldOnABody
+    """
+    Which body is held and how firmly.
+    """

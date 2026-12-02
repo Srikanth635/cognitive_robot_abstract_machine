@@ -13,11 +13,17 @@ from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
+from llm_reasoner.belief_state.description_checks import GraspFrameCheck
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.tools import InnerWorldToolCatalogue, InnerWorldToolFile
 from llm_reasoner.inner_world.trials import TrialRunner
 from llm_reasoner.prompt_structure import PromptRule
-from llm_reasoner.subagents import StatementForm, SubAgent, SubAgentName
+from llm_reasoner.subagents import (
+    DescriptionCheck,
+    StatementForm,
+    SubAgent,
+    SubAgentName,
+)
 from llm_reasoner.tools import Tool
 from llm_reasoner.world.naming import HandleRegistry
 
@@ -115,6 +121,10 @@ class InnerWorldSubAgent(SubAgent):
     @property
     def statement_form(self) -> StatementForm:
         return self.belief_state.statement_form
+
+    @property
+    def description_check(self) -> DescriptionCheck:
+        return GraspFrameCheck()
 
     def answers_about(self, *, individual: Any) -> bool:
         return any(
