@@ -20,6 +20,7 @@ from llm_reasoner.belief_state.tools import (
     BeliefStateToolFile,
 )
 from llm_reasoner.belief_state.world import BeliefState
+from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.prompt_structure import PromptRule
 from llm_reasoner.subagents import (
     DescriptionCheck,
@@ -180,7 +181,9 @@ class BeliefStateSubAgent(SubAgent):
                 name=BeliefStateRuleName.WHOLE_VALUES,
                 text="a structured value a tool returns, such as a "
                 f"{BeliefStateResultKey.GRASP_POSE}, is one finding whose value is the "
-                "whole object exactly as the tool gave it, its frame included; never "
+                "whole object exactly as the tool gave it, its frame included; where "
+                f"the tool grades it, that object is what stands under "
+                f'"{GradedValueKey.VALUE}". Never '
                 "split it into its numbers or report its parts as separate findings.",
             ),
         ]

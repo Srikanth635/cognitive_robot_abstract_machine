@@ -29,11 +29,16 @@ from llm_reasoner.belief_state.tools import (
     BeliefStateResultKey,
     BeliefStateToolCatalogue,
     BeliefStateToolFile,
+    ListGraspCandidates,
 )
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.clients.conversation import ModelTurn
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
-from llm_reasoner.evidence.graded_values import GradedValue, GradedValueKey
+from llm_reasoner.evidence.graded_values import (
+    GradedValue,
+    GradedValueKey,
+    ValueSetup,
+)
 from llm_reasoner.tools import ToolBox, ToolOutcome, ToolRequest
 from llm_reasoner.world.exceptions import FactNotKnown, UnknownHandle
 from llm_reasoner.world.facts import WorldFact
@@ -430,11 +435,15 @@ class TestGrasps:
                         BeliefStateResultKey.GRASPABLE: asked.handle_of(
                             candidate.graspable
                         ),
-                        BeliefStateResultKey.GRASP_POSE: (
-                            asked.belief_state.statement_form.state_value(
+                        BeliefStateResultKey.GRASP_POSE: GradedValue(
+                            value=asked.belief_state.statement_form.state_value(
                                 value=candidate.grasp_pose
-                            )
-                        ),
+                            ),
+                            grade=EvidenceGrade.CONVENTIONAL,
+                            setup=ValueSetup(
+                                method=ListGraspCandidates.default_grasp_method
+                            ),
+                        ).to_statement(),
                     }
                     for candidate in cup.grasp_candidates()
                 ]
@@ -445,7 +454,7 @@ class TestGrasps:
         cup = asked.scene.cup
         outcome = asked.outcome_about(BeliefStateToolFile.LIST_GRASP_CANDIDATES, cup)
         frames = {
-            grasp[BeliefStateResultKey.GRASP_POSE][PoseKey.FRAME]
+            grasp[BeliefStateResultKey.GRASP_POSE][GradedValueKey.VALUE][PoseKey.FRAME]
             for grasp in outcome.content[BeliefStateResultKey.GRASPS]
         }
         assert frames == {asked.handle_of(cup.root)}

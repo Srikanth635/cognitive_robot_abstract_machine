@@ -22,7 +22,8 @@ from typing_extensions import Any
 from llm_reasoner.belief_state.exceptions import HandleNamesOtherKind, UnknownKind
 from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.belief_state.world import BeliefState
-from llm_reasoner.evidence.graded_values import GradedValue, GradedValueKey
+from llm_reasoner.evidence.evidence_grade import EvidenceGrade
+from llm_reasoner.evidence.graded_values import GradedValue, GradedValueKey, ValueSetup
 from llm_reasoner.exceptions import LLMReasonerError
 from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
 from llm_reasoner.world.exceptions import FactNotKnown
@@ -675,12 +676,23 @@ class ListPourDestinations(RelationTool):
 class ListGraspCandidates(BeliefStateTool):
     """
     Answers the grasps a graspable thing offers, each pose in the frame of the root body
-    of what it takes hold of.
+    of what it takes hold of and graded *Conventional*, as a starting guess.
     """
 
     @classproperty
     def definition_file(cls) -> BeliefStateToolFile:
         return BeliefStateToolFile.LIST_GRASP_CANDIDATES
+
+    @classproperty
+    def default_grasp_method(cls) -> str:
+        """
+        How the grasps an object's kind offers by default are taken.
+        """
+        return (
+            "the grasps the object's kind offers by default, without a model of where "
+            "it may be grasped; for most kinds the object's origin approached from "
+            "evenly spaced yaws about its vertical axis, its shape not considered"
+        )
 
     @classproperty
     def handle_inputs(cls) -> list[HandleInput]:
@@ -699,11 +711,13 @@ class ListGraspCandidates(BeliefStateTool):
                         BeliefStateResultKey.GRASPABLE: self.belief_state.handles.handle_of(
                             individual=candidate.graspable
                         ),
-                        BeliefStateResultKey.GRASP_POSE: (
-                            self.belief_state.statement_form.state_value(
+                        BeliefStateResultKey.GRASP_POSE: GradedValue(
+                            value=self.belief_state.statement_form.state_value(
                                 value=candidate.grasp_pose
-                            )
-                        ),
+                            ),
+                            grade=EvidenceGrade.CONVENTIONAL,
+                            setup=ValueSetup(method=self.default_grasp_method),
+                        ).to_statement(),
                     }
                     for candidate in graspable.grasp_candidates()
                 ]

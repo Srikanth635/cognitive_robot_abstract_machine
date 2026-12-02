@@ -87,6 +87,10 @@ def test_the_grades_are_ranked_the_best_backed_first():
     assert EvidenceGrade.OBSERVED.rank < EvidenceGrade.STATED.rank
 
 
+def test_a_conventional_value_is_backed_only_better_than_a_generated_one():
+    assert EvidenceGrade.CONVENTIONAL.rank == EvidenceGrade.GENERATED.rank - 1
+
+
 # %% facts the world model gives
 class TestPhysicalFacts:
     def test_the_shape_is_the_one_the_world_model_gives(self, facts, cup):

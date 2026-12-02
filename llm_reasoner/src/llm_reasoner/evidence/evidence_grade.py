@@ -48,6 +48,11 @@ class EvidenceGrade(StrEnum):
     Given by the request the action is described for, or stated by the scene.
     """
 
+    CONVENTIONAL = "Conventional"
+    """
+    Taken by a fixed rule that ignores the case at hand; a starting guess.
+    """
+
     GENERATED = "Generated"
     """
     Stated by a language model; a hypothesis.

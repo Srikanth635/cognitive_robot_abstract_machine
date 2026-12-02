@@ -2,7 +2,7 @@
   "name": "list_grasp_candidates",
   "description": {
     "purpose": "Lists the grasps a graspable thing offers.",
-    "returns": "Under \"grasps\", each grasp with the \"handle\" of the thing it takes hold of under \"graspable\", which may be a part of the thing asked about such as its handle, and its \"grasp_pose\": where the gripper takes hold, as a pose whose \"frame\" is the handle of that thing's own body.",
+    "returns": "Under \"grasps\", each grasp with the \"handle\" of the thing it takes hold of under \"graspable\", which may be a part of the thing asked about such as its handle, and its \"grasp_pose\": where the gripper takes hold, under \"value\" as a pose whose \"frame\" is the handle of that thing's own body, with its \"grade\" Conventional and the \"method\" that gave it. These are the default grasps of the thing's kind, a starting guess: most ignore the thing's shape, and none was tried.",
     "use_when": "An action needs a grasp of a thing, such as the grasp pose of a pick-up.",
     "avoid": "Do not restate a grasp pose in another frame; a grasp pose holds only in the frame of the thing it takes hold of."
   },
