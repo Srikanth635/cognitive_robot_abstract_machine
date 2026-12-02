@@ -1,0 +1,146 @@
+"""
+The inner world's sub-agent: an agent of its own that an orchestrator asks, in words,
+what would happen if the robot acted, and that answers by trials in hypothetical worlds.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path
+
+from krrood.patterns.classproperty import classproperty
+from krrood.patterns.path_enumeration import PathEnumeration
+from typing_extensions import Any
+
+from llm_reasoner.belief_state.world import BeliefState
+from llm_reasoner.inner_world.tools import InnerWorldToolCatalogue, InnerWorldToolFile
+from llm_reasoner.inner_world.trials import TrialRunner
+from llm_reasoner.prompt_structure import PromptRule
+from llm_reasoner.subagents import SubAgent, SubAgentName
+from llm_reasoner.tools import Tool
+from llm_reasoner.world.naming import HandleRegistry
+
+
+# %% names
+class InnerWorldSubAgentFile(PathEnumeration):
+    """
+    The files holding what the sub-agent's model is told of itself, and what an
+    orchestrator's model is told of the sub-agent.
+    """
+
+    ROLE = Path(__file__).parent / "prompts" / "role.md"
+    """
+    What the sub-agent is, what it is asked and how it goes about answering.
+    """
+
+    DEFINITION = Path(__file__).parent / "tool_definitions" / "ask_inner_world.json"
+    """
+    The tool the sub-agent is asked by: what it finds out and what it does not.
+    """
+
+
+class InnerWorldRuleName(StrEnum):
+    """
+    The rules the sub-agent's model answers by beyond those of every agent.
+    """
+
+    HANDLES = "handles"
+    """
+    Where the handles naming individuals and frames come from.
+    """
+
+    SCOPE = "scope"
+    """
+    What the sub-agent answers and what it leaves to others.
+    """
+
+    TRIALS = "trials"
+    """
+    What an outcome of a trial says, and what to report with it.
+    """
+
+
+# %% the sub-agent
+@dataclass(kw_only=True)
+class InnerWorldSubAgent(SubAgent):
+    """
+    Answers what would happen if the robot acted by running actions in hypothetical
+    worlds that start as the robot believes the world is now.
+    """
+
+    belief_state: BeliefState
+    """
+    The world as the robot believes it now, whose handles name individuals.
+    """
+
+    runner: TrialRunner
+    """
+    Runs the trials and keeps them.
+    """
+
+    role: str = field(init=False)
+    """
+    What the sub-agent is, as :attr:`InnerWorldSubAgentFile.ROLE` states it.
+    """
+
+    tools: list[Tool] = field(init=False)
+    """
+    The tools of the inner world's catalogue over :attr:`belief_state` and
+    :attr:`runner`.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        Takes the sub-agent's role and tools, then starts its first conversation.
+        """
+        self.role = InnerWorldSubAgentFile.ROLE.read_text().strip()
+        self.tools = InnerWorldToolCatalogue(
+            belief_state=self.belief_state, runner=self.runner
+        ).tools()
+        super().__post_init__()
+
+    @classproperty
+    def name(cls) -> SubAgentName:
+        return SubAgentName.INNER_WORLD
+
+    @classproperty
+    def definition_file(cls) -> Path:
+        return InnerWorldSubAgentFile.DEFINITION
+
+    @property
+    def handles(self) -> HandleRegistry:
+        return self.belief_state.handles
+
+    def answers_about(self, *, individual: Any) -> bool:
+        return any(
+            individual is known for known in self.belief_state.source.individuals()
+        )
+
+    def rules(self) -> list[PromptRule]:
+        """
+        Adds to :meth:`Agent.rules` where handles come from, what the inner world
+        answers and what it leaves to others, and what an outcome of a trial says.
+        """
+        candidates = InnerWorldToolFile.LIST_FIELD_CANDIDATES.stem
+        return [
+            *super().rules(),
+            PromptRule(
+                name=InnerWorldRuleName.HANDLES,
+                text="name an individual only by a handle the question gave you or "
+                f"{candidates} returned, and never make one up; a pose's frame is the "
+                "handle of a body, left out for the world's own frame.",
+            ),
+            PromptRule(
+                name=InnerWorldRuleName.SCOPE,
+                text="you answer only what your trials showed; what the world holds "
+                "now and what an action usually needs are not yours to answer, so "
+                "list them as unknown unless a trial showed them.",
+            ),
+            PromptRule(
+                name=InnerWorldRuleName.TRIALS,
+                text="a trial is one simulated run: report its outcome as what "
+                "happened in that hypothetical world, never as certain for the real "
+                "one, and say which values each trial tried.",
+            ),
+        ]

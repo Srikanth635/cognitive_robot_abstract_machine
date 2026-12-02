@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import dataclasses
 import enum
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
@@ -64,10 +65,51 @@ class Trial:
 
 
 @dataclass(kw_only=True)
-class TrialRunner:
+class TrialRunner(ABC):
     """
-    Runs trials in the hypothetical worlds of one process, each world starting as the
-    mirror of the believed world is when the trial starts.
+    Runs trials, each in a hypothetical world starting as the robot believes the world
+    is when the trial starts, and keeps them.
+    """
+
+    trials: list[Trial] = field(default_factory=list, init=False)
+    """
+    The trials run, in the order they ran.
+    """
+
+    @abstractmethod
+    def run_actions(
+        self, *, actions: list[Action], filling: LiquidFilling | None
+    ) -> list[ActionRunReport]:
+        """
+        :param actions: Actions of the believed world, in the order they are to run.
+        :param filling: A container to fill with a liquid before the first action.
+        :return: How each action that ran went: every action up to and including the
+            first that failed.
+        """
+
+    def run_trial(
+        self, *, actions: list[Action], filling: LiquidFilling | None
+    ) -> Trial:
+        """
+        :param actions: Actions of the believed world, in the order they are to run.
+        :param filling: A container to fill with a liquid before the first action.
+        :return: The trial, which is kept in :attr:`trials`.
+        """
+        trial = Trial(
+            number=len(self.trials) + 1,
+            filling=filling,
+            actions=actions,
+            reports=self.run_actions(actions=actions, filling=filling),
+        )
+        self.trials.append(trial)
+        return trial
+
+
+@dataclass(kw_only=True)
+class ProcessTrialRunner(TrialRunner):
+    """
+    Runs trials in the hypothetical worlds of one process, each world spawned from the
+    mirror of the believed world.
     """
 
     process: HypotheticalWorldProcess
@@ -85,19 +127,9 @@ class TrialRunner:
     The robot of the believed world that performs the actions.
     """
 
-    trials: list[Trial] = field(default_factory=list, init=False)
-    """
-    The trials run, in the order they ran.
-    """
-
-    def run_trial(
+    def run_actions(
         self, *, actions: list[Action], filling: LiquidFilling | None
-    ) -> Trial:
-        """
-        :param actions: Actions of the believed world, in the order they are to run.
-        :param filling: A container to fill with a liquid before the first action.
-        :return: The trial, which is kept in :attr:`trials`.
-        """
+    ) -> list[ActionRunReport]:
         self.process.spawn_hypothetical_world(mirror=self.mirror, filling=filling)
         reports = []
         for action in actions:
@@ -105,14 +137,7 @@ class TrialRunner:
             reports.append(report)
             if not report.succeeded:
                 break
-        trial = Trial(
-            number=len(self.trials) + 1,
-            filling=filling,
-            actions=actions,
-            reports=reports,
-        )
-        self.trials.append(trial)
-        return trial
+        return reports
 
 
 # %% a trial as a model reads it

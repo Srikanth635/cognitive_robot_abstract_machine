@@ -39,6 +39,7 @@ from llm_reasoner.inner_world.tools import (
 from llm_reasoner.inner_world.trials import (
     TrialReading,
     TrialResultKey,
+    ProcessTrialRunner,
     TrialRunner,
 )
 from llm_reasoner.tools import ToolErrorKey
@@ -70,7 +71,7 @@ def runner(
     """
     :return: Runs trials in the process, the PR2 performing the actions.
     """
-    return TrialRunner(process=process, mirror=mirror, robot=believed_robot)
+    return ProcessTrialRunner(process=process, mirror=mirror, robot=believed_robot)
 
 
 @pytest.fixture(scope="module")

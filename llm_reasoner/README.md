@@ -220,6 +220,13 @@ frame of a body); `list_field_candidates` gives the handles a field takes. `try_
 runs a trial (`inner_world/trials.py`): a hypothetical world spawned from the mirror,
 optionally with a container filled, and the actions one after another until one fails,
 summarised with handles and liquid shares; `read_trial` gives its events and samples.
+`TrialRunner` numbers and keeps the trials; `ProcessTrialRunner` runs them in the process.
+
+`InnerWorldSubAgent` (`inner_world/subagent.py`) is the sub-agent an orchestrator asks
+these questions in words, by `ask_inner_world`: its role (`inner_world/prompts/role.md`)
+has it plan its trials, and its rules have it name individuals by the belief state's
+handles, answer only what its trials showed, and report an outcome as what happened in a
+hypothetical world.
 
 A world built for planning leaves open what physics needs. `PhysicsReadiness`
 (`inner_world/physics_readiness.py`) supplies it, changing the world it is given:

@@ -1,0 +1,20 @@
+{
+  "name": "ask_inner_world",
+  "description": {
+    "purpose": "Asks the inner world, which tries actions in physically simulated copies of the world as the robot believes it now, a question in plain words.",
+    "returns": "Its \"answer\" in words; under \"findings\" every outcome the answer rests on, each with a \"statement\" and the \"value\" a trial reported; under \"unknown\" what its trials did not show.",
+    "use_when": "You need to know what would happen if the robot did something with given values, whether it can, or which of several values works: whether an action succeeds, why it fails, how long it takes, what happens to the objects, and how much liquid stays in or leaves a container.",
+    "avoid": "Do not ask it what the world holds now or what an action usually needs; ask the other sub-agents. Give it the handles of the individuals and the values to try, and never make up a handle."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The question, in plain words, with the handles of the individuals and the values to try."
+      }
+    },
+    "required": ["question"],
+    "additionalProperties": false
+  }
+}
