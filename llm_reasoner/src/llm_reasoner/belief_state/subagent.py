@@ -15,6 +15,7 @@ from typing_extensions import Any
 
 from llm_reasoner.belief_state.description_checks import GraspFrameCheck
 from llm_reasoner.belief_state.tools import (
+    BeliefStateResultKey,
     BeliefStateToolCatalogue,
     BeliefStateToolFile,
 )
@@ -71,6 +72,11 @@ class BeliefStateRuleName(StrEnum):
     NAMES = "names"
     """
     What the name of an individual is good for.
+    """
+
+    WHOLE_VALUES = "whole_values"
+    """
+    How a structured value a tool returns, such as a pose, is reported.
     """
 
 
@@ -137,7 +143,7 @@ class BeliefStateSubAgent(SubAgent):
         """
         Adds to :meth:`Agent.rules` where handles come from, what the belief state
         answers and what it leaves to others, what to answer when several individuals
-        fit, and what a name is good for.
+        fit, what a name is good for, and that a structured value is reported whole.
         """
         list_kinds = BeliefStateToolFile.LIST_KINDS.stem
         list_individuals = BeliefStateToolFile.LIST_INDIVIDUALS.stem
@@ -169,5 +175,12 @@ class BeliefStateSubAgent(SubAgent):
                 "beside the handle so that the individual can be recognised, but "
                 "never use it in place of a handle, and never take it as a fact "
                 "about what the individual is or holds.",
+            ),
+            PromptRule(
+                name=BeliefStateRuleName.WHOLE_VALUES,
+                text="a structured value a tool returns, such as a "
+                f"{BeliefStateResultKey.GRASP_POSE}, is one finding whose value is the "
+                "whole object exactly as the tool gave it, its frame included; never "
+                "split it into its numbers or report its parts as separate findings.",
             ),
         ]

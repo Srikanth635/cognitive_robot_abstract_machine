@@ -137,6 +137,14 @@ class TestAgentOfItsOwn:
         ]
         assert rules.splitlines() == [rule.render() for rule in subagent.rules()]
 
+    def test_it_is_told_to_give_a_grasp_pose_as_one_whole_finding(self, subagent):
+        (whole_values,) = [
+            rule
+            for rule in subagent.rules()
+            if rule.name is BeliefStateRuleName.WHOLE_VALUES
+        ]
+        assert BeliefStateResultKey.GRASP_POSE in whole_values.text
+
     def test_its_role_and_tools_are_not_the_callers_to_give(self, pouring_scene):
         with pytest.raises(TypeError):
             subagent_whose_model_takes(pouring_scene, role="You guess.")
