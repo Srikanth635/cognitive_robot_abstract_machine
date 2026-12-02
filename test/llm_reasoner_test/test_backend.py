@@ -56,6 +56,21 @@ def tilt_assignment(body: CandidateBody, angle: float) -> dict:
     }
 
 
+def choice_query(*bodies: CandidateBody):
+    """
+    :return: A query for working on one of the bodies, its side and depth left to
+        their defaults.
+    """
+    return the(ActionWithADefaultChoice)(source=variable(CandidateBody, list(bodies)))
+
+
+def choice_path(attribute_name: str) -> str:
+    """
+    :return: The path of a field of the action working on one side of a body.
+    """
+    return slot_path(ActionWithADefaultChoice, attribute_name)
+
+
 # %% what the orchestrator resolves
 class TestResolutionThroughTheOrchestrator:
     def test_the_open_slots_are_handed_to_the_orchestrator(self, jug):
@@ -118,6 +133,34 @@ class TestResolutionThroughTheOrchestrator:
         query.where(query._variable_.angle < (kept + left_out) / 2)
         actions = list(query.evaluate(backend=backend))
         assert [action.angle for action in actions] == [kept]
+
+    def test_a_default_the_orchestrator_replaces_is_given_to_the_instance(self, jug):
+        depth = 0.3
+        backend = backend_resolving_with(
+            {choice_path("source"): jug, choice_path("depth"): depth}
+        )
+        (action,) = choice_query(jug).evaluate(backend=backend)
+        assert (action.source, action.depth) == (jug, depth)
+
+    def test_a_default_the_orchestrator_leaves_keeps_its_default(self, jug):
+        backend = backend_resolving_with({choice_path("source"): jug})
+        (action,) = choice_query(jug).evaluate(backend=backend)
+        assert action.side == declared_field(ActionWithADefaultChoice, "side").default
+
+    def test_an_instance_whose_replaced_default_breaks_the_condition_is_left_out(
+        self, jug
+    ):
+        kept, left_out = 0.4, 1.2
+        backend = backend_resolving_with(
+            *(
+                {choice_path("source"): jug, choice_path("depth"): depth}
+                for depth in (left_out, kept)
+            )
+        )
+        query = an(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
+        query.where(query._variable_.depth < (kept + left_out) / 2)
+        actions = list(query.evaluate(backend=backend))
+        assert [action.depth for action in actions] == [kept]
 
     def test_a_value_inside_a_nested_description_is_given_by_its_path(self):
         force = 7.5

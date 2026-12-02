@@ -6,6 +6,7 @@ conditions.
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 
 from krrood.entity_query_language.backends import GenerativeBackend
@@ -20,7 +21,7 @@ from llm_reasoner.resolver.exceptions import (
     NoCandidateReferents,
     ReferentSlotHasNoDomain,
 )
-from llm_reasoner.resolver.reflection import Slot, SlotReflector
+from llm_reasoner.resolver.reflection import Slot, SlotKind, SlotReflector
 
 
 # %% backend
@@ -53,8 +54,17 @@ class LanguageModelBackend(GenerativeBackend):
             assignments = self.orchestrator.slot_assignments(
                 request=verbalize_expression(expression, backend=self), slots=slots
             )
+        defaulted_fields = {
+            slot.path: slot.attribute_name
+            for slot in slots
+            if slot.kind is SlotKind.DEFAULTED
+        }
         constructed = [
-            self._constructed(expression=expression, assignment=assignment)
+            self._constructed(
+                expression=expression,
+                assignment=assignment,
+                defaulted_fields=defaulted_fields,
+            )
             for assignment in assignments
         ]
         yield from self._quantified(
@@ -84,19 +94,36 @@ class LanguageModelBackend(GenerativeBackend):
 
     # %% construction and conditions
     @staticmethod
-    def _constructed(*, expression: Match[T], assignment: dict[str, Any]) -> T:
+    def _constructed(
+        *,
+        expression: Match[T],
+        assignment: dict[str, Any],
+        defaulted_fields: dict[str, str],
+    ) -> T:
         """
         :param expression: The match being resolved.
-        :param assignment: The values of the open slots, by access path.
+        :param assignment: The values of the open slots and of the defaults replaced, by
+            access path.
+        :param defaulted_fields: The field names of the defaults that may be replaced,
+            by access path.
         :return: The instance the match describes with those values, built by the
-            factory the match names.
+            factory the match names, with the replaced defaults in place of its own.
         """
-        return expression._construct_instance_from_bindings_(
+        instance = expression._construct_instance_from_bindings_(
             bindings={
                 expression._find_assigned_variable_(access_path_name=path)._id_: value
                 for path, value in assignment.items()
+                if path not in defaulted_fields
             }
         )
+        replaced = {
+            defaulted_fields[path]: value
+            for path, value in assignment.items()
+            if path in defaulted_fields
+        }
+        if not replaced:
+            return instance
+        return dataclasses.replace(instance, **replaced)
 
     @staticmethod
     def _meeting(*, expression: Match[T], instances: list[T]) -> list[T]:
