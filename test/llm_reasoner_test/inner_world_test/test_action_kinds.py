@@ -14,11 +14,11 @@ from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.robots.robot_parts import Arm
 from semantic_digital_twin.world_description.world_entity import Body
 
+from llm_reasoner.belief_state.poses import PoseProblem
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.action_kinds import (
     ActionKinds,
     FieldValueForm,
-    FieldValueProblem,
 )
 from llm_reasoner.inner_world.rejections import (
     MissingActionFields,
@@ -185,7 +185,7 @@ def test_a_pose_without_its_height_is_refused(
     )
 
     assert isinstance(refused, SlotValueRejected)
-    assert refused.reason == FieldValueProblem.NOT_A_POSE
+    assert refused.reason == PoseProblem.NOT_A_POSE
 
 
 def test_a_pose_in_the_frame_of_something_that_is_no_body_is_refused(
@@ -196,7 +196,7 @@ def test_a_pose_in_the_frame_of_something_that_is_no_body_is_refused(
     )
 
     assert isinstance(refused, SlotValueRejected)
-    assert refused.reason == FieldValueProblem.FRAME_NAMES_NO_BODY
+    assert refused.reason == PoseProblem.FRAME_NAMES_NO_BODY
 
 
 def test_an_individual_of_another_type_is_refused(

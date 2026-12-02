@@ -17,11 +17,9 @@ from coraplex.robot_plans.actions.base import Action
 from krrood.class_diagrams.utils import classes_of_package
 from krrood.entity_query_language.factories import the
 from krrood_spatial_math.spatial_types import Pose, Pose2D
-from semantic_digital_twin.world_description.world_entity import (
-    KinematicStructureEntity,
-)
 from typing_extensions import Any
 
+from llm_reasoner.belief_state.poses import StatedPose
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.rejections import (
     MissingActionFields,
@@ -78,47 +76,6 @@ class FieldValueForm(StrEnum):
     """
 
 
-class PoseKey(StrEnum):
-    """
-    The keys of a pose a model states.
-    """
-
-    FRAME = "frame"
-    """
-    The handle of the body the pose is given in.
-    """
-
-    X = "x"
-    """
-    The position along the frame's x axis.
-    """
-
-    Y = "y"
-    """
-    The position along the frame's y axis.
-    """
-
-    Z = "z"
-    """
-    The position along the frame's z axis.
-    """
-
-    ROLL = "roll"
-    """
-    The rotation about the frame's x axis.
-    """
-
-    PITCH = "pitch"
-    """
-    The rotation about the frame's y axis.
-    """
-
-    YAW = "yaw"
-    """
-    The rotation about the frame's z axis.
-    """
-
-
 class FieldValueProblem(StrEnum):
     """
     Why a field of an action does not take a value a model states, as the model is told.
@@ -133,117 +90,6 @@ class FieldValueProblem(StrEnum):
     """
     The field is given a value although no value of it can be stated.
     """
-
-    NOT_A_POSE = (
-        "Expected an object of numbers under the keys x, y, z, roll, pitch and yaw as "
-        "the field's form says, and optionally the handle of a body under frame."
-    )
-    """
-    A field taking a pose is given something else.
-    """
-
-    FRAME_NAMES_NO_BODY = "The frame is no handle of a body of the believed world."
-    """
-    A pose is given in a frame that names no body.
-    """
-
-
-# %% a pose a model states
-@dataclass(frozen=True, kw_only=True)
-class StatedPose:
-    """
-    A pose a model states for a field taking a pose, in the frame of a body of the
-    believed world or in the world's own frame.
-    """
-
-    field_form: FieldValueForm
-    """
-    Whether the field takes a pose or a pose on the floor.
-    """
-
-    offered: Any
-    """
-    The pose as the model states it.
-    """
-
-    belief_state: BeliefState
-    """
-    The world as the robot believes it, whose handles name the frame.
-    """
-
-    @property
-    def required_keys(self) -> set[PoseKey]:
-        """
-        The keys the pose has to state.
-        """
-        if self.field_form is FieldValueForm.PLANAR_POSE:
-            return {PoseKey.X, PoseKey.Y}
-        return {PoseKey.X, PoseKey.Y, PoseKey.Z}
-
-    @property
-    def known_keys(self) -> set[PoseKey]:
-        """
-        The keys the pose may state.
-        """
-        if self.field_form is FieldValueForm.PLANAR_POSE:
-            return {PoseKey.FRAME, PoseKey.X, PoseKey.Y, PoseKey.YAW}
-        return set(PoseKey)
-
-    def problem(self) -> FieldValueProblem | None:
-        """
-        :return: What is wrong with the pose, or ``None`` when nothing is.
-        """
-        if not isinstance(self.offered, Mapping):
-            return FieldValueProblem.NOT_A_POSE
-        keys = set(self.offered)
-        numbers = [self.offered[key] for key in keys - {PoseKey.FRAME}]
-        if not self.required_keys <= keys <= self.known_keys or not all(
-            isinstance(number, (int, float)) and not isinstance(number, bool)
-            for number in numbers
-        ):
-            return FieldValueProblem.NOT_A_POSE
-        if PoseKey.FRAME in keys and not isinstance(
-            self._named_frame(), KinematicStructureEntity
-        ):
-            return FieldValueProblem.FRAME_NAMES_NO_BODY
-        return None
-
-    def decode(self) -> Pose | Pose2D:
-        """
-        :return: The pose; it has to have no problem.
-        """
-        frame = (
-            self.belief_state.world.root
-            if PoseKey.FRAME not in self.offered
-            else self._named_frame()
-        )
-        if self.field_form is FieldValueForm.PLANAR_POSE:
-            return Pose2D.from_xy_yaw(
-                x=self.offered[PoseKey.X],
-                y=self.offered[PoseKey.Y],
-                yaw=self.offered.get(PoseKey.YAW, 0.0),
-                reference_frame=frame,
-            )
-        return Pose.from_xyz_rpy(
-            x=self.offered[PoseKey.X],
-            y=self.offered[PoseKey.Y],
-            z=self.offered[PoseKey.Z],
-            roll=self.offered.get(PoseKey.ROLL, 0.0),
-            pitch=self.offered.get(PoseKey.PITCH, 0.0),
-            yaw=self.offered.get(PoseKey.YAW, 0.0),
-            reference_frame=frame,
-        )
-
-    def _named_frame(self) -> Any:
-        """
-        :return: The individual the frame's handle names, or ``None`` when it names
-            none.
-        """
-        handle = self.offered[PoseKey.FRAME]
-        handles = self.belief_state.handles
-        if not isinstance(handle, str) or handles.naming_error(handle=handle):
-            return None
-        return handles.individual_of(handle=handle)
 
 
 # %% a field of an action
@@ -322,12 +168,22 @@ class ActionField:
         if offered is None:
             return None
         if self.form in (FieldValueForm.POSE, FieldValueForm.PLANAR_POSE):
-            return StatedPose(
-                field_form=self.form, offered=offered, belief_state=self.belief_state
-            ).decode()
+            return self._stated_pose(offered=offered).decode()
         return StatedSlotValue(
             slot=self.slot, offered=offered, handles=self.belief_state.handles
         ).decode()
+
+    def _stated_pose(self, *, offered: Any) -> StatedPose:
+        """
+        :param offered: A pose a model states for the field, which takes a pose.
+        :return: The pose as stated, in the believed world.
+        """
+        return StatedPose(
+            pose_type=Pose2D if self.form is FieldValueForm.PLANAR_POSE else Pose,
+            statement=offered,
+            handles=self.belief_state.handles,
+            world_frame=self.belief_state.world.root,
+        )
 
     def _problem(self, *, offered: Any) -> str | None:
         """
@@ -341,9 +197,7 @@ class ActionField:
         if self.form is FieldValueForm.NOT_STATABLE:
             return FieldValueProblem.NOT_STATABLE
         if self.form in (FieldValueForm.POSE, FieldValueForm.PLANAR_POSE):
-            return StatedPose(
-                field_form=self.form, offered=offered, belief_state=self.belief_state
-            ).problem()
+            return self._stated_pose(offered=offered).problem()
         return None
 
 
