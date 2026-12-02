@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 import pytest
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Container,
     PouringCup,
@@ -23,6 +23,7 @@ from typing_extensions import Any
 
 from llm_reasoner.agent import Agent
 from llm_reasoner.belief_state.exceptions import HandleNamesOtherKind, UnknownKind
+from llm_reasoner.belief_state.poses import PoseKey
 from llm_reasoner.belief_state.tools import (
     BeliefStateInputKey,
     BeliefStateResultKey,
@@ -414,6 +415,52 @@ class TestRelations:
         )
         assert outcome == ToolOutcome(
             content={BeliefStateResultKey.INDIVIDUALS: asked.named([asked.scene.bowl])}
+        )
+
+
+# %% grasps
+class TestGrasps:
+    def test_the_grasps_of_the_cup_are_those_it_offers_in_its_own_frame(self, asked):
+        cup = asked.scene.cup
+        outcome = asked.outcome_about(BeliefStateToolFile.LIST_GRASP_CANDIDATES, cup)
+        assert outcome == ToolOutcome(
+            content={
+                BeliefStateResultKey.GRASPS: [
+                    {
+                        BeliefStateResultKey.GRASPABLE: asked.handle_of(
+                            candidate.graspable
+                        ),
+                        BeliefStateResultKey.GRASP_POSE: (
+                            asked.belief_state.statement_form.state_value(
+                                value=candidate.grasp_pose
+                            )
+                        ),
+                    }
+                    for candidate in cup.grasp_candidates()
+                ]
+            }
+        )
+
+    def test_a_grasp_pose_names_the_frame_of_the_graspables_root_body(self, asked):
+        cup = asked.scene.cup
+        outcome = asked.outcome_about(BeliefStateToolFile.LIST_GRASP_CANDIDATES, cup)
+        frames = {
+            grasp[BeliefStateResultKey.GRASP_POSE][PoseKey.FRAME]
+            for grasp in outcome.content[BeliefStateResultKey.GRASPS]
+        }
+        assert frames == {asked.handle_of(cup.root)}
+
+    def test_what_cannot_be_grasped_is_refused(self, asked):
+        counter = asked.scene.counter
+        outcome = asked.outcome_about(
+            BeliefStateToolFile.LIST_GRASP_CANDIDATES, counter
+        )
+        assert outcome == ToolOutcome.from_exception(
+            error=HandleNamesOtherKind(
+                handle=asked.handle_of(counter),
+                kind_name=type(counter).__name__,
+                accepted_kind_names=[IsGraspable.__name__],
+            )
         )
 
 

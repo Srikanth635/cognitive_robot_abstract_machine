@@ -1,0 +1,22 @@
+{
+  "name": "list_grasp_candidates",
+  "description": {
+    "purpose": "Lists the grasps a graspable thing offers.",
+    "returns": "Under \"grasps\", each grasp with the \"handle\" of the thing it takes hold of under \"graspable\", which may be a part of the thing asked about such as its handle, and its \"grasp_pose\": where the gripper takes hold, as a pose whose \"frame\" is the handle of that thing's own body.",
+    "use_when": "An action needs a grasp of a thing, such as the grasp pose of a pick-up.",
+    "avoid": "Do not restate a grasp pose in another frame; a grasp pose holds only in the frame of the thing it takes hold of."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of a graspable thing, exactly as a tool gave it out, such as PouringCup#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

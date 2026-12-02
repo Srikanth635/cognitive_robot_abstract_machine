@@ -15,7 +15,7 @@ from pathlib import Path
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 from semantic_digital_twin.robots.robot_parts import AbstractRobot, EndEffector
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Any
 
@@ -101,6 +101,13 @@ class BeliefStateToolFile(PathEnumeration):
     )
     """
     The containers a thing can be poured into.
+    """
+
+    LIST_GRASP_CANDIDATES = (
+        Path(__file__).parent / "tool_definitions" / "list_grasp_candidates.json"
+    )
+    """
+    Answers the grasps a graspable thing offers.
     """
 
     DERIVE_CONTAINER_CAPACITY = (
@@ -242,6 +249,21 @@ class BeliefStateResultKey(StrEnum):
     HELD_AT = "held_at"
     """
     The pose of the hand holding an individual.
+    """
+
+    GRASPS = "grasps"
+    """
+    The grasps a thing offers.
+    """
+
+    GRASPABLE = "graspable"
+    """
+    The handle of the thing a grasp takes hold of.
+    """
+
+    GRASP_POSE = "grasp_pose"
+    """
+    Where the gripper takes hold, in the frame of the thing it takes hold of.
     """
 
     MISSING = "missing"
@@ -648,6 +670,47 @@ class ListPourDestinations(RelationTool):
         return self.belief_state.composites.pour_destinations(source=individual)
 
 
+# %% grasps
+@dataclass(kw_only=True)
+class ListGraspCandidates(BeliefStateTool):
+    """
+    Answers the grasps a graspable thing offers, each pose in the frame of the root body
+    of what it takes hold of.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_GRASP_CANDIDATES
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, accepted_kinds=(IsGraspable,))
+        ]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        graspable = self.belief_state.handles.individual_of(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.GRASPS: [
+                    {
+                        BeliefStateResultKey.GRASPABLE: self.belief_state.handles.handle_of(
+                            individual=candidate.graspable
+                        ),
+                        BeliefStateResultKey.GRASP_POSE: (
+                            self.belief_state.statement_form.state_value(
+                                value=candidate.grasp_pose
+                            )
+                        ),
+                    }
+                    for candidate in graspable.grasp_candidates()
+                ]
+            }
+        )
+
+
 # %% derived quantities
 @dataclass(kw_only=True)
 class DerivedQuantityTool(BeliefStateTool, ABC):
@@ -857,6 +920,7 @@ class BeliefStateToolCatalogue:
             ListThingsHeldByRobot,
             ListThingsHeldByGripper,
             ListPourDestinations,
+            ListGraspCandidates,
             DeriveContainerCapacity,
             DeriveFillVolume,
             DeriveContainerHeight,

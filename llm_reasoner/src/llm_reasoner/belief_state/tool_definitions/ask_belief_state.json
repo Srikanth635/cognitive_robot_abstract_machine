@@ -3,7 +3,7 @@
   "description": {
     "purpose": "Asks the belief state, which is the world as the robot believes it to be now, a question in plain words.",
     "returns": "Its \"answer\" in words; under \"findings\" every handle and value the answer rests on, each with a \"statement\", the \"value\" and, where the world gives one, the \"grade\" saying how well the value is backed; under \"unknown\" what the world does not tell.",
-    "use_when": "You need which individuals exist and of which kinds, what rests on, lies inside or is held by what, where things are, how large and heavy they are, what containers hold, or a quantity derived from geometry: a container's capacity, fill volume and height, the distance to it, the tilt from which it pours.",
+    "use_when": "You need which individuals exist and of which kinds, what rests on, lies inside or is held by what, where things are, how large and heavy they are, what containers hold, the grasps a thing offers, or a quantity derived from geometry: a container's capacity, fill volume and height, the distance to it, the tilt from which it pours.",
     "avoid": "Do not ask it what an action needs, what would happen or what is usual; it only reads the world. Name individuals by the handles it gave you, and never make up a handle."
   },
   "input_schema": {
