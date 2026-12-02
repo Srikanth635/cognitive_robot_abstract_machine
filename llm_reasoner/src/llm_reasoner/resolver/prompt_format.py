@@ -64,10 +64,10 @@ class PromptSection(StrEnum):
     The fields the query leaves to defaults that may be replaced, as data.
     """
 
-    INHERITED = "inherited"
+    FIXED = "fixed"
     """
-    The fields the query leaves to defaults inherited from the classes the queried
-    class specialises, which always stay, as data.
+    The fields the query leaves to defaults that always stay, as data: those inherited
+    from the classes the queried class specialises and those no model can state.
     """
 
     OUTPUT = "output"

@@ -357,10 +357,9 @@ class TestDefaultsTold:
                 PromptBuilder.answer_form(value=Side.RIGHT),
             ),
             (slot_path(ActionWithADefaultChoice, "depth"), None),
-            (slot_path(ActionWithADefaultChoice, "support"), None),
         ]
 
-    def test_a_default_is_told_with_the_values_that_may_replace_it(self, jug):
+    def test_a_default_is_told_by_its_path_type_meaning_and_default_only(self, jug):
         orchestrator = orchestrator_over(jug)
         query = the(ActionWithADefaultChoice)(
             source=variable(CandidateBody, [jug]), side=Side.LEFT
@@ -369,21 +368,24 @@ class TestDefaultsTold:
         with pytest.raises(OpenSlotsUnresolved):
             resolved(orchestrator, query, [], [giving(unknown=(source,))])
         asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
-        depth, _ = asked.data(section=PromptSection.DEFAULTS)
-        assert depth[SlotKey.ACCEPTS] == [{AcceptKey.TYPE: AcceptedType.NUMBER}]
+        (depth,) = asked.data(section=PromptSection.DEFAULTS)
+        assert depth == {
+            SlotKey.PATH: slot_path(ActionWithADefaultChoice, "depth"),
+            SlotKey.TYPE: float.__name__,
+            SlotKey.MEANING: AttributeDocstrings(
+                described_class=ActionWithADefaultChoice
+            ).by_attribute_name()["depth"],
+            SlotKey.DEFAULT: None,
+        }
 
-    def test_an_unstatable_default_is_told_without_what_may_replace_it(self, jug):
+    def test_an_unstatable_default_is_told_among_the_fixed_fields(self, jug):
         orchestrator = orchestrator_over(jug)
         query = the(ActionWithADefaultChoice)(source=variable(CandidateBody, [jug]))
         source = slot_path(ActionWithADefaultChoice, "source")
         with pytest.raises(OpenSlotsUnresolved):
             resolved(orchestrator, query, [], [giving(unknown=(source,))])
         asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
-        (support,) = [
-            entry
-            for entry in asked.data(section=PromptSection.DEFAULTS)
-            if entry[SlotKey.PATH] == slot_path(ActionWithADefaultChoice, "support")
-        ]
+        (support,) = asked.data(section=PromptSection.FIXED)
         assert support == {
             SlotKey.PATH: slot_path(ActionWithADefaultChoice, "support"),
             SlotKey.TYPE: CandidateBody.__name__,
@@ -393,14 +395,14 @@ class TestDefaultsTold:
             SlotKey.DEFAULT: None,
         }
 
-    def test_an_inherited_field_is_told_apart_from_the_defaults(self, jug):
+    def test_an_inherited_field_is_told_among_the_fixed_fields(self, jug):
         orchestrator = orchestrator_over(jug)
         query = the(ActionDocumentedInParagraphs)(tilt=...)
         tilt = slot_path(ActionDocumentedInParagraphs, "tilt")
         with pytest.raises(OpenSlotsUnresolved):
             resolved(orchestrator, query, [], [giving(unknown=(tilt,))])
         asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
-        (speed_limit,) = asked.data(section=PromptSection.INHERITED)
+        (speed_limit,) = asked.data(section=PromptSection.FIXED)
         assert (
             asked.bodies(section=PromptSection.DEFAULTS),
             speed_limit,
@@ -426,7 +428,7 @@ class TestDefaultsTold:
         asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
         assert (
             asked.bodies(section=PromptSection.DEFAULTS),
-            asked.bodies(section=PromptSection.INHERITED),
+            asked.bodies(section=PromptSection.FIXED),
         ) == ([], [])
 
 
@@ -942,22 +944,6 @@ class TestStatedValues:
             )
         asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
         assert asked.slot_entry(path=path)[SlotKey.ACCEPTS] == [
-            {AcceptKey.TYPE: AcceptedType.OBJECT, AcceptKey.FORM: Place.__name__}
-        ]
-
-    def test_a_stated_default_is_told_to_take_an_object_in_its_types_form(self, jug):
-        orchestrator = orchestrator_stating_places(jug)
-        destination = slot_path(ActionPassingAPlace, "destination")
-        with pytest.raises(OpenSlotsUnresolved):
-            resolved(
-                orchestrator,
-                the(ActionPassingAPlace)(destination=...),
-                [],
-                [giving(unknown=(destination,))],
-            )
-        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
-        (waypoint,) = asked.data(section=PromptSection.DEFAULTS)
-        assert waypoint[SlotKey.ACCEPTS] == [
             {AcceptKey.TYPE: AcceptedType.OBJECT, AcceptKey.FORM: Place.__name__}
         ]
 

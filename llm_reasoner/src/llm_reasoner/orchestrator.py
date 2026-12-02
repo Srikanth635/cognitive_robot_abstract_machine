@@ -330,8 +330,7 @@ class Orchestrator(Agent):
                 "unless a finding of a sub-agent gives it a value: then list it under "
                 f'"{AnswerKey.FINDINGS}" with its "{SlotFindingKey.SLOT}" path, at '
                 f'most once, and never under "{AnswerKey.UNKNOWN}"; a field under '
-                f'"{PromptSection.DEFAULTS}" without "{SlotKey.ACCEPTS}" and a field '
-                f'under "{PromptSection.INHERITED}" always keep their defaults.',
+                f'"{PromptSection.FIXED}" always keeps its default.',
             ),
         ]
 
@@ -399,15 +398,15 @@ class Orchestrator(Agent):
                 [
                     self._default_entry(slot=slot)
                     for slot in self.slots
-                    if slot.kind in (SlotKind.DEFAULTED, SlotKind.UNSTATABLE)
+                    if slot.kind is SlotKind.DEFAULTED
                 ],
             ),
             (
-                PromptSection.INHERITED,
+                PromptSection.FIXED,
                 [
                     self._default_entry(slot=slot)
                     for slot in self.slots
-                    if slot.kind is SlotKind.INHERITED
+                    if slot.kind in (SlotKind.UNSTATABLE, SlotKind.INHERITED)
                 ],
             ),
         ):
@@ -496,14 +495,11 @@ class Orchestrator(Agent):
     def _default_entry(self, *, slot: Slot) -> dict[str, Any]:
         """
         :param slot: A field the query leaves to its default.
-        :return: The field as data: its path, type and meaning, what may replace its
-            default when it may be replaced, and the default itself.
+        :return: The field as data: its path, type and meaning, and its default.
         """
         entry: dict[str, Any] = {SlotKey.PATH: slot.path, SlotKey.TYPE: slot.type_name}
         if slot.docstring:
             entry[SlotKey.MEANING] = slot.docstring
-        if slot.kind is SlotKind.DEFAULTED:
-            entry[SlotKey.ACCEPTS] = self._accepted_answers(slot=slot)
         entry[SlotKey.DEFAULT] = PromptBuilder.answer_form(
             value=slot.declared_default.value
         )
