@@ -1,0 +1,20 @@
+{
+  "name": "describe_action_kind",
+  "description": {
+    "purpose": "Gives the fields of one kind of action and what to state for each.",
+    "returns": "The \"kind\", whether it is \"triable\", and under \"fields\" each \"field\" with its \"type\", the \"form\" its value is stated in, whether it is \"required\", whether it \"may_be_empty\" (stated as null), and its \"description\".",
+    "use_when": "You are about to try an action of the kind and need to know what to state.",
+    "avoid": "Do not state a field whose form says nothing can be stated; leave it out."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "description": "The name of the kind, exactly as list_action_kinds gave it, such as NavigateAction."
+      }
+    },
+    "required": ["kind"],
+    "additionalProperties": false
+  }
+}

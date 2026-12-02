@@ -1,0 +1,103 @@
+"""
+Why a trial a model asks for in a hypothetical world is refused before anything runs.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from llm_reasoner.rejection import Rejection
+
+
+# %% an action stated wrongly
+@dataclass(frozen=True, kw_only=True)
+class UnknownActionKind(Rejection):
+    """
+    No kind of action has the name given.
+    """
+
+    kind_name: str
+    """
+    The name given.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ActionKindNotTriable(Rejection):
+    """
+    The kind requires a field whose value no model can state yet.
+    """
+
+    kind_name: str
+    """
+    The name of the kind.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnknownActionFields(Rejection):
+    """
+    Values are given for fields the kind does not have.
+    """
+
+    kind_name: str
+    """
+    The name of the kind.
+    """
+
+    field_names: list[str]
+    """
+    The names given that name no field of the kind.
+    """
+
+    known_field_names: list[str]
+    """
+    The names of the fields of the kind.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class MissingActionFields(Rejection):
+    """
+    No value is given for fields the kind requires.
+    """
+
+    kind_name: str
+    """
+    The name of the kind.
+    """
+
+    field_names: list[str]
+    """
+    The names of the fields left out.
+    """
+
+
+# %% a trial asked for wrongly
+@dataclass(frozen=True, kw_only=True)
+class FillingNotAContainer(Rejection):
+    """
+    The liquid is to fill something that is no body of the believed world.
+    """
+
+    handle: str
+    """
+    The handle given for the container.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnknownTrial(Rejection):
+    """
+    No trial has the number given.
+    """
+
+    trial_number: int
+    """
+    The number given.
+    """
+
+    trial_count: int
+    """
+    How many trials were run, numbered from 1.
+    """

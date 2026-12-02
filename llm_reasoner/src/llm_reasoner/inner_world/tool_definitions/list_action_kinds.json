@@ -1,0 +1,14 @@
+{
+  "name": "list_action_kinds",
+  "description": {
+    "purpose": "Lists every kind of action the robot can carry out.",
+    "returns": "Under \"action_kinds\", each kind with its \"kind\" name, whether it is \"triable\" in a hypothetical world now, and a \"summary\" of what it does.",
+    "use_when": "You do not know yet which kind of action to try.",
+    "avoid": "Do not try a kind whose \"triable\" is false; it needs a value no model can state yet."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

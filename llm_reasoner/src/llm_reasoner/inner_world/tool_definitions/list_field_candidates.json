@@ -1,0 +1,24 @@
+{
+  "name": "list_field_candidates",
+  "description": {
+    "purpose": "Lists the individuals of the world one field of a kind of action takes.",
+    "returns": "Under \"candidates\", each individual's \"handle\", \"kind\" and the \"name\" the world gives it; none for a field that takes no individual.",
+    "use_when": "A field takes the handle of an individual and the question named none for it.",
+    "avoid": "Do not pick an individual by its name alone when the question names one by its handle."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "description": "The name of the kind of action, such as PouringAction."
+      },
+      "field": {
+        "type": "string",
+        "description": "The name of the field, as describe_action_kind gave it, such as arm."
+      }
+    },
+    "required": ["kind", "field"],
+    "additionalProperties": false
+  }
+}

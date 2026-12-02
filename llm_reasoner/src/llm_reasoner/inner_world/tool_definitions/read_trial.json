@@ -1,0 +1,21 @@
+{
+  "name": "read_trial",
+  "description": {
+    "purpose": "Gives everything recorded of a trial run before.",
+    "returns": "The \"trial\" number and, under \"actions\", for each action that ran its \"kind\", the \"events\" detected (each with its \"kind\", \"time\", \"body\" and \"other_bodies\") and the liquid \"samples\" (each with its \"time\", the \"shares\" each container held and the \"spilled_share\").",
+    "use_when": "The summary of a trial does not say when or to what something happened.",
+    "avoid": "Do not read a trial whose summary already answers the question."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "trial": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "The number try_actions gave the trial."
+      }
+    },
+    "required": ["trial"],
+    "additionalProperties": false
+  }
+}
