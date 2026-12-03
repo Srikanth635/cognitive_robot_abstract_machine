@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass
 from datetime import timedelta
 
+import numpy as np
 import pytest
 
 pytest.importorskip("isaacsim")
@@ -44,9 +45,11 @@ from semantic_digital_twin.world_description.connection_properties import (
     VelocityServoGains,
 )
 from semantic_digital_twin.world_description.connections import (
+    Connection6DoF,
     FixedConnection,
     ScrewAxisConnection,
 )
+from semantic_digital_twin.world_description.contact import ContactParameters
 from semantic_digital_twin.world_description.degree_of_freedom import (
     DegreeOfFreedom,
     DegreeOfFreedomLimits,
@@ -376,6 +379,126 @@ def test_a_flap_whose_weight_turns_it_more_than_its_hinges_friction_falls():
     finally:
         simulation.stop_simulation()
     assert abs(flap.hinge.position) > 0.3
+
+
+# %% friction between surfaces
+
+
+@dataclass
+class SlopeWorld:
+    """
+    A world with a plate fixed at a slope and a box lying free on it.
+    """
+
+    world: World
+    """
+    The world itself.
+    """
+
+    box: Body
+    """
+    The box on the slope.
+    """
+
+    friction_needed_to_stay: float
+    """
+    The friction between box and slope below which the box slides down.
+    """
+
+    def distance_the_box_slides(self, *, duration: timedelta) -> float:
+        """
+        :param duration: How long the world is simulated.
+        :return: How far the box is from where it started once that time has passed.
+        """
+        start = self.box.global_pose.to_np()[:3, 3].copy()
+        simulation = started(self.world)
+        try:
+            simulation.step_simulation(duration)
+        finally:
+            simulation.stop_simulation()
+        return float(np.linalg.norm(self.box.global_pose.to_np()[:3, 3] - start))
+
+
+def _slope_world(
+    *, box_friction: float | None, slope_friction: float | None
+) -> SlopeWorld:
+    """
+    :param box_friction: The sliding friction the box states, or ``None`` to state none.
+    :param slope_friction: The sliding friction the slope states, or ``None`` to state
+        none.
+    :return: A box on a slope it stays on with a friction of 0.7 or more.
+    """
+    friction_needed_to_stay = 0.7
+    steepness = math.atan(friction_needed_to_stay)
+    slope_scale = Scale(1.0, 0.5, 0.02)
+    box_scale = Scale(0.1, 0.1, 0.1)
+    box_above_slope_centre = slope_scale.z / 2 + box_scale.z / 2
+    world = World()
+    with world.modify_world():
+        root = Body(name=PrefixedName("world"))
+        world.add_body(root)
+        slope = Body(name=PrefixedName("slope"))
+        slope.collision = _box(slope, slope_scale)
+        world.add_connection(
+            FixedConnection(
+                parent=root,
+                child=slope,
+                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                    z=1.0, pitch=steepness, reference_frame=root
+                ),
+            )
+        )
+        box = Body(name=PrefixedName("box"))
+        box.collision = _box(box, box_scale)
+        box.inertial = Inertial(mass=0.5)
+        world.add_connection(
+            Connection6DoF.create_with_dofs(
+                world=world,
+                parent=root,
+                child=box,
+                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                    x=box_above_slope_centre * math.sin(steepness),
+                    z=1.0 + box_above_slope_centre * math.cos(steepness),
+                    pitch=steepness,
+                    reference_frame=root,
+                ),
+            )
+        )
+    for body, friction in ((box, box_friction), (slope, slope_friction)):
+        if friction is not None:
+            ContactParameters.create_for_surface(sliding_friction=friction).apply_to(
+                [body]
+            )
+    return SlopeWorld(
+        world=world, box=box, friction_needed_to_stay=friction_needed_to_stay
+    )
+
+
+def test_a_box_stating_no_friction_slides_down_a_slope_the_default_does_not_hold():
+    slope = _slope_world(box_friction=None, slope_friction=None)
+    assert slope.distance_the_box_slides(duration=timedelta(seconds=1)) > 0.2
+
+
+def test_a_box_stating_more_friction_than_its_slope_needs_stays_on_it():
+    slope = _slope_world(box_friction=0.8, slope_friction=None)
+    assert slope.friction_needed_to_stay < 0.8
+    assert slope.distance_the_box_slides(
+        duration=timedelta(seconds=1)
+    ) == pytest.approx(0.0, abs=0.01)
+
+
+def test_a_slope_stating_more_friction_than_needed_holds_a_box_stating_none():
+    slope = _slope_world(box_friction=None, slope_friction=0.8)
+    assert slope.friction_needed_to_stay < 0.8
+    assert slope.distance_the_box_slides(
+        duration=timedelta(seconds=1)
+    ) == pytest.approx(0.0, abs=0.01)
+
+
+def test_a_box_slides_when_neither_it_nor_its_slope_states_the_friction_needed():
+    slope = _slope_world(box_friction=0.6, slope_friction=0.6)
+    assert slope.friction_needed_to_stay > 0.6
+    assert slope.distance_the_box_slides(duration=timedelta(seconds=1)) > 0.2
 
 
 # %% a door that comes out of its cabinet as it opens

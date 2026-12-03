@@ -32,9 +32,11 @@ from semantic_digital_twin.adapters.usd.builder import UsdBuilder
 from semantic_digital_twin.adapters.usd.stage import (
     UsdCustomDataKey,
     UsdJointAxisProperty,
+    UsdMaterialPurpose,
     UsdMimicJointProperty,
     UsdPhysxAttribute,
     UsdPhysxForceMode,
+    UsdPhysxFrictionCombineMode,
     UsdPhysxSchema,
 )
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
@@ -48,6 +50,7 @@ from semantic_digital_twin.world_description.connection_properties import (
     ServoGains,
     VelocityServoGains,
 )
+from semantic_digital_twin.world_description.contact import ContactParameters
 from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
     FixedConnection,
@@ -1184,6 +1187,96 @@ def test_shapes_of_their_own_category_still_collide_with_default_shapes(tmp_path
 def test_a_world_of_default_shapes_needs_no_collision_groups(tmp_path):
     stage = built(_hinge_world().world, tmp_path)
     assert collision_groups(stage) == []
+
+
+# %% friction
+
+
+def state_friction(body: Body, sliding_friction: float) -> None:
+    """
+    Have every collision shape of the body state the sliding friction of its surface.
+    """
+    ContactParameters.create_for_surface(sliding_friction=sliding_friction).apply_to(
+        [body]
+    )
+
+
+def friction_material_of(stage: Usd.Stage, body: Body) -> UsdShade.Material:
+    """
+    :return: The material stating the friction of the body's one collision shape,
+        invalid when the shape is bound to none.
+    """
+    [shape] = [
+        prim
+        for prim in Usd.PrimRange(prim_of(stage, body))
+        if prim.HasAPI(UsdPhysics.CollisionAPI)
+    ]
+    return UsdShade.MaterialBindingAPI(shape).ComputeBoundMaterial(
+        UsdMaterialPurpose.PHYSICS
+    )[0]
+
+
+def test_a_shape_stating_its_friction_rests_and_slides_with_that_friction(tmp_path):
+    hinge_world = _hinge_world()
+    state_friction(hinge_world.free_box, 0.8)
+    stage = built(hinge_world.world, tmp_path)
+    material = UsdPhysics.MaterialAPI(
+        friction_material_of(stage, hinge_world.free_box).GetPrim()
+    )
+    assert material.GetStaticFrictionAttr().Get() == pytest.approx(0.8)
+    assert material.GetDynamicFrictionAttr().Get() == pytest.approx(0.8)
+
+
+def test_of_two_touching_shapes_the_larger_friction_counts(tmp_path):
+    hinge_world = _hinge_world()
+    state_friction(hinge_world.free_box, 0.8)
+    stage = built(hinge_world.world, tmp_path)
+    material = friction_material_of(stage, hinge_world.free_box).GetPrim()
+    assert UsdPhysxSchema.MATERIAL in authored_api_schemas(material)
+    assert (
+        material.GetAttribute(UsdPhysxAttribute.FRICTION_COMBINE_MODE).Get()
+        == UsdPhysxFrictionCombineMode.LARGER_OF_THE_TWO
+    )
+
+
+def test_shapes_stating_the_same_friction_share_one_material(tmp_path):
+    hinge_world = _hinge_world()
+    state_friction(hinge_world.free_box, 0.8)
+    state_friction(hinge_world.base, 0.8)
+    stage = built(hinge_world.world, tmp_path)
+    friction_materials = [
+        prim.GetPath()
+        for prim in stage.Traverse()
+        if prim.HasAPI(UsdPhysics.MaterialAPI)
+    ]
+    assert friction_materials == [
+        friction_material_of(stage, hinge_world.base).GetPath()
+    ]
+    assert friction_materials == [
+        friction_material_of(stage, hinge_world.free_box).GetPath()
+    ]
+
+
+def test_shapes_stating_different_frictions_have_a_material_each(tmp_path):
+    hinge_world = _hinge_world()
+    state_friction(hinge_world.free_box, 0.8)
+    state_friction(hinge_world.base, 0.3)
+    stage = built(hinge_world.world, tmp_path)
+    base = UsdPhysics.MaterialAPI(
+        friction_material_of(stage, hinge_world.base).GetPrim()
+    )
+    free_box = UsdPhysics.MaterialAPI(
+        friction_material_of(stage, hinge_world.free_box).GetPrim()
+    )
+    assert base.GetStaticFrictionAttr().Get() == pytest.approx(0.3)
+    assert free_box.GetStaticFrictionAttr().Get() == pytest.approx(0.8)
+
+
+def test_a_shape_stating_no_friction_is_left_to_the_simulators_default(tmp_path):
+    hinge_world = _hinge_world()
+    stage = built(hinge_world.world, tmp_path)
+    material = friction_material_of(stage, hinge_world.free_box)
+    assert material.GetPrim().IsValid() is False
 
 
 # %% bodies with nothing to weigh

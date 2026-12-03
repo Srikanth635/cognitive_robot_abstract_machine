@@ -84,7 +84,8 @@ class UsdStagePath(StrEnum):
 
     MATERIALS = "/World/materials"
     """
-    The scope holding every material meshes are painted with.
+    The scope holding every material: those meshes are painted with and those stating
+    the friction of a surface.
     """
 
     COLLISION_GROUPS = "/World/collisionGroups"
@@ -124,6 +125,11 @@ class UsdPhysxSchema(StrEnum):
     A force or acceleration PhysX applies to a rigid body at every step.
     """
 
+    MATERIAL = "PhysxMaterialAPI"
+    """
+    PhysX's settings for the material of a surface in a contact.
+    """
+
 
 class UsdPhysxAttribute(StrEnum):
     """
@@ -150,6 +156,11 @@ class UsdPhysxAttribute(StrEnum):
     Whether :attr:`FORCE` is stated in the world's frame rather than the body's.
     """
 
+    FRICTION_COMBINE_MODE = "physxMaterial:frictionCombineMode"
+    """
+    How the friction of a material combines with that of the surface it touches.
+    """
+
 
 class UsdPhysxForceMode(StrEnum):
     """
@@ -159,6 +170,39 @@ class UsdPhysxForceMode(StrEnum):
     ACCELERATION = "acceleration"
     """
     An acceleration, applied whatever the body's mass.
+    """
+
+
+class UsdPhysxFrictionCombineMode(StrEnum):
+    """
+    How PhysX combines the frictions of two surfaces in a contact.
+    """
+
+    LARGER_OF_THE_TWO = "max"
+    """
+    The larger of the two frictions counts.
+    """
+
+
+class UsdMaterialPurpose(StrEnum):
+    """
+    What a material bound to a prim is used for.
+    """
+
+    PHYSICS = "physics"
+    """
+    The material states how the prim's surface behaves in a contact.
+    """
+
+
+class UsdContactName(StrEnum):
+    """
+    The names the builder gives what it writes of a contact.
+    """
+
+    FRICTION_MATERIAL = "friction"
+    """
+    A material stating a friction, followed by what tells it from the other materials.
     """
 
 

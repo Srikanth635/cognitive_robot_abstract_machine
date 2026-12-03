@@ -22,7 +22,10 @@ from semantic_digital_twin.adapters.multi_sim import (
     ShapeConverter,
     SphereConverter,
 )
-from semantic_digital_twin.adapters.usd.contacts import ContactGroupWriter
+from semantic_digital_twin.adapters.usd.contacts import (
+    ContactGroupWriter,
+    FrictionWriter,
+)
 from semantic_digital_twin.adapters.usd.parser import USDGeomPrimType
 from semantic_digital_twin.adapters.usd.surfaces import SurfaceWriter
 from semantic_digital_twin.adapters.usd.stage import (
@@ -183,6 +186,11 @@ class BodyWriter:
     What writes how the shapes look.
     """
 
+    friction: FrictionWriter
+    """
+    What writes the friction the collision shapes state.
+    """
+
     def build_body(self, *, body: Body) -> None:
         """
         Write a body's prim where the world has it, and, for a moving body, its rigid
@@ -270,6 +278,7 @@ class BodyWriter:
             return
         UsdPhysics.CollisionAPI.Apply(prim)
         self.contact_groups.add(shape=shape, path=path)
+        self.friction.bind_friction_material(shape=shape, prim=prim)
         if isinstance(shape, Mesh):
             approximation = (
                 UsdPhysics.Tokens.convexHull

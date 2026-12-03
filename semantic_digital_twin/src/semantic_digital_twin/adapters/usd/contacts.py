@@ -1,16 +1,97 @@
 """
-Keeping apart, on the stage, the shapes the MuJoCo simulation keeps from colliding.
+What shapes do in a contact, on the stage: the friction their surfaces state, and
+keeping apart the shapes the MuJoCo simulation keeps from colliding.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from pxr import Sdf, UsdPhysics
+from pxr import Sdf, Usd, UsdPhysics, UsdShade
 
 from semantic_digital_twin.adapters.multi_sim import ContactCategories, MujocoGeom
-from semantic_digital_twin.adapters.usd.stage import UsdStagePath, WorldStage
+from semantic_digital_twin.adapters.usd.stage import (
+    UsdContactName,
+    UsdMaterialPurpose,
+    UsdPhysxAttribute,
+    UsdPhysxFrictionCombineMode,
+    UsdPhysxSchema,
+    UsdStagePath,
+    WorldStage,
+)
+from semantic_digital_twin.world_description.contact import ContactParameters
 from semantic_digital_twin.world_description.geometry import Shape
+
+# %% friction
+
+
+@dataclass(kw_only=True)
+class FrictionWriter:
+    """
+    Writes the sliding friction a collision shape states for its surface, as a physics
+    material that shapes stating the same friction share. Of two shapes in contact the
+    larger friction counts, as :class:`ContactParameters` has it.
+
+    .. note::
+        Torsional and rolling friction, and how stiffly a contact resolves, are not
+        written.
+    """
+
+    world_stage: WorldStage
+    """
+    The stage being written.
+    """
+
+    _materials: dict[float, UsdShade.Material] = field(init=False, default_factory=dict)
+    """
+    The materials written so far, by the sliding friction they state.
+    """
+
+    def bind_friction_material(self, *, shape: Shape, prim: Usd.Prim) -> None:
+        """
+        Bind a collision shape's prim to the material of the friction the shape states;
+        a shape stating none is left to the simulator's default.
+
+        :param shape: A collision shape written onto the stage.
+        :param prim: The prim it was written as.
+        """
+        contact = shape.get_simulator_property_of_type(ContactParameters)
+        if contact is None:
+            return
+        sliding_friction = contact.friction.sliding
+        if sliding_friction not in self._materials:
+            self._materials[sliding_friction] = self._write_material(
+                sliding_friction=sliding_friction
+            )
+        UsdShade.MaterialBindingAPI.Apply(prim).Bind(
+            self._materials[sliding_friction],
+            UsdShade.Tokens.weakerThanDescendants,
+            UsdMaterialPurpose.PHYSICS,
+        )
+
+    def _write_material(self, *, sliding_friction: float) -> UsdShade.Material:
+        """
+        :param sliding_friction: The friction along a surface.
+        :return: A new material whose surface holds and slides with that friction.
+        """
+        material = UsdShade.Material.Define(
+            self.world_stage.stage,
+            Sdf.Path(UsdStagePath.MATERIALS).AppendChild(
+                self.world_stage.prim_name(name=UsdContactName.FRICTION_MATERIAL)
+            ),
+        )
+        prim = material.GetPrim()
+        friction = UsdPhysics.MaterialAPI.Apply(prim)
+        friction.CreateStaticFrictionAttr(sliding_friction)
+        friction.CreateDynamicFrictionAttr(sliding_friction)
+        prim.AddAppliedSchema(UsdPhysxSchema.MATERIAL.value)
+        prim.CreateAttribute(
+            UsdPhysxAttribute.FRICTION_COMBINE_MODE.value,
+            Sdf.ValueTypeNames.Token,
+            custom=False,
+        ).Set(UsdPhysxFrictionCombineMode.LARGER_OF_THE_TWO.value)
+        return material
+
 
 # %% contact categories
 

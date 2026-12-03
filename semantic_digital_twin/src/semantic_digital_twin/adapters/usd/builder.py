@@ -20,7 +20,10 @@ from semantic_digital_twin.adapters.usd.appearance import (
     AppearanceWriter,
 )
 from semantic_digital_twin.adapters.usd.bodies import BodySettings, BodyWriter
-from semantic_digital_twin.adapters.usd.contacts import ContactGroupWriter
+from semantic_digital_twin.adapters.usd.contacts import (
+    ContactGroupWriter,
+    FrictionWriter,
+)
 from semantic_digital_twin.adapters.usd.joints import JointSettings, JointWriter
 from semantic_digital_twin.adapters.usd.stage import UsdStagePath, WorldStage
 from semantic_digital_twin.adapters.usd.surfaces import SurfaceWriter
@@ -39,9 +42,10 @@ from semantic_digital_twin.world_description.world_entity import (
 class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSettings):
     """
     Writes a world as a USD stage with USD Physics: bodies and shapes
-    (:class:`BodyWriter`), their look (:class:`SurfaceWriter`), collision groups
-    (:class:`ContactGroupWriter`), joints, drives and articulations
-    (:class:`JointWriter`), and cameras and lights (:class:`AppearanceWriter`).
+    (:class:`BodyWriter`), their look (:class:`SurfaceWriter`), their friction
+    (:class:`FrictionWriter`), collision groups (:class:`ContactGroupWriter`), joints,
+    drives and articulations (:class:`JointWriter`), and cameras and lights
+    (:class:`AppearanceWriter`).
     """
 
     _world_stage: WorldStage = field(init=False)
@@ -123,6 +127,7 @@ class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSetting
             settings=self,
             contact_groups=self._contact_groups,
             surfaces=self._surfaces,
+            friction=FrictionWriter(world_stage=self._world_stage),
         )
         self._joints = JointWriter(world_stage=self._world_stage, settings=self)
         self._appearance = AppearanceWriter(

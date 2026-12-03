@@ -73,7 +73,7 @@ The stepped API that coraplex and giskard use is not part of the generic layer:
 | `PositionServo` gains | `UsdPhysics.DriveAPI`: stiffness, damping, max force |
 | Robot | `UsdPhysics.ArticulationRootAPI` on its root |
 | `GravityCompensation` | `PhysxForceAPI`: an upward acceleration of that fraction of gravity, in the world's frame |
-| `ContactParameters` friction | `UsdPhysics.MaterialAPI` |
+| A collision shape's `ContactParameters` sliding friction | a material with `UsdPhysics.MaterialAPI` (static and dynamic friction) and `PhysxMaterialAPI` (the larger of two frictions counts), bound to the shape for physics |
 | `MujocoLight` on a body | a `DistantLight` if directional, else a point `SphereLight` shaped into its cone, under the body's prim; strength from the brightest diffuse channel |
 | `MujocoCamera` on a body | a `UsdGeom.Camera` under the body's prim, focal length from its vertical field of view, seeing from 1 cm |
 
@@ -94,9 +94,9 @@ angular drive are per degree, so radians are converted at the boundary.
   under three seconds; written as `.usdc`, the scene is about 5 MB. The builder hands each
   part of the world to a writer of its own, all sharing one `WorldStage` (`usd/stage.py`):
   `BodyWriter` (`usd/bodies.py`), `SurfaceWriter` for how the shapes look
-  (`usd/surfaces.py`), `ContactGroupWriter` (`usd/contacts.py`), `JointWriter`
-  for joints, drives and articulations (`usd/joints.py`) and `AppearanceWriter` for cameras
-  and lights (`usd/appearance.py`).
+  (`usd/surfaces.py`), `FrictionWriter` and `ContactGroupWriter` (`usd/contacts.py`),
+  `JointWriter` for joints, drives and articulations (`usd/joints.py`) and
+  `AppearanceWriter` for cameras and lights (`usd/appearance.py`).
 - **How shapes look.** A shape that is drawn takes the look its mesh states: the colours
   at its vertices, or the image it is painted with, as rough and as metallic as its
   material says; a mesh whose material names no image takes the material's colour, and
@@ -125,6 +125,14 @@ angular drive are per degree, so radians are converted at the boundary.
   become `PhysxJointAxisAPI` under the drive axis name (`angular`, `linear`; PhysX ignores
   the per-axis names), and its joint becomes part of an articulation, where PhysX applies
   them. The MuJoCo contact categories of the shapes become collision groups.
+- **Friction of surfaces.** A collision shape that carries `ContactParameters` is bound,
+  for physics, to a material stating its sliding friction as both static and dynamic
+  friction; shapes stating the same friction share one material. The material has PhysX
+  take the larger of the two frictions in a contact, as `ContactParameters` says a
+  physics engine does. A shape carrying none is left to PhysX's default, 0.5; where it
+  touches a shape that states a friction, the larger of that friction and 0.5 counts.
+  Under Isaac Sim 6.0, a box stating 0.8 stays on a slope that needs 0.7 while the slope
+  states nothing, and slides when neither states more than 0.6.
 - **Bodies with nothing to weigh.** A moving body with neither shapes nor an inertial gets
   the minimum mass and inertia the MuJoCo builder bounds bodies by (1 g, 1e-6 kg m²); 24
   bodies of the counter scene were massless to PhysX before, among them the PR2's camera
@@ -182,7 +190,8 @@ angular drive are per degree, so radians are converted at the boundary.
   none; the synchronizer finds the prims by the ids the builder left on them.
 - **The device.** `IsaacSim(world, device=PhysicsDevice.CUDA)` has PhysX simulate on the
   GPU, which particles need; the CPU otherwise.
-- **Not yet written:** contact stiffness and friction; cameras and lights that track their
+- **Not yet written:** torsional and rolling friction, and how stiffly and how hard a
+  contact resolves; cameras and lights that track their
   body rather than being fixed to it; the `Texture` of a box, sphere or cylinder, whose
   USD prims say nowhere how an image lies on them; a shape's `SurfaceFinish`.
 
