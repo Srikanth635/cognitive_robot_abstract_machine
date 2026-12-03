@@ -130,6 +130,11 @@ class UsdPhysxSchema(StrEnum):
     PhysX's settings for the material of a surface in a contact.
     """
 
+    COLLISION = "PhysxCollisionAPI"
+    """
+    PhysX's settings for a collision shape.
+    """
+
 
 class UsdPhysxAttribute(StrEnum):
     """
@@ -159,6 +164,13 @@ class UsdPhysxAttribute(StrEnum):
     FRICTION_COMBINE_MODE = "physxMaterial:frictionCombineMode"
     """
     How the friction of a material combines with that of the surface it touches.
+    """
+
+    MINIMUM_TORSIONAL_PATCH_RADIUS = "physxCollision:minTorsionalPatchRadius"
+    """
+    The radius, in metres, of the contact patch over which a shape's sliding friction
+    resists turning about the contact normal, however little the shapes press into each
+    other.
     """
 
 

@@ -279,6 +279,7 @@ class BodyWriter:
         UsdPhysics.CollisionAPI.Apply(prim)
         self.contact_groups.add(shape=shape, path=path)
         self.friction.bind_friction_material(shape=shape, prim=prim)
+        self.friction.write_torsional_patch(shape=shape, prim=prim)
         if isinstance(shape, Mesh):
             approximation = (
                 UsdPhysics.Tokens.convexHull

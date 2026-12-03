@@ -74,6 +74,7 @@ The stepped API that coraplex and giskard use is not part of the generic layer:
 | Robot | `UsdPhysics.ArticulationRootAPI` on its root |
 | `GravityCompensation` | `PhysxForceAPI`: an upward acceleration of that fraction of gravity, in the world's frame |
 | A collision shape's `ContactParameters` sliding friction | a material with `UsdPhysics.MaterialAPI` (static and dynamic friction) and `PhysxMaterialAPI` (the larger of two frictions counts), bound to the shape for physics |
+| A collision shape's `ContactParameters` torsional friction | `PhysxCollisionAPI`'s minimum torsional patch radius, the torsional friction divided by the sliding friction |
 | `MujocoLight` on a body | a `DistantLight` if directional, else a point `SphereLight` shaped into its cone, under the body's prim; strength from the brightest diffuse channel |
 | `MujocoCamera` on a body | a `UsdGeom.Camera` under the body's prim, focal length from its vertical field of view, seeing from 1 cm |
 
@@ -133,6 +134,13 @@ angular drive are per degree, so radians are converted at the boundary.
   touches a shape that states a friction, the larger of that friction and 0.5 counts.
   Under Isaac Sim 6.0, a box stating 0.8 stays on a slope that needs 0.7 while the slope
   states nothing, and slides when neither states more than 0.6.
+  A shape's torsional friction becomes the minimum torsional patch radius, the torsional
+  friction divided by the sliding friction, so that the shape resists turning about a
+  contact's normal however little it presses in; PhysX scales its plain torsional patch
+  radius by how deep the shapes press into each other, which in a resting contact is
+  hardly at all. Under Isaac Sim 6.0, a ball resting on the axis of a plate turned by
+  0.8 rad stays put when it states no torsional friction and turns with the plate when it
+  states 0.05.
 - **Bodies with nothing to weigh.** A moving body with neither shapes nor an inertial gets
   the minimum mass and inertia the MuJoCo builder bounds bodies by (1 g, 1e-6 kg m²); 24
   bodies of the counter scene were massless to PhysX before, among them the PR2's camera
@@ -190,7 +198,7 @@ angular drive are per degree, so radians are converted at the boundary.
   none; the synchronizer finds the prims by the ids the builder left on them.
 - **The device.** `IsaacSim(world, device=PhysicsDevice.CUDA)` has PhysX simulate on the
   GPU, which particles need; the CPU otherwise.
-- **Not yet written:** torsional and rolling friction, and how stiffly and how hard a
+- **Not yet written:** rolling friction, which PhysX lacks, and how stiffly and how hard a
   contact resolves; cameras and lights that track their
   body rather than being fixed to it; the `Texture` of a box, sphere or cylinder, whose
   USD prims say nowhere how an image lies on them; a shape's `SurfaceFinish`.

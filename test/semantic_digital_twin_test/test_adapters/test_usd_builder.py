@@ -50,7 +50,10 @@ from semantic_digital_twin.world_description.connection_properties import (
     ServoGains,
     VelocityServoGains,
 )
-from semantic_digital_twin.world_description.contact import ContactParameters
+from semantic_digital_twin.world_description.contact import (
+    ContactFriction,
+    ContactParameters,
+)
 from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
     FixedConnection,
@@ -1277,6 +1280,55 @@ def test_a_shape_stating_no_friction_is_left_to_the_simulators_default(tmp_path)
     stage = built(hinge_world.world, tmp_path)
     material = friction_material_of(stage, hinge_world.free_box)
     assert material.GetPrim().IsValid() is False
+
+
+def collision_prim_of(stage: Usd.Stage, body: Body) -> Usd.Prim:
+    """
+    :return: The prim of the body's one collision shape.
+    """
+    [shape] = [
+        prim
+        for prim in Usd.PrimRange(prim_of(stage, body))
+        if prim.HasAPI(UsdPhysics.CollisionAPI)
+    ]
+    return shape
+
+
+def test_a_shape_resists_turning_on_a_patch_of_its_torsional_per_sliding_friction(
+    tmp_path,
+):
+    hinge_world = _hinge_world()
+    friction = ContactFriction(sliding=0.8, torsional=0.04)
+    ContactParameters(friction=friction).apply_to([hinge_world.free_box])
+    stage = built(hinge_world.world, tmp_path)
+    shape = collision_prim_of(stage, hinge_world.free_box)
+    assert UsdPhysxSchema.COLLISION in authored_api_schemas(shape)
+    assert shape.GetAttribute(
+        UsdPhysxAttribute.MINIMUM_TORSIONAL_PATCH_RADIUS
+    ).Get() == pytest.approx(friction.torsional / friction.sliding)
+
+
+def test_a_shape_stating_no_torsional_friction_gets_no_torsional_patch(tmp_path):
+    hinge_world = _hinge_world()
+    ContactParameters(friction=ContactFriction(sliding=0.8, torsional=0.0)).apply_to(
+        [hinge_world.free_box]
+    )
+    stage = built(hinge_world.world, tmp_path)
+    shape = collision_prim_of(stage, hinge_world.free_box)
+    assert (
+        shape.GetAttribute(UsdPhysxAttribute.MINIMUM_TORSIONAL_PATCH_RADIUS).IsValid()
+        is False
+    )
+
+
+def test_a_shape_stating_no_friction_gets_no_torsional_patch(tmp_path):
+    hinge_world = _hinge_world()
+    stage = built(hinge_world.world, tmp_path)
+    shape = collision_prim_of(stage, hinge_world.free_box)
+    assert (
+        shape.GetAttribute(UsdPhysxAttribute.MINIMUM_TORSIONAL_PATCH_RADIUS).IsValid()
+        is False
+    )
 
 
 # %% bodies with nothing to weigh

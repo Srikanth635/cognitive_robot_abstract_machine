@@ -28,12 +28,12 @@ from semantic_digital_twin.world_description.geometry import Shape
 @dataclass(kw_only=True)
 class FrictionWriter:
     """
-    Writes the sliding friction a collision shape states for its surface, as a physics
-    material that shapes stating the same friction share. Of two shapes in contact the
-    larger friction counts, as :class:`ContactParameters` has it.
+    Writes the friction a collision shape states: its sliding friction as a physics
+    material that shapes stating the same friction share, of which the larger of two in
+    contact counts, and its torsional friction as a contact patch.
 
     .. note::
-        Torsional and rolling friction, and how stiffly a contact resolves, are not
+        Rolling friction, which PhysX lacks, and how stiffly a contact resolves are not
         written.
     """
 
@@ -68,6 +68,28 @@ class FrictionWriter:
             UsdShade.Tokens.weakerThanDescendants,
             UsdMaterialPurpose.PHYSICS,
         )
+
+    @staticmethod
+    def write_torsional_patch(*, shape: Shape, prim: Usd.Prim) -> None:
+        """
+        Have a collision shape resist turning about a contact's normal with the torque
+        its torsional friction states, as a contact patch over which its sliding
+        friction acts; a shape stating no torsional or no sliding friction gets none.
+
+        :param shape: A collision shape written onto the stage.
+        :param prim: The prim it was written as.
+        """
+        contact = shape.get_simulator_property_of_type(ContactParameters)
+        if contact is None or contact.friction.torsional == 0:
+            return
+        if contact.friction.sliding == 0:
+            return
+        prim.AddAppliedSchema(UsdPhysxSchema.COLLISION.value)
+        prim.CreateAttribute(
+            UsdPhysxAttribute.MINIMUM_TORSIONAL_PATCH_RADIUS.value,
+            Sdf.ValueTypeNames.Float,
+            custom=False,
+        ).Set(contact.friction.torsional / contact.friction.sliding)
 
     def _write_material(self, *, sliding_friction: float) -> UsdShade.Material:
         """

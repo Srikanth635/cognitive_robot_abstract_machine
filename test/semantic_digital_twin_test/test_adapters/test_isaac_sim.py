@@ -49,7 +49,10 @@ from semantic_digital_twin.world_description.connections import (
     FixedConnection,
     ScrewAxisConnection,
 )
-from semantic_digital_twin.world_description.contact import ContactParameters
+from semantic_digital_twin.world_description.contact import (
+    ContactFriction,
+    ContactParameters,
+)
 from semantic_digital_twin.world_description.degree_of_freedom import (
     DegreeOfFreedom,
     DegreeOfFreedomLimits,
@@ -58,7 +61,8 @@ from semantic_digital_twin.world_description.inertial_properties import (
     Inertial,
     InertiaTensor,
 )
-from semantic_digital_twin.world_description.geometry import Scale
+from semantic_digital_twin.world_description.geometry import Scale, Sphere
+from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import (
     Body,
     GravityCompensation,
@@ -499,6 +503,137 @@ def test_a_box_slides_when_neither_it_nor_its_slope_states_the_friction_needed()
     slope = _slope_world(box_friction=0.6, slope_friction=0.6)
     assert slope.friction_needed_to_stay > 0.6
     assert slope.distance_the_box_slides(duration=timedelta(seconds=1)) > 0.2
+
+
+# %% friction against turning
+
+
+@dataclass
+class TurntableWorld:
+    """
+    A world with a plate turned by a servo about its upright axis and a ball resting on
+    the axis, touching the plate at a single point.
+    """
+
+    world: World
+    """
+    The world itself.
+    """
+
+    ball: Body
+    """
+    The ball on the plate.
+    """
+
+    turn: DegreeOfFreedom
+    """
+    How far the plate is turned about its upright axis.
+    """
+
+    def ball_heading_after_turning(self, *, angle: float) -> float:
+        """
+        :param angle: How far the plate is turned, in radians.
+        :return: How far the ball has turned about the upright axis two seconds after
+            the plate was set to turn.
+        """
+        simulation = started(self.world)
+        try:
+            self.world.state[self.turn.id].position = angle
+            self.world.notify_state_change()
+            simulation.step_simulation(timedelta(seconds=2))
+        finally:
+            simulation.stop_simulation()
+        rotation = self.ball.global_pose.to_np()[:3, :3]
+        return float(math.atan2(rotation[1, 0], rotation[0, 0]))
+
+
+def _turntable_world(*, ball_friction: ContactFriction) -> TurntableWorld:
+    """
+    :param ball_friction: The friction the ball states.
+    :return: A ball resting on the axis of a plate a servo turns.
+    """
+    plate_scale = Scale(0.4, 0.4, 0.02)
+    radius = 0.05
+    world = World()
+    with world.modify_world():
+        root = Body(name=PrefixedName("world"))
+        world.add_body(root)
+        plate = Body(name=PrefixedName("plate"))
+        plate.collision = _box(plate, plate_scale)
+        plate.inertial = Inertial(mass=1.0)
+        turn = DegreeOfFreedom(
+            name=PrefixedName("turn"),
+            limits=DegreeOfFreedomLimits.from_position_range_and_speed(
+                lower_position=-2.0, upper_position=2.0
+            ),
+        )
+        world.add_degree_of_freedom(turn)
+        world.add_connection(
+            ScrewAxisConnection(
+                name=PrefixedName("turn"),
+                parent=root,
+                child=plate,
+                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                    z=0.5, reference_frame=root
+                ),
+                screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+                    axis=Vector3.Z(reference_frame=plate)
+                ),
+                raw_dof=turn,
+            )
+        )
+        servo = PositionServo(
+            name=PrefixedName("turn_servo"),
+            gains=ServoGains(stiffness=50.0, damping=5.0, torque_limit=20.0),
+        )
+        servo.add_dof(turn)
+        world.add_actuator(servo)
+        ball = Body(name=PrefixedName("ball"))
+        ball.collision = ShapeCollection(
+            [
+                Sphere(
+                    origin=HomogeneousTransformationMatrix(reference_frame=ball),
+                    radius=radius,
+                )
+            ],
+            reference_frame=ball,
+        )
+        ball.inertial = Inertial(
+            mass=0.5,
+            inertia=InertiaTensor.from_values(
+                *([2.0 / 5.0 * 0.5 * radius**2] * 3), 0.0, 0.0, 0.0
+            ),
+        )
+        world.add_connection(
+            Connection6DoF.create_with_dofs(
+                world=world,
+                parent=root,
+                child=ball,
+                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                    z=0.5 + plate_scale.z / 2 + radius, reference_frame=root
+                ),
+            )
+        )
+    ContactParameters(friction=ball_friction).apply_to([ball])
+    return TurntableWorld(world=world, ball=ball, turn=turn)
+
+
+def test_a_ball_stating_no_torsional_friction_stays_while_the_plate_turns_under_it():
+    turntable = _turntable_world(
+        ball_friction=ContactFriction(sliding=1.0, torsional=0.0, rolling=0.0)
+    )
+    assert turntable.ball_heading_after_turning(angle=0.8) == pytest.approx(
+        0.0, abs=0.05
+    )
+
+
+def test_a_ball_stating_torsional_friction_turns_with_the_plate_under_it():
+    turntable = _turntable_world(
+        ball_friction=ContactFriction(sliding=1.0, torsional=0.05, rolling=0.0)
+    )
+    assert turntable.ball_heading_after_turning(angle=0.8) == pytest.approx(
+        0.8, abs=0.05
+    )
 
 
 # %% a door that comes out of its cabinet as it opens
