@@ -149,12 +149,11 @@ class IsaacVideoRecorder:
         """
         Take every frame that has become due, from every camera.
         """
-        simulator = self.simulation.simulator
         while self._frames_taken < self._frames_due():
             for camera, frames in self._frames.items():
                 frames.append(
-                    simulator.capture_rgb(
-                        camera,
+                    self.simulation.capture_rgb(
+                        camera_path=camera,
                         height=self.resolution.height,
                         width=self.resolution.width,
                     )

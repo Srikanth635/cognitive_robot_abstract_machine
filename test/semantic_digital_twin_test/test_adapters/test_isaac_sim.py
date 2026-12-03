@@ -11,9 +11,11 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from datetime import timedelta
+from enum import StrEnum
 
 import numpy as np
 import pytest
+from typing_extensions import Iterator
 
 pytest.importorskip("isaacsim")
 
@@ -21,13 +23,16 @@ from physics_simulators.isaac_application import IsaacApplication
 
 IsaacApplication(headless=True).start()
 
+import carb
 import omni.usd
 from isaacsim.core.experimental.prims import Articulation
+from omni.physx.bindings._physx import SETTING_UPDATE_TO_USD
 from physics_simulators.isaac_simulator import PhysicsDevice
-from pxr import UsdPhysics
+from pxr import Usd, UsdGeom, UsdPhysics
 
 from semantic_digital_twin.adapters.isaac.simulation import IsaacSim
 from semantic_digital_twin.adapters.usd.builder import UsdBuilder
+from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey
 from semantic_digital_twin.adapters.isaac.exceptions import (
     DurationNotWholeStepsError,
     WorldStructureChangedUnderIsaacError,
@@ -300,6 +305,88 @@ def test_a_free_box_whose_weight_is_carried_stays_where_it_is():
     finally:
         simulation.stop_simulation()
     assert float(hinge_world.free_box.global_pose.z) == pytest.approx(height, abs=0.001)
+
+
+def test_a_tilted_free_box_whose_weight_is_carried_is_read_back_as_it_was_turned():
+    hinge_world = _hinge_world()
+    box = hinge_world.free_box
+    box.add_simulator_property(GravityCompensation(fraction=1.0))
+    standing = box.parent_connection.origin.to_np()
+    box.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
+        x=standing[0, 3],
+        y=standing[1, 3],
+        z=standing[2, 3],
+        roll=0.2,
+        pitch=0.1,
+        yaw=0.7,
+        reference_frame=box.parent_connection.parent,
+    )
+    turned = box.global_pose.to_np()
+    simulation = started(hinge_world.world)
+    try:
+        simulation.step_simulation(timedelta(seconds=1))
+    finally:
+        simulation.stop_simulation()
+
+    assert box.global_pose.to_np() == pytest.approx(turned, abs=0.001)
+
+
+# %% pictures
+class PicturePrim(StrEnum):
+    """
+    The prims the tests add to the stage to take pictures.
+    """
+
+    CAMERA = "/World/Camera"
+    """
+    The camera pictures are taken with.
+    """
+
+
+@pytest.fixture
+def physics_writing_nothing_back() -> Iterator[None]:
+    """
+    Have PhysX write none of its results back to the stage during the test.
+    """
+    settings = carb.settings.get_settings()
+    writing = settings.get(SETTING_UPDATE_TO_USD)
+    settings.set(SETTING_UPDATE_TO_USD, False)
+    yield
+    settings.set(SETTING_UPDATE_TO_USD, writing)
+
+
+def stage_height_of(*, body: Body) -> float:
+    """
+    :return: How high the stage has the prim standing for the body.
+    """
+    [prim] = [
+        prim
+        for prim in omni.usd.get_context().get_stage().Traverse()
+        if prim.GetCustomDataByKey(UsdCustomDataKey.ID.value) == str(body.id)
+    ]
+    return float(
+        UsdGeom.Xformable(prim)
+        .ComputeLocalToWorldTransform(Usd.TimeCode.Default())
+        .ExtractTranslation()[2]
+    )
+
+
+def test_a_picture_is_drawn_with_the_bodies_where_the_physics_has_them(
+    physics_writing_nothing_back: None,
+) -> None:
+    hinge_world = _hinge_world()
+    simulation = started(hinge_world.world)
+    UsdGeom.Camera.Define(omni.usd.get_context().get_stage(), PicturePrim.CAMERA.value)
+    try:
+        simulation.step_simulation(timedelta(seconds=2))
+        simulation.capture_rgb(camera_path=PicturePrim.CAMERA, height=120, width=160)
+        drawn_height = stage_height_of(body=hinge_world.free_box)
+    finally:
+        simulation.stop_simulation()
+
+    assert drawn_height == pytest.approx(
+        float(hinge_world.free_box.global_pose.z), abs=0.001
+    )
 
 
 # %% joint friction
