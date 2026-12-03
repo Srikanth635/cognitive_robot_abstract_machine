@@ -56,7 +56,7 @@ class PhysicsReadiness:
     What a world needs before physics moves it: its structures held in place, its free
     objects at its root and weighed, the base of every robot driven by servos, the
     joints of robots no servo drives held by friction, its containers open, and the
-    fingers of its grippers and its free objects stating their friction.
+    fingers of its grippers, its free objects and its structures stating their friction.
     """
 
     world: World
@@ -107,12 +107,18 @@ class PhysicsReadiness:
     that of an object a gripper holds by friction.
     """
 
+    structure_sliding_friction: float = 0.5
+    """
+    The sliding friction of a part of a structure, such as a counter, that states no
+    contact parameters.
+    """
+
     def make_ready(self) -> None:
         """
         Fix loose structures, attach free objects to the root, drive robot bases, hold
         unservoed robot joints, split containers, weigh free objects, state the
-        friction of fingers and free objects, keep the parts of structures from
-        colliding with one another and have structure joints resist motion.
+        friction of fingers, free objects and structures, keep the parts of structures
+        from colliding with one another and have structure joints resist motion.
         """
         self.fix_loose_structures()
         self.attach_free_objects_to_root()
@@ -120,7 +126,7 @@ class PhysicsReadiness:
         self.hold_unservoed_robot_joints()
         self.split_containers()
         self.weigh_free_objects()
-        self.state_friction_of_fingers_and_free_objects()
+        self.state_surface_friction()
         self.keep_structures_from_colliding_with_themselves()
         self.resist_motion_of_structure_joints()
 
@@ -239,12 +245,12 @@ class PhysicsReadiness:
             for body in finger.bodies
         ]
 
-    def state_friction_of_fingers_and_free_objects(self) -> None:
+    def state_surface_friction(self) -> None:
         """
-        Have every collision shape of :meth:`finger_bodies` state the
-        :attr:`finger_sliding_friction` and every collision shape of
-        :meth:`free_objects` the :attr:`free_object_sliding_friction`; a shape stating
-        contact parameters of its own keeps them.
+        Have the collision shapes of :meth:`finger_bodies`, :meth:`free_objects` and
+        :meth:`structure_parts` state :attr:`finger_sliding_friction`,
+        :attr:`free_object_sliding_friction` and :attr:`structure_sliding_friction`; a
+        shape stating contact parameters of its own keeps them.
         """
         self._state_sliding_friction(
             bodies=self.finger_bodies(), sliding_friction=self.finger_sliding_friction
@@ -252,6 +258,10 @@ class PhysicsReadiness:
         self._state_sliding_friction(
             bodies=self.free_objects(),
             sliding_friction=self.free_object_sliding_friction,
+        )
+        self._state_sliding_friction(
+            bodies=self.structure_parts(),
+            sliding_friction=self.structure_sliding_friction,
         )
 
     @staticmethod

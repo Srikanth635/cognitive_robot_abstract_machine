@@ -528,7 +528,20 @@ def test_a_shape_keeps_the_contact_parameters_it_states(world, apartment):
     assert shape.get_simulator_property_of_type(ContactParameters) is stated
 
 
-def test_a_part_of_a_structure_states_no_friction(ready):
+def test_every_shape_of_a_structure_states_the_readiness_structure_friction(ready):
+    readiness = PhysicsReadiness(world=ready)
+    friction = readiness.structure_sliding_friction
+
+    assert {
+        sliding
+        for body in readiness.structure_parts()
+        for sliding in stated_sliding_frictions(body=body)
+    } == {friction}
+
+
+def test_the_countertop_states_the_readiness_structure_friction(ready):
     countertop = ready.get_body_by_name(StructurePartName.COUNTERTOP)
 
-    assert set(stated_sliding_frictions(body=countertop)) == {None}
+    assert set(stated_sliding_frictions(body=countertop)) == {
+        PhysicsReadiness(world=ready).structure_sliding_friction
+    }
