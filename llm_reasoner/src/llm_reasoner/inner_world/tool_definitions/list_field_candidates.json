@@ -2,7 +2,7 @@
   "name": "list_field_candidates",
   "description": {
     "purpose": "Lists the individuals of the world one field of a kind of action takes.",
-    "returns": "Under \"candidates\", each individual's \"handle\", \"kind\" and the \"name\" the world gives it; none for a field that takes no individual.",
+    "returns": "Under \"candidates\", each individual's \"handle\", \"kind\" and the \"name\" the world gives it; for a grasp, which has no name, the \"handle\" of the thing it takes hold of under \"graspable\" instead; none for a field that takes no individual.",
     "use_when": "A field takes the handle of an individual and the question named none for it.",
     "avoid": "Do not pick an individual by its name alone when the question names one by its handle."
   },

@@ -40,6 +40,13 @@ class LanguageModelBackend(GenerativeBackend):
     The agent that resolves what the query leaves open, through the sub-agents below it.
     """
 
+    def __deepcopy__(self, memo: dict[int, Any]) -> LanguageModelBackend:
+        """
+        :return: This backend itself, so every copy of what holds it, such as the
+            context a plan's candidates are tried in, asks the one orchestrator.
+        """
+        return self
+
     # %% evaluation
     def _evaluate(self, *, expression: Match[T]) -> Iterable[T]:
         self._warn_or_raise_on_unresolved_cause_(expression=expression)

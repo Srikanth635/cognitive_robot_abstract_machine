@@ -432,6 +432,7 @@ class TestGrasps:
             content={
                 BeliefStateResultKey.GRASPS: [
                     {
+                        BeliefStateResultKey.HANDLE: asked.handle_of(candidate),
                         BeliefStateResultKey.GRASPABLE: asked.handle_of(
                             candidate.graspable
                         ),
@@ -445,9 +446,37 @@ class TestGrasps:
                             ),
                         ).to_statement(),
                     }
-                    for candidate in cup.grasp_candidates()
+                    for candidate in asked.belief_state.grasps.grasps_of(graspable=cup)
                 ]
             }
+        )
+
+    def test_a_grasp_keeps_its_handle_across_questions(self, asked):
+        def grasp_handles() -> list[str]:
+            outcome = asked.outcome_about(
+                BeliefStateToolFile.LIST_GRASP_CANDIDATES, asked.scene.cup
+            )
+            return [
+                grasp[BeliefStateResultKey.HANDLE]
+                for grasp in outcome.content[BeliefStateResultKey.GRASPS]
+            ]
+
+        assert grasp_handles() == grasp_handles()
+
+    def test_a_grasp_handle_names_the_grasp_it_was_given_to(self, asked):
+        cup = asked.scene.cup
+        outcome = asked.outcome_about(BeliefStateToolFile.LIST_GRASP_CANDIDATES, cup)
+        named = [
+            asked.belief_state.handles.individual_of(
+                handle=grasp[BeliefStateResultKey.HANDLE]
+            )
+            for grasp in outcome.content[BeliefStateResultKey.GRASPS]
+        ]
+        assert all(
+            named_grasp is offered
+            for named_grasp, offered in zip(
+                named, asked.belief_state.grasps.grasps_of(graspable=cup), strict=True
+            )
         )
 
     def test_a_grasp_pose_names_the_frame_of_the_graspables_root_body(self, asked):

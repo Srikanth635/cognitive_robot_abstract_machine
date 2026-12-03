@@ -9,9 +9,12 @@ import dataclasses
 
 import pytest
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
+from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.robots.robot_parts import Arm
+from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk
 from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.belief_state.poses import PoseProblem
@@ -90,10 +93,38 @@ def test_driving_can_be_tried_by_a_pose_on_the_floor(kinds: ActionKinds) -> None
     )
 
 
-def test_picking_up_cannot_be_tried_while_its_grasp_takes_no_stated_value(
-    kinds: ActionKinds,
+def test_picking_up_can_be_tried_by_the_handle_of_a_grasp(kinds: ActionKinds) -> None:
+    picking_up = kinds.by_name[PickUpAction.__name__]
+
+    forms = {
+        field_of_kind.slot.attribute_name: field_of_kind.form
+        for field_of_kind in picking_up.fields
+    }
+    assert (picking_up.is_triable, forms["grasp_candidate"]) == (
+        True,
+        FieldValueForm.INDIVIDUAL,
+    )
+
+
+def test_the_grasps_a_pick_up_takes_are_those_the_belief_state_keeps(
+    kinds: ActionKinds, belief_state: BeliefState
 ) -> None:
-    assert kinds.by_name["PickUpAction"].is_triable is False
+    (grasp_field,) = [
+        field_of_kind
+        for field_of_kind in kinds.by_name[PickUpAction.__name__].fields
+        if field_of_kind.slot.attribute_name == "grasp_candidate"
+    ]
+
+    kept = [
+        grasp
+        for graspable in belief_state.world.get_semantic_annotations_by_type(
+            IsGraspable
+        )
+        for grasp in belief_state.grasps.grasps_of(graspable=graspable)
+    ]
+    assert [id(grasp) for grasp in grasp_field.slot.candidates] == [
+        id(grasp) for grasp in kept
+    ]
 
 
 # %% building an action
@@ -157,6 +188,22 @@ def test_an_individual_is_given_by_its_handle(
     )
 
     assert moving.arm is belief_state.handles.individual_of(handle=left_arm_handle)
+
+
+def test_a_grasp_is_given_by_its_handle(
+    kinds: ActionKinds, belief_state: BeliefState, left_arm_handle: str
+) -> None:
+    (milk,) = belief_state.world.get_semantic_annotations_by_type(Milk)
+    grasp = belief_state.grasps.grasps_of(graspable=milk)[0]
+
+    picking_up = kinds.by_name[PickUpAction.__name__].action_from_values(
+        stated={
+            "grasp_candidate": belief_state.handles.handle_of(individual=grasp),
+            "arm": left_arm_handle,
+        }
+    )
+
+    assert picking_up.grasp_candidate is grasp
 
 
 # %% refusing an action

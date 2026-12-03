@@ -15,6 +15,9 @@ from pathlib import PurePosixPath
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.adapters.mesh import MeshParser
 from semantic_digital_twin.adapters.urdf import URDFParser
+from semantic_digital_twin.collision_checking.collision_rules import (
+    AllowCollisionBetweenGroups,
+)
 from semantic_digital_twin.datastructures.definitions import (
     StaticJointState,
     TorsoState,
@@ -644,7 +647,7 @@ class ApartmentWithBowlAndCup(WorldSource):
 class Pr2InApartment(WorldSource):
     """
     The PR2 standing in an apartment, the apartment attached to the root of the robot's
-    world.
+    world, and free to touch the apartment's floor in every copy of that world.
     """
 
     robot: Pr2OnItsDrive = field(default_factory=Pr2OnItsDrive)
@@ -688,6 +691,16 @@ class Pr2InApartment(WorldSource):
         for state in self._starting_joint_states(robot=robot):
             for connection, position in state.items():
                 connection.position = position
+        with world.modify_world():
+            world.collision_manager.add_default_rule(
+                AllowCollisionBetweenGroups(
+                    body_group_a=robot.bodies_with_collision,
+                    body_group_b=[
+                        floor.root
+                        for floor in world.get_semantic_annotations_by_type(Floor)
+                    ],
+                )
+            )
         return world
 
     def _starting_joint_states(self, *, robot: PR2) -> list[JointState]:

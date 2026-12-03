@@ -8,12 +8,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from functools import cached_property
 
+from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
 from semantic_digital_twin.world import World
 from typing_extensions import Any
 
 from llm_reasoner.belief_state.composite_queries import CompositeQueries
 from llm_reasoner.belief_state.derived_quantities import DerivedQuantities
 from llm_reasoner.belief_state.facts import BodyFacts
+from llm_reasoner.belief_state.grasps import OfferedGrasps
 from llm_reasoner.belief_state.poses import PoseStatementForm
 from llm_reasoner.belief_state.relation_queries import RelationQueries
 from llm_reasoner.world.facts import WorldFacts
@@ -74,6 +76,12 @@ class BeliefState:
     holds.
     """
 
+    grasps: OfferedGrasps = field(default_factory=OfferedGrasps, init=False)
+    """
+    The grasps the graspable things of :attr:`world` offer, kept so their handles stay
+    the same.
+    """
+
     source: WorldEntities = field(init=False)
     """
     The individuals of :attr:`world`.
@@ -120,6 +128,22 @@ class BeliefState:
         How a model states the poses of the world.
         """
         return PoseStatementForm(handles=self.handles, world_frame=self.world.root)
+
+    def referents(self) -> list[Any]:
+        """
+        :return: Everything a handle may name: the individuals of :attr:`world`, then
+            the grasps its graspable things offer, as :attr:`grasps` keeps them.
+        """
+        individuals = self.source.individuals()
+        return [
+            *individuals,
+            *(
+                grasp
+                for individual in individuals
+                if isinstance(individual, IsGraspable)
+                for grasp in self.grasps.grasps_of(graspable=individual)
+            ),
+        ]
 
     def handles_of(self, *, kind: type) -> list[str]:
         """

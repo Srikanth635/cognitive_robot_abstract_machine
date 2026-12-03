@@ -26,10 +26,13 @@ from llm_reasoner.orchestrator import (
     CitedAnswer,
     DescriptionValuesRejected,
     Orchestrator,
+    OrchestratorAnswerKey,
     OrchestratorFile,
     OrchestratorRuleName,
+    ProposalGivenTwice,
     SlotAnsweredTwice,
     SlotFindingKey,
+    TooManyProposals,
 )
 from llm_reasoner.rejection import Rejection
 from llm_reasoner.resolver.prompt_format import (
@@ -149,20 +152,37 @@ def slot_finding(slot: str, value: object, call: int = 1) -> dict:
     return {SlotFindingKey.SLOT: slot, **finding(value, call=call)}
 
 
-def giving(*slot_findings: dict, unknown: tuple[str, ...] = ()) -> ModelTurn:
+def proposing(*proposals: tuple[dict, ...], unknown: tuple[str, ...] = ()) -> ModelTurn:
     """
-    :return: A turn in which the orchestrator's model gives those slots their values and
-        leaves those listed unknown.
+    :return: A turn in which the orchestrator's model proposes those values of the
+        slots, best first, and leaves those listed unknown.
     """
-    (request,) = answering(*slot_findings, unknown=unknown).tool_requests
     return ModelTurn(
         tool_requests=[
             ToolRequest(
-                call_id=request.call_id,
+                call_id="proposing",
                 tool_name=Orchestrator.answer_tool.definition.name,
-                arguments=request.arguments,
+                arguments={
+                    AnswerKey.ANSWER: "This is what the sub-agents found.",
+                    OrchestratorAnswerKey.PROPOSALS: [
+                        {AnswerKey.FINDINGS: list(proposal)} for proposal in proposals
+                    ],
+                    AnswerKey.UNKNOWN: list(unknown),
+                },
             )
         ]
+    )
+
+
+def giving(*slot_findings: dict, unknown: tuple[str, ...] = ()) -> ModelTurn:
+    """
+    :return: A turn in which the orchestrator's model proposes one set of values, those
+        slots given those values, or none when it gives none, and leaves those listed
+        unknown.
+    """
+    return proposing(
+        *([slot_findings] if slot_findings else []),
+        unknown=unknown,
     )
 
 
@@ -632,6 +652,99 @@ class TestResolution:
         assert resolutions == [[{path: jug}]] * 2
         assert subagent.conversation.messages[0] == UserMessage(text=questions[1])
         assert len(orchestrator.conversation.tool_calls()) == 2
+
+
+# %% several proposals
+def proposals_of_both(
+    orchestrator: Orchestrator, first: CandidateBody, second: CandidateBody
+) -> tuple[list[ModelTurn], ModelTurn]:
+    """
+    :return: The turns of the orchestrator's sub-agent finding both bodies, and the
+        orchestrator's turn asking it.
+    """
+    (subagent,) = orchestrator.subagents
+    found = answering(
+        finding(handle_of(orchestrator, first), call=1),
+        finding(handle_of(orchestrator, second), call=1),
+    )
+    return [listing(), found], asking(subagent)
+
+
+class TestProposals:
+    def test_each_proposal_is_an_assignment_in_the_order_given(self, jug, pot):
+        orchestrator = orchestrator_over(jug, pot)
+        subagent_turns, asked = proposals_of_both(orchestrator, jug, pot)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        assignments = resolved(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            subagent_turns,
+            [
+                asked,
+                proposing(
+                    (slot_finding(path, handle_of(orchestrator, pot)),),
+                    (slot_finding(path, handle_of(orchestrator, jug)),),
+                ),
+            ],
+        )
+        assert assignments == [{path: pot}, {path: jug}]
+
+    def test_more_proposals_than_the_limit_are_refused(self, jug, pot):
+        orchestrator = orchestrator_over(jug, pot, proposal_limit=1, max_repairs=0)
+        subagent_turns, asked = proposals_of_both(orchestrator, jug, pot)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        refused = last_rejection_of(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            subagent_turns,
+            [
+                asked,
+                proposing(
+                    (slot_finding(path, handle_of(orchestrator, pot)),),
+                    (slot_finding(path, handle_of(orchestrator, jug)),),
+                ),
+            ],
+        )
+        assert refused == TooManyProposals(proposal_limit=1, proposal_count=2)
+
+    def test_a_proposal_given_twice_is_refused(self, jug, pot):
+        orchestrator = orchestrator_over(jug, pot, max_repairs=0)
+        subagent_turns, asked = proposals_of_both(orchestrator, jug, pot)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        same = (slot_finding(path, handle_of(orchestrator, jug)),)
+        refused = last_rejection_of(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            subagent_turns,
+            [asked, proposing(same, same)],
+        )
+        assert refused == ProposalGivenTwice(proposal_number=2)
+
+    def test_a_proposal_leaving_an_open_slot_out_is_refused(self, jug):
+        orchestrator = orchestrator_over(jug, max_repairs=0)
+        (subagent,) = orchestrator.subagents
+        handle = handle_of(orchestrator, jug)
+        mass = ToolWeighingACup().mass
+        refused = last_rejection_of(
+            orchestrator,
+            tilt_query(jug),
+            [
+                listing(),
+                weighing(),
+                answering(finding(handle, call=1), finding(mass, call=2)),
+            ],
+            [
+                asking(subagent),
+                proposing(
+                    (
+                        slot_finding(source_path(), handle),
+                        slot_finding(angle_path(), mass),
+                    ),
+                    (slot_finding(source_path(), handle),),
+                ),
+            ],
+        )
+        assert refused == MissingSlotInResponse(slot_path=angle_path())
 
 
 # %% refused values

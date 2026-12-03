@@ -21,6 +21,7 @@ from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Bowl,
     Cereal,
+    Floor,
     PouringCup,
 )
 from semantic_digital_twin.world import World
@@ -428,6 +429,19 @@ def test_the_robot_stands_clear_of_the_drawer_handle_where_its_source_states(
     assert robot_place(created_world) == pytest.approx(
         [Pr2InApartment().robot_x, Pr2InApartment().robot_y]
     )
+
+
+def test_the_robot_may_touch_the_floor_it_stands_on(created_world: World) -> None:
+    manager = created_world.collision_manager
+    manager.update_collision_matrix()
+    floors = {
+        floor.root for floor in created_world.get_semantic_annotations_by_type(Floor)
+    }
+    assert [
+        check.bodies()
+        for check in manager.collision_matrix.collision_checks
+        if floors & set(check.bodies())
+    ] == []
 
 
 # %% how the robot starts

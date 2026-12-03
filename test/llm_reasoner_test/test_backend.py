@@ -5,6 +5,8 @@ orchestrator and answers with the instances that meet the query's conditions.
 
 from __future__ import annotations
 
+from copy import deepcopy
+
 import pytest
 from krrood.entity_query_language.factories import an, the, variable
 from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
@@ -223,3 +225,9 @@ class TestRefusedQueries:
         with pytest.raises(NoCandidateReferents) as raised:
             list(tilt_query().evaluate(backend=backend_resolving_with()))
         assert raised.value.type_name == CandidateBody.__name__
+
+
+# %% copies of what holds the backend
+def test_a_copy_of_the_backend_is_the_backend_itself():
+    backend = backend_resolving_with()
+    assert deepcopy(backend) is backend

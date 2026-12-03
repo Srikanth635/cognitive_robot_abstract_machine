@@ -708,6 +708,9 @@ class ListGraspCandidates(BeliefStateTool):
             content={
                 BeliefStateResultKey.GRASPS: [
                     {
+                        BeliefStateResultKey.HANDLE: self.belief_state.handles.handle_of(
+                            individual=candidate
+                        ),
                         BeliefStateResultKey.GRASPABLE: self.belief_state.handles.handle_of(
                             individual=candidate.graspable
                         ),
@@ -719,7 +722,9 @@ class ListGraspCandidates(BeliefStateTool):
                             setup=ValueSetup(method=self.default_grasp_method),
                         ).to_statement(),
                     }
-                    for candidate in graspable.grasp_candidates()
+                    for candidate in self.belief_state.grasps.grasps_of(
+                        graspable=graspable
+                    )
                 ]
             }
         )

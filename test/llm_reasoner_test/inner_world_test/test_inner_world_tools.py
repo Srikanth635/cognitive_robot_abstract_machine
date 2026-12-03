@@ -11,11 +11,15 @@ from __future__ import annotations
 import pytest
 from coraplex.plans.failures import MotionMadeNoProgress
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
+from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from coraplex.robot_plans.actions.core.robot_body import MoveManipulatorAction
+from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.robots.robot_parts import Arm
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk
 from semantic_digital_twin.world import World
 
+from llm_reasoner.belief_state.tools import BeliefStateResultKey
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.action_kinds import ActionKinds, FieldValueForm
 from llm_reasoner.inner_world.hypothetical_world_process import (
@@ -156,6 +160,36 @@ def test_the_candidates_of_a_field_are_the_individuals_of_its_type(
         belief_state.handles.handle_of(individual=arm)
         for arm in believed_world.get_semantic_annotations_by_type(Arm)
     }
+
+
+def test_a_grasp_is_listed_with_the_thing_it_takes_hold_of(
+    kinds: ActionKinds, belief_state: BeliefState, believed_world: World
+) -> None:
+    listed = (
+        ListFieldCandidates(kinds=kinds, belief_state=belief_state)
+        .run(arguments={"kind": PickUpAction.__name__, "field": "grasp_candidate"})
+        .content
+    )
+
+    (milk,) = believed_world.get_semantic_annotations_by_type(Milk)
+    milk_grasps = belief_state.grasps.grasps_of(graspable=milk)
+    assert [
+        entry
+        for entry in listed[InnerWorldResultKey.CANDIDATES]
+        if entry[BeliefStateResultKey.GRASPABLE]
+        == belief_state.handles.handle_of(individual=milk)
+    ] == [
+        {
+            InnerWorldResultKey.HANDLE: belief_state.handles.handle_of(
+                individual=grasp
+            ),
+            InnerWorldResultKey.KIND: GraspCandidate.__name__,
+            BeliefStateResultKey.GRASPABLE: belief_state.handles.handle_of(
+                individual=milk
+            ),
+        }
+        for grasp in milk_grasps
+    ]
 
 
 # %% trials

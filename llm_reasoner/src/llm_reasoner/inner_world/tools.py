@@ -17,11 +17,21 @@ from pathlib import Path
 from coraplex.robot_plans.actions.base import Action
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
+from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.world_description.world_entity import (
     KinematicStructureEntity,
 )
 from typing_extensions import Any
 
+from llm_reasoner.belief_state.tools import (
+    BeliefStateResultKey,
+    BeliefStateTool,
+    DescribeIndividual,
+    ListGraspCandidates,
+    ListIndividuals,
+    ListKinds,
+    ListThingsHeldByGripper,
+)
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.action_kinds import ActionKind, ActionKinds
 from llm_reasoner.inner_world.liquid import LiquidFilling
@@ -348,17 +358,30 @@ class ListFieldCandidates(ActionKindTool):
         return ToolOutcome(
             content={
                 InnerWorldResultKey.CANDIDATES: [
-                    {
-                        InnerWorldResultKey.HANDLE: self.belief_state.handles.handle_of(
-                            individual=candidate
-                        ),
-                        InnerWorldResultKey.KIND: type(candidate).__name__,
-                        InnerWorldResultKey.NAME: str(candidate.name),
-                    }
+                    self._candidate_entry(candidate=candidate)
                     for candidate in candidates
                 ]
             }
         )
+
+    def _candidate_entry(self, *, candidate: Any) -> dict[str, str]:
+        """
+        :param candidate: A referent a field takes.
+        :return: Its handle and kind, with the name the world gives it, or for a grasp,
+            which has no name, the handle of the thing it takes hold of.
+        """
+        handles = self.belief_state.handles
+        entry = {
+            InnerWorldResultKey.HANDLE: handles.handle_of(individual=candidate),
+            InnerWorldResultKey.KIND: type(candidate).__name__,
+        }
+        if isinstance(candidate, GraspCandidate):
+            entry[BeliefStateResultKey.GRASPABLE] = handles.handle_of(
+                individual=candidate.graspable
+            )
+            return entry
+        entry[InnerWorldResultKey.NAME] = str(candidate.name)
+        return entry
 
 
 # %% trials
@@ -478,7 +501,8 @@ class ReadTrial(InnerWorldTool):
 class InnerWorldToolCatalogue:
     """
     Every tool the inner world is asked by, over one belief state and the hypothetical
-    worlds of one process.
+    worlds of one process: its own, then those of the belief state it reads what the
+    robot believes by, to choose what to try.
     """
 
     belief_state: BeliefState
@@ -491,10 +515,25 @@ class InnerWorldToolCatalogue:
     Runs the trials and keeps them.
     """
 
-    def tools(self) -> list[InnerWorldTool]:
+    @classproperty
+    def belief_state_tool_types(cls) -> list[type[BeliefStateTool]]:
+        """
+        The belief state's tools the inner world reads by: what exists, where it
+        stands, which gripper holds what and which grasps a thing offers.
+        """
+        return [
+            ListKinds,
+            ListIndividuals,
+            DescribeIndividual,
+            ListThingsHeldByGripper,
+            ListGraspCandidates,
+        ]
+
+    def tools(self) -> list[Tool]:
         """
         :return: One tool per capability of the inner world, in the order of the files
-            defining them.
+            defining them, then the belief state's tools of
+            :attr:`belief_state_tool_types`.
         """
         kinds = ActionKinds(belief_state=self.belief_state)
         reading = TrialReading(belief_state=self.belief_state)
@@ -504,4 +543,8 @@ class InnerWorldToolCatalogue:
             ListFieldCandidates(kinds=kinds, belief_state=self.belief_state),
             TryActions(kinds=kinds, runner=self.runner, reading=reading),
             ReadTrial(runner=self.runner, reading=reading),
+            *(
+                tool_type(belief_state=self.belief_state)
+                for tool_type in self.belief_state_tool_types
+            ),
         ]

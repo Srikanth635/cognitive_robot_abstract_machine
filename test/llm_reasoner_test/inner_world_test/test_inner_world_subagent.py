@@ -13,6 +13,7 @@ from cramph.data_types import LifeCycleValue
 from semantic_digital_twin.world import World
 
 from llm_reasoner.agent import AgentPromptSection, AgentRuleName
+from llm_reasoner.belief_state.tools import BeliefStateTool, BeliefStateToolFile
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.clients.conversation import ModelTurn
 from llm_reasoner.inner_world.failure_details import (
@@ -98,10 +99,28 @@ def subagent(
 
 
 # %% the agent the sub-agent is
-def test_its_tools_are_the_inner_worlds_catalogue(
+def test_its_tools_are_its_own_then_the_belief_states_it_reads_by(
     subagent: InnerWorldSubAgent,
 ) -> None:
-    assert [tool.definition_file for tool in subagent.tools] == list(InnerWorldToolFile)
+    assert [tool.definition_file for tool in subagent.tools] == [
+        *InnerWorldToolFile,
+        BeliefStateToolFile.LIST_KINDS,
+        BeliefStateToolFile.LIST_INDIVIDUALS,
+        BeliefStateToolFile.DESCRIBE_INDIVIDUAL,
+        BeliefStateToolFile.LIST_THINGS_HELD_BY_GRIPPER,
+        BeliefStateToolFile.LIST_GRASP_CANDIDATES,
+    ]
+
+
+def test_the_belief_states_tools_read_the_belief_state_it_holds(
+    subagent: InnerWorldSubAgent,
+) -> None:
+    belief_tools = [
+        tool for tool in subagent.tools if isinstance(tool, BeliefStateTool)
+    ]
+    assert [tool.belief_state for tool in belief_tools] == [
+        subagent.belief_state
+    ] * len(belief_tools)
 
 
 def test_its_role_is_the_one_its_file_states(subagent: InnerWorldSubAgent) -> None:

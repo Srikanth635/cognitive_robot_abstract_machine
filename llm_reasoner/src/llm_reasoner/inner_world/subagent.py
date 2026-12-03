@@ -15,7 +15,7 @@ from typing_extensions import Any
 
 from llm_reasoner.belief_state.description_checks import GraspFrameCheck
 from llm_reasoner.belief_state.world import BeliefState
-from llm_reasoner.inner_world.tools import InnerWorldToolCatalogue, InnerWorldToolFile
+from llm_reasoner.inner_world.tools import InnerWorldToolCatalogue
 from llm_reasoner.inner_world.trials import TrialRunner
 from llm_reasoner.prompt_structure import PromptRule
 from llm_reasoner.subagents import (
@@ -136,20 +136,20 @@ class InnerWorldSubAgent(SubAgent):
         Adds to :meth:`Agent.rules` where handles come from, what the inner world
         answers and what it leaves to others, and what an outcome of a trial says.
         """
-        candidates = InnerWorldToolFile.LIST_FIELD_CANDIDATES.stem
         return [
             *super().rules(),
             PromptRule(
                 name=InnerWorldRuleName.HANDLES,
                 text="name an individual only by a handle the question gave you or "
-                f"{candidates} returned, and never make one up; a pose's frame is the "
-                "handle of a body, left out for the world's own frame.",
+                "one of your tools returned, and never make one up; a pose's frame is "
+                "the handle of a body, left out for the world's own frame.",
             ),
             PromptRule(
                 name=InnerWorldRuleName.SCOPE,
                 text="you answer only what your trials showed; what the world holds "
-                "now and what an action usually needs are not yours to answer, so "
-                "list them as unknown unless a trial showed them.",
+                "now you read with the belief state's tools only to choose what to "
+                "try, and what an action usually needs is not yours to answer, so "
+                "list both as unknown unless a trial showed them.",
             ),
             PromptRule(
                 name=InnerWorldRuleName.TRIALS,

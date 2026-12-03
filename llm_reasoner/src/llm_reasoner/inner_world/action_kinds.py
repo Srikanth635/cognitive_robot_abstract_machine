@@ -101,8 +101,8 @@ class ActionField:
 
     slot: Slot
     """
-    The field as the resolver reflects it, an individual's candidates being every
-    individual of the believed world of its type.
+    The field as the resolver reflects it, its candidates, when it takes an individual,
+    being every referent of the believed world of its type.
     """
 
     is_list: bool
@@ -112,7 +112,7 @@ class ActionField:
 
     belief_state: BeliefState
     """
-    The world as the robot believes it, whose handles name individuals.
+    The world as the robot believes it, whose handles name the referents.
     """
 
     @property
@@ -215,7 +215,7 @@ class ActionKind:
 
     belief_state: BeliefState
     """
-    The world as the robot believes it, whose individuals the fields take.
+    The world as the robot believes it, whose referents the fields take.
     """
 
     @cached_property
@@ -230,15 +230,15 @@ class ActionKind:
             if declared.init and not declared.name.startswith("_")
         }
         query = the(self.kind)(**{name: ... for name in written_types})
-        individuals = self.belief_state.source.individuals()
+        referents = self.belief_state.referents()
         return [
             ActionField(
                 slot=dataclasses.replace(
                     slot,
                     candidates=[
-                        individual
-                        for individual in individuals
-                        if isinstance(individual, tuple(slot.decodable_types))
+                        referent
+                        for referent in referents
+                        if isinstance(referent, tuple(slot.decodable_types))
                     ],
                 )
                 if slot.kind is SlotKind.REFERENT
@@ -306,7 +306,7 @@ class ActionKinds:
 
     belief_state: BeliefState
     """
-    The world as the robot believes it, whose individuals the fields take.
+    The world as the robot believes it, whose referents the fields take.
     """
 
     @cached_property

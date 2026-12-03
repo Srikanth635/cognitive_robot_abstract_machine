@@ -59,9 +59,9 @@ llm_reasoner = [
 version = { attr = "llm_reasoner._version.__version__" }
 
 [tool.krrood.core-boundary]
-# Everything but the belief state, the inner world and the world sources: they are the
-# adapters of the semantic digital twin, and the only parts that may load it at module
-# level.
+# Everything but the belief state, the inner world, the plans and the world sources: they
+# are the adapters of the semantic digital twin, and the only parts that may load it at
+# module level.
 core = [
     "llm_reasoner._version",
     "llm_reasoner.agent",

@@ -83,9 +83,25 @@ class SlotFindingKey(StrEnum):
     """
 
 
+class OrchestratorAnswerKey(StrEnum):
+    """
+    The key the orchestrator's answer has in place of the findings of every answer.
+    """
+
+    PROPOSALS = "proposals"
+    """
+    The sets of values of the open slots, best first, each holding its findings.
+    """
+
+
 class OrchestratorRuleName(StrEnum):
     """
     The rules the orchestrator's model answers by beyond those of every agent.
+    """
+
+    PROPOSALS = "proposals"
+    """
+    How many sets of values an answer proposes, and in what order.
     """
 
     SLOTS = "slots"
@@ -129,6 +145,38 @@ class SlotFinding(Finding):
 
 
 @dataclass(frozen=True, kw_only=True)
+class SlotProposal:
+    """
+    One set of values of the open slots an answer proposes, each value a finding.
+    """
+
+    findings: list[SlotFinding]
+    """
+    The findings giving the slots their values, each slot at most once.
+    """
+
+    def assignment(self) -> dict[str, Any]:
+        """
+        :return: The values of the slots, in their own types, by access path.
+        """
+        return {finding.slot_path: finding.slot_value for finding in self.findings}
+
+
+@dataclass(frozen=True, kw_only=True)
+class ProposingAnswer(AgentAnswer):
+    """
+    The orchestrator's answer: its findings grouped into the sets of values it
+    proposes, best first.
+    """
+
+    proposals: list[SlotProposal]
+    """
+    The sets of values proposed, best first, their findings together those of
+    :attr:`findings`.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class SlotAnsweredTwice(Rejection):
     """
     An answer accounts for one open slot more than once.
@@ -137,6 +185,35 @@ class SlotAnsweredTwice(Rejection):
     slot_path: str
     """
     The access path of the slot.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class TooManyProposals(Rejection):
+    """
+    An answer proposes more sets of values than an answer may.
+    """
+
+    proposal_limit: int
+    """
+    The most sets of values an answer may propose.
+    """
+
+    proposal_count: int
+    """
+    How many sets of values the answer proposes.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ProposalGivenTwice(Rejection):
+    """
+    An answer proposes the same values of the slots as an earlier proposal of it.
+    """
+
+    proposal_number: int
+    """
+    The place of the repeated proposal in the answer, counted from 1.
     """
 
 
@@ -266,6 +343,11 @@ class Orchestrator(Agent):
     The sub-agents the orchestrator's model may ask.
     """
 
+    proposal_limit: int = 5
+    """
+    The most sets of values of the open slots one answer may propose.
+    """
+
     role: str = field(init=False)
     """
     What the orchestrator is, as :attr:`OrchestratorFile.ROLE` states it.
@@ -317,18 +399,28 @@ class Orchestrator(Agent):
 
     def rules(self) -> list[PromptRule]:
         """
-        Adds to :meth:`Agent.rules` how every open slot is accounted for, where a
-        slot's value comes from, what to do when nothing decides between several
-        individuals, and when a field left to its default is given a value.
+        Adds to :meth:`Agent.rules` how many sets of values an answer proposes, how
+        every open slot is accounted for, where a slot's value comes from, what to do
+        when nothing decides between several individuals, and when a field left to its
+        default is given a value.
         """
         return [
             *super().rules(),
             PromptRule(
+                name=OrchestratorRuleName.PROPOSALS,
+                text=f'give under "{OrchestratorAnswerKey.PROPOSALS}" the sets of '
+                f"values of the open slots, best first and at most "
+                f'{self.proposal_limit}, each holding its "{AnswerKey.FINDINGS}"; '
+                "give several only when the sub-agents found several that work, each "
+                f'a different choice, and leave "{OrchestratorAnswerKey.PROPOSALS}" '
+                "empty when you fill no slot.",
+            ),
+            PromptRule(
                 name=OrchestratorRuleName.SLOTS,
-                text="account for every open slot exactly once: under "
-                f'"{AnswerKey.FINDINGS}" with its "{SlotFindingKey.SLOT}" path and '
-                f'its value, or under "{AnswerKey.UNKNOWN}" by its path when no '
-                "sub-agent gave a value for it.",
+                text="in every proposal, account for every open slot exactly once: "
+                f'under its "{AnswerKey.FINDINGS}" with its "{SlotFindingKey.SLOT}" '
+                f'path and its value, or under "{AnswerKey.UNKNOWN}" by its path when '
+                "no sub-agent gave a value for it.",
             ),
             PromptRule(
                 name=OrchestratorRuleName.VALUES,
@@ -339,15 +431,20 @@ class Orchestrator(Agent):
             PromptRule(
                 name=OrchestratorRuleName.CANDIDATES,
                 text="when several individuals could fill a slot and neither the "
-                "request nor a finding decides between them, list the slot as "
-                "unknown and say so; never pick one.",
+                "request nor a finding decides between them, ask a sub-agent that "
+                f"tries actions for up to {self.proposal_limit} different combinations "
+                "of them that work, best first, giving their handles; propose each "
+                "combination a trial succeeded with, in the order that sub-agent "
+                "ranks them, and list the slot as unknown only when no trial "
+                "succeeded; never pick or rank them yourself.",
             ),
             PromptRule(
                 name=OrchestratorRuleName.DEFAULTS,
                 text=f'a field under "{PromptSection.DEFAULTS}" keeps its default '
                 "unless a finding of a sub-agent gives it a value: then list it under "
-                f'"{AnswerKey.FINDINGS}" with its "{SlotFindingKey.SLOT}" path, at '
-                f'most once, and never under "{AnswerKey.UNKNOWN}"; a field under '
+                f'the "{AnswerKey.FINDINGS}" of a proposal with its '
+                f'"{SlotFindingKey.SLOT}" path, at most once in each, and never under '
+                f'"{AnswerKey.UNKNOWN}"; a field under '
                 f'"{PromptSection.FIXED}" always keeps its default.',
             ),
         ]
@@ -373,9 +470,7 @@ class Orchestrator(Agent):
                 explanation=answer.answer,
                 subagent_names=[subagent.name for subagent in self.subagents],
             )
-        assignments = [
-            {finding.slot_path: finding.slot_value for finding in answer.findings}
-        ]
+        assignments = [proposal.assignment() for proposal in answer.proposals]
         self.resolutions.append(
             QueryResolution(
                 request=request,
@@ -560,33 +655,83 @@ class Orchestrator(Agent):
         return {SlotKey.PATH: slot.path, SlotKey.VALUE: statements[0]}
 
     # %% judging an answer
-    def _judged(self, *, stated: Mapping[str, Any]) -> AgentAnswer | Rejection:
+    def _judged(self, *, stated: Mapping[str, Any]) -> ProposingAnswer | Rejection:
         """
-        Unlike :meth:`Agent._judged`, first refuses an answer that does not account for
-        every open slot exactly once, and last one whose values of a nested description
-        do not fit together.
+        Unlike :meth:`Agent._judged`, reads the findings from the proposals, and refuses
+        more proposals than :attr:`proposal_limit`, a proposal that does not account for
+        every open slot exactly once, one repeating an earlier proposal, and one whose
+        values of a nested description do not fit together.
         """
-        rejection = self._slot_coverage_rejection(stated=stated)
-        if rejection is not None:
-            return rejection
-        judged = super()._judged(stated=stated)
+        stated_proposals = [
+            proposal[AnswerKey.FINDINGS]
+            for proposal in stated[OrchestratorAnswerKey.PROPOSALS]
+        ]
+        if len(stated_proposals) > self.proposal_limit:
+            return TooManyProposals(
+                proposal_limit=self.proposal_limit,
+                proposal_count=len(stated_proposals),
+            )
+        for stated_findings in stated_proposals or [[]]:
+            rejection = self._slot_coverage_rejection(
+                stated_findings=stated_findings, unknown=stated[AnswerKey.UNKNOWN]
+            )
+            if rejection is not None:
+                return rejection
+        judged = super()._judged(
+            stated={
+                AnswerKey.ANSWER: stated[AnswerKey.ANSWER],
+                AnswerKey.FINDINGS: [
+                    finding
+                    for stated_findings in stated_proposals
+                    for finding in stated_findings
+                ],
+                AnswerKey.UNKNOWN: stated[AnswerKey.UNKNOWN],
+            }
+        )
         if isinstance(judged, Rejection):
             return judged
-        description_rejection = self._description_rejection(answer=judged)
-        if description_rejection is not None:
-            return description_rejection
-        return judged
+        traced = iter(judged.findings)
+        proposals = [
+            SlotProposal(findings=[next(traced) for _ in stated_findings])
+            for stated_findings in stated_proposals
+        ]
+        rejection = self._proposal_rejection(proposals=proposals)
+        if rejection is not None:
+            return rejection
+        return ProposingAnswer(
+            answer=judged.answer,
+            findings=judged.findings,
+            unknown=judged.unknown,
+            proposals=proposals,
+        )
+
+    def _proposal_rejection(self, *, proposals: list[SlotProposal]) -> Rejection | None:
+        """
+        :param proposals: The proposals of an answer, best first, their findings holding.
+        :return: Why the first proposal repeating an earlier one, or whose values of a
+            nested description do not fit together, is refused; ``None`` when none is.
+        """
+        for number, proposal in enumerate(proposals, start=1):
+            if proposal.assignment() in [
+                earlier.assignment() for earlier in proposals[: number - 1]
+            ]:
+                return ProposalGivenTwice(proposal_number=number)
+            description_rejection = self._description_rejection(
+                found=proposal.assignment()
+            )
+            if description_rejection is not None:
+                return description_rejection
+        return None
 
     def _description_rejection(
-        self, *, answer: AgentAnswer
+        self, *, found: dict[str, Any]
     ) -> DescriptionValuesRejected | None:
         """
-        :param answer: An answer whose findings hold.
+        :param found: The values of one proposal, by access path, its findings holding.
         :return: Why the values of the first nested description that some sub-agent
             finds wrong do not fit together, taken with the values the query gives;
             ``None`` when no sub-agent finds any wrong.
         """
-        found = {finding.slot_path: finding.slot_value for finding in answer.findings}
         groups = {
             slot.group.path: slot.group for slot in self.slots if slot.group is not None
         }
@@ -611,20 +756,19 @@ class Orchestrator(Agent):
         return None
 
     def _slot_coverage_rejection(
-        self, *, stated: Mapping[str, Any]
+        self, *, stated_findings: list[Mapping[str, Any]], unknown: list[str]
     ) -> Rejection | None:
         """
-        :param stated: An answer as the model gave it.
-        :return: Why the answer does not account for every open slot exactly once, or
-            gives a field left to its default a value more than once or lists it as
-            unknown; ``None`` when it does neither.
+        :param stated_findings: The findings of one proposal as the model gave them.
+        :param unknown: The paths the answer lists as unknown.
+        :return: Why the proposal and the unknown paths together do not account for
+            every open slot exactly once, or give a field left to its default a value
+            more than once or list it as unknown; ``None`` when they do neither.
         """
         open_paths = [slot.path for slot in self._open_slots()]
-        found_paths = [
-            finding[SlotFindingKey.SLOT] for finding in stated[AnswerKey.FINDINGS]
-        ]
+        found_paths = [finding[SlotFindingKey.SLOT] for finding in stated_findings]
         answerable_paths = [slot.path for slot in self._answerable_slots()]
-        for path in stated[AnswerKey.UNKNOWN]:
+        for path in unknown:
             if path not in open_paths:
                 return UnknownSlotInResponse(slot_path=path, known_paths=open_paths)
         for path in found_paths:
@@ -632,7 +776,7 @@ class Orchestrator(Agent):
                 return UnknownSlotInResponse(
                     slot_path=path, known_paths=answerable_paths
                 )
-        accounted_for = Counter([*found_paths, *stated[AnswerKey.UNKNOWN]])
+        accounted_for = Counter([*found_paths, *unknown])
         for path, times in accounted_for.items():
             if times > 1:
                 return SlotAnsweredTwice(slot_path=path)
