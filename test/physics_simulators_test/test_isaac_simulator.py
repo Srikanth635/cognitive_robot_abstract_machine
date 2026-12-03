@@ -20,10 +20,17 @@ from physics_simulators.isaac_application import IsaacApplication
 
 IsaacApplication(headless=True).start()
 
-from physics_simulators.base_simulator import SimulatorRenderer
+import omni.usd
+from physics_simulators.base_simulator import SimulatorRenderer, SimulatorState
 from physics_simulators.exceptions import SteppedOnAnotherThreadError
-from physics_simulators.isaac_simulator import IsaacRenderer, IsaacSimulator
-from pxr import Usd, UsdPhysics
+from physics_simulators.isaac_simulator import (
+    IsaacRenderer,
+    IsaacSimulator,
+    PhysicsDevice,
+    WrittenToStage,
+)
+from pxr import Sdf, Usd, UsdGeom, UsdPhysics
+from typing_extensions import Any, Callable, Iterator
 
 # %% the stage
 
@@ -159,6 +166,179 @@ def test_a_free_body_falls_as_gravity_pulls_it(gravity, simulator):
     step_for(simulator, seconds)
     fallen = height - simulator.body_poses()[StagePrim.BOX].position[2]
     assert fallen == pytest.approx(gravity * seconds**2 / 2, abs=0.02)
+
+
+# %% what the stage shows
+
+
+class ParticleStagePrim(StrEnum):
+    """
+    The prims of the stage whose particles the tests step, by what they are.
+    """
+
+    FILE = str(Path(__file__).parent / "resources" / "falling_particles_and_box.usda")
+    """
+    The stage's file.
+    """
+
+    BOX = "/World/box"
+    """
+    A box free to fall.
+    """
+
+    PARTICLES = "/World/particles"
+    """
+    Fluid particles free to fall, beside the box.
+    """
+
+
+@pytest.fixture
+def start_simulator(step_size: float) -> Iterator[Callable[..., IsaacSimulator]]:
+    """
+    :return: Starts a headless simulator of a stage stepped, with the settings given;
+        every simulator still running is stopped afterwards.
+    """
+    started: list[IsaacSimulator] = []
+
+    def start(file_path: str = StagePrim.FILE, **settings: Any) -> IsaacSimulator:
+        simulator = IsaacSimulator(
+            file_path=file_path, _headless=True, _step_size=step_size, **settings
+        )
+        started.append(simulator)
+        simulator.start(simulate_in_thread=False, render_in_thread=False)
+        return simulator
+
+    yield start
+    for simulator in started:
+        if simulator.state == SimulatorState.RUNNING:
+            simulator.stop()
+
+
+def stage_as_its_file_has_it(file_path: str) -> Usd.Stage:
+    """
+    :return: A stage of its own read from the file, which shows nothing a simulator
+        wrote to the stage it has open of the same file.
+    """
+    return Usd.Stage.Open(Sdf.Layer.OpenAsAnonymous(file_path))
+
+
+def height_on(stage: Usd.Stage, prim_path: str) -> float:
+    """
+    :return: How high a stage has a prim.
+    """
+    return float(
+        UsdGeom.Xformable(stage.GetPrimAtPath(prim_path))
+        .ComputeLocalToWorldTransform(Usd.TimeCode.Default())
+        .ExtractTranslation()[2]
+    )
+
+
+def shown_height_of(prim_path: str) -> float:
+    """
+    :return: How high the stage Isaac Sim has open has a prim.
+    """
+    return height_on(omni.usd.get_context().get_stage(), prim_path)
+
+
+def particle_heights_on(stage: Usd.Stage) -> np.ndarray:
+    """
+    :return: How high a stage has each of its particles.
+    """
+    particles = UsdGeom.Points(stage.GetPrimAtPath(ParticleStagePrim.PARTICLES.value))
+    return np.array(particles.GetPointsAttr().Get())[:, 2]
+
+
+def test_the_stage_shows_the_bodies_where_every_step_leaves_them(
+    start_simulator: Callable[..., IsaacSimulator],
+) -> None:
+    simulator = start_simulator()
+    simulator.track_bodies([StagePrim.BOX])
+    step_for(simulator, 0.5)
+    assert shown_height_of(StagePrim.BOX) == pytest.approx(
+        simulator.body_poses()[StagePrim.BOX].position[2], abs=1e-4
+    )
+
+
+def test_a_stage_nothing_is_written_to_keeps_its_bodies_where_it_was_loaded(
+    start_simulator: Callable[..., IsaacSimulator],
+) -> None:
+    loaded_height = height_on(stage_as_its_file_has_it(StagePrim.FILE), StagePrim.BOX)
+    simulator = start_simulator(written_to_stage=WrittenToStage.NOTHING)
+    step_for(simulator, 0.5)
+    assert shown_height_of(StagePrim.BOX) == loaded_height
+
+
+def test_bodies_are_written_to_the_stage_when_asked_for(
+    start_simulator: Callable[..., IsaacSimulator],
+) -> None:
+    simulator = start_simulator(written_to_stage=WrittenToStage.NOTHING)
+    simulator.track_bodies([StagePrim.BOX])
+    step_for(simulator, 0.5)
+    simulator.write_bodies_to_stage()
+    assert shown_height_of(StagePrim.BOX) == pytest.approx(
+        simulator.body_poses()[StagePrim.BOX].position[2], abs=1e-4
+    )
+
+
+def test_a_simulator_writes_to_its_stage_as_it_is_set_whatever_ran_before(
+    start_simulator: Callable[..., IsaacSimulator],
+) -> None:
+    start_simulator(written_to_stage=WrittenToStage.NOTHING).stop()
+    simulator = start_simulator()
+    simulator.track_bodies([StagePrim.BOX])
+    step_for(simulator, 0.5)
+    assert shown_height_of(StagePrim.BOX) == pytest.approx(
+        simulator.body_poses()[StagePrim.BOX].position[2], abs=1e-4
+    )
+
+
+def test_particles_written_to_the_stage_fall_beside_a_falling_body(
+    start_simulator: Callable[..., IsaacSimulator],
+) -> None:
+    simulator = start_simulator(
+        file_path=ParticleStagePrim.FILE,
+        device=PhysicsDevice.CUDA,
+        written_to_stage=WrittenToStage.PARTICLES,
+    )
+    simulator.track_bodies([ParticleStagePrim.BOX])
+    stage = omni.usd.get_context().get_stage()
+    particle_height = particle_heights_on(stage).mean()
+    box_height = simulator.body_poses()[ParticleStagePrim.BOX].position[2]
+    step_for(simulator, 0.2)
+    particles_fell = particle_height - particle_heights_on(stage).mean()
+    box_fell = box_height - simulator.body_poses()[ParticleStagePrim.BOX].position[2]
+    assert particles_fell == pytest.approx(box_fell, rel=0.15)
+
+
+def test_a_stage_only_particles_are_written_to_keeps_its_bodies_where_it_was_loaded(
+    start_simulator: Callable[..., IsaacSimulator],
+) -> None:
+    loaded_height = height_on(
+        stage_as_its_file_has_it(ParticleStagePrim.FILE), ParticleStagePrim.BOX
+    )
+    simulator = start_simulator(
+        file_path=ParticleStagePrim.FILE,
+        device=PhysicsDevice.CUDA,
+        written_to_stage=WrittenToStage.PARTICLES,
+    )
+    step_for(simulator, 0.2)
+    assert shown_height_of(ParticleStagePrim.BOX) == loaded_height
+
+
+def test_a_stage_nothing_is_written_to_keeps_its_particles_where_it_was_loaded(
+    start_simulator: Callable[..., IsaacSimulator],
+) -> None:
+    loaded_heights = particle_heights_on(
+        stage_as_its_file_has_it(ParticleStagePrim.FILE)
+    )
+    simulator = start_simulator(
+        file_path=ParticleStagePrim.FILE,
+        device=PhysicsDevice.CUDA,
+        written_to_stage=WrittenToStage.NOTHING,
+    )
+    step_for(simulator, 0.2)
+    shown_heights = particle_heights_on(omni.usd.get_context().get_stage())
+    assert shown_heights == pytest.approx(loaded_heights)
 
 
 # %% cameras

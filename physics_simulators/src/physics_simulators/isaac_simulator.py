@@ -6,15 +6,23 @@ free bodies.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import StrEnum
+from enum import Enum, StrEnum, auto
 
+import carb
 import numpy as np
+import omni.physx
 import omni.replicator.core as replicator
 import omni.timeline
 import omni.usd
 from isaacsim.core.experimental.prims import Articulation, RigidPrim
 from isaacsim.core.rendering_manager import RenderingManager
 from isaacsim.core.simulation_manager import SimulationManager
+from omni.physx.bindings._physx import (
+    SETTING_SUPPRESS_READBACK,
+    SETTING_UPDATE_PARTICLES_TO_USD,
+    SETTING_UPDATE_TO_USD,
+    SETTING_UPDATE_VELOCITIES_TO_USD,
+)
 from omni.replicator.core.scripts.annotators import Annotator
 from pxr import UsdPhysics
 from typing_extensions import Iterable
@@ -47,6 +55,33 @@ class PhysicsDevice(StrEnum):
     CUDA = "cuda"
     """
     The NVIDIA graphics card.
+    """
+
+
+# %% what the stage shows
+
+
+class WrittenToStage(Enum):
+    """
+    What PhysX writes to the stage after every step.
+    """
+
+    EVERYTHING = auto()
+    """
+    Where the rigid bodies and the particles are.
+    """
+
+    PARTICLES = auto()
+    """
+    Where the particles are, brought back from the graphics card; the rigid bodies stay
+    where :meth:`IsaacSimulator.write_bodies_to_stage` last put them.
+    """
+
+    NOTHING = auto()
+    """
+    Nothing: the stage has the rigid bodies where
+    :meth:`IsaacSimulator.write_bodies_to_stage` last put them and the particles where
+    it was loaded.
     """
 
 
@@ -195,6 +230,13 @@ class IsaacSimulator(BaseSimulator):
     The device PhysX simulates on.
     """
 
+    written_to_stage: WrittenToStage = field(
+        default=WrittenToStage.EVERYTHING, kw_only=True
+    )
+    """
+    What PhysX writes to the stage after every step.
+    """
+
     _joints: dict[str, ArticulatedJoint] = field(init=False, default_factory=dict)
     """
     Every joint of the stage's articulations, by the path of its prim.
@@ -268,6 +310,7 @@ class IsaacSimulator(BaseSimulator):
         context.open_stage(self.file_path)
         application.update()
         SimulationManager.setup_simulation(dt=self.step_size, device=self.device.value)
+        self._write_to_stage_as_set()
         omni.timeline.get_timeline_interface().play()
         application.update()
         for prim in context.get_stage().Traverse():
@@ -279,6 +322,29 @@ class IsaacSimulator(BaseSimulator):
                     articulation=articulation, index=index
                 )
         self._renderer = SimulatorRenderer() if self.headless else IsaacRenderer()
+
+    def _write_to_stage_as_set(self) -> None:
+        """
+        Have PhysX write to the stage what :attr:`written_to_stage` says and nowhere
+        else, whatever the simulations this process ran before left set.
+        """
+        SimulationManager.enable_fabric(enable=False)
+        settings = carb.settings.get_settings()
+        settings.set(SETTING_SUPPRESS_READBACK, False)
+        settings.set(
+            SETTING_UPDATE_TO_USD, self.written_to_stage is WrittenToStage.EVERYTHING
+        )
+        something_written = self.written_to_stage is not WrittenToStage.NOTHING
+        settings.set(SETTING_UPDATE_PARTICLES_TO_USD, something_written)
+        settings.set(SETTING_UPDATE_VELOCITIES_TO_USD, something_written)
+
+    def write_bodies_to_stage(self) -> None:
+        """
+        Have PhysX write where the rigid bodies are now to the stage.
+        """
+        omni.physx.get_physx_interface().update_transformations(
+            updateToFastCache=False, updateToUsd=True
+        )
 
     @property
     def joint_paths(self) -> set[str]:
