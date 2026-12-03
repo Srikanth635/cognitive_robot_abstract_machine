@@ -24,6 +24,7 @@ from semantic_digital_twin.adapters.usd.exceptions import (
     UnsupportedUsdConnectionError,
 )
 from semantic_digital_twin.adapters.usd.stage import (
+    UsdAddedBodySuffix,
     UsdCustomDataKey,
     UsdJointAxisProperty,
     UsdJointStateProperty,
@@ -238,7 +239,14 @@ class AxisJoint(TurningOrSlidingJoint):
 @dataclass(kw_only=True)
 class JointSettings:
     """
-    How the bodies the stage adds for its joints are weighed.
+    How the bodies the stage adds for its joints are weighed, and whether what the
+    joints join collides with itself.
+    """
+
+    articulations_collide_with_themselves: bool = False
+    """
+    Whether the bodies of one articulation, such as the links of a robot, collide with
+    each other.
     """
 
     added_link_mass: float = 0.01
@@ -691,7 +699,9 @@ class JointWriter:
         :param pose: Where the body is in the world.
         :return: The body's prim.
         """
-        return self._define_added_link(name=f"{name}_link", pose=pose)
+        return self._define_added_link(
+            name=f"{name}{UsdAddedBodySuffix.DRIVE_LINK}", pose=pose
+        )
 
     def _define_added_link(self, *, name: str, pose: Gf.Matrix4d) -> Usd.Prim:
         """
@@ -768,20 +778,21 @@ class JointWriter:
         :return: The anchor's prim.
         """
         pose = self.world_stage.world_pose(body=stand)
-        prim = self._define_added_link(name=f"{top.name.name}_anchor", pose=pose)
+        anchor_name = f"{top.name.name}{UsdAddedBodySuffix.ARTICULATION_ANCHOR}"
+        prim = self._define_added_link(name=anchor_name, pose=pose)
         joint = UsdPhysics.FixedJoint.Define(
             self.world_stage.stage,
-            self.world_stage.joint_path(name=f"{top.name.name}_anchor"),
+            self.world_stage.joint_path(name=anchor_name),
         )
         joint_prim = joint.GetPrim()
         UsdPhysics.ArticulationRootAPI.Apply(joint_prim)
         joint_prim.AddAppliedSchema(UsdPhysxSchema.ARTICULATION.value)
         joint_prim.CreateAttribute(
             UsdPhysxAttribute.SELF_COLLISIONS.value, Sdf.ValueTypeNames.Bool
-        ).Set(False)
+        ).Set(self.settings.articulations_collide_with_themselves)
         self._connect(
             joint=joint,
-            name=f"{top.name.name}_anchor",
+            name=anchor_name,
             parent_path=self.world_stage.body_paths[stand],
             child_path=prim.GetPath(),
         )

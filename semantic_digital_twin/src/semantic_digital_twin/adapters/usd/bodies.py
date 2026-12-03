@@ -30,6 +30,8 @@ from semantic_digital_twin.adapters.usd.parser import USDGeomPrimType
 from semantic_digital_twin.adapters.usd.surfaces import SurfaceWriter
 from semantic_digital_twin.adapters.usd.stage import (
     UsdCustomDataKey,
+    UsdElementName,
+    UsdMeshCollision,
     UsdPhysxAttribute,
     UsdPhysxForceMode,
     UsdPhysxSchema,
@@ -133,7 +135,13 @@ class UsdMeshConverter(UsdShapeConverter, MeshConverter):
 @dataclass(kw_only=True)
 class BodySettings:
     """
-    How bodies are weighed on the stage.
+    How bodies are weighed and how their meshes collide on the stage.
+    """
+
+    moving_mesh_collision: UsdMeshCollision = UsdMeshCollision.CONVEX_HULL
+    """
+    How the mesh of a moving body collides; the mesh of a body that does not move
+    collides as it is.
     """
 
     minimum_mass: float = 1e-3
@@ -262,7 +270,7 @@ class BodyWriter:
             return
         shape_props = UsdShapeConverter.convert(shape)
         path = self.world_stage.body_paths[parent].AppendChild(
-            self.world_stage.prim_name(name="shape")
+            self.world_stage.prim_name(name=UsdElementName.SHAPE)
         )
         geometry = self._define_geometry(
             path=path, shape=shape, shape_props=shape_props
@@ -282,7 +290,7 @@ class BodyWriter:
         self.friction.write_torsional_patch(shape=shape, prim=prim)
         if isinstance(shape, Mesh):
             approximation = (
-                UsdPhysics.Tokens.convexHull
+                self.settings.moving_mesh_collision
                 if self.world_stage.moves(body=parent)
                 else UsdPhysics.Tokens.none
             )
@@ -304,7 +312,7 @@ class BodyWriter:
         prim.AddAppliedSchema(UsdPhysxSchema.FORCE.value)
         prim.CreateAttribute(
             UsdPhysxAttribute.FORCE.value, Sdf.ValueTypeNames.Vector3f, custom=False
-        ).Set(Gf.Vec3f(0.0, 0.0, compensation.fraction * self.settings.gravity))
+        ).Set(WorldStage.up * (compensation.fraction * self.settings.gravity))
         prim.CreateAttribute(
             UsdPhysxAttribute.FORCE_MODE.value,
             Sdf.ValueTypeNames.Token,

@@ -34,6 +34,7 @@ from semantic_digital_twin.adapters.usd.stage import (
     UsdJointAxisProperty,
     UsdJointStateProperty,
     UsdMaterialPurpose,
+    UsdMeshCollision,
     UsdMimicJointProperty,
     UsdPhysxAttribute,
     UsdPhysxForceMode,
@@ -411,6 +412,34 @@ def test_a_mesh_of_a_moving_body_collides_as_its_convex_hull(tmp_path):
     assert len(UsdGeom.Mesh(mesh_prim).GetPointsAttr().Get()) == len(mesh.mesh.vertices)
     approximation = UsdPhysics.MeshCollisionAPI(mesh_prim).GetApproximationAttr().Get()
     assert approximation == UsdPhysics.Tokens.convexHull
+
+
+@pytest.mark.parametrize("collision", list(UsdMeshCollision))
+def test_a_mesh_of_a_moving_body_collides_as_the_builder_is_set(
+    tmp_path: Path, collision: UsdMeshCollision
+) -> None:
+    hinge_world = _hinge_world()
+    world = hinge_world.world
+    mesh = Mesh(
+        filename=PackageUriResolver().resolve("package://iai_objects/objects/milk.stl"),
+        origin=HomogeneousTransformationMatrix(reference_frame=hinge_world.free_box),
+    )
+    with world.modify_world():
+        hinge_world.free_box.collision = ShapeCollection(
+            [mesh], reference_frame=hinge_world.free_box
+        )
+    file_path = tmp_path / "scene.usda"
+    UsdBuilder(moving_mesh_collision=collision).build_world(
+        world=world, file_path=str(file_path)
+    )
+    stage = Usd.Stage.Open(str(file_path))
+    [mesh_prim] = [
+        prim
+        for prim in Usd.PrimRange(prim_of(stage, hinge_world.free_box))
+        if prim.IsA(UsdGeom.Mesh)
+    ]
+    approximation = UsdPhysics.MeshCollisionAPI(mesh_prim).GetApproximationAttr().Get()
+    assert approximation == collision
 
 
 # %% joints
@@ -847,6 +876,18 @@ def test_an_articulation_does_not_collide_with_itself(tmp_path):
     stage = built(_arm_chain_world(), tmp_path)
     [root] = articulation_roots(stage)
     assert root.GetAttribute(UsdPhysxAttribute.SELF_COLLISIONS).Get() is False
+
+
+def test_an_articulation_collides_with_itself_when_the_builder_is_set_so(
+    tmp_path: Path,
+) -> None:
+    file_path = tmp_path / "scene.usda"
+    UsdBuilder(articulations_collide_with_themselves=True).build_world(
+        world=_arm_chain_world(), file_path=str(file_path)
+    )
+    stage = Usd.Stage.Open(str(file_path))
+    [root] = articulation_roots(stage)
+    assert root.GetAttribute(UsdPhysxAttribute.SELF_COLLISIONS).Get() is True
 
 
 def test_a_body_on_a_single_joint_is_an_articulation_of_its_own(tmp_path):

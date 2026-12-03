@@ -16,7 +16,7 @@ import numpy as np
 import omni.usd
 from omni.physx.scripts import particleUtils, physicsUtils
 from pxr import Gf, PhysxSchema, Usd, UsdGeom, UsdPhysics, Vt
-from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey
+from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey, UsdStagePath
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Container
 from semantic_digital_twin.world import World
@@ -34,17 +34,17 @@ class LiquidStagePath(StrEnum):
     The paths of the prims a liquid is written as.
     """
 
-    SYSTEM = "/World/particleSystem"
+    SYSTEM = f"{UsdStagePath.WORLD}/particleSystem"
     """
     The particle system the particles belong to.
     """
 
-    MATERIAL = "/World/particleMaterial"
+    MATERIAL = f"{UsdStagePath.WORLD}/particleMaterial"
     """
     The material giving the particles a liquid's behaviour.
     """
 
-    PARTICLES = "/World/particles"
+    PARTICLES = f"{UsdStagePath.WORLD}/particles"
     """
     The particles.
     """
@@ -54,9 +54,8 @@ class LiquidStagePath(StrEnum):
 @dataclass(kw_only=True)
 class IsaacLiquid:
     """
-    The liquid filling a container of a world, as PhysX fluid particles that touch
-    nothing of a robot's end effectors; particles that reach the floor are held still
-    below it, where they cost the simulation nothing.
+    The liquid filling a container of a world, as PhysX fluid particles; particles that
+    reach the floor are held still below it, where they cost the simulation nothing.
     """
 
     world: World
@@ -67,6 +66,12 @@ class IsaacLiquid:
     filling: LiquidFilling
     """
     The container and how full of which liquid.
+    """
+
+    passes_through_end_effectors: bool = True
+    """
+    Whether the particles touch nothing of a robot's end effectors, whose fingers would
+    otherwise squeeze them out through the walls of a container they hold.
     """
 
     floor_height: float = 0.03
@@ -139,7 +144,8 @@ class IsaacLiquid:
             self.filling.liquid.solver_position_iterations
         )
         self._add_particles(stage=stage, scene=scene)
-        self._keep_away_from_end_effectors(stage=stage)
+        if self.passes_through_end_effectors:
+            self._keep_away_from_end_effectors(stage=stage)
         stage.GetRootLayer().Save()
 
     def _add_particles(self, *, stage: Usd.Stage, scene: Usd.Prim) -> None:

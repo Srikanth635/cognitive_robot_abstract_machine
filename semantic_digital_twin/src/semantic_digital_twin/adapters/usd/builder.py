@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
+from pxr import Sdf, Usd, UsdGeom, UsdPhysics
 
 from semantic_digital_twin.adapters.multi_sim import (
     MultiSimBuilder,
@@ -41,11 +41,9 @@ from semantic_digital_twin.world_description.world_entity import (
 @dataclass(kw_only=True)
 class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSettings):
     """
-    Writes a world as a USD stage with USD Physics: bodies and shapes
-    (:class:`BodyWriter`), their look (:class:`SurfaceWriter`), their friction
-    (:class:`FrictionWriter`), collision groups (:class:`ContactGroupWriter`), joints,
-    drives and articulations (:class:`JointWriter`), and cameras and lights
-    (:class:`AppearanceWriter`).
+    Writes a world as a USD stage with USD Physics through :class:`BodyWriter`,
+    :class:`SurfaceWriter`, :class:`FrictionWriter`, :class:`ContactGroupWriter`,
+    :class:`JointWriter` and :class:`AppearanceWriter`.
     """
 
     _world_stage: WorldStage = field(init=False)
@@ -106,13 +104,13 @@ class UsdBuilder(MultiSimBuilder, BodySettings, JointSettings, AppearanceSetting
 
     def _start_build(self, *, file_path: str) -> None:
         stage = self._empty_stage(file_path=file_path)
-        UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.z)
+        UsdGeom.SetStageUpAxis(stage, WorldStage.up_axis)
         UsdGeom.SetStageMetersPerUnit(stage, 1.0)
         UsdPhysics.SetStageKilogramsPerUnit(stage, 1.0)
         world_prim = UsdGeom.Xform.Define(stage, UsdStagePath.WORLD.value).GetPrim()
         stage.SetDefaultPrim(world_prim)
         scene = UsdPhysics.Scene.Define(stage, UsdStagePath.PHYSICS_SCENE.value)
-        scene.CreateGravityDirectionAttr(Gf.Vec3f(0.0, 0.0, -1.0))
+        scene.CreateGravityDirectionAttr(WorldStage.down)
         scene.CreateGravityMagnitudeAttr(self.gravity)
         UsdGeom.Scope.Define(stage, UsdStagePath.JOINTS.value)
         UsdGeom.Scope.Define(stage, UsdStagePath.MATERIALS.value)

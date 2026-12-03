@@ -8,6 +8,7 @@ imported, and are skipped where it is not installed.
 
 from __future__ import annotations
 
+import shutil
 from datetime import timedelta
 from pathlib import Path
 
@@ -27,12 +28,15 @@ from omni.physx.bindings._physx import (
     SETTING_UPDATE_VELOCITIES_TO_USD,
 )
 from semantic_digital_twin.adapters.isaac.simulation import IsaacSim
+from pxr import Usd, UsdPhysics
 from semantic_digital_twin.adapters.usd.builder import UsdBuilder
+from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Iterator
 
 from llm_reasoner.inner_world.isaac_hypothetical_world import IsaacHypotheticalWorld
+from llm_reasoner.inner_world.isaac_liquid import IsaacLiquid, LiquidStagePath
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.inner_world.liquid import LiquidFilling
 from llm_reasoner.world_source.pr2_apartment import (
@@ -292,6 +296,67 @@ def test_the_robot_of_a_world_with_liquid_stays_where_it_stands_as_time_passes(
     assert palm_place == pytest.approx(
         places(world=mirror.world, bodies=palm), abs=0.005
     )
+
+
+def bodies_a_liquid_passes_through(
+    *, liquid: IsaacLiquid, mirror: IsaacMirror, tmp_path: Path
+) -> list[str]:
+    """
+    :return: The names of the bodies the particles of a liquid do not touch, once the
+        liquid is written into a copy of the mirror's scene.
+    """
+    scene_file = tmp_path / "scene_with_liquid.usdc"
+    shutil.copyfile(mirror.scene_file, scene_file)
+    liquid.write_to_scene(scene_file=scene_file)
+    stage = Usd.Stage.Open(str(scene_file))
+    particle_system = stage.GetPrimAtPath(LiquidStagePath.SYSTEM.value)
+    untouched = UsdPhysics.FilteredPairsAPI(particle_system).GetFilteredPairsRel()
+    return [
+        stage.GetPrimAtPath(path).GetCustomDataByKey(UsdCustomDataKey.NAME.value)
+        for path in untouched.GetTargets()
+    ]
+
+
+def test_a_liquid_passes_through_the_bodies_of_the_grippers(
+    mirror: IsaacMirror,
+    believed_world: World,
+    apartment: ApartmentWithBowlAndCup,
+    tmp_path: Path,
+) -> None:
+    cup = believed_world.get_body_by_name(apartment.cup.body_name)
+    liquid = IsaacLiquid(
+        world=mirror.world, filling=LiquidFilling(container_id=cup.id, fill_share=0.5)
+    )
+
+    passed_through = bodies_a_liquid_passes_through(
+        liquid=liquid, mirror=mirror, tmp_path=tmp_path
+    )
+
+    assert {
+        RobotBodyName.RIGHT_PALM,
+        RobotBodyName.RIGHT_FINGER,
+        RobotBodyName.RIGHT_FINGER_TIP,
+    } <= set(passed_through)
+
+
+def test_a_liquid_set_to_touch_the_grippers_passes_through_nothing(
+    mirror: IsaacMirror,
+    believed_world: World,
+    apartment: ApartmentWithBowlAndCup,
+    tmp_path: Path,
+) -> None:
+    cup = believed_world.get_body_by_name(apartment.cup.body_name)
+    liquid = IsaacLiquid(
+        world=mirror.world,
+        filling=LiquidFilling(container_id=cup.id, fill_share=0.5),
+        passes_through_end_effectors=False,
+    )
+
+    passed_through = bodies_a_liquid_passes_through(
+        liquid=liquid, mirror=mirror, tmp_path=tmp_path
+    )
+
+    assert passed_through == []
 
 
 # %% how finely it is stepped

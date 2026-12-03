@@ -9,7 +9,8 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 import numpy as np
-from pxr import Gf, Sdf, Tf, Usd, UsdGeom
+from krrood.patterns.classproperty import classproperty
+from pxr import Gf, Sdf, Tf, Usd, UsdGeom, UsdPhysics
 
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import FixedConnection
@@ -48,17 +49,40 @@ class UsdCustomDataKey(StrEnum):
 
 class UsdElementName(StrEnum):
     """
-    The names the prims of a camera or light take when the world gives it none.
+    The names the builder gives the prims of what the world has no name for.
     """
 
     CAMERA = "camera"
     """
-    A camera's.
+    A camera's, when the world gives it none.
     """
 
     LIGHT = "light"
     """
-    A light's.
+    A light's, when the world gives it none.
+    """
+
+    SHAPE = "shape"
+    """
+    A shape's, followed by what tells it from the other shapes.
+    """
+
+
+class UsdAddedBodySuffix(StrEnum):
+    """
+    What the names of the bodies the builder adds to the world's end in.
+    """
+
+    DRIVE_LINK = "_link"
+    """
+    A body a wheeled drive's base moves across the floor through, after the name of the
+    joint that moves it.
+    """
+
+    ARTICULATION_ANCHOR = "_anchor"
+    """
+    The body an articulation hangs from, after the name of the articulation's topmost
+    body.
     """
 
 
@@ -72,23 +96,23 @@ class UsdStagePath(StrEnum):
     The stage's default prim, holding every body.
     """
 
-    PHYSICS_SCENE = "/World/physicsScene"
+    PHYSICS_SCENE = f"{WORLD}/physicsScene"
     """
     The physics scene, which states gravity.
     """
 
-    JOINTS = "/World/joints"
+    JOINTS = f"{WORLD}/joints"
     """
     The scope holding every joint.
     """
 
-    MATERIALS = "/World/materials"
+    MATERIALS = f"{WORLD}/materials"
     """
     The scope holding every material: those meshes are painted with and those stating
     the friction of a surface.
     """
 
-    COLLISION_GROUPS = "/World/collisionGroups"
+    COLLISION_GROUPS = f"{WORLD}/collisionGroups"
     """
     The scope holding the groups of shapes that do not collide with each other.
     """
@@ -191,6 +215,22 @@ class UsdPhysxForceMode(StrEnum):
     """
 
 
+class UsdMeshCollision(StrEnum):
+    """
+    How the mesh of a moving body collides, by USD's names for it.
+    """
+
+    CONVEX_HULL = UsdPhysics.Tokens.convexHull
+    """
+    As the convex hull of its points, which closes every hollow of the mesh.
+    """
+
+    CONVEX_DECOMPOSITION = UsdPhysics.Tokens.convexDecomposition
+    """
+    As convex parts the simulator splits the mesh into, which keep its hollows.
+    """
+
+
 class UsdPhysxFrictionCombineMode(StrEnum):
     """
     How PhysX combines the frictions of two surfaces in a contact.
@@ -221,6 +261,12 @@ class UsdContactName(StrEnum):
     FRICTION_MATERIAL = "friction"
     """
     A material stating a friction, followed by what tells it from the other materials.
+    """
+
+    COLLISION_GROUP = "contact_categories"
+    """
+    A group of shapes that collide alike, followed by the contact categories the shapes
+    offer and accept.
     """
 
 
@@ -473,6 +519,27 @@ class WorldStage:
     """
     The prim names given so far, kept apart from each other.
     """
+
+    @classproperty
+    def up_axis(cls) -> str:
+        """
+        The axis of a stage that points up, as USD names it.
+        """
+        return UsdGeom.Tokens.z
+
+    @classproperty
+    def up(cls) -> Gf.Vec3f:
+        """
+        The direction of :attr:`up_axis`, which gravity pulls against.
+        """
+        return Gf.Vec3f.ZAxis()
+
+    @classproperty
+    def down(cls) -> Gf.Vec3f:
+        """
+        The direction gravity pulls in, opposite :attr:`up`.
+        """
+        return Gf.Vec3f(0.0) - cls.up
 
     def prim_name(self, *, name: str) -> str:
         """

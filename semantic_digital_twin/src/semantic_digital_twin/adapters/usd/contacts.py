@@ -198,7 +198,7 @@ class ContactGroupWriter:
         for category in categories:
             path = Sdf.Path(UsdStagePath.COLLISION_GROUPS.value).AppendChild(
                 self.world_stage.prim_name(
-                    name=f"contact_categories_{int(category.offered)}_{int(category.accepted)}"
+                    name=f"{UsdContactName.COLLISION_GROUP}_{int(category.offered)}_{int(category.accepted)}"
                 )
             )
             group = UsdPhysics.CollisionGroup.Define(self.world_stage.stage, path)

@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass
 from datetime import timedelta
 from enum import StrEnum
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -29,7 +30,8 @@ from pxr import Usd, UsdGeom, UsdPhysics
 
 from semantic_digital_twin.adapters.isaac.simulation import IsaacSim
 from semantic_digital_twin.adapters.usd.builder import UsdBuilder
-from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey
+from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
+from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey, UsdMeshCollision
 from semantic_digital_twin.adapters.isaac.exceptions import (
     DurationNotWholeStepsError,
     WorldStructureChangedUnderIsaacError,
@@ -63,7 +65,7 @@ from semantic_digital_twin.world_description.inertial_properties import (
     Inertial,
     InertiaTensor,
 )
-from semantic_digital_twin.world_description.geometry import Scale, Sphere
+from semantic_digital_twin.world_description.geometry import Mesh, Scale, Sphere
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import (
     Body,
@@ -748,6 +750,140 @@ def test_a_ball_stating_torsional_friction_turns_with_the_plate_under_it():
     assert turntable.ball_heading_after_turning(angle=0.8) == pytest.approx(
         0.8, abs=0.05
     )
+
+
+# %% a hollow mesh
+@dataclass
+class CupWorld:
+    """
+    A world with a cup standing free on a table and a ball above the cup's opening.
+    """
+
+    world: World
+    """
+    The world itself.
+    """
+
+    ball: Body
+    """
+    The ball.
+    """
+
+    ball_radius: float
+    """
+    The radius of the ball, in metres.
+    """
+
+    rim_height: float
+    """
+    How high the rim of the cup is, in metres.
+    """
+
+
+def _cup_world() -> CupWorld:
+    """
+    :return: A ball held 5 cm above the opening of a cup that stands free on a table.
+    """
+    table_scale = Scale(0.4, 0.4, 0.02)
+    table_top = 0.5 + table_scale.z / 2
+    ball_radius = 0.012
+    world = World()
+    with world.modify_world():
+        root = Body(name=PrefixedName("world"))
+        world.add_body(root)
+        table = Body(name=PrefixedName("table"))
+        table.collision = _box(table, table_scale)
+        world.add_connection(
+            FixedConnection(
+                parent=root,
+                child=table,
+                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                    z=0.5, reference_frame=root
+                ),
+            )
+        )
+        cup = Body(name=PrefixedName("cup"))
+        cup_mesh = Mesh(
+            filename=PackageUriResolver().resolve(
+                "package://iai_objects/objects/jeroen_cup.stl"
+            ),
+            origin=HomogeneousTransformationMatrix(reference_frame=cup),
+        )
+        cup.collision = ShapeCollection([cup_mesh], reference_frame=cup)
+        world.add_connection(
+            Connection6DoF.create_with_dofs(
+                world=world,
+                parent=root,
+                child=cup,
+                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                    z=table_top, reference_frame=root
+                ),
+            )
+        )
+        rim_height = table_top + float(cup_mesh.mesh.bounds[1][2])
+        ball = Body(name=PrefixedName("ball"))
+        ball.collision = ShapeCollection(
+            [
+                Sphere(
+                    origin=HomogeneousTransformationMatrix(reference_frame=ball),
+                    radius=ball_radius,
+                )
+            ],
+            reference_frame=ball,
+        )
+        world.add_connection(
+            Connection6DoF.create_with_dofs(
+                world=world,
+                parent=root,
+                child=ball,
+                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                    z=rim_height + 0.05, reference_frame=root
+                ),
+            )
+        )
+    return CupWorld(
+        world=world, ball=ball, ball_radius=ball_radius, rim_height=rim_height
+    )
+
+
+def ball_height_after_a_second(
+    *, cup_world: CupWorld, builder: UsdBuilder, tmp_path: Path
+) -> float:
+    """
+    :return: How high the ball is a second after it was let go above the cup, in a
+        simulation of the stage the builder writes of the world.
+    """
+    stage_file = tmp_path / "scene.usdc"
+    builder.build_world(world=cup_world.world, file_path=str(stage_file))
+    simulation = IsaacSim(world=cup_world.world, written_stage=stage_file)
+    simulation.start_stepped_simulation()
+    try:
+        simulation.step_simulation(timedelta(seconds=1))
+    finally:
+        simulation.stop_simulation()
+    return float(cup_world.ball.global_pose.z)
+
+
+def test_a_ball_rests_on_top_of_a_cup_that_collides_as_its_convex_hull(
+    tmp_path: Path,
+) -> None:
+    cup_world = _cup_world()
+    ball_height = ball_height_after_a_second(
+        cup_world=cup_world, builder=UsdBuilder(), tmp_path=tmp_path
+    )
+    assert ball_height == pytest.approx(
+        cup_world.rim_height + cup_world.ball_radius, abs=0.005
+    )
+
+
+def test_a_ball_falls_into_a_cup_that_collides_as_convex_parts(tmp_path: Path) -> None:
+    cup_world = _cup_world()
+    ball_height = ball_height_after_a_second(
+        cup_world=cup_world,
+        builder=UsdBuilder(moving_mesh_collision=UsdMeshCollision.CONVEX_DECOMPOSITION),
+        tmp_path=tmp_path,
+    )
+    assert ball_height < cup_world.rim_height - cup_world.ball_radius
 
 
 # %% a door that comes out of its cabinet as it opens
