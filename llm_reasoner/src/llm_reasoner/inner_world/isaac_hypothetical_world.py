@@ -72,14 +72,12 @@ class IsaacHypotheticalWorld:
         *,
         mirror: IsaacMirror,
         scene_directory: Path,
-        step_size: float = 1 / 200,
         filling: LiquidFilling | None = None,
     ) -> Self:
         """
         :param mirror: The mirror of the believed world.
         :param scene_directory: The directory the hypothetical world keeps its copy of
             the mirror's scene in.
-        :param step_size: How many seconds one physics step simulates.
         :param filling: A container of the mirror's world to fill with a liquid first.
         :return: A hypothetical world as the mirror is now, loaded in Isaac Sim with
             every joint and object where the mirror has it, headless.
@@ -88,7 +86,6 @@ class IsaacHypotheticalWorld:
             scene_file=mirror.scene_file,
             world=deepcopy(mirror.world),
             scene_directory=scene_directory,
-            step_size=step_size,
             filling=filling,
         )
 
@@ -99,7 +96,6 @@ class IsaacHypotheticalWorld:
         scene_file: Path,
         world: World,
         scene_directory: Path,
-        step_size: float = 1 / 200,
         filling: LiquidFilling | None = None,
     ) -> Self:
         """
@@ -108,29 +104,33 @@ class IsaacHypotheticalWorld:
             world takes as its own.
         :param scene_directory: The directory the hypothetical world keeps its copy of
             the scene in.
-        :param step_size: How many seconds one physics step simulates without a
-            liquid; with one, the liquid's :attr:`~llm_reasoner.inner_world.liquid.Liquid.step_size`.
         :param filling: A container of the world to fill with a liquid first.
         :return: A hypothetical world of the scene, loaded in Isaac Sim with every
-            joint and object where the world has it, headless. PhysX writes only
-            the liquid's particles back to the stage, which otherwise stays as it
-            was loaded.
+            joint and object where the world has it, headless; with a liquid it is
+            stepped as finely as the liquid says. PhysX writes only the liquid's
+            particles back to the stage, which otherwise stays as it was loaded.
         """
         own_scene_file = scene_directory / HypotheticalSceneFile.NAME
         shutil.copyfile(scene_file, own_scene_file)
-        liquid = None if filling is None else IsaacLiquid(world=world, filling=filling)
-        if liquid is not None:
+        if filling is None:
+            liquid = None
+            simulation = IsaacSim(
+                world=world,
+                headless=True,
+                written_stage=own_scene_file,
+                written_to_stage=WrittenToStage.NOTHING,
+            )
+        else:
+            liquid = IsaacLiquid(world=world, filling=filling)
             liquid.write_to_scene(scene_file=own_scene_file)
-        simulation = IsaacSim(
-            world=world,
-            headless=True,
-            step_size=step_size if filling is None else filling.liquid.step_size,
-            written_stage=own_scene_file,
-            device=PhysicsDevice.CPU if liquid is None else PhysicsDevice.CUDA,
-            written_to_stage=(
-                WrittenToStage.NOTHING if liquid is None else WrittenToStage.PARTICLES
-            ),
-        )
+            simulation = IsaacSim(
+                world=world,
+                headless=True,
+                step_size=filling.liquid.step_size,
+                written_stage=own_scene_file,
+                device=PhysicsDevice.CUDA,
+                written_to_stage=WrittenToStage.PARTICLES,
+            )
         simulation.start_stepped_simulation()
         return cls(
             world=world, simulation=simulation, scene_file=own_scene_file, liquid=liquid

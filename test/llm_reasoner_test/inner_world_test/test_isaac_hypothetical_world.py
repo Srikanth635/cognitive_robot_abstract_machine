@@ -26,6 +26,7 @@ from omni.physx.bindings._physx import (
     SETTING_UPDATE_TO_USD,
     SETTING_UPDATE_VELOCITIES_TO_USD,
 )
+from semantic_digital_twin.adapters.isaac.simulation import IsaacSim
 from semantic_digital_twin.adapters.usd.builder import UsdBuilder
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
@@ -291,6 +292,37 @@ def test_the_robot_of_a_world_with_liquid_stays_where_it_stands_as_time_passes(
     assert palm_place == pytest.approx(
         places(world=mirror.world, bodies=palm), abs=0.005
     )
+
+
+# %% how finely it is stepped
+def test_a_world_without_liquid_is_stepped_as_finely_as_a_simulation_is_by_default(
+    hypothetical: IsaacHypotheticalWorld, mirror: IsaacMirror
+) -> None:
+    simulation_by_default = IsaacSim(
+        world=mirror.world, written_stage=mirror.scene_file
+    )
+
+    assert (
+        hypothetical.simulation.simulator.step_size
+        == simulation_by_default.simulator.step_size
+    )
+
+
+def test_a_world_with_liquid_is_stepped_as_finely_as_its_liquid_says(
+    mirror: IsaacMirror,
+    believed_world: World,
+    apartment: ApartmentWithBowlAndCup,
+    tmp_path: Path,
+) -> None:
+    cup = believed_world.get_body_by_name(apartment.cup.body_name)
+    filling = LiquidFilling(container_id=cup.id, fill_share=0.5)
+    hypothetical = IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror, scene_directory=tmp_path, filling=filling
+    )
+    step_size = hypothetical.simulation.simulator.step_size
+    hypothetical.stop()
+
+    assert step_size == filling.liquid.step_size
 
 
 # %% its end
