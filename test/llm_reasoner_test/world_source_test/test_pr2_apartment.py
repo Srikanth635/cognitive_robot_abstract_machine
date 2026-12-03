@@ -12,6 +12,11 @@ from enum import StrEnum
 import numpy as np
 import pytest
 from semantic_digital_twin.reasoning.predicates import SupportedBy
+from semantic_digital_twin.datastructures.definitions import (
+    StaticJointState,
+    TorsoState,
+)
+from semantic_digital_twin.datastructures.joint_state import JointState
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Bowl,
@@ -272,6 +277,64 @@ def test_every_object_is_drawn_in_the_colour_its_source_states(
     ] == [[placed.color] for placed in coloured]
 
 
+# %% what the objects weigh
+def weighed_objects(*, source: ApartmentWithBowlAndCup) -> list[MeshObject]:
+    """
+    :return: The milk carton, the cereal box, the bowl and the cup.
+    """
+    return [source.apartment.milk, source.apartment.cereal, source.bowl, source.cup]
+
+
+def test_every_object_on_the_counter_states_a_mass(
+    apartment_with_bowl_and_cup: ApartmentWithBowlAndCup,
+) -> None:
+    assert all(
+        placed.mass is not None
+        for placed in weighed_objects(source=apartment_with_bowl_and_cup)
+    )
+
+
+def test_an_object_weighs_what_its_source_states(
+    world_with_bowl_and_cup: World, apartment_with_bowl_and_cup: ApartmentWithBowlAndCup
+) -> None:
+    weighed = weighed_objects(source=apartment_with_bowl_and_cup)
+
+    assert [
+        world_with_bowl_and_cup.get_body_by_name(placed.body_name).inertial.mass
+        for placed in weighed
+    ] == pytest.approx([placed.mass for placed in weighed])
+
+
+def test_the_mass_an_object_states_fills_its_shape_evenly(
+    world_with_bowl_and_cup: World, apartment_with_bowl_and_cup: ApartmentWithBowlAndCup
+) -> None:
+    milk = apartment_with_bowl_and_cup.apartment.milk
+    body = world_with_bowl_and_cup.get_body_by_name(milk.body_name)
+    solid = body.collision.combined_mesh
+    inertia = solid.moment_inertia * milk.mass / solid.volume
+
+    assert body.inertial.center_of_mass.to_np()[:3] == pytest.approx(solid.center_mass)
+    assert body.inertial.inertia.to_values() == pytest.approx(
+        (
+            inertia[0, 0],
+            inertia[1, 1],
+            inertia[2, 2],
+            inertia[0, 1],
+            inertia[0, 2],
+            inertia[1, 2],
+        )
+    )
+
+
+def test_an_object_stating_no_mass_states_no_inertial(
+    world_with_bowl_and_cup: World, apartment_with_bowl_and_cup: ApartmentWithBowlAndCup
+) -> None:
+    spoon = apartment_with_bowl_and_cup.apartment.spoon
+
+    assert spoon.mass is None
+    assert world_with_bowl_and_cup.get_body_by_name(spoon.body_name).inertial is None
+
+
 # %% the colours of the furniture
 @pytest.mark.parametrize(
     ("body_name", "part"),
@@ -350,3 +413,33 @@ def test_the_robot_stands_clear_of_the_drawer_handle_where_its_source_states(
     assert robot_place(created_world) == pytest.approx(
         [Pr2InApartment().robot_x, Pr2InApartment().robot_y]
     )
+
+
+# %% how the robot starts
+def joint_positions_of(*, state: JointState) -> list[float]:
+    """
+    :return: Where each joint of the state is in its world now.
+    """
+    return [connection.position for connection in state.connections]
+
+
+def test_the_robot_starts_with_its_torso_up(world_with_bowl_and_cup: World) -> None:
+    (robot,) = world_with_bowl_and_cup.get_semantic_annotations_by_type(PR2)
+    raised = robot.get_torso().get_joint_state_by_type(
+        Pr2InApartmentWithBowlAndCup().torso_state
+    )
+    assert joint_positions_of(state=raised) == pytest.approx(raised.target_values)
+
+
+def test_the_robot_starts_with_its_arms_parked(world_with_bowl_and_cup: World) -> None:
+    (robot,) = world_with_bowl_and_cup.get_semantic_annotations_by_type(PR2)
+    parked = [
+        arm.get_joint_state_by_type(StaticJointState.PARK) for arm in robot.all_arms
+    ]
+    assert [joint_positions_of(state=state) for state in parked] == [
+        pytest.approx(list(state.target_values)) for state in parked
+    ]
+
+
+def test_the_torso_is_raised_high(world_with_bowl_and_cup: World) -> None:
+    assert Pr2InApartmentWithBowlAndCup().torso_state is TorsoState.HIGH

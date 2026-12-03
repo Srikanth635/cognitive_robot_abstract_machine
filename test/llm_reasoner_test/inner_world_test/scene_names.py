@@ -90,6 +90,16 @@ class RobotBodyName(StrEnum):
     The frame between the fingers of the right gripper, where it holds things.
     """
 
+    RIGHT_FINGER = "r_gripper_r_finger_link"
+    """
+    The link of one finger of the right gripper that its tip hangs from.
+    """
+
+    RIGHT_FINGER_TIP = "r_gripper_r_finger_tip_link"
+    """
+    The tip of that finger, which presses on what the gripper holds.
+    """
+
 
 class StructurePartName(StrEnum):
     """

@@ -15,6 +15,11 @@ from pathlib import PurePosixPath
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.adapters.mesh import MeshParser
 from semantic_digital_twin.adapters.urdf import URDFParser
+from semantic_digital_twin.datastructures.definitions import (
+    StaticJointState,
+    TorsoState,
+)
+from semantic_digital_twin.datastructures.joint_state import JointState
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.robots.robot_part_mixins import TGenericMobileBase
@@ -43,6 +48,8 @@ from semantic_digital_twin.world_description.geometry import (
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 from semantic_digital_twin.world_source import WorldSource
+
+from llm_reasoner.world_source.evenly_filled_solid import EvenlyFilledSolid
 
 
 # %% names
@@ -235,6 +242,12 @@ class MeshObject:
     The one color the object is drawn in; ``None`` to draw it as its mesh states.
     """
 
+    mass: float | None = None
+    """
+    What the object weighs, in kilograms, spread evenly over its shape; ``None`` when
+    that is not known.
+    """
+
     @property
     def body_name(self) -> str:
         """
@@ -249,6 +262,10 @@ class MeshObject:
         world = MeshParser(str(self.mesh_file)).create_world()
         if self.color is not None:
             world.root.visual.dye_shapes(self.color)
+        if self.mass is not None:
+            world.root.inertial = EvenlyFilledSolid(
+                body=world.root
+            ).compute_inertial_from_mass(mass=self.mass)
         return world
 
     def add_as_free_object(self, *, world: World) -> None:
@@ -421,7 +438,7 @@ class FurnishedApartment(WorldSource):
 
     milk: MeshObject = field(
         default_factory=lambda: MeshObject(
-            mesh_file=DescriptionFile.MILK, x=2.37, y=2.0, z=1.05
+            mesh_file=DescriptionFile.MILK, x=2.37, y=2.0, z=1.05, mass=0.55
         )
     )
     """
@@ -430,7 +447,7 @@ class FurnishedApartment(WorldSource):
 
     cereal: MeshObject = field(
         default_factory=lambda: MeshObject(
-            mesh_file=DescriptionFile.CEREAL, x=2.37, y=2.5, z=1.05
+            mesh_file=DescriptionFile.CEREAL, x=2.37, y=2.5, z=1.05, mass=0.40
         )
     )
     """
@@ -541,6 +558,7 @@ class ApartmentWithBowlAndCup(WorldSource):
                 y=2.0,
                 z=1.05,
                 color=Color.from_rgba(red=0.25, green=0.5, blue=0.9),
+                mass=0.55,
             ),
             cereal=MeshObject(
                 mesh_file=DescriptionFile.CEREAL,
@@ -548,6 +566,7 @@ class ApartmentWithBowlAndCup(WorldSource):
                 y=2.5,
                 z=1.05,
                 color=Color.from_rgba(red=0.95, green=0.7, blue=0.15),
+                mass=0.40,
             ),
         )
     )
@@ -567,6 +586,7 @@ class ApartmentWithBowlAndCup(WorldSource):
             y=1.75,
             z=0.98062,
             color=Color.from_rgba(red=0.75, green=0.15, blue=0.15),
+            mass=0.30,
         )
     )
     """
@@ -580,6 +600,7 @@ class ApartmentWithBowlAndCup(WorldSource):
             y=1.5,
             z=0.9481,
             color=Color.from_rgba(red=0.2, green=0.65, blue=0.35),
+            mass=0.30,
         )
     )
     """
@@ -646,6 +667,17 @@ class Pr2InApartment(WorldSource):
     Where the robot stands along the y axis of the body it drives below, in metres.
     """
 
+    torso_state: TorsoState | None = None
+    """
+    The height the robot's torso starts at; ``None`` leaves it where its description
+    puts it.
+    """
+
+    arms_parked: bool = False
+    """
+    Whether the robot starts with every arm in its park position.
+    """
+
     def create_world(self) -> World:
         world = self.robot.create_world()
         world.merge_world(self.apartment.create_world())
@@ -653,15 +685,33 @@ class Pr2InApartment(WorldSource):
         robot.root.parent_connection.origin = (
             HomogeneousTransformationMatrix.from_xyz_rpy(self.robot_x, self.robot_y, 0)
         )
+        for state in self._starting_joint_states(robot=robot):
+            for connection, position in state.items():
+                connection.position = position
         return world
+
+    def _starting_joint_states(self, *, robot: PR2) -> list[JointState]:
+        """
+        :return: The joint states the robot is put into before it starts: its torso at
+            :attr:`torso_state` and its arms parked, as far as they are asked for.
+        """
+        states = []
+        if self.torso_state is not None:
+            states.append(robot.get_torso().get_joint_state_by_type(self.torso_state))
+        if self.arms_parked:
+            states.extend(
+                arm.get_joint_state_by_type(StaticJointState.PARK)
+                for arm in robot.all_arms
+            )
+        return states
 
 
 @dataclass(kw_only=True)
 class Pr2InApartmentWithBowlAndCup(Pr2InApartment):
     """
     The PR2 standing in the apartment with the bowl and the cup, clear of the
-    furniture: where :class:`Pr2InApartment` stands it, its left gripper starts inside
-    the handle of a drawer.
+    furniture, its torso raised and its arms parked: where :class:`Pr2InApartment`
+    stands it, its left gripper starts inside the handle of a drawer.
     """
 
     apartment: WorldSource = field(default_factory=ApartmentWithBowlAndCup)
@@ -672,4 +722,15 @@ class Pr2InApartmentWithBowlAndCup(Pr2InApartment):
     robot_x: float = 1.2
     """
     Where the robot stands along the x axis of the body it drives below, in metres.
+    """
+
+    torso_state: TorsoState | None = TorsoState.HIGH
+    """
+    The height the robot's torso starts at, raised so that it reaches the counter.
+    """
+
+    arms_parked: bool = True
+    """
+    Whether the robot starts with every arm in its park position, folded clear of the
+    furniture it drives along.
     """

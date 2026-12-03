@@ -15,11 +15,15 @@ import pytest
 pytest.importorskip("pxr")
 
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
-from pxr import Sdf, Usd, UsdGeom
+from pxr import Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
 from semantic_digital_twin.adapters.usd.builder import UsdBuilder
-from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey
+from semantic_digital_twin.adapters.usd.stage import (
+    UsdCustomDataKey,
+    UsdMaterialPurpose,
+)
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.contact import ContactParameters
 from semantic_digital_twin.world_description.connections import FixedConnection
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Iterator
@@ -31,7 +35,7 @@ from llm_reasoner.world_source.pr2_apartment import (
     Pr2InApartmentWithBowlAndCup,
 )
 
-from .scene_names import JointName, LooseStructureName
+from .scene_names import JointName, LooseStructureName, RobotBodyName
 
 
 # %% the believed world and its mirror
@@ -188,6 +192,44 @@ def test_the_scene_places_every_body_where_the_believed_world_has_it(
     assert places_in_the_scene(
         mirror=mirror, bodies=believed_world.bodies
     ) == pytest.approx(places_in_the_world(bodies=believed_world.bodies), abs=1e-6)
+
+
+def frictions_in_the_scene(*, mirror: IsaacMirror, body: Body) -> list[float]:
+    """
+    :return: The friction the file of the mirror's scene states for each collision
+        shape of the body.
+    """
+    stage = Usd.Stage.Open(Sdf.Layer.OpenAsAnonymous(str(mirror.scene_file)))
+    [body_prim] = [
+        prim
+        for prim in stage.Traverse()
+        if prim.GetCustomDataByKey(UsdCustomDataKey.ID) == str(body.id)
+    ]
+    materials = [
+        UsdShade.MaterialBindingAPI(shape).ComputeBoundMaterial(
+            UsdMaterialPurpose.PHYSICS
+        )[0]
+        for shape in Usd.PrimRange(body_prim)
+        if shape.HasAPI(UsdPhysics.CollisionAPI)
+    ]
+    return [
+        UsdPhysics.MaterialAPI(material.GetPrim()).GetStaticFrictionAttr().Get()
+        for material in materials
+    ]
+
+
+def test_the_scene_states_the_friction_the_mirrors_world_states(
+    mirror: IsaacMirror,
+) -> None:
+    finger_tip = mirror.world.get_body_by_name(RobotBodyName.RIGHT_FINGER_TIP)
+    stated = [
+        shape.get_simulator_property_of_type(ContactParameters).friction.sliding
+        for shape in finger_tip.collision.shapes
+    ]
+
+    assert frictions_in_the_scene(mirror=mirror, body=finger_tip) == pytest.approx(
+        stated
+    )
 
 
 # %% following the believed world

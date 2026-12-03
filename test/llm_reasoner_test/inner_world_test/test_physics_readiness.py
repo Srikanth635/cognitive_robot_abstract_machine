@@ -1,7 +1,8 @@
 """
 A copy of the PR2 in the apartment made ready to be simulated under physics: what hangs
 loose from its root is fixed where it is, its free objects hang at the root and are
-weighed, the base of its robot is driven and its containers are open.
+weighed, the base of its robot is driven, its containers are open, and the fingers of
+its grippers and its free objects state their friction.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
     FixedConnection,
 )
+from semantic_digital_twin.world_description.contact import ContactParameters
 from semantic_digital_twin.world_description.geometry import Shape
 from semantic_digital_twin.world_description.inertial_properties import Inertial
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
@@ -378,34 +380,48 @@ def test_a_container_of_a_world_made_ready_again_collides_as_before(ready, apart
 
 
 # %% the weight of objects lying free
-def test_no_object_on_the_counter_states_an_inertial(believed_world, apartment):
+def test_an_object_lying_free_keeps_the_mass_its_source_states(ready, apartment):
     assert [
-        body.inertial
-        for body in bodies_on_the_counter(world=believed_world, apartment=apartment)
-    ] == [None, None, None, None]
+        body.inertial.mass
+        for body in bodies_on_the_counter(world=ready, apartment=apartment)
+    ] == pytest.approx(
+        [placed.mass for placed in objects_on_the_counter(apartment=apartment)]
+    )
+
+
+@pytest.fixture
+def weighed_by_readiness(world, apartment) -> list[Body]:
+    """
+    :return: The objects on the counter of a ready world, which stated no inertial
+        before it was made ready.
+    """
+    bodies = bodies_on_the_counter(world=world, apartment=apartment)
+    for body in bodies:
+        body.inertial = None
+    PhysicsReadiness(world=world).make_ready()
+    return bodies
 
 
 def test_an_object_lying_free_that_states_no_inertial_weighs_as_a_solid_of_the_readiness_density(
-    ready, apartment
+    world, weighed_by_readiness
 ):
-    density = PhysicsReadiness(world=ready).free_object_density
-    weighed = bodies_on_the_counter(world=ready, apartment=apartment)
-    solids = [body.collision.combined_mesh for body in weighed]
+    density = PhysicsReadiness(world=world).free_object_density
+    solids = [body.collision.combined_mesh for body in weighed_by_readiness]
 
-    assert [body.inertial.mass for body in weighed] == pytest.approx(
+    assert [body.inertial.mass for body in weighed_by_readiness] == pytest.approx(
         [density * solid.volume for solid in solids]
     )
     assert np.array(
-        [body.inertial.center_of_mass.to_np()[:3] for body in weighed]
+        [body.inertial.center_of_mass.to_np()[:3] for body in weighed_by_readiness]
     ) == pytest.approx(np.array([solid.center_mass for solid in solids]))
 
 
 def test_an_object_lying_free_turns_as_a_solid_of_the_readiness_density(
-    ready, apartment
+    world, weighed_by_readiness
 ):
-    milk = ready.get_body_by_name(apartment.apartment.milk.body_name)
+    milk = weighed_by_readiness[0]
     inertia = milk.collision.combined_mesh.moment_inertia * (
-        PhysicsReadiness(world=ready).free_object_density
+        PhysicsReadiness(world=world).free_object_density
     )
 
     assert milk.inertial.inertia.to_values() == pytest.approx(
@@ -434,6 +450,7 @@ def test_an_object_lying_free_that_collides_with_nothing_is_given_no_inertial(
     world, apartment
 ):
     milk = world.get_body_by_name(apartment.apartment.milk.body_name)
+    milk.inertial = None
     with world.modify_world():
         milk.collision = ShapeCollection([], reference_frame=milk)
 
@@ -444,3 +461,74 @@ def test_an_object_lying_free_that_collides_with_nothing_is_given_no_inertial(
 
 def test_a_part_of_a_structure_is_given_no_inertial(ready):
     assert ready.get_body_by_name(StructurePartName.COUNTERTOP).inertial is None
+
+
+# %% the friction of surfaces
+def stated_sliding_frictions(*, body: Body) -> list[float | None]:
+    """
+    :return: The sliding friction each collision shape of the body states, ``None`` for
+        a shape stating no contact parameters.
+    """
+    stated = [
+        shape.get_simulator_property_of_type(ContactParameters)
+        for shape in body.collision.shapes
+    ]
+    return [None if contact is None else contact.friction.sliding for contact in stated]
+
+
+def test_no_shape_of_the_believed_world_states_contact_parameters(believed_world):
+    assert [
+        body.name.name
+        for body in believed_world.bodies_with_collision
+        if set(stated_sliding_frictions(body=body)) != {None}
+    ] == []
+
+
+def test_the_fingers_of_a_gripper_state_the_readiness_finger_friction(ready):
+    friction = PhysicsReadiness(world=ready).finger_sliding_friction
+
+    assert [
+        stated_sliding_frictions(body=ready.get_body_by_name(name))
+        for name in (RobotBodyName.RIGHT_FINGER, RobotBodyName.RIGHT_FINGER_TIP)
+    ] == [[friction], [friction]]
+
+
+def test_the_palm_of_a_gripper_states_no_friction(ready):
+    palm = ready.get_body_by_name(RobotBodyName.RIGHT_PALM)
+
+    assert stated_sliding_frictions(body=palm) == [None]
+
+
+def test_the_readiness_friction_of_free_objects_is_that_of_a_grasped_object(world):
+    assert (
+        PhysicsReadiness(world=world).free_object_sliding_friction
+        == ContactParameters.create_for_grasped_object().friction.sliding
+    )
+
+
+def test_every_shape_of_an_object_lying_free_states_the_readiness_object_friction(
+    ready, apartment
+):
+    friction = PhysicsReadiness(world=ready).free_object_sliding_friction
+
+    assert [
+        set(stated_sliding_frictions(body=body))
+        for body in bodies_on_the_counter(world=ready, apartment=apartment)
+    ] == [{friction}, {friction}, {friction}, {friction}]
+
+
+def test_a_shape_keeps_the_contact_parameters_it_states(world, apartment):
+    cereal = world.get_body_by_name(apartment.apartment.cereal.body_name)
+    [shape] = cereal.collision.shapes
+    stated = ContactParameters.create_for_surface(sliding_friction=0.05)
+    shape.add_simulator_property(stated)
+
+    PhysicsReadiness(world=world).make_ready()
+
+    assert shape.get_simulator_property_of_type(ContactParameters) is stated
+
+
+def test_a_part_of_a_structure_states_no_friction(ready):
+    countertop = ready.get_body_by_name(StructurePartName.COUNTERTOP)
+
+    assert set(stated_sliding_frictions(body=countertop)) == {None}

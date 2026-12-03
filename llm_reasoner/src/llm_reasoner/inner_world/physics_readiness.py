@@ -8,9 +8,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from enum import IntFlag
 
-from krrood_spatial_math.spatial_types import Point3
 from semantic_digital_twin.adapters.multi_sim import ContactCategories, MujocoGeom
 from semantic_digital_twin.pipeline.mesh_decomposition.base import MeshDecomposer
+from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Container
 from semantic_digital_twin.world import World
@@ -22,10 +22,7 @@ from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
     FixedConnection,
 )
-from semantic_digital_twin.world_description.inertial_properties import (
-    InertiaTensor,
-    Inertial,
-)
+from semantic_digital_twin.world_description.contact import ContactParameters
 from semantic_digital_twin.world_description.world_entity import (
     Body,
     KinematicStructureEntity,
@@ -34,6 +31,7 @@ from semantic_digital_twin.world_description.world_entity import (
 from llm_reasoner.inner_world.remembered_convex_parts import (
     RememberingVHACDMeshDecomposer,
 )
+from llm_reasoner.world_source.evenly_filled_solid import EvenlyFilledSolid
 
 
 # %% contact categories
@@ -57,7 +55,8 @@ class PhysicsReadiness:
     """
     What a world needs before physics moves it: its structures held in place, its free
     objects at its root and weighed, the base of every robot driven by servos, the
-    joints of robots no servo drives held by friction, and its containers open.
+    joints of robots no servo drives held by friction, its containers open, and the
+    fingers of its grippers and its free objects stating their friction.
     """
 
     world: World
@@ -92,12 +91,28 @@ class PhysicsReadiness:
     that no servo drives and that declares no dry friction stays where it is.
     """
 
+    finger_sliding_friction: float = 1.0
+    """
+    The sliding friction of a finger of a two-finger gripper that states no contact
+    parameters.
+    """
+
+    free_object_sliding_friction: float = field(
+        default_factory=lambda: (
+            ContactParameters.create_for_grasped_object().friction.sliding
+        )
+    )
+    """
+    The sliding friction of an object lying free that states no contact parameters:
+    that of an object a gripper holds by friction.
+    """
+
     def make_ready(self) -> None:
         """
-        Fix every loose structure where it is, attach every free object to the root,
-        drive the base of every robot, hold the joints of robots no servo drives,
-        split the containers, weigh the free objects, keep the parts of structures from
-        colliding with one another and have the joints of structures resist motion.
+        Fix loose structures, attach free objects to the root, drive robot bases, hold
+        unservoed robot joints, split containers, weigh free objects, state the
+        friction of fingers and free objects, keep the parts of structures from
+        colliding with one another and have structure joints resist motion.
         """
         self.fix_loose_structures()
         self.attach_free_objects_to_root()
@@ -105,6 +120,7 @@ class PhysicsReadiness:
         self.hold_unservoed_robot_joints()
         self.split_containers()
         self.weigh_free_objects()
+        self.state_friction_of_fingers_and_free_objects()
         self.keep_structures_from_colliding_with_themselves()
         self.resist_motion_of_structure_joints()
 
@@ -208,21 +224,51 @@ class PhysicsReadiness:
         for body in self.free_objects():
             if body.inertial is not None or not body.collision.shapes:
                 continue
-            solid = body.collision.combined_mesh
-            inertia = solid.moment_inertia * self.free_object_density
-            x, y, z = map(float, solid.center_mass)
-            body.inertial = Inertial(
-                mass=self.free_object_density * solid.volume,
-                center_of_mass=Point3(x, y, z),
-                inertia=InertiaTensor.from_values(
-                    ixx=inertia[0, 0],
-                    iyy=inertia[1, 1],
-                    izz=inertia[2, 2],
-                    ixy=inertia[0, 1],
-                    ixz=inertia[0, 2],
-                    iyz=inertia[1, 2],
-                ),
+            body.inertial = EvenlyFilledSolid(body=body).compute_inertial_from_density(
+                density=self.free_object_density
             )
+
+    def finger_bodies(self) -> list[Body]:
+        """
+        :return: The bodies of the fingers of every gripper with two fingers.
+        """
+        return [
+            body
+            for gripper in self.world.get_semantic_annotations_by_type(HasTwoFingers)
+            for finger in gripper.fingers
+            for body in finger.bodies
+        ]
+
+    def state_friction_of_fingers_and_free_objects(self) -> None:
+        """
+        Have every collision shape of :meth:`finger_bodies` state the
+        :attr:`finger_sliding_friction` and every collision shape of
+        :meth:`free_objects` the :attr:`free_object_sliding_friction`; a shape stating
+        contact parameters of its own keeps them.
+        """
+        self._state_sliding_friction(
+            bodies=self.finger_bodies(), sliding_friction=self.finger_sliding_friction
+        )
+        self._state_sliding_friction(
+            bodies=self.free_objects(),
+            sliding_friction=self.free_object_sliding_friction,
+        )
+
+    @staticmethod
+    def _state_sliding_friction(*, bodies: list[Body], sliding_friction: float) -> None:
+        """
+        :param bodies: The bodies whose collision shapes are to state a friction.
+        :param sliding_friction: The friction the shapes stating no contact parameters
+            are to state.
+        """
+        shapes = [shape for body in bodies for shape in body.collision.shapes]
+        for shape in shapes:
+            if shape.get_simulator_property_of_type(ContactParameters) is None:
+                shape.add_simulator_property(
+                    ContactParameters.create_for_surface(
+                        sliding_friction=sliding_friction
+                    )
+                )
 
     def moving_with_robots_or_free_objects(self) -> set[KinematicStructureEntity]:
         """
