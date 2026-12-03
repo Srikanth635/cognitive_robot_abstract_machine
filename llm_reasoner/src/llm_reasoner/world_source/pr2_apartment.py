@@ -586,14 +586,14 @@ class ApartmentWithBowlAndCup(WorldSource):
         default_factory=lambda: MeshObject(
             mesh_file=DescriptionFile.BOWL,
             x=2.37,
-            y=1.75,
+            y=1.24,
             z=0.98062,
             color=Color.from_rgba(red=0.75, green=0.15, blue=0.15),
             mass=0.30,
         )
     )
     """
-    The bowl, placed in the apartment's root.
+    The bowl, placed in the apartment's root, on the counter clear of the cooktop.
     """
 
     cup: MeshObject = field(

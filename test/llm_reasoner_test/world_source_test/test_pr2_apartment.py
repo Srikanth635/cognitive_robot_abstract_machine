@@ -238,6 +238,17 @@ def test_the_cup_stands_clear_of_the_cooktop(
     )()
 
 
+def test_the_bowl_stands_clear_of_the_cooktop(
+    world_with_bowl_and_cup: World, apartment_with_bowl_and_cup: ApartmentWithBowlAndCup
+) -> None:
+    assert not InContactWith(
+        body1=world_with_bowl_and_cup.get_body_by_name(
+            apartment_with_bowl_and_cup.bowl.body_name
+        ),
+        body2=world_with_bowl_and_cup.get_body_by_name(ApartmentBodyName.COOKTOP),
+    )()
+
+
 def test_the_milk_and_the_cereal_box_rest_on_the_counter(
     world_with_bowl_and_cup: World, apartment_with_bowl_and_cup: ApartmentWithBowlAndCup
 ) -> None:
