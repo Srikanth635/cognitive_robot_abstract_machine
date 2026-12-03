@@ -33,6 +33,7 @@ from semantic_digital_twin.world_description.connections import (
     WheeledDrive,
 )
 from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
+from semantic_digital_twin.world_description.derivatives import Derivatives
 from semantic_digital_twin.world_description.world_modification import (
     AddActuatorModification,
     AddConnectionModification,
@@ -412,53 +413,72 @@ class IsaacSynchronizer(MultiSimSynchronizer):
         positions = self.simulator.joint_positions(
             [joint.path for joint in read_joints]
         )
-        poses = self.simulator.body_poses()
+        degrees_of_freedom = [joint.degree_of_freedom for joint in read_joints] + [
+            degree_of_freedom
+            for free_body in self._free_bodies
+            for degree_of_freedom in free_body.connection.passive_dofs
+        ]
+        values = np.concatenate(
+            [
+                [
+                    (positions[joint.path] - joint.offset) / joint.multiplier
+                    for joint in read_joints
+                ],
+                self._connection_positions(poses=self.simulator.body_poses()).ravel(),
+            ]
+        )
         state = self._world.state
         with self._world._world_lock:
             self._state_callback.pause()
             try:
-                for joint in read_joints:
-                    position = (positions[joint.path] - joint.offset) / joint.multiplier
-                    state[joint.degree_of_freedom.id].position = position
-                    self._known_positions[joint.degree_of_freedom.id] = position
-                for free_body in self._free_bodies:
-                    self._place(free_body, poses[free_body.path])
+                positions_row = state.positions.copy()
+                positions_row[state.column_indices(degrees_of_freedom)] = values
+                state.set_derivative(Derivatives.position, positions_row)
+                self._known_positions.update(
+                    zip(
+                        (
+                            degree_of_freedom.id
+                            for degree_of_freedom in degrees_of_freedom
+                        ),
+                        values.tolist(),
+                    )
+                )
                 self._world.notify_state_change()
                 self._state_callback.update_previous_world_state()
             finally:
                 self._state_callback.resume()
 
-    def _place(self, free_body: FreeBody, pose: BodyPose) -> None:
+    def _connection_positions(self, *, poses: dict[str, BodyPose]) -> np.ndarray:
         """
-        Write a free body's pose into the degrees of freedom of its connection.
-
-        :param free_body: The body.
-        :param pose: Its pose in the world.
+        :param poses: Where the simulation has each free body, by the path of its prim.
+        :return: The positions of the degrees of freedom of each free body's
+            connection that put the body there, one row per free body in the order of
+            :attr:`~semantic_digital_twin.world_description.connections.Connection6DoF.passive_dofs`.
         """
-        w, x, y, z = pose.orientation
-        world_T_body = HomogeneousTransformationMatrix.from_xyz_quaternion(
-            *pose.position, quat_w=w, quat_x=x, quat_y=y, quat_z=z
-        ).to_np()
-        connection = free_body.connection
-        world_T_parent = connection.parent.global_pose.to_np()
-        parent_T_connection = connection.parent_T_connection_expression.to_np()
-        connection_T_body = (
-            np.linalg.inv(world_T_parent @ parent_T_connection) @ world_T_body
+        if not self._free_bodies:
+            return np.empty((0, 0))
+        body_poses = [poses[free_body.path] for free_body in self._free_bodies]
+        world_T_body = np.tile(np.eye(4), (len(body_poses), 1, 1))
+        world_T_body[:, :3, 3] = [pose.position for pose in body_poses]
+        world_T_body[:, :3, :3] = Rotation.from_quat(
+            [pose.orientation for pose in body_poses], scalar_first=True
+        ).as_matrix()
+        world_T_connection = np.array(
+            [
+                self._world.compute_forward_kinematics_np(
+                    self._world.root, free_body.connection.parent
+                )
+                @ free_body.connection.parent_T_connection_expression.to_np()
+                for free_body in self._free_bodies
+            ]
         )
-        x, y, z = connection_T_body[:3, 3]
-        qx, qy, qz, qw = Rotation.from_matrix(connection_T_body[:3, :3]).as_quat()
-        state = self._world.state
-        for degree_of_freedom, value in (
-            (connection.x, x),
-            (connection.y, y),
-            (connection.z, z),
-            (connection.qx, qx),
-            (connection.qy, qy),
-            (connection.qz, qz),
-            (connection.qw, qw),
-        ):
-            state[degree_of_freedom.id].position = float(value)
-            self._known_positions[degree_of_freedom.id] = float(value)
+        connection_T_body = np.linalg.inv(world_T_connection) @ world_T_body
+        return np.hstack(
+            [
+                connection_T_body[:, :3, 3],
+                Rotation.from_matrix(connection_T_body[:, :3, :3]).as_quat(),
+            ]
+        )
 
     # %% servo positions
 
