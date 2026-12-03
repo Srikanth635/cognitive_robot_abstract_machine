@@ -599,7 +599,7 @@ class ApartmentWithBowlAndCup(WorldSource):
     cup: MeshObject = field(
         default_factory=lambda: MeshObject(
             mesh_file=DescriptionFile.CUP,
-            x=2.37,
+            x=2.34,
             y=1.5,
             z=0.9481,
             color=Color.from_rgba(red=0.2, green=0.65, blue=0.35),
@@ -607,7 +607,7 @@ class ApartmentWithBowlAndCup(WorldSource):
         )
     )
     """
-    The cup, placed in the apartment's root.
+    The cup, placed in the apartment's root, on the counter clear of the cooktop.
     """
 
     def create_world(self) -> World:

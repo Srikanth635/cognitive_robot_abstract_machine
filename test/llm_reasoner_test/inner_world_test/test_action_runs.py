@@ -48,6 +48,8 @@ from llm_reasoner.world_source.pr2_apartment import (
     Pr2InApartmentWithBowlAndCup,
 )
 
+from .placements import lifted_milk
+
 
 # %% the robot acting in a hypothetical world
 @pytest.fixture(scope="module")
@@ -209,6 +211,7 @@ def test_the_trajectory_of_a_drive_holds_the_way_the_base_went(
 
 # %% the world settling first
 def test_the_world_is_left_to_settle_before_an_action_starts(
+    lifted_milk: Body,
     runner: ActionRunner,
     hypothetical: IsaacHypotheticalWorld,
     apartment: ApartmentWithBowlAndCup,

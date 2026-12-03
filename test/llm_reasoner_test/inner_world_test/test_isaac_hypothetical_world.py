@@ -33,11 +33,13 @@ from typing_extensions import Iterator
 
 from llm_reasoner.inner_world.isaac_hypothetical_world import IsaacHypotheticalWorld
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
+from llm_reasoner.inner_world.liquid import LiquidFilling
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithBowlAndCup,
     Pr2InApartmentWithBowlAndCup,
 )
 
+from .placements import lifted_milk
 from .scene_names import RobotBodyName
 
 
@@ -143,7 +145,9 @@ def test_a_hypothetical_world_loads_the_scene_of_its_mirror_and_writes_none(
 
 # %% time passing
 def test_what_stands_above_the_counter_falls_onto_it_as_time_passes(
-    hypothetical: IsaacHypotheticalWorld, apartment: ApartmentWithBowlAndCup
+    lifted_milk: Body,
+    hypothetical: IsaacHypotheticalWorld,
+    apartment: ApartmentWithBowlAndCup,
 ) -> None:
     milk = milk_of(world=hypothetical.world, apartment=apartment)
     height_before = float(milk.global_pose.z)
@@ -216,6 +220,53 @@ def test_a_later_change_of_the_believed_world_does_not_reach_a_hypothetical_worl
     assert moved_in_the_mirror == pytest.approx(np.array([[2.6, 3.2, 1.05]]))
     assert places(world=hypothetical.world, bodies=[cereal]) == pytest.approx(
         in_the_hypothetical_before, abs=0.0
+    )
+
+
+# %% its liquid
+@pytest.fixture
+def cup_over_the_bowl(
+    believed_world: World, apartment: ApartmentWithBowlAndCup
+) -> Iterator[Body]:
+    """
+    :return: The cup of the believed world, upside down 25 cm above where the bowl
+        stands, put back after the test.
+    """
+    cup = believed_world.get_body_by_name(apartment.cup.body_name)
+    standing = cup.parent_connection.origin
+    cup.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
+        x=apartment.bowl.x,
+        y=apartment.bowl.y,
+        z=apartment.bowl.z + 0.25,
+        roll=np.pi,
+        reference_frame=cup.parent_connection.parent,
+    )
+    yield cup
+    cup.parent_connection.origin = standing
+
+
+def test_liquid_falling_from_a_cup_upside_down_is_found_in_the_bowl_below(
+    cup_over_the_bowl: Body,
+    mirror: IsaacMirror,
+    believed_world: World,
+    apartment: ApartmentWithBowlAndCup,
+    tmp_path: Path,
+) -> None:
+    bowl = believed_world.get_body_by_name(apartment.bowl.body_name)
+    hypothetical = IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror,
+        scene_directory=tmp_path,
+        filling=LiquidFilling(container_id=cup_over_the_bowl.id, fill_share=0.5),
+    )
+
+    hypothetical.simulation.step_simulation(timedelta(seconds=1))
+    sample = hypothetical.liquid.sample(time=1.0)
+    hypothetical.stop()
+
+    assert (
+        sample.particles_in_containers[bowl.id]
+        / len(hypothetical.liquid.start_positions)
+        >= 0.5
     )
 
 

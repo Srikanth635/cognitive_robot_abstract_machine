@@ -14,11 +14,11 @@ from pathlib import Path
 
 import carb
 import numpy as np
+import omni.kit.app
+import omni.timeline
 import omni.usd
-from omni.physx.bindings._physx import (
-    SETTING_UPDATE_PARTICLES_TO_USD,
-    SETTING_UPDATE_VELOCITIES_TO_USD,
-)
+from isaacsim.core.simulation_manager import SimulationManager
+from omni.physx.bindings._physx import SETTING_SUPPRESS_READBACK, SETTING_UPDATE_TO_USD
 from omni.physx.scripts import particleUtils, physicsUtils
 from pxr import Gf, PhysxSchema, Usd, UsdGeom, UsdPhysics, Vt
 from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey
@@ -130,7 +130,7 @@ class IsaacLiquid:
     def write_to_scene(self, *, scene_file: Path) -> None:
         """
         Add the liquid to the file of a scene written from :attr:`world`, to be solved
-        on the GPU, and have Isaac Sim write the particles back after every step.
+        on the GPU.
 
         :param scene_file: The file, not loaded in Isaac Sim yet.
         """
@@ -140,9 +140,6 @@ class IsaacLiquid:
         self._add_particles(stage=stage, scene=scene)
         self._keep_away_from_end_effectors(stage=stage)
         stage.GetRootLayer().Save()
-        settings = carb.settings.get_settings()
-        settings.set(SETTING_UPDATE_PARTICLES_TO_USD, True)
-        settings.set(SETTING_UPDATE_VELOCITIES_TO_USD, True)
 
     def _solve_on_the_gpu(self, *, scene: Usd.Prim) -> None:
         """
@@ -226,6 +223,33 @@ class IsaacLiquid:
                 untouched.AddTarget(prim.GetPath())
 
     # %% while the world is simulated
+    def start_reading_particles_back(self) -> None:
+        """
+        Have PhysX bring the particles back from the GPU to the stage, where
+        :meth:`sample` reads them; rigid bodies stay on the GPU.
+
+        .. warning:: Call it once, right after the scene's simulation started: it
+            restarts the simulation from the scene as loaded.
+        """
+        SimulationManager.enable_fabric(enable=False)
+        settings = carb.settings.get_settings()
+        settings.set(SETTING_SUPPRESS_READBACK, False)
+        settings.set(SETTING_UPDATE_TO_USD, False)
+        timeline = omni.timeline.get_timeline_interface()
+        timeline.stop()
+        timeline.play()
+        self._write_particles_to_stage()
+
+    def _write_particles_to_stage(self) -> None:
+        """
+        Have Isaac Sim write the particles to the stage as PhysX has them now, with the
+        simulation paused so that no time passes.
+        """
+        timeline = omni.timeline.get_timeline_interface()
+        timeline.pause()
+        omni.kit.app.get_app().update()
+        timeline.play()
+
     def sample(self, *, time: float) -> LiquidSample:
         """
         :param time: The second of the run it is.
@@ -249,14 +273,15 @@ class IsaacLiquid:
         :return: Where the particles are in the frame of the world's root, those that
             reached the floor held still below it.
         """
+        self._write_particles_to_stage()
         stage = omni.usd.get_context().get_stage()
         particles = UsdGeom.Points(stage.GetPrimAtPath(LiquidStagePath.PARTICLES.value))
-        points = np.asarray(particles.GetPointsAttr().Get(), dtype=float)
+        points = np.array(particles.GetPointsAttr().Get(), dtype=float)
         self._parked |= points[:, 2] < self.floor_height
         if not self._parked.any():
             return points
         points[self._parked] = self._parking_spots()[self._parked]
-        velocities = np.asarray(particles.GetVelocitiesAttr().Get(), dtype=np.float32)
+        velocities = np.array(particles.GetVelocitiesAttr().Get(), dtype=np.float32)
         velocities[self._parked] = 0.0
         particles.GetPointsAttr().Set(
             Vt.Vec3fArray.FromNumpy(points.astype(np.float32))

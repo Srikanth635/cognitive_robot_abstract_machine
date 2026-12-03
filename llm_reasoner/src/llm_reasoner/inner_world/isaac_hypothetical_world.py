@@ -138,6 +138,8 @@ class IsaacHypotheticalWorld:
             device=PhysicsDevice.CPU if liquid is None else PhysicsDevice.CUDA,
         )
         simulation.start_stepped_simulation()
+        if liquid is not None:
+            liquid.start_reading_particles_back()
         return cls(
             world=world, simulation=simulation, scene_file=own_scene_file, liquid=liquid
         )
