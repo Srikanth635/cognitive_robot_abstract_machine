@@ -20,7 +20,12 @@ from physics_simulators.isaac_application import IsaacApplication
 
 IsaacApplication(headless=True).start()
 
+import carb
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from omni.physx.bindings._physx import (
+    SETTING_UPDATE_TO_USD,
+    SETTING_UPDATE_VELOCITIES_TO_USD,
+)
 from semantic_digital_twin.adapters.usd.builder import UsdBuilder
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
@@ -146,6 +151,17 @@ def test_what_stands_above_the_counter_falls_onto_it_as_time_passes(
     hypothetical.simulation.step_simulation(timedelta(seconds=1))
 
     assert height_before - float(milk.global_pose.z) == pytest.approx(0.0155, abs=0.003)
+
+
+def test_physics_writes_nothing_back_to_the_scene_of_a_world_without_liquid(
+    hypothetical: IsaacHypotheticalWorld,
+) -> None:
+    settings = carb.settings.get_settings()
+
+    assert (
+        settings.get(SETTING_UPDATE_TO_USD),
+        settings.get(SETTING_UPDATE_VELOCITIES_TO_USD),
+    ) == (False, False)
 
 
 def test_the_robot_stays_where_it_stands_as_time_passes(
