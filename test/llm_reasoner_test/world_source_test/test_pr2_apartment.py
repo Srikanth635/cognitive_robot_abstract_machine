@@ -226,6 +226,21 @@ def test_the_bowl_and_the_cup_rest_on_the_counter(
     ] == [True, True]
 
 
+def test_the_milk_and_the_cereal_box_rest_on_the_counter(
+    world_with_bowl_and_cup: World, apartment_with_bowl_and_cup: ApartmentWithBowlAndCup
+) -> None:
+    counter = world_with_bowl_and_cup.get_body_by_name(ApartmentBodyName.COUNTER)
+    apartment = apartment_with_bowl_and_cup.apartment
+
+    assert [
+        SupportedBy(
+            supported=world_with_bowl_and_cup.get_body_by_name(placed.body_name),
+            supporting=counter,
+        )()
+        for placed in (apartment.milk, apartment.cereal)
+    ] == [True, True]
+
+
 def test_the_bowl_and_the_cup_are_free_to_move(
     world_with_bowl_and_cup: World, apartment_with_bowl_and_cup: ApartmentWithBowlAndCup
 ) -> None:

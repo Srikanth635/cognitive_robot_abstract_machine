@@ -556,7 +556,7 @@ class ApartmentWithBowlAndCup(WorldSource):
                 mesh_file=DescriptionFile.MILK,
                 x=2.37,
                 y=2.0,
-                z=1.05,
+                z=1.0358,
                 color=Color.from_rgba(red=0.25, green=0.5, blue=0.9),
                 mass=0.55,
             ),
