@@ -472,11 +472,19 @@ class IsaacSimulator(BaseSimulator):
         :param camera_path: The path of a camera's prim.
         :param height: The picture's height, in pixels.
         :param width: The picture's width, in pixels.
-        :return: What the camera sees now, in red, green and blue, one byte each.
+        :return: What the camera sees of the stage with the rigid bodies where the
+            physics had them after the last step, in red, green and blue, one byte
+            each.
+
+        .. note:: What was put elsewhere since the last step shows only in pictures
+            taken after the next one.
         """
         picture = CameraPicture(
             camera_path=str(camera_path), height=height, width=width
         )
+        stepped_since_drawn = self._drawn_at_step != self.current_number_of_steps
+        if stepped_since_drawn:
+            self.write_bodies_to_stage()
         if picture not in self._annotators:
             render_product = replicator.create.render_product(
                 picture.camera_path, (width, height)
@@ -488,7 +496,7 @@ class IsaacSimulator(BaseSimulator):
             self._annotators[picture] = annotator
             for _ in range(self.frames_to_warm_up_a_camera):
                 RenderingManager.render()
-        if self._drawn_at_step != self.current_number_of_steps:
+        if stepped_since_drawn:
             for _ in range(self.frames_to_draw_a_picture):
                 RenderingManager.render()
             self._drawn_at_step = self.current_number_of_steps

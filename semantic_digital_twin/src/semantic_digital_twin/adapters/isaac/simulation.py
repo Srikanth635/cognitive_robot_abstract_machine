@@ -11,8 +11,6 @@ from datetime import timedelta
 from enum import StrEnum
 from pathlib import Path
 
-import numpy as np
-import omni.physx
 from physics_simulators.base_simulator import BaseSimulator, SimulatorState
 from physics_simulators.isaac_simulator import (
     IsaacSimulator,
@@ -253,16 +251,3 @@ class IsaacSim(MultiSim, SteppedSimulation):
 
     def servo_positions(self, *, servo_names: list[str]) -> dict[str, float]:
         return self.synchronizer.servo_positions(servo_names=servo_names)
-
-    def capture_rgb(self, *, camera_path: str, height: int, width: int) -> np.ndarray:
-        """
-        :param camera_path: The path of a camera's prim on the stage.
-        :param height: The picture's height, in pixels.
-        :param width: The picture's width, in pixels.
-        :return: What the camera sees of the world as the physics has it now, in red,
-            green and blue, one byte each.
-        """
-        omni.physx.get_physx_interface().update_transformations(
-            updateToFastCache=False, updateToUsd=True
-        )
-        return self.simulator.capture_rgb(camera_path, height, width)

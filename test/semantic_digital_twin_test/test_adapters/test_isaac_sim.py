@@ -15,7 +15,6 @@ from enum import StrEnum
 
 import numpy as np
 import pytest
-from typing_extensions import Iterator
 
 pytest.importorskip("isaacsim")
 
@@ -23,10 +22,8 @@ from physics_simulators.isaac_application import IsaacApplication
 
 IsaacApplication(headless=True).start()
 
-import carb
 import omni.usd
 from isaacsim.core.experimental.prims import Articulation
-from omni.physx.bindings._physx import SETTING_UPDATE_TO_USD
 from physics_simulators.isaac_simulator import PhysicsDevice, WrittenToStage
 from pxr import Usd, UsdGeom, UsdPhysics
 
@@ -382,18 +379,6 @@ class PicturePrim(StrEnum):
     """
 
 
-@pytest.fixture
-def physics_writing_nothing_back() -> Iterator[None]:
-    """
-    Have PhysX write none of its results back to the stage during the test.
-    """
-    settings = carb.settings.get_settings()
-    writing = settings.get(SETTING_UPDATE_TO_USD)
-    settings.set(SETTING_UPDATE_TO_USD, False)
-    yield
-    settings.set(SETTING_UPDATE_TO_USD, writing)
-
-
 def stage_height_of(*, body: Body) -> float:
     """
     :return: How high the stage has the prim standing for the body.
@@ -410,15 +395,18 @@ def stage_height_of(*, body: Body) -> float:
     )
 
 
-def test_a_picture_is_drawn_with_the_bodies_where_the_physics_has_them(
-    physics_writing_nothing_back: None,
-) -> None:
+def test_a_picture_brings_a_stage_nothing_is_written_to_up_to_date() -> None:
     hinge_world = _hinge_world()
-    simulation = started(hinge_world.world)
+    simulation = IsaacSim(
+        world=hinge_world.world, written_to_stage=WrittenToStage.NOTHING
+    )
+    simulation.start_stepped_simulation()
     UsdGeom.Camera.Define(omni.usd.get_context().get_stage(), PicturePrim.CAMERA.value)
     try:
         simulation.step_simulation(timedelta(seconds=2))
-        simulation.capture_rgb(camera_path=PicturePrim.CAMERA, height=120, width=160)
+        simulation.simulator.capture_rgb(
+            camera_path=PicturePrim.CAMERA, height=120, width=160
+        )
         drawn_height = stage_height_of(body=hinge_world.free_box)
     finally:
         simulation.stop_simulation()

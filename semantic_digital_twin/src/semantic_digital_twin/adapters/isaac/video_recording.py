@@ -152,7 +152,7 @@ class IsaacVideoRecorder:
         while self._frames_taken < self._frames_due():
             for camera, frames in self._frames.items():
                 frames.append(
-                    self.simulation.capture_rgb(
+                    self.simulation.simulator.capture_rgb(
                         camera_path=camera,
                         height=self.resolution.height,
                         width=self.resolution.width,

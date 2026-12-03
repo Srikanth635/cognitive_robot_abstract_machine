@@ -355,3 +355,18 @@ def test_a_cameras_picture_follows_the_physics(simulator):
     step_for(simulator, 0.5)
     after = simulator.capture_rgb(StagePrim.CAMERA, height=120, width=160)
     assert np.abs(after.astype(int) - before.astype(int)).mean() > 1.0
+
+
+def test_a_picture_of_a_stage_nothing_is_written_to_is_the_one_of_a_stage_written_to(
+    start_simulator: Callable[..., IsaacSimulator],
+) -> None:
+    pictures = []
+    for written_to_stage in (WrittenToStage.EVERYTHING, WrittenToStage.NOTHING):
+        simulator = start_simulator(written_to_stage=written_to_stage)
+        step_for(simulator, 0.5)
+        pictures.append(
+            simulator.capture_rgb(StagePrim.CAMERA, height=120, width=160).astype(int)
+        )
+        simulator.stop()
+    written_to, not_written_to = pictures
+    assert np.abs(not_written_to - written_to).mean() == pytest.approx(0.0, abs=0.2)
