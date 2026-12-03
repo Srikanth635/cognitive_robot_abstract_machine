@@ -27,7 +27,7 @@ import carb
 import omni.usd
 from isaacsim.core.experimental.prims import Articulation
 from omni.physx.bindings._physx import SETTING_UPDATE_TO_USD
-from physics_simulators.isaac_simulator import PhysicsDevice
+from physics_simulators.isaac_simulator import PhysicsDevice, WrittenToStage
 from pxr import Usd, UsdGeom, UsdPhysics
 
 from semantic_digital_twin.adapters.isaac.simulation import IsaacSim
@@ -273,6 +273,45 @@ def test_the_simulation_starts_where_the_world_has_its_joints():
     assert [world.state[dof.id].position for dof in axes] == pytest.approx(
         before, abs=0.005
     )
+
+
+def test_a_simulation_puts_no_joint_its_stage_states_where_the_world_has_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    hinge_world = _hinge_world(hinge_position=0.3)
+    simulation = IsaacSim(world=hinge_world.world)
+    put = []
+    put_joints = simulation.simulator.set_joint_positions
+    monkeypatch.setattr(
+        simulation.simulator,
+        "set_joint_positions",
+        lambda positions: (put.append(positions), put_joints(positions)),
+    )
+    simulation.start_stepped_simulation()
+    simulation.stop_simulation()
+
+    assert put == [{}]
+
+
+def test_a_joint_the_world_moved_since_its_stage_was_written_is_put_there_at_the_start(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    hinge_world = _hinge_world(hinge_position=0.3)
+    world = hinge_world.world
+    simulation = IsaacSim(world=world)
+    world.state[hinge_world.hinge.raw_dof.id].position = 0.5
+    world.notify_state_change()
+    put = []
+    put_joints = simulation.simulator.set_joint_positions
+    monkeypatch.setattr(
+        simulation.simulator,
+        "set_joint_positions",
+        lambda positions: (put.append(list(positions.values())), put_joints(positions)),
+    )
+    simulation.start_stepped_simulation()
+    simulation.stop_simulation()
+
+    assert put == [[0.5]]
 
 
 # %% free bodies
@@ -906,3 +945,26 @@ def test_a_simulation_of_a_stage_already_written_runs_physics_on_the_device_aske
     )
 
     assert simulation.simulator.device is PhysicsDevice.CUDA
+
+
+# %% what physics writes to the stage
+def test_a_simulation_has_physics_write_to_the_stage_what_is_asked_for() -> None:
+    simulation = IsaacSim(
+        world=_driven_base_world().world, written_to_stage=WrittenToStage.NOTHING
+    )
+
+    assert simulation.simulator.written_to_stage is WrittenToStage.NOTHING
+
+
+def test_a_simulation_of_a_stage_already_written_has_physics_write_to_it_what_is_asked_for(
+    tmp_path,
+) -> None:
+    world = _driven_base_world().world
+    stage_file = tmp_path / "scene.usdc"
+    UsdBuilder().build_world(world=world, file_path=str(stage_file))
+
+    simulation = IsaacSim(
+        world=world, written_stage=stage_file, written_to_stage=WrittenToStage.PARTICLES
+    )
+
+    assert simulation.simulator.written_to_stage is WrittenToStage.PARTICLES

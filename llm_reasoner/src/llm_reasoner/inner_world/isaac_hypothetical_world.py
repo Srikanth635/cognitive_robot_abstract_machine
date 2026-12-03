@@ -14,12 +14,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-import carb
-from omni.physx.bindings._physx import (
-    SETTING_UPDATE_TO_USD,
-    SETTING_UPDATE_VELOCITIES_TO_USD,
-)
-from physics_simulators.isaac_simulator import PhysicsDevice
+from physics_simulators.isaac_simulator import PhysicsDevice, WrittenToStage
 from semantic_digital_twin.adapters.isaac.simulation import IsaacSim
 from semantic_digital_twin.world import World
 from typing_extensions import Self
@@ -117,18 +112,14 @@ class IsaacHypotheticalWorld:
             liquid; with one, the liquid's :attr:`~llm_reasoner.inner_world.liquid.Liquid.step_size`.
         :param filling: A container of the world to fill with a liquid first.
         :return: A hypothetical world of the scene, loaded in Isaac Sim with every
-            joint and object where the world has it, headless. Without a liquid,
-            PhysX writes none of its results back to the stage, which stays as it
+            joint and object where the world has it, headless. PhysX writes only
+            the liquid's particles back to the stage, which otherwise stays as it
             was loaded.
         """
         own_scene_file = scene_directory / HypotheticalSceneFile.NAME
         shutil.copyfile(scene_file, own_scene_file)
         liquid = None if filling is None else IsaacLiquid(world=world, filling=filling)
-        if liquid is None:
-            settings = carb.settings.get_settings()
-            settings.set(SETTING_UPDATE_TO_USD, False)
-            settings.set(SETTING_UPDATE_VELOCITIES_TO_USD, False)
-        else:
+        if liquid is not None:
             liquid.write_to_scene(scene_file=own_scene_file)
         simulation = IsaacSim(
             world=world,
@@ -136,10 +127,11 @@ class IsaacHypotheticalWorld:
             step_size=step_size if filling is None else filling.liquid.step_size,
             written_stage=own_scene_file,
             device=PhysicsDevice.CPU if liquid is None else PhysicsDevice.CUDA,
+            written_to_stage=(
+                WrittenToStage.NOTHING if liquid is None else WrittenToStage.PARTICLES
+            ),
         )
         simulation.start_stepped_simulation()
-        if liquid is not None:
-            liquid.start_reading_particles_back()
         return cls(
             world=world, simulation=simulation, scene_file=own_scene_file, liquid=liquid
         )

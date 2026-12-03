@@ -12,13 +12,8 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
 
-import carb
 import numpy as np
-import omni.kit.app
-import omni.timeline
 import omni.usd
-from isaacsim.core.simulation_manager import SimulationManager
-from omni.physx.bindings._physx import SETTING_SUPPRESS_READBACK, SETTING_UPDATE_TO_USD
 from omni.physx.scripts import particleUtils, physicsUtils
 from pxr import Gf, PhysxSchema, Usd, UsdGeom, UsdPhysics, Vt
 from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey
@@ -129,29 +124,23 @@ class IsaacLiquid:
     # %% the scene, before it is loaded
     def write_to_scene(self, *, scene_file: Path) -> None:
         """
-        Add the liquid to the file of a scene written from :attr:`world`, to be solved
-        on the GPU.
+        Add the liquid to the file of a scene written from :attr:`world`, whose
+        physics is solved with at most the liquid's position iterations.
 
         :param scene_file: The file, not loaded in Isaac Sim yet.
+
+        .. note:: PhysX simulates particles only on the graphics card.
         """
         stage = Usd.Stage.Open(str(scene_file))
         [scene] = [prim for prim in stage.Traverse() if prim.IsA(UsdPhysics.Scene)]
-        self._solve_on_the_gpu(scene=scene)
+        PhysxSchema.PhysxSceneAPI.Apply(
+            scene
+        ).CreateMaxPositionIterationCountAttr().Set(
+            self.filling.liquid.solver_position_iterations
+        )
         self._add_particles(stage=stage, scene=scene)
         self._keep_away_from_end_effectors(stage=stage)
         stage.GetRootLayer().Save()
-
-    def _solve_on_the_gpu(self, *, scene: Usd.Prim) -> None:
-        """
-        Have the physics scene solved on the GPU, which particles need, with at most
-        the liquid's position iterations.
-        """
-        physx_scene = PhysxSchema.PhysxSceneAPI.Apply(scene)
-        physx_scene.CreateEnableGPUDynamicsAttr().Set(True)
-        physx_scene.CreateBroadphaseTypeAttr().Set("GPU")
-        physx_scene.CreateMaxPositionIterationCountAttr().Set(
-            self.filling.liquid.solver_position_iterations
-        )
 
     def _add_particles(self, *, stage: Usd.Stage, scene: Usd.Prim) -> None:
         """
@@ -223,33 +212,6 @@ class IsaacLiquid:
                 untouched.AddTarget(prim.GetPath())
 
     # %% while the world is simulated
-    def start_reading_particles_back(self) -> None:
-        """
-        Have PhysX bring the particles back from the GPU to the stage, where
-        :meth:`sample` reads them; rigid bodies stay on the GPU.
-
-        .. warning:: Call it once, right after the scene's simulation started: it
-            restarts the simulation from the scene as loaded.
-        """
-        SimulationManager.enable_fabric(enable=False)
-        settings = carb.settings.get_settings()
-        settings.set(SETTING_SUPPRESS_READBACK, False)
-        settings.set(SETTING_UPDATE_TO_USD, False)
-        timeline = omni.timeline.get_timeline_interface()
-        timeline.stop()
-        timeline.play()
-        self._write_particles_to_stage()
-
-    def _write_particles_to_stage(self) -> None:
-        """
-        Have Isaac Sim write the particles to the stage as PhysX has them now, with the
-        simulation paused so that no time passes.
-        """
-        timeline = omni.timeline.get_timeline_interface()
-        timeline.pause()
-        omni.kit.app.get_app().update()
-        timeline.play()
-
     def sample(self, *, time: float) -> LiquidSample:
         """
         :param time: The second of the run it is.
@@ -270,10 +232,11 @@ class IsaacLiquid:
 
     def _particles(self) -> np.ndarray:
         """
-        :return: Where the particles are in the frame of the world's root, those that
-            reached the floor held still below it.
+        :return: Where the stage has the particles in the frame of the world's root,
+            those that reached the floor held still below it.
+
+        .. note:: The simulation has to write the particles to the stage.
         """
-        self._write_particles_to_stage()
         stage = omni.usd.get_context().get_stage()
         particles = UsdGeom.Points(stage.GetPrimAtPath(LiquidStagePath.PARTICLES.value))
         points = np.array(particles.GetPointsAttr().Get(), dtype=float)

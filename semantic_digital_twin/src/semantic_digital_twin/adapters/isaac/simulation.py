@@ -14,7 +14,11 @@ from pathlib import Path
 import numpy as np
 import omni.physx
 from physics_simulators.base_simulator import BaseSimulator, SimulatorState
-from physics_simulators.isaac_simulator import IsaacSimulator, PhysicsDevice
+from physics_simulators.isaac_simulator import (
+    IsaacSimulator,
+    PhysicsDevice,
+    WrittenToStage,
+)
 from krrood.patterns.called_positionally import called_positionally
 from typing_extensions import Any, ClassVar
 
@@ -94,6 +98,7 @@ class IsaacSim(MultiSim, SteppedSimulation):
         file_path: Path | None = None,
         written_stage: Path | None = None,
         device: PhysicsDevice = PhysicsDevice.CPU,
+        written_to_stage: WrittenToStage = WrittenToStage.EVERYTHING,
         **kwargs: Any,
     ) -> None:
         """
@@ -108,10 +113,19 @@ class IsaacSim(MultiSim, SteppedSimulation):
             and no stage is written.
         :param device: The device PhysX simulates on; particles need
             :attr:`PhysicsDevice.CUDA`.
+        :param written_to_stage: What PhysX writes to the stage after every step.
         :param kwargs: Further settings of :class:`IsaacSimulator`.
         """
         self._stage_directory = None
-        if written_stage is not None:
+        if written_stage is None:
+            self._simulate_stage_written_now(
+                world=world,
+                file_path=file_path,
+                headless=headless,
+                step_size=step_size,
+                simulator_settings=kwargs,
+            )
+        else:
             self._simulate_written_stage(
                 world=world,
                 written_stage=written_stage,
@@ -119,8 +133,29 @@ class IsaacSim(MultiSim, SteppedSimulation):
                 step_size=step_size,
                 simulator_settings=kwargs,
             )
-            self.simulator.device = device
-            return
+        self.simulator.device = device
+        self.simulator.written_to_stage = written_to_stage
+
+    def _simulate_stage_written_now(
+        self,
+        *,
+        world: World,
+        file_path: Path | None,
+        headless: bool,
+        step_size: float,
+        simulator_settings: dict[str, Any],
+    ) -> None:
+        """
+        Write the world as a stage and set the simulation up on it.
+
+        :param world: The world to simulate.
+        :param file_path: The file the stage is written to; if not given, a temporary
+            one, removed with the simulation.
+        :param headless: Whether the simulation runs without a window.
+        :param step_size: How much simulated time, in seconds, one physics step
+            advances.
+        :param simulator_settings: Settings of :class:`IsaacSimulator`.
+        """
         if file_path is None:
             self._stage_directory = tempfile.TemporaryDirectory(
                 prefix=TemporaryStage.DIRECTORY_PREFIX
@@ -131,9 +166,8 @@ class IsaacSim(MultiSim, SteppedSimulation):
             headless=headless,
             step_size=step_size,
             file_path=file_path,
-            **kwargs,
+            **simulator_settings,
         )
-        self.simulator.device = device
 
     def _simulate_written_stage(
         self,

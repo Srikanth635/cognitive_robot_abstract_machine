@@ -23,6 +23,7 @@ from semantic_digital_twin.adapters.multi_sim import (
     SimulatorModelNames,
     MultiSimSynchronizer,
 )
+from semantic_digital_twin.adapters.usd.joints import TurningOrSlidingJoint
 from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix,
@@ -153,8 +154,8 @@ class IsaacSynchronizer(MultiSimSynchronizer):
     def connect(self) -> None:
         """
         Find what the started simulation's stage stands for in the world, and put the
-        simulation where the world is: PhysX starts every articulation with its joints at
-        zero.
+        simulation where the world is: PhysX starts a joint where the stage states it,
+        so only the joints the world has elsewhere are put where it has them.
         """
         prims = list(omni.usd.get_context().get_stage().Traverse())
         self._measuring_joints = self._measuring_joints_on(prims)
@@ -162,7 +163,7 @@ class IsaacSynchronizer(MultiSimSynchronizer):
         self._free_bodies = self._free_bodies_on(prims)
         self.simulator.track_bodies([free_body.path for free_body in self._free_bodies])
         self.simulator.track_actuators(self._joint_path_by_actuator_name())
-        self.simulator.set_joint_positions(self._world_joint_positions_on(prims))
+        self.simulator.set_joint_positions(self._joint_positions_to_put_on(prims))
         self.simulator.set_body_poses(
             {
                 free_body.path: self._body_pose_of(
@@ -252,11 +253,12 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             )
         return free_bodies
 
-    def _world_joint_positions_on(self, prims: list[Usd.Prim]) -> dict[str, float]:
+    def _joint_positions_to_put_on(self, prims: list[Usd.Prim]) -> dict[str, float]:
         """
         :param prims: The prims of the stage.
         :return: Where the world has each joint among them that stands for one of its
-            connections or drive axes, by the path of its prim.
+            connections or drive axes and that the stage states elsewhere, by the path
+            of its prim.
         """
         connections = self._connections_by_name()
         drive_degrees_of_freedom = self._drive_degrees_of_freedom()
@@ -272,9 +274,15 @@ class IsaacSynchronizer(MultiSimSynchronizer):
                 continue
             name = prim.GetCustomDataByKey(UsdCustomDataKey.NAME.value)
             if isinstance(connections.get(name), ActiveConnection1DOF):
-                positions[path] = float(connections[name].position)
+                position = float(connections[name].position)
             elif name in drive_axes:
-                positions[path] = float(self._world.state[drive_axes[name].id].position)
+                position = float(self._world.state[drive_axes[name].id].position)
+            else:
+                continue
+            if not TurningOrSlidingJoint.from_prim(prim=prim).is_stated_at(
+                stage=prim.GetStage(), position=position
+            ):
+                positions[path] = position
         return positions
 
     def _degrees_of_freedom_by_id(self) -> dict[str, DegreeOfFreedom]:

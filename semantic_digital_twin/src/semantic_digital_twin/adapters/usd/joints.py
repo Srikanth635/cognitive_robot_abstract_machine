@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics
 from scipy.spatial.transform import Rotation
-from typing_extensions import TYPE_CHECKING, Any
+from typing_extensions import TYPE_CHECKING, Any, Self
 
 from semantic_digital_twin.adapters.multi_sim import (
     ConnectionScrewAxisConverter,
@@ -26,6 +26,7 @@ from semantic_digital_twin.adapters.usd.exceptions import (
 from semantic_digital_twin.adapters.usd.stage import (
     UsdCustomDataKey,
     UsdJointAxisProperty,
+    UsdJointStateProperty,
     UsdMimicJointProperty,
     UsdPhysxAttribute,
     UsdPhysxSchema,
@@ -103,6 +104,13 @@ class TurningOrSlidingJoint:
     Whether the joint turns about its axis rather than slides along it.
     """
 
+    @classmethod
+    def from_prim(cls, *, prim: Usd.Prim) -> Self:
+        """
+        :param prim: The prim of a joint that turns or slides.
+        """
+        return cls(path=prim.GetPath(), turns=prim.IsA(UsdPhysics.RevoluteJoint))
+
     @property
     def stage_units_per_world_unit(self) -> float:
         """
@@ -119,11 +127,42 @@ class TurningOrSlidingJoint:
         """
         return UsdPhysics.Tokens.angular if self.turns else UsdPhysics.Tokens.linear
 
+    def state_position(self, *, stage: Usd.Stage, position: float) -> None:
+        """
+        State on a stage where the joint is when a simulation of the stage starts.
+
+        :param stage: A stage that has the joint.
+        :param position: The position, in radians or metres.
+        """
+        stage.GetPrimAtPath(self.path).CreateAttribute(
+            UsdJointStateProperty.POSITION.on(instance=self.axis_instance),
+            Sdf.ValueTypeNames.Float,
+            custom=False,
+        ).Set(position * self.stage_units_per_world_unit)
+
+    def is_stated_at(self, *, stage: Usd.Stage, position: float) -> bool:
+        """
+        :param stage: A stage that has the joint.
+        :param position: A position, in radians or metres.
+        :return: Whether the stage states the joint at that position, as exactly as
+            :meth:`state_position` writes it.
+        """
+        stated = (
+            stage.GetPrimAtPath(self.path)
+            .GetAttribute(
+                UsdJointStateProperty.POSITION.on(instance=self.axis_instance)
+            )
+            .Get()
+        )
+        return stated is not None and np.float32(stated) == np.float32(
+            position * self.stage_units_per_world_unit
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class DrivenJoint(TurningOrSlidingJoint):
     """
-    A joint a servo can drive, as the stage has it.
+    A joint the world holds at a position, which a servo can drive, as the stage has it.
     """
 
     measured: DegreeOfFreedom
@@ -251,6 +290,13 @@ class JointWriter:
     Every joint written for a screw axis connection.
     """
 
+    _joints_stating_position: list[DrivenJoint] = field(
+        init=False, default_factory=list
+    )
+    """
+    Every joint that turns or slides, each stating where the world holds it.
+    """
+
     _position_driven_joints: list[DrivenJoint] = field(init=False, default_factory=list)
     """
     Every joint a position servo drives.
@@ -348,7 +394,7 @@ class JointWriter:
         """
         Put what this writer wrote into the state the world is in now: the bodies
         wheeled drives move their bases through, the frames children are held in place
-        by, and where the position servos aim.
+        by, where the joints are, and where the position servos aim.
         """
         stage = self.world_stage.stage
         for links in self._drive_links:
@@ -364,6 +410,8 @@ class JointWriter:
                 joint=UsdPhysics.FixedJoint(stage.GetPrimAtPath(held.path)),
                 connection=held.connection,
             )
+        for joint in self._joints_stating_position:
+            self._state_position(joint=joint)
         for joint in self._position_driven_joints:
             self._aim_position_drive(joint=joint)
 
@@ -453,10 +501,35 @@ class JointWriter:
             measured=connection.raw_dof,
             connection=connection,
         )
+        self._start_where_the_world_holds(joint=driven_joint)
         if connection.name.name == connection.raw_dof.name.name:
             self._driven_joints[connection.raw_dof] = driven_joint
         else:
             self._driven_joints.setdefault(connection.raw_dof, driven_joint)
+
+    def _start_where_the_world_holds(self, *, joint: DrivenJoint) -> None:
+        """
+        Have a simulation of the stage start a joint where the world holds it: PhysX
+        starts a joint of an articulation at zero unless the stage states its position.
+
+        :param joint: The joint.
+        """
+        self.world_stage.stage.GetPrimAtPath(joint.path).AddAppliedSchema(
+            f"{UsdPhysxSchema.JOINT_STATE.value}:{joint.axis_instance}"
+        )
+        self._joints_stating_position.append(joint)
+        self._state_position(joint=joint)
+
+    def _state_position(self, *, joint: DrivenJoint) -> None:
+        """
+        State where the world holds a joint now.
+
+        :param joint: A joint that states its position.
+        """
+        joint.state_position(
+            stage=self.world_stage.stage,
+            position=joint.held_position(world=self.world_stage.world),
+        )
 
     def _resist_motion(self, *, joint: AxisJoint, dynamics: JointDynamics) -> None:
         """
@@ -579,12 +652,12 @@ class JointWriter:
             joint.GetPrim().SetCustomDataByKey(
                 UsdCustomDataKey.NAME.value, axis.measured.name.name
             )
+            driven_joint = DrivenJoint(
+                path=joint.GetPath(), turns=axis.turns, measured=axis.measured
+            )
+            self._start_where_the_world_holds(joint=driven_joint)
             if axis.commanded is not None:
-                self._driven_joints[axis.commanded] = DrivenJoint(
-                    path=joint.GetPath(),
-                    turns=axis.turns,
-                    measured=axis.measured,
-                )
+                self._driven_joints[axis.commanded] = driven_joint
             parent_path = child_path
             parent_T_odom = Gf.Matrix4d(1.0)
 

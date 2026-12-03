@@ -120,6 +120,12 @@ class UsdPhysxSchema(StrEnum):
         and still reads it.
     """
 
+    JOINT_STATE = "PhysicsJointStateAPI"
+    """
+    Where a joint is when a simulation of the stage starts, applied under the name of
+    its drive axis.
+    """
+
     FORCE = "PhysxForceAPI"
     """
     A force or acceleration PhysX applies to a rigid body at every step.
@@ -251,6 +257,25 @@ class UsdJointAxisProperty(StrEnum):
         :return: The property's name on that axis.
         """
         return f"physxJointAxis:{instance}:{self.value}"
+
+
+class UsdJointStateProperty(StrEnum):
+    """
+    The properties of the joint state schema, which PhysX starts a joint of an
+    articulation from.
+    """
+
+    POSITION = "position"
+    """
+    Where the joint is, in degrees or metres.
+    """
+
+    def on(self, *, instance: str) -> str:
+        """
+        :param instance: The drive axis the schema is applied under.
+        :return: The property's name on that axis.
+        """
+        return f"state:{instance}:physics:{self.value}"
 
 
 class UsdMimicJointProperty(StrEnum):

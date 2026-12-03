@@ -159,8 +159,10 @@ angular drive are per degree, so radians are converted at the boundary.
   joint with the degrees of freedom it measures and is commanded through, which is how the
   synchronizer finds them. As under MuJoCo, servoed joints keep the world's set point, and
   joints without a servo, a drive's odometry and free bodies are read back; the world puts
-  a drive's odometry only when the simulation starts. PhysX starts articulations with every
-  joint at zero, so the synchronizer puts every joint and free body where the world has it.
+  a drive's odometry only when the simulation starts. PhysX starts a joint of an
+  articulation where the stage states it, and at zero where the stage states nothing, so
+  the builder states where the world holds every joint, and the synchronizer puts only the
+  joints the world has moved since, and every free body, where the world has them.
 - **What made the PR2 behave as under MuJoCo:**
   - gravity compensation: without it the torso servo stopped 17 mm below its set point;
   - a step of 1/200 s, which divides giskard's 10 ms tick; at 1/240 s a tick advanced 2
@@ -189,8 +191,9 @@ angular drive are per degree, so radians are converted at the boundary.
 - **A stage kept as its world is.** `UsdBuilder.put_stage_in_world_state` puts the stage
   the builder wrote last into the state its world is in now, in place, and saves it: where
   the bodies are, the bodies a wheeled drive's base moves through, the frames fixed joints
-  hold their children by, and where the position servos aim; the joints themselves are
-  written at zero and do not change with the state. The world's structure must be as it
+  hold their children by, where the joints are stated to be, and where the position
+  servos aim; the frames of the joints are written at zero and do not change with the
+  state. The world's structure must be as it
   was when the stage was written. A world written again to the file of a stage the process
   still has open is written into that stage, emptied first.
 - **A stage already written.** `IsaacSim(world, written_stage=...)` loads the file of a
@@ -198,6 +201,11 @@ angular drive are per degree, so radians are converted at the boundary.
   none; the synchronizer finds the prims by the ids the builder left on them.
 - **The device.** `IsaacSim(world, device=PhysicsDevice.CUDA)` has PhysX simulate on the
   GPU, which particles need; the CPU otherwise.
+- **What the stage shows.** `IsaacSim(world, written_to_stage=...)` says what PhysX writes
+  to the stage after every step: `WrittenToStage.EVERYTHING` by default, `PARTICLES` or
+  `NOTHING`. The simulator sets it at every start, so a simulation inherits nothing from
+  the one the process ran before; `IsaacSimulator.write_bodies_to_stage` writes the rigid
+  bodies on request.
 - **Not yet written:** rolling friction, which PhysX lacks, and how stiffly and how hard a
   contact resolves; cameras and lights that track their
   body rather than being fixed to it; the `Texture` of a box, sphere or cylinder, whose

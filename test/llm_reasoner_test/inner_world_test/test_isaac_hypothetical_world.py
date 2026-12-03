@@ -270,6 +270,29 @@ def test_liquid_falling_from_a_cup_upside_down_is_found_in_the_bowl_below(
     )
 
 
+def test_the_robot_of_a_world_with_liquid_stays_where_it_stands_as_time_passes(
+    mirror: IsaacMirror,
+    believed_world: World,
+    apartment: ApartmentWithBowlAndCup,
+    tmp_path: Path,
+) -> None:
+    palm = [mirror.world.get_body_by_name(RobotBodyName.RIGHT_PALM)]
+    cup = believed_world.get_body_by_name(apartment.cup.body_name)
+    hypothetical = IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror,
+        scene_directory=tmp_path,
+        filling=LiquidFilling(container_id=cup.id, fill_share=0.5),
+    )
+
+    hypothetical.simulation.step_simulation(timedelta(seconds=1))
+    palm_place = places(world=hypothetical.world, bodies=palm)
+    hypothetical.stop()
+
+    assert palm_place == pytest.approx(
+        places(world=mirror.world, bodies=palm), abs=0.005
+    )
+
+
 # %% its end
 def test_a_stopped_hypothetical_world_leaves_no_scene_behind(
     mirror: IsaacMirror, tmp_path: Path

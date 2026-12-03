@@ -32,6 +32,7 @@ from semantic_digital_twin.adapters.usd.builder import UsdBuilder
 from semantic_digital_twin.adapters.usd.stage import (
     UsdCustomDataKey,
     UsdJointAxisProperty,
+    UsdJointStateProperty,
     UsdMaterialPurpose,
     UsdMimicJointProperty,
     UsdPhysxAttribute,
@@ -507,6 +508,41 @@ def test_the_joint_holds_the_position_the_world_has(tmp_path, hinge_position):
     assert angle_about_x == pytest.approx(hinge_position, abs=1e-6)
 
 
+def stated_position(joint: UsdPhysics.Joint, instance: str) -> float:
+    """
+    :return: Where the joint is stated to be when a simulation of the stage starts.
+    """
+    return (
+        joint.GetPrim()
+        .GetAttribute(UsdJointStateProperty.POSITION.on(instance=instance))
+        .Get()
+    )
+
+
+@pytest.mark.parametrize("hinge_position", [0.0, 0.3])
+def test_a_hinge_states_the_position_the_world_has_in_degrees(
+    tmp_path: Path, hinge_position: float
+) -> None:
+    hinge_world = _hinge_world(hinge_position)
+    stage = built(hinge_world.world, tmp_path)
+    joint = joint_of(stage, hinge_world.hinge)
+    assert stated_position(joint, UsdPhysics.Tokens.angular) == pytest.approx(
+        math.degrees(hinge_position), abs=1e-5
+    )
+
+
+def test_a_slide_states_the_position_the_world_has_in_metres(tmp_path: Path) -> None:
+    hinge_world = _hinge_world()
+    with hinge_world.world.modify_world():
+        hinge_world.world.state[hinge_world.slide.raw_dof.id].position = 0.05
+    hinge_world.world.notify_state_change()
+    stage = built(hinge_world.world, tmp_path)
+    joint = joint_of(stage, hinge_world.slide)
+    assert stated_position(joint, UsdPhysics.Tokens.linear) == pytest.approx(
+        0.05, abs=1e-6
+    )
+
+
 def test_a_body_fixed_to_a_moving_body_is_held_by_a_fixed_joint(tmp_path):
     hinge_world = _hinge_world()
     world = hinge_world.world
@@ -672,6 +708,28 @@ def test_the_drives_joints_hold_where_the_world_has_the_base(tmp_path):
     readings.append(math.atan2(relative[2, 1], relative[1, 1]))
     state = driven.world.state
     assert readings == pytest.approx(
+        [
+            state[drive.x.id].position,
+            state[drive.y.id].position,
+            state[drive.yaw.id].position,
+        ],
+        abs=1e-6,
+    )
+
+
+def test_the_drives_joints_state_where_the_world_has_the_base(tmp_path: Path) -> None:
+    driven = _driven_base_world()
+    stage = built(driven.world, tmp_path)
+    drive = driven.drive
+    stated = [
+        stated_position(drive_joint_of(stage, drive.x), UsdPhysics.Tokens.linear),
+        stated_position(drive_joint_of(stage, drive.y), UsdPhysics.Tokens.linear),
+        math.radians(
+            stated_position(drive_joint_of(stage, drive.yaw), UsdPhysics.Tokens.angular)
+        ),
+    ]
+    state = driven.world.state
+    assert stated == pytest.approx(
         [
             state[drive.x.id].position,
             state[drive.y.id].position,
@@ -1025,7 +1083,9 @@ def test_a_joint_following_another_mimics_it(tmp_path):
 def test_the_joint_named_after_the_shared_degree_of_freedom_mimics_nothing(tmp_path):
     following = _following_hinges_world()
     stage = built(following.world, tmp_path)
-    assert authored_api_schemas(joint_of(stage, following.hinge).GetPrim()) == []
+    assert f"{UsdPhysxSchema.MIMIC_JOINT}:{UsdPhysics.Tokens.rotX}" not in (
+        authored_api_schemas(joint_of(stage, following.hinge).GetPrim())
+    )
 
 
 @pytest.mark.parametrize("name", ["mirrored", "geared"])
@@ -1039,6 +1099,20 @@ def test_a_mimicking_joint_turns_by_its_multiplier_and_offset(tmp_path, name):
     assert position == pytest.approx(
         follower.multiplier * reference + follower.offset, abs=1e-6
     )
+
+
+@pytest.mark.parametrize("name", ["mirrored", "geared"])
+def test_a_mimicking_joint_states_the_position_its_own_connection_has(
+    tmp_path: Path, name: str
+) -> None:
+    following = _following_hinges_world()
+    with following.world.modify_world():
+        following.world.state[following.hinge.raw_dof.id].position = 0.4
+    following.world.notify_state_change()
+    stage = built(following.world, tmp_path)
+    follower = getattr(following, name)
+    stated = stated_position(joint_of(stage, follower), UsdPhysics.Tokens.angular)
+    assert math.radians(stated) == pytest.approx(float(follower.position), abs=1e-6)
 
 
 def test_a_sliding_joint_following_a_turning_one_slides_by_its_multiplier_per_radian(
@@ -1717,8 +1791,8 @@ def state_of_the_stage(file_path: Path) -> tuple[list[str], list[float]]:
     """
     :return: What the file of a stage says of the state of its world, read from the
         file itself: the names of the values and the values, which are where each prim
-        is, the frame each joint has on the body it hangs from, and where each drive
-        aims.
+        is, the frame each joint has on the body it hangs from, where each joint is
+        stated to be, and where each drive aims.
     """
     stage = Usd.Stage.Open(Sdf.Layer.OpenAsAnonymous(str(file_path)))
     transforms = UsdGeom.XformCache()
@@ -1747,6 +1821,9 @@ def state_of_the_stage(file_path: Path) -> tuple[list[str], list[float]]:
             target = UsdPhysics.DriveAPI(prim, axis).GetTargetPositionAttr().Get()
             if target is not None:
                 note(f"{path} {axis} target", [target])
+            stated = prim.GetAttribute(UsdJointStateProperty.POSITION.on(instance=axis))
+            if stated.IsValid():
+                note(f"{path} {axis} stated", [stated.Get()])
     return names, values
 
 
