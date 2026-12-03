@@ -36,6 +36,7 @@ from llm_reasoner.inner_world.run_observations import (
     TrajectoryRecording,
 )
 from llm_reasoner.inner_world.trajectories import Trajectory
+from llm_reasoner.inner_world.touched_free_objects import TouchedFreeObjects
 
 if TYPE_CHECKING:
     from llm_reasoner.inner_world.isaac_hypothetical_world import (
@@ -96,7 +97,7 @@ class ActionRunner:
     """
     Runs actions of a robot in a hypothetical world, one after the other, each from
     where the one before left the world, the robot keeping clear of its surroundings but
-    the floor it drives on.
+    the floor it drives on and the objects its grippers already touch.
     """
 
     hypothetical: IsaacHypotheticalWorld
@@ -185,8 +186,9 @@ class ActionRunner:
     def _allowed_contacts(self, *, robot: AbstractRobot) -> list[CollisionRule]:
         """
         :param robot: The robot of :attr:`hypothetical`.
-        :return: What the robot may touch while an action is run: the floors, and its
-            own bodies unless :attr:`self_collisions_avoided`.
+        :return: What the robot may touch while an action is run: the floors, the
+            objects lying free its grippers touch when it starts, and its own bodies
+            unless :attr:`self_collisions_avoided`.
         """
         rules: list[CollisionRule] = [
             AllowCollisionBetweenGroups(
@@ -199,6 +201,11 @@ class ActionRunner:
                 ],
             )
         ]
+        rules.extend(
+            TouchedFreeObjects(
+                world=self.hypothetical.world, robot=robot
+            ).create_allowances()
+        )
         if not self.self_collisions_avoided:
             rules.append(AllowSelfCollisions(robot=robot))
         return rules
