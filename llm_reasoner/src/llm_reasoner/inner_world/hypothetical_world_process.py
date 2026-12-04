@@ -210,8 +210,7 @@ class HypotheticalWorldProcess:
 
         :raises HypotheticalWorldProcessExited: If the process ended before.
         """
-        ready: ProcessReady = self._receive_answer()
-        del ready
+        self._receive_answer()
 
     def spawn_hypothetical_world(
         self, *, mirror: IsaacMirror, filling: LiquidFilling | None = None
@@ -231,8 +230,7 @@ class HypotheticalWorldProcess:
             filling=filling,
         )
         self.requests.send(self._spawn_request)
-        spawned: HypotheticalWorldSpawned = self._receive_answer()
-        del spawned
+        self._receive_answer()
 
     def run_action(self, *, robot: AbstractRobot, action: Action) -> ActionRunReport:
         """

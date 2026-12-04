@@ -220,10 +220,13 @@ class IsaacLiquid:
     # %% while the world is simulated
     def sample(self, *, time: float) -> LiquidSample:
         """
+        Park the particles that reached the floor, then count the particles.
+
         :param time: The second of the run it is.
         :return: How many particles each container holds now, and how many none does.
         """
-        points = self._particles()
+        self._park_particles_that_reached_the_floor()
+        points = self._particle_positions()
         held = np.zeros(len(points), dtype=bool)
         counts = {}
         for container in self.containers:
@@ -236,19 +239,32 @@ class IsaacLiquid:
             spilled_particles=int(np.count_nonzero(~held)),
         )
 
-    def _particles(self) -> np.ndarray:
+    def _particles_on_stage(self) -> UsdGeom.Points:
         """
-        :return: Where the stage has the particles in the frame of the world's root,
-            those that reached the floor held still below it.
+        :return: The prim the stage Isaac Sim has open has the particles as.
 
         .. note:: The simulation has to write the particles to the stage.
         """
         stage = omni.usd.get_context().get_stage()
-        particles = UsdGeom.Points(stage.GetPrimAtPath(LiquidStagePath.PARTICLES.value))
-        points = np.array(particles.GetPointsAttr().Get(), dtype=float)
+        return UsdGeom.Points(stage.GetPrimAtPath(LiquidStagePath.PARTICLES.value))
+
+    def _particle_positions(self) -> np.ndarray:
+        """
+        :return: Where the stage has the particles in the frame of the world's root, one
+            row each.
+        """
+        return np.array(self._particles_on_stage().GetPointsAttr().Get(), dtype=float)
+
+    def _park_particles_that_reached_the_floor(self) -> None:
+        """
+        Hold every particle that is, or once was, below :attr:`floor_height` still at a
+        spot of its own below the floor.
+        """
+        points = self._particle_positions()
         self._parked |= points[:, 2] < self.floor_height
         if not self._parked.any():
-            return points
+            return
+        particles = self._particles_on_stage()
         points[self._parked] = self._parking_spots()[self._parked]
         velocities = np.array(particles.GetVelocitiesAttr().Get(), dtype=np.float32)
         velocities[self._parked] = 0.0
@@ -256,7 +272,6 @@ class IsaacLiquid:
             Vt.Vec3fArray.FromNumpy(points.astype(np.float32))
         )
         particles.GetVelocitiesAttr().Set(Vt.Vec3fArray.FromNumpy(velocities))
-        return points
 
     def _parking_spots(self) -> np.ndarray:
         """

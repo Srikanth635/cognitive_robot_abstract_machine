@@ -116,12 +116,6 @@ class ActionRunner:
     the action starts with the world at rest.
     """
 
-    self_collisions_avoided: bool = False
-    """
-    Whether the robot also keeps its own bodies clear of each other while the actions
-    are run.
-    """
-
     def run_action(self, *, action: Action) -> ActionRun:
         """
         :param action: The action, of the believed world or of a copy of it; it is left
@@ -187,8 +181,7 @@ class ActionRunner:
         """
         :param robot: The robot of :attr:`hypothetical`.
         :return: What the robot may touch while an action is run: the floors, the
-            objects lying free its grippers touch when it starts, and its own bodies
-            unless :attr:`self_collisions_avoided`.
+            objects lying free its grippers touch when it starts, and its own bodies.
         """
         rules: list[CollisionRule] = [
             AllowCollisionBetweenGroups(
@@ -206,6 +199,5 @@ class ActionRunner:
                 world=self.hypothetical.world, robot=robot
             ).create_allowances()
         )
-        if not self.self_collisions_avoided:
-            rules.append(AllowSelfCollisions(robot=robot))
+        rules.append(AllowSelfCollisions(robot=robot))
         return rules

@@ -35,6 +35,8 @@ from physics_simulators.base_simulator import (
 )
 from physics_simulators.exceptions import (
     ActuatorWithoutJointError,
+    BodyNotTrackedError,
+    JointNotOnStageError,
     SteppedOnAnotherThreadError,
 )
 from physics_simulators.isaac_application import IsaacApplication
@@ -365,14 +367,14 @@ class IsaacSimulator(BaseSimulator):
     def current_simulation_time(self) -> float:
         return self.current_number_of_steps * self.step_size
 
-    def track_bodies(self, paths: list[str]) -> None:
+    def track_bodies(self, *, paths: list[str]) -> None:
         """
         :param paths: The paths of the free bodies whose poses are read and written.
         """
         self._body_paths = list(paths)
         self._bodies = RigidPrim(self._body_paths) if self._body_paths else None
 
-    def track_actuators(self, joint_paths: dict[str, str]) -> None:
+    def track_actuators(self, *, joint_paths: dict[str, str]) -> None:
         """
         :param joint_paths: The path of the joint each actuator drives, by the
             actuator's name.
@@ -395,7 +397,7 @@ class IsaacSimulator(BaseSimulator):
         if missing:
             raise ActuatorWithoutJointError(actuator_name=missing[0])
         paths = [self._actuator_joints[name] for name in actuator_names]
-        positions = self.joint_positions(paths)
+        positions = self.joint_positions(paths=paths)
         return SimulatorCallbackResult(
             type=SimulatorCallbackResult.ResultType.SUCCESS_WITHOUT_EXECUTION,
             result={
@@ -405,55 +407,59 @@ class IsaacSimulator(BaseSimulator):
 
     # %% joints
 
-    def joint_positions(self, paths: Iterable[str]) -> dict[str, float]:
+    def joint_positions(self, *, paths: Iterable[str]) -> dict[str, float]:
         """
         :param paths: The paths of joints of the stage's articulations.
         :return: The position of each joint, by its path.
         """
         positions = {}
-        for joints in self._group_by_articulation(paths):
+        for joints in self._group_by_articulation(paths=paths):
             values = joints.articulation.get_dof_positions(dof_indices=joints.indices)
             positions.update(zip(joints.paths, map(float, values.numpy()[0])))
         return positions
 
-    def set_joint_positions(self, positions: dict[str, float]) -> None:
+    def set_joint_positions(self, *, positions: dict[str, float]) -> None:
         """
         Put joints where they are given, without moving them there through the physics.
 
         :param positions: The position of each joint, by its path.
         """
-        for joints in self._group_by_articulation(positions):
+        for joints in self._group_by_articulation(paths=positions):
             joints.articulation.set_dof_positions(
                 joints.values_of(values=positions), dof_indices=joints.indices
             )
 
-    def set_joint_position_targets(self, targets: dict[str, float]) -> None:
+    def set_joint_position_targets(self, *, targets: dict[str, float]) -> None:
         """
         :param targets: The position each joint's drive drives it towards, by its path.
         """
-        for joints in self._group_by_articulation(targets):
+        for joints in self._group_by_articulation(paths=targets):
             joints.articulation.set_dof_position_targets(
                 joints.values_of(values=targets), dof_indices=joints.indices
             )
 
-    def set_joint_velocity_targets(self, targets: dict[str, float]) -> None:
+    def set_joint_velocity_targets(self, *, targets: dict[str, float]) -> None:
         """
         :param targets: The velocity each joint's drive drives it at, by its path.
         """
-        for joints in self._group_by_articulation(targets):
+        for joints in self._group_by_articulation(paths=targets):
             joints.articulation.set_dof_velocity_targets(
                 joints.values_of(values=targets), dof_indices=joints.indices
             )
 
     def _group_by_articulation(
-        self, paths: Iterable[str]
+        self, *, paths: Iterable[str]
     ) -> list[JointsOfArticulation]:
         """
         :param paths: The paths of joints of the stage's articulations.
         :return: The joints, grouped by the articulation they belong to.
+        :raises JointNotOnStageError: If no articulation has a joint at one of the
+            paths.
         """
         grouped: dict[Articulation, JointsOfArticulation] = {}
         for path in paths:
+            if path not in self._joints:
+                raise JointNotOnStageError(joint_path=path)
             joint = self._joints[path]
             joints = grouped.setdefault(
                 joint.articulation,
@@ -467,7 +473,7 @@ class IsaacSimulator(BaseSimulator):
 
     # %% cameras
 
-    def capture_rgb(self, camera_path: str, height: int, width: int) -> np.ndarray:
+    def capture_rgb(self, *, camera_path: str, height: int, width: int) -> np.ndarray:
         """
         :param camera_path: The path of a camera's prim.
         :param height: The picture's height, in pixels.
@@ -518,13 +524,17 @@ class IsaacSimulator(BaseSimulator):
             )
         }
 
-    def set_body_poses(self, poses: dict[str, BodyPose]) -> None:
+    def set_body_poses(self, *, poses: dict[str, BodyPose]) -> None:
         """
         Put free bodies where they are given, without moving them there through the
         physics.
 
         :param poses: The pose of each body, by the path of its prim.
+        :raises BodyNotTrackedError: If one of the bodies is not tracked.
         """
+        untracked = [path for path in poses if path not in self._body_paths]
+        if untracked:
+            raise BodyNotTrackedError(body_path=untracked[0])
         if not poses:
             return
         self._bodies.set_world_poses(

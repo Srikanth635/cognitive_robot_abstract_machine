@@ -36,7 +36,7 @@ class _FrameCaptureCallback(StateChangeCallback):
     """
 
     def on_state_change(self, **kwargs: object) -> None:
-        self.recorder._on_world_state_change()
+        self.recorder.take_due_frames()
 
 
 # %% the recorder
@@ -116,7 +116,7 @@ class IsaacVideoRecorder:
         self._frame_capture_callback = _FrameCaptureCallback(
             _world=self.simulation.world, recorder=self
         )
-        self._on_world_state_change()
+        self.take_due_frames()
 
     def stop(self) -> dict[str, RecordedVideo]:
         """
@@ -145,7 +145,7 @@ class IsaacVideoRecorder:
         """
         return min((len(frames) for frames in self._frames.values()), default=0)
 
-    def _on_world_state_change(self) -> None:
+    def take_due_frames(self) -> None:
         """
         Take every frame that has become due, from every camera.
         """

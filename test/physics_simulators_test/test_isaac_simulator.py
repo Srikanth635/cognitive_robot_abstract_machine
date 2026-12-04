@@ -22,8 +22,14 @@ IsaacApplication(headless=True).start()
 
 import omni.usd
 from physics_simulators.base_simulator import SimulatorRenderer, SimulatorState
-from physics_simulators.exceptions import SteppedOnAnotherThreadError
+from physics_simulators.exceptions import (
+    ActuatorWithoutJointError,
+    BodyNotTrackedError,
+    JointNotOnStageError,
+    SteppedOnAnotherThreadError,
+)
 from physics_simulators.isaac_simulator import (
+    BodyPose,
     IsaacRenderer,
     IsaacSimulator,
     PhysicsDevice,
@@ -147,25 +153,52 @@ def test_each_step_advances_the_simulated_time_by_the_step_size(simulator):
 
 def test_a_joint_driven_towards_a_target_gets_there(simulator):
     target = 0.5
-    simulator.set_joint_position_targets({StagePrim.HINGE: target})
+    simulator.set_joint_position_targets(targets={StagePrim.HINGE: target})
     step_for(simulator, 2.0)
-    position = simulator.joint_positions([StagePrim.HINGE])[StagePrim.HINGE]
+    position = simulator.joint_positions(paths=[StagePrim.HINGE])[StagePrim.HINGE]
     assert position == pytest.approx(target, abs=0.01)
 
 
 def test_a_joint_put_somewhere_is_there_at_once(simulator):
-    simulator.set_joint_positions({StagePrim.HINGE: 0.3})
-    position = simulator.joint_positions([StagePrim.HINGE])[StagePrim.HINGE]
+    simulator.set_joint_positions(positions={StagePrim.HINGE: 0.3})
+    position = simulator.joint_positions(paths=[StagePrim.HINGE])[StagePrim.HINGE]
     assert position == pytest.approx(0.3, abs=1e-4)
 
 
 def test_a_free_body_falls_as_gravity_pulls_it(gravity, simulator):
-    simulator.track_bodies([StagePrim.BOX])
+    simulator.track_bodies(paths=[StagePrim.BOX])
     height = simulator.body_poses()[StagePrim.BOX].position[2]
     seconds = 0.5
     step_for(simulator, seconds)
     fallen = height - simulator.body_poses()[StagePrim.BOX].position[2]
     assert fallen == pytest.approx(gravity * seconds**2 / 2, abs=0.02)
+
+
+# %% what the simulator refuses
+
+
+def test_putting_a_joint_the_stage_does_not_have_is_refused(
+    simulator: IsaacSimulator,
+) -> None:
+    with pytest.raises(JointNotOnStageError):
+        simulator.set_joint_positions(positions={"/World/joints/no_such_joint": 0.3})
+
+
+def test_putting_a_body_that_is_not_tracked_is_refused(
+    simulator: IsaacSimulator,
+) -> None:
+    pose = BodyPose(
+        position=np.array([2.0, 0.0, 1.5]), orientation=np.array([1.0, 0.0, 0.0, 0.0])
+    )
+    with pytest.raises(BodyNotTrackedError):
+        simulator.set_body_poses(poses={StagePrim.BOX: pose})
+
+
+def test_the_length_of_an_actuator_whose_joint_was_not_named_is_refused(
+    simulator: IsaacSimulator,
+) -> None:
+    with pytest.raises(ActuatorWithoutJointError):
+        simulator.get_actuators_lengths(["no_such_actuator"])
 
 
 # %% what the stage shows
@@ -252,7 +285,7 @@ def test_the_stage_shows_the_bodies_where_every_step_leaves_them(
     start_simulator: Callable[..., IsaacSimulator],
 ) -> None:
     simulator = start_simulator()
-    simulator.track_bodies([StagePrim.BOX])
+    simulator.track_bodies(paths=[StagePrim.BOX])
     step_for(simulator, 0.5)
     assert shown_height_of(StagePrim.BOX) == pytest.approx(
         simulator.body_poses()[StagePrim.BOX].position[2], abs=1e-4
@@ -272,7 +305,7 @@ def test_bodies_are_written_to_the_stage_when_asked_for(
     start_simulator: Callable[..., IsaacSimulator],
 ) -> None:
     simulator = start_simulator(written_to_stage=WrittenToStage.NOTHING)
-    simulator.track_bodies([StagePrim.BOX])
+    simulator.track_bodies(paths=[StagePrim.BOX])
     step_for(simulator, 0.5)
     simulator.write_bodies_to_stage()
     assert shown_height_of(StagePrim.BOX) == pytest.approx(
@@ -285,7 +318,7 @@ def test_a_simulator_writes_to_its_stage_as_it_is_set_whatever_ran_before(
 ) -> None:
     start_simulator(written_to_stage=WrittenToStage.NOTHING).stop()
     simulator = start_simulator()
-    simulator.track_bodies([StagePrim.BOX])
+    simulator.track_bodies(paths=[StagePrim.BOX])
     step_for(simulator, 0.5)
     assert shown_height_of(StagePrim.BOX) == pytest.approx(
         simulator.body_poses()[StagePrim.BOX].position[2], abs=1e-4
@@ -300,7 +333,7 @@ def test_particles_written_to_the_stage_fall_beside_a_falling_body(
         device=PhysicsDevice.CUDA,
         written_to_stage=WrittenToStage.PARTICLES,
     )
-    simulator.track_bodies([ParticleStagePrim.BOX])
+    simulator.track_bodies(paths=[ParticleStagePrim.BOX])
     stage = omni.usd.get_context().get_stage()
     particle_height = particle_heights_on(stage).mean()
     box_height = simulator.body_poses()[ParticleStagePrim.BOX].position[2]
@@ -345,15 +378,15 @@ def test_a_stage_nothing_is_written_to_keeps_its_particles_where_it_was_loaded(
 
 
 def test_a_camera_shows_the_stage_at_the_size_asked_for(simulator):
-    picture = simulator.capture_rgb(StagePrim.CAMERA, height=120, width=160)
+    picture = simulator.capture_rgb(camera_path=StagePrim.CAMERA, height=120, width=160)
     assert picture.shape == (120, 160, 3)
     assert picture.std() > 0
 
 
 def test_a_cameras_picture_follows_the_physics(simulator):
-    before = simulator.capture_rgb(StagePrim.CAMERA, height=120, width=160)
+    before = simulator.capture_rgb(camera_path=StagePrim.CAMERA, height=120, width=160)
     step_for(simulator, 0.5)
-    after = simulator.capture_rgb(StagePrim.CAMERA, height=120, width=160)
+    after = simulator.capture_rgb(camera_path=StagePrim.CAMERA, height=120, width=160)
     assert np.abs(after.astype(int) - before.astype(int)).mean() > 1.0
 
 
@@ -365,7 +398,9 @@ def test_a_picture_of_a_stage_nothing_is_written_to_is_the_one_of_a_stage_writte
         simulator = start_simulator(written_to_stage=written_to_stage)
         step_for(simulator, 0.5)
         pictures.append(
-            simulator.capture_rgb(StagePrim.CAMERA, height=120, width=160).astype(int)
+            simulator.capture_rgb(
+                camera_path=StagePrim.CAMERA, height=120, width=160
+            ).astype(int)
         )
         simulator.stop()
     written_to, not_written_to = pictures

@@ -14,23 +14,23 @@ from krrood.exceptions import DataclassException
 @dataclass(kw_only=True)
 class WorldStructureChangedUnderIsaacError(DataclassException):
     """
-    Raised when bodies, connections or actuators are added to a world while Isaac Sim
-    simulates it.
+    Raised when bodies, connections or actuators are added to or removed from a world
+    while Isaac Sim simulates it.
     """
 
     entity_name: str
     """
-    The name of what was added.
+    The name of what was added or removed.
     """
 
     def error_message(self) -> str:
         return (
-            f"'{self.entity_name}' was added to the world while Isaac Sim simulates it, "
-            f"and the simulation does not add it to its stage."
+            f"'{self.entity_name}' was added to or removed from the world while Isaac "
+            f"Sim simulates it, and the simulation's stage stays as it was built."
         )
 
     def suggest_correction(self) -> str:
-        return "Add it before the simulation is built."
+        return "Change the world's structure before the simulation is built."
 
 
 @dataclass(kw_only=True)

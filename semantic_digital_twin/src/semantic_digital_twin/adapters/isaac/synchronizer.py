@@ -25,6 +25,7 @@ from semantic_digital_twin.adapters.multi_sim import (
 )
 from semantic_digital_twin.adapters.usd.joints import TurningOrSlidingJoint
 from semantic_digital_twin.adapters.usd.stage import UsdCustomDataKey
+from semantic_digital_twin.exceptions import WorldEntityNotFoundError
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix,
 )
@@ -39,6 +40,9 @@ from semantic_digital_twin.world_description.world_modification import (
     AddActuatorModification,
     AddConnectionModification,
     AddKinematicStructureEntityModification,
+    RemoveActuatorModification,
+    RemoveConnectionModification,
+    RemoveKinematicStructureEntityModification,
 )
 from semantic_digital_twin.world_description.world_entity import (
     Connection,
@@ -158,16 +162,20 @@ class IsaacSynchronizer(MultiSimSynchronizer):
         so only the joints the world has elsewhere are put where it has them.
         """
         prims = list(omni.usd.get_context().get_stage().Traverse())
-        self._measuring_joints = self._measuring_joints_on(prims)
-        self._commanded_joints = self._commanded_joints_on(prims)
-        self._free_bodies = self._free_bodies_on(prims)
-        self.simulator.track_bodies([free_body.path for free_body in self._free_bodies])
-        self.simulator.track_actuators(self._joint_path_by_actuator_name())
-        self.simulator.set_joint_positions(self._joint_positions_to_put_on(prims))
+        self._measuring_joints = self._measuring_joints_on(prims=prims)
+        self._commanded_joints = self._commanded_joints_on(prims=prims)
+        self._free_bodies = self._free_bodies_on(prims=prims)
+        self.simulator.track_bodies(
+            paths=[free_body.path for free_body in self._free_bodies]
+        )
+        self.simulator.track_actuators(joint_paths=self._joint_path_by_actuator_name())
+        self.simulator.set_joint_positions(
+            positions=self._joint_positions_to_put_on(prims=prims)
+        )
         self.simulator.set_body_poses(
-            {
+            poses={
                 free_body.path: self._body_pose_of(
-                    free_body.connection.child.global_pose
+                    pose=free_body.connection.child.global_pose
                 )
                 for free_body in self._free_bodies
             }
@@ -177,12 +185,13 @@ class IsaacSynchronizer(MultiSimSynchronizer):
 
     # %% what the stage stands for in the world
 
-    def _measuring_joints_on(self, prims: list[Usd.Prim]) -> list[MeasuringJoint]:
+    def _measuring_joints_on(self, *, prims: list[Usd.Prim]) -> list[MeasuringJoint]:
         """
         :param prims: The prims of the stage.
         :return: Every joint among them that measures a degree of freedom of the world.
+        :raises WorldEntityWithIDNotFoundError: If a joint measures a degree of freedom
+            the world does not have, as on a stage written from another world.
         """
-        degrees_of_freedom = self._degrees_of_freedom_by_id()
         connections = self._connections_by_name()
         odometry = self._drive_degrees_of_freedom()
         measuring_joints = []
@@ -192,7 +201,9 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             )
             if measured is None:
                 continue
-            degree_of_freedom = degrees_of_freedom[measured]
+            degree_of_freedom = self._world.get_world_entity_with_id_by_id(
+                UUID(measured)
+            )
             connection = connections.get(
                 prim.GetCustomDataByKey(UsdCustomDataKey.NAME.value)
             )
@@ -208,13 +219,14 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             )
         return measuring_joints
 
-    def _commanded_joints_on(self, prims: list[Usd.Prim]) -> dict[UUID, str]:
+    def _commanded_joints_on(self, *, prims: list[Usd.Prim]) -> dict[UUID, str]:
         """
         :param prims: The prims of the stage.
         :return: The path of the joint among them a servo drives, by the id of the
             degree of freedom the servo commands.
+        :raises WorldEntityWithIDNotFoundError: If a joint is commanded through a
+            degree of freedom the world does not have.
         """
-        degrees_of_freedom = self._degrees_of_freedom_by_id()
         commanded_joints = {}
         for prim in prims:
             commanded = prim.GetCustomDataByKey(
@@ -222,7 +234,10 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             )
             if commanded is None:
                 continue
-            commanded_joints[degrees_of_freedom[commanded].id] = str(prim.GetPath())
+            degree_of_freedom = self._world.get_world_entity_with_id_by_id(
+                UUID(commanded)
+            )
+            commanded_joints[degree_of_freedom.id] = str(prim.GetPath())
         return commanded_joints
 
     def _joint_path_by_actuator_name(self) -> dict[str, str]:
@@ -237,7 +252,7 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             if degree_of_freedom.id in self._commanded_joints
         }
 
-    def _free_bodies_on(self, prims: list[Usd.Prim]) -> list[FreeBody]:
+    def _free_bodies_on(self, *, prims: list[Usd.Prim]) -> list[FreeBody]:
         """
         :param prims: The prims of the stage.
         :return: Every body among them that is free to move.
@@ -253,7 +268,7 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             )
         return free_bodies
 
-    def _joint_positions_to_put_on(self, prims: list[Usd.Prim]) -> dict[str, float]:
+    def _joint_positions_to_put_on(self, *, prims: list[Usd.Prim]) -> dict[str, float]:
         """
         :param prims: The prims of the stage.
         :return: Where the world has each joint among them that stands for one of its
@@ -284,15 +299,6 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             ):
                 positions[path] = position
         return positions
-
-    def _degrees_of_freedom_by_id(self) -> dict[str, DegreeOfFreedom]:
-        """
-        :return: Every degree of freedom of the world, by its id as the stage writes it.
-        """
-        return {
-            str(degree_of_freedom.id): degree_of_freedom
-            for degree_of_freedom in self._world.degrees_of_freedom
-        }
 
     def _connections_by_name(self) -> dict[str, Connection]:
         """
@@ -368,8 +374,8 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             )
             targets[path] = control
             self._sent_controls[servo.name.name] = control
-        self.simulator.set_joint_position_targets(position_targets)
-        self.simulator.set_joint_velocity_targets(velocity_targets)
+        self.simulator.set_joint_position_targets(targets=position_targets)
+        self.simulator.set_joint_velocity_targets(targets=velocity_targets)
 
     def _put_where_the_world_has_them(self) -> None:
         """
@@ -385,25 +391,27 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             if (
                 joint.odometry
                 or degree_of_freedom.id in servoed
-                or self._known(degree_of_freedom, position)
+                or self._known(degree_of_freedom=degree_of_freedom, position=position)
             ):
                 continue
             joint_positions[joint.path] = joint.multiplier * position + joint.offset
             self._known_positions[degree_of_freedom.id] = position
-        self.simulator.set_joint_positions(joint_positions)
+        self.simulator.set_joint_positions(positions=joint_positions)
         body_poses = {}
         for free_body in self._free_bodies:
             moved = False
             for degree_of_freedom in free_body.connection.dofs:
                 position = state[degree_of_freedom.id].position
-                if not self._known(degree_of_freedom, position):
+                if not self._known(
+                    degree_of_freedom=degree_of_freedom, position=position
+                ):
                     moved = True
                     self._known_positions[degree_of_freedom.id] = position
             if moved:
                 body_poses[free_body.path] = self._body_pose_of(
-                    free_body.connection.child.global_pose
+                    pose=free_body.connection.child.global_pose
                 )
-        self.simulator.set_body_poses(body_poses)
+        self.simulator.set_body_poses(poses=body_poses)
 
     # %% simulation to world
 
@@ -419,7 +427,7 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             if joint.odometry or joint.degree_of_freedom.id not in servoed
         ]
         positions = self.simulator.joint_positions(
-            [joint.path for joint in read_joints]
+            paths=[joint.path for joint in read_joints]
         )
         degrees_of_freedom = [joint.degree_of_freedom for joint in read_joints] + [
             degree_of_freedom
@@ -494,28 +502,39 @@ class IsaacSynchronizer(MultiSimSynchronizer):
         """
         :param servo_names: The names of servos of the world.
         :return: The position of the joint each servo drives, by the servo's name.
+        :raises WorldEntityNotFoundError: If the world has no servo of one of the names.
         """
         servos = {servo.name.name: servo for servo in self._world.actuators}
         paths = {}
         for servo_name in servo_names:
+            if servo_name not in servos:
+                raise WorldEntityNotFoundError(servo_name)
             [degree_of_freedom] = servos[servo_name].dofs
             paths[servo_name] = self._commanded_joints[degree_of_freedom.id]
-        positions = self.simulator.joint_positions(list(paths.values()))
+        positions = self.simulator.joint_positions(paths=list(paths.values()))
         return {name: positions[path] for name, path in paths.items()}
 
     # %% structure
 
     def on_model_change(self, **kwargs: Any) -> None:
-        for modification in self._world._model_manager.model_modification_blocks[-1]:
-            if isinstance(modification, AddKinematicStructureEntityModification):
-                name = modification.kinematic_structure_entity.name.name
-            elif isinstance(modification, AddConnectionModification):
-                name = modification.connection.name.name
-            elif isinstance(modification, AddActuatorModification):
-                name = modification.actuator.name.name
+        for modification in self._world.modification_history[-1]:
+            if isinstance(
+                modification,
+                AddKinematicStructureEntityModification
+                | RemoveKinematicStructureEntityModification,
+            ):
+                changed = modification.kinematic_structure_entity
+            elif isinstance(
+                modification, AddConnectionModification | RemoveConnectionModification
+            ):
+                changed = modification.connection
+            elif isinstance(
+                modification, AddActuatorModification | RemoveActuatorModification
+            ):
+                changed = modification.actuator
             else:
                 continue
-            raise WorldStructureChangedUnderIsaacError(entity_name=name)
+            raise WorldStructureChangedUnderIsaacError(entity_name=changed.name.name)
 
     def _servoed_degrees_of_freedom(self) -> set[UUID]:
         """
@@ -528,7 +547,7 @@ class IsaacSynchronizer(MultiSimSynchronizer):
         }
 
     @staticmethod
-    def _body_pose_of(pose: HomogeneousTransformationMatrix) -> BodyPose:
+    def _body_pose_of(*, pose: HomogeneousTransformationMatrix) -> BodyPose:
         """
         :param pose: A body's pose in the world.
         :return: The pose as Isaac Sim takes it.
@@ -538,7 +557,7 @@ class IsaacSynchronizer(MultiSimSynchronizer):
             position=pose.position.to_np()[:3], orientation=np.array([w, x, y, z])
         )
 
-    def _known(self, degree_of_freedom: DegreeOfFreedom, position: float) -> bool:
+    def _known(self, *, degree_of_freedom: DegreeOfFreedom, position: float) -> bool:
         """
         :return: Whether the simulation already has the degree of freedom at the
             position.

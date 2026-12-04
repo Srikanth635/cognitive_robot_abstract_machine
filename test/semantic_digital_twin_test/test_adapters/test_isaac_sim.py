@@ -42,6 +42,10 @@ from krrood_spatial_math.spatial_types import (
     Point3,
     Vector3,
 )
+from semantic_digital_twin.exceptions import (
+    WorldEntityNotFoundError,
+    WorldEntityWithIDNotFoundError,
+)
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connection_properties import (
     JointDynamics,
@@ -238,6 +242,15 @@ def test_a_servoed_hinge_holds_where_the_world_has_it():
     assert positions["hinge_servo"] == pytest.approx(0.3, abs=0.02)
 
 
+def test_the_position_of_a_servo_the_world_does_not_have_is_refused() -> None:
+    simulation = started(_hinge_world().world)
+    try:
+        with pytest.raises(WorldEntityNotFoundError):
+            simulation.servo_positions(servo_names=["no_such_servo"])
+    finally:
+        simulation.stop_simulation()
+
+
 def test_a_new_set_point_drives_the_hinge_there_through_the_physics():
     hinge_world = _hinge_world()
     world = hinge_world.world
@@ -284,7 +297,7 @@ def test_a_simulation_puts_no_joint_its_stage_states_where_the_world_has_it(
     monkeypatch.setattr(
         simulation.simulator,
         "set_joint_positions",
-        lambda positions: (put.append(positions), put_joints(positions)),
+        lambda positions: (put.append(positions), put_joints(positions=positions)),
     )
     simulation.start_stepped_simulation()
     simulation.stop_simulation()
@@ -305,7 +318,10 @@ def test_a_joint_the_world_moved_since_its_stage_was_written_is_put_there_at_the
     monkeypatch.setattr(
         simulation.simulator,
         "set_joint_positions",
-        lambda positions: (put.append(list(positions.values())), put_joints(positions)),
+        lambda positions: (
+            put.append(list(positions.values())),
+            put_joints(positions=positions),
+        ),
     )
     simulation.start_stepped_simulation()
     simulation.stop_simulation()
@@ -912,7 +928,7 @@ def test_an_inset_doors_frame_slides_out_by_its_multiplier_per_radian_the_door_t
             for path in simulation.simulator.joint_paths
             if path.endswith(inset_door.frame_joint.name.name)
         ]
-        slid = simulation.simulator.joint_positions([frame_joint_path])[
+        slid = simulation.simulator.joint_positions(paths=[frame_joint_path])[
             frame_joint_path
         ]
     finally:
@@ -1019,6 +1035,34 @@ def test_adding_a_body_while_isaac_simulates_the_world_is_refused():
         simulation.stop_simulation()
 
 
+def test_removing_a_body_while_isaac_simulates_the_world_is_refused() -> None:
+    hinge_world = _hinge_world()
+    world = hinge_world.world
+    simulation = started(world)
+    try:
+        with pytest.raises(WorldStructureChangedUnderIsaacError):
+            with world.modify_world():
+                world.remove_connection(hinge_world.free_box.parent_connection)
+                world.remove_kinematic_structure_entity(hinge_world.free_box)
+    finally:
+        simulation.stop_simulation()
+
+
+def test_removing_a_servo_while_isaac_simulates_the_world_is_refused() -> None:
+    hinge_world = _hinge_world()
+    world = hinge_world.world
+    [hinge_servo] = [
+        servo for servo in world.actuators if servo.name.name == "hinge_servo"
+    ]
+    simulation = started(world)
+    try:
+        with pytest.raises(WorldStructureChangedUnderIsaacError):
+            with world.modify_world():
+                world.remove_actuator(hinge_servo)
+    finally:
+        simulation.stop_simulation()
+
+
 # %% a stage already written
 def test_a_simulation_loads_a_stage_already_written_for_its_world(
     tmp_path, monkeypatch
@@ -1048,6 +1092,17 @@ def test_a_simulation_loads_a_stage_already_written_for_its_world(
     assert [world.state[dof.id].position for dof in axes] == pytest.approx(
         before, abs=0.005
     )
+
+
+def test_a_stage_written_for_another_world_is_refused(tmp_path: Path) -> None:
+    stage_file = tmp_path / "scene.usdc"
+    UsdBuilder().build_world(world=_hinge_world().world, file_path=str(stage_file))
+    simulation = IsaacSim(world=_hinge_world().world, written_stage=stage_file)
+    try:
+        with pytest.raises(WorldEntityWithIDNotFoundError):
+            simulation.start_stepped_simulation()
+    finally:
+        simulation.simulator.stop()
 
 
 # %% the device physics runs on
