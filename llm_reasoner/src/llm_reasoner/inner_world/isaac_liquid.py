@@ -137,6 +137,8 @@ class IsaacLiquid:
         .. note:: PhysX simulates particles only on the graphics card.
         """
         stage = Usd.Stage.Open(str(scene_file))
+        # A process that had this file open before still holds what it read then.
+        stage.Reload()
         [scene] = [prim for prim in stage.Traverse() if prim.IsA(UsdPhysics.Scene)]
         PhysxSchema.PhysxSceneAPI.Apply(
             scene

@@ -390,6 +390,27 @@ def test_a_world_with_liquid_is_stepped_as_finely_as_its_liquid_says(
     assert step_size == filling.liquid.step_size
 
 
+def test_a_world_with_liquid_follows_a_stopped_one_in_the_same_directory(
+    mirror: IsaacMirror,
+    believed_world: World,
+    apartment: ApartmentWithBowlAndCup,
+    tmp_path: Path,
+) -> None:
+    cup = believed_world.get_body_by_name(apartment.cup.body_name)
+    filling = LiquidFilling(container_id=cup.id, fill_share=0.5)
+    IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror, scene_directory=tmp_path, filling=filling
+    ).stop()
+
+    following = IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror, scene_directory=tmp_path, filling=filling
+    )
+    step_size = following.simulation.simulator.step_size
+    following.stop()
+
+    assert step_size == filling.liquid.step_size
+
+
 # %% its end
 def test_a_stopped_hypothetical_world_leaves_no_scene_behind(
     mirror: IsaacMirror, tmp_path: Path
