@@ -6,11 +6,14 @@ prepared beforehand, for tests that run no hypothetical world.
 from __future__ import annotations
 
 import threading
+import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from coraplex.robot_plans.actions.base import Action
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 
+from llm_reasoner.inner_world.exceptions import HypotheticalWorldProcessExited
 from llm_reasoner.inner_world.process_messages import (
     ActionRunReport,
     SpawnHypotheticalWorld,
@@ -71,3 +74,41 @@ class ProcessAnsweringOnceAllRun:
         """
         self.all_running.wait(timeout=10)
         return self.prepared_report
+
+
+# %% a process that ends
+@dataclass(kw_only=True)
+class ProcessEndingWhenAskedToAct:
+    """
+    A process of hypothetical worlds that ends a moment after it is asked to run an
+    action.
+    """
+
+    seconds_until_it_ends: float
+    """
+    How long the process runs the action before it ends.
+    """
+
+    exit_code: int
+    """
+    The code the process ends with.
+    """
+
+    log_path: Path
+    """
+    The file the process says its output is in.
+    """
+
+    def spawn_requested_world(self, *, request: SpawnHypotheticalWorld) -> None:
+        """
+        :param request: The hypothetical world asked for.
+        """
+
+    def run_action(self, *, robot: AbstractRobot, action: Action) -> ActionRunReport:
+        """
+        :raises HypotheticalWorldProcessExited: Always.
+        """
+        time.sleep(self.seconds_until_it_ends)
+        raise HypotheticalWorldProcessExited(
+            exit_code=self.exit_code, log_path=self.log_path
+        )

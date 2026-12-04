@@ -150,6 +150,28 @@ class TrialRunner(ABC):
         return run
 
 
+@dataclass(frozen=True, kw_only=True)
+class WaitingTrial:
+    """
+    A trial asked for that no process of hypothetical worlds has taken yet.
+    """
+
+    position: int
+    """
+    Where the trial stands among the trials asked for together, counted from zero.
+    """
+
+    spawn_request: SpawnHypotheticalWorld
+    """
+    The hypothetical world the trial starts in.
+    """
+
+    tried_actions: list[TriedAction]
+    """
+    The actions of the trial, in the order they run.
+    """
+
+
 @dataclass(kw_only=True)
 class ProcessTrialRunner(TrialRunner):
     """
@@ -208,54 +230,63 @@ class ProcessTrialRunner(TrialRunner):
         self, *, requests: list[TrialRequest]
     ) -> list[list[ActionRunReport]]:
         world = SerializedWorld.from_world(world=self.mirror.world)
-        spawn_requests = [
-            SpawnHypotheticalWorld(
-                scene_file=self.mirror.scene_file, world=world, filling=request.filling
-            )
-            for request in requests
-        ]
-        free_processes: SimpleQueue[HypotheticalWorldProcess] = SimpleQueue()
-        for process in self.processes:
-            free_processes.put(process)
-        with ThreadPoolExecutor(max_workers=len(self.processes)) as waiting:
-            return list(
-                waiting.map(
-                    lambda spawn_request, request: self._run_in_a_free_process(
-                        free_processes=free_processes,
-                        spawn_request=spawn_request,
-                        request=request,
+        waiting_trials: SimpleQueue[WaitingTrial | None] = SimpleQueue()
+        for position, request in enumerate(requests):
+            waiting_trials.put(
+                WaitingTrial(
+                    position=position,
+                    spawn_request=SpawnHypotheticalWorld(
+                        scene_file=self.mirror.scene_file,
+                        world=world,
+                        filling=request.filling,
                     ),
-                    spawn_requests,
-                    requests,
+                    tried_actions=request.tried_actions,
                 )
             )
+        for _ in self.processes:
+            waiting_trials.put(None)
+        reports_by_position: dict[int, list[ActionRunReport]] = {}
+        with ThreadPoolExecutor(max_workers=len(self.processes)) as workers:
+            running = [
+                workers.submit(
+                    self._run_waiting_trials,
+                    process=process,
+                    waiting_trials=waiting_trials,
+                    reports_by_position=reports_by_position,
+                )
+                for process in self.processes
+            ]
+        for worker in running:
+            worker.result()
+        return [reports_by_position[position] for position in range(len(requests))]
 
-    def _run_in_a_free_process(
+    def _run_waiting_trials(
         self,
         *,
-        free_processes: SimpleQueue[HypotheticalWorldProcess],
-        spawn_request: SpawnHypotheticalWorld,
-        request: TrialRequest,
-    ) -> list[ActionRunReport]:
+        process: HypotheticalWorldProcess,
+        waiting_trials: SimpleQueue[WaitingTrial | None],
+        reports_by_position: dict[int, list[ActionRunReport]],
+    ) -> None:
         """
-        Run a trial in a process no other trial is running in, waiting for one to
-        become free.
+        Run in a process one waiting trial after another, until none waits.
 
-        :param free_processes: The processes no trial is running in.
-        :param spawn_request: The hypothetical world the trial starts in.
-        :param request: The trial asked for.
-        :return: How each action of the trial that ran went.
+        :param process: The process.
+        :param waiting_trials: The trials no process has taken yet, followed by one
+            ``None`` for each process.
+        :param reports_by_position: Where the reports of each trial run are put, by
+            the trial's position among those asked for.
+        :raises HypotheticalWorldProcessExited: If the process ended during a trial;
+            the trials still waiting are left to the other processes.
         """
-        process = free_processes.get()
-        process.spawn_requested_world(request=spawn_request)
-        reports = []
-        for tried in request.tried_actions:
-            report = process.run_action(robot=self.robot, action=tried.action)
-            reports.append(report)
-            if not report.succeeded:
-                break
-        free_processes.put(process)
-        return reports
+        while (trial := waiting_trials.get()) is not None:
+            process.spawn_requested_world(request=trial.spawn_request)
+            reports = []
+            for tried in trial.tried_actions:
+                report = process.run_action(robot=self.robot, action=tried.action)
+                reports.append(report)
+                if not report.succeeded:
+                    break
+            reports_by_position[trial.position] = reports
 
 
 # %% a trial as a model reads it

@@ -6,6 +6,7 @@ has, and come back in the order they were asked.
 from __future__ import annotations
 
 import threading
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -14,6 +15,7 @@ from krrood_spatial_math.spatial_types import Pose2D
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.world import World
 
+from llm_reasoner.inner_world.exceptions import HypotheticalWorldProcessExited
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.inner_world.process_messages import ActionRunReport
 from llm_reasoner.inner_world.trajectories import Trajectory
@@ -23,7 +25,7 @@ from llm_reasoner.inner_world.trials import (
     TriedAction,
 )
 
-from .trial_mimics import ProcessAnsweringOnceAllRun
+from .trial_mimics import ProcessAnsweringOnceAllRun, ProcessEndingWhenAskedToAct
 
 
 # %% what the tests ask for
@@ -139,3 +141,24 @@ def test_a_runner_with_one_process_runs_every_trial_in_it(
         3,
         [1, 2, 3],
     )
+
+
+# %% a process that ends during a trial
+def test_a_process_ending_during_a_trial_is_reported_with_other_trials_waiting(
+    mirror: IsaacMirror,
+    believed_world: World,
+    believed_robot: PR2,
+    tmp_path: Path,
+) -> None:
+    runner = ProcessTrialRunner(
+        processes=[
+            ProcessEndingWhenAskedToAct(
+                seconds_until_it_ends=0.2, exit_code=1, log_path=tmp_path
+            )
+        ],
+        mirror=mirror,
+        robot=believed_robot,
+    )
+
+    with pytest.raises(HypotheticalWorldProcessExited):
+        runner.run_trials(requests=drives(believed_world=believed_world, count=2))
