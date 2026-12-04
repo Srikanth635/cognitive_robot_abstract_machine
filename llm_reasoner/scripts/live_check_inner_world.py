@@ -44,7 +44,7 @@ def ask_inner_world(*, question: str, model: str) -> None:
     client = AnthropicClient(model=model)
     try:
         process.wait_until_ready()
-        runner = ProcessTrialRunner(process=process, mirror=mirror, robot=robot)
+        runner = ProcessTrialRunner(processes=[process], mirror=mirror, robot=robot)
         subagent = InnerWorldSubAgent(
             belief_state=belief_state, runner=runner, client=client
         )

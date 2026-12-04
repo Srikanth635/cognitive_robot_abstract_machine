@@ -189,12 +189,16 @@ def test_a_question_is_answered_from_what_a_trial_reported(
                 call_id=InnerWorldToolFile.TRY_ACTIONS.stem,
                 tool_name=InnerWorldToolFile.TRY_ACTIONS.stem,
                 arguments={
-                    InnerWorldInputKey.ACTIONS: [
+                    InnerWorldInputKey.TRIALS: [
                         {
-                            InnerWorldInputKey.KIND: NavigateAction.__name__,
-                            InnerWorldInputKey.FIELDS: {
-                                "planar_goal_pose": {"x": 2.6, "y": 2.0}
-                            },
+                            InnerWorldInputKey.ACTIONS: [
+                                {
+                                    InnerWorldInputKey.KIND: NavigateAction.__name__,
+                                    InnerWorldInputKey.FIELDS: {
+                                        "planar_goal_pose": {"x": 2.6, "y": 2.0}
+                                    },
+                                }
+                            ]
                         }
                     ]
                 },
@@ -226,13 +230,17 @@ def test_the_values_a_trial_tried_can_be_cited(
                 call_id=InnerWorldToolFile.TRY_ACTIONS.stem,
                 tool_name=InnerWorldToolFile.TRY_ACTIONS.stem,
                 arguments={
-                    InnerWorldInputKey.ACTIONS: [
+                    InnerWorldInputKey.TRIALS: [
                         {
-                            InnerWorldInputKey.KIND: NavigateAction.__name__,
-                            InnerWorldInputKey.FIELDS: {
-                                "planar_goal_pose": goal,
-                                "threshold": threshold,
-                            },
+                            InnerWorldInputKey.ACTIONS: [
+                                {
+                                    InnerWorldInputKey.KIND: NavigateAction.__name__,
+                                    InnerWorldInputKey.FIELDS: {
+                                        "planar_goal_pose": goal,
+                                        "threshold": threshold,
+                                    },
+                                }
+                            ]
                         }
                     ]
                 },

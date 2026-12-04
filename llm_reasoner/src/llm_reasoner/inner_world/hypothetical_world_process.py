@@ -224,12 +224,25 @@ class HypotheticalWorldProcess:
         :raises HypotheticalWorldProcessExited: If the process ended before the world
             stood.
         """
-        self._spawn_request = SpawnHypotheticalWorld(
-            scene_file=mirror.scene_file,
-            world=SerializedWorld.from_world(world=mirror.world),
-            filling=filling,
+        self.spawn_requested_world(
+            request=SpawnHypotheticalWorld(
+                scene_file=mirror.scene_file,
+                world=SerializedWorld.from_world(world=mirror.world),
+                filling=filling,
+            )
         )
-        self.requests.send(self._spawn_request)
+
+    def spawn_requested_world(self, *, request: SpawnHypotheticalWorld) -> None:
+        """
+        Have the process hold the hypothetical world asked for, at rest, in place of
+        the one it held.
+
+        :param request: The hypothetical world asked for.
+        :raises HypotheticalWorldProcessExited: If the process ended before the world
+            stood.
+        """
+        self._spawn_request = request
+        self.requests.send(request)
         self._receive_answer()
 
     def run_action(self, *, robot: AbstractRobot, action: Action) -> ActionRunReport:

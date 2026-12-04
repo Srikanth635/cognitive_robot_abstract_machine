@@ -8,25 +8,32 @@ from __future__ import annotations
 import dataclasses
 import enum
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
+from queue import SimpleQueue
 from uuid import UUID
 
 from coraplex.robot_plans.actions.base import Action
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.world_description.world_entity import WorldEntityWithID
-from typing_extensions import Any
+from typing_extensions import Any, Self
 
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.failure_details import FailureDetail
 from llm_reasoner.inner_world.hypothetical_world_process import (
     HypotheticalWorldProcess,
+    IsaacInterpreter,
 )
 from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.inner_world.liquid import LiquidFilling, LiquidFlow, LiquidSample
-from llm_reasoner.inner_world.process_messages import ActionRunReport
+from llm_reasoner.inner_world.process_messages import (
+    ActionRunReport,
+    SpawnHypotheticalWorld,
+)
 from llm_reasoner.inner_world.run_observations import DetectedEvent
+from llm_reasoner.inner_world.serialized_world import SerializedWorld
 
 
 # %% a trial
@@ -45,6 +52,24 @@ class TriedAction:
     """
     The value of each field as the model stated it, by field name; a field left out
     kept its default.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class TrialRequest:
+    """
+    A trial asked for: actions to run one after another in a hypothetical world of
+    their own.
+    """
+
+    tried_actions: list[TriedAction]
+    """
+    The actions of the believed world, in the order they are to run.
+    """
+
+    filling: LiquidFilling | None
+    """
+    A container to fill with a liquid before the first action, if any.
     """
 
 
@@ -95,47 +120,47 @@ class TrialRunner(ABC):
     """
 
     @abstractmethod
-    def run_actions(
-        self, *, actions: list[Action], filling: LiquidFilling | None
-    ) -> list[ActionRunReport]:
+    def run_requests(
+        self, *, requests: list[TrialRequest]
+    ) -> list[list[ActionRunReport]]:
         """
-        :param actions: Actions of the believed world, in the order they are to run.
-        :param filling: A container to fill with a liquid before the first action.
-        :return: How each action that ran went: every action up to and including the
-            first that failed.
+        :param requests: The trials asked for.
+        :return: For each trial, in the order asked, how each of its actions that ran
+            went: every action up to and including the first that failed.
         """
 
-    def run_trial(
-        self, *, tried_actions: list[TriedAction], filling: LiquidFilling | None
-    ) -> Trial:
+    def run_trials(self, *, requests: list[TrialRequest]) -> list[Trial]:
         """
-        :param tried_actions: Actions of the believed world, in the order they are to
-            run.
-        :param filling: A container to fill with a liquid before the first action.
-        :return: The trial, which is kept in :attr:`trials`.
+        :param requests: The trials asked for.
+        :return: The trials, in the order asked, each numbered after the one before
+            and kept in :attr:`trials`.
         """
-        trial = Trial(
-            number=len(self.trials) + 1,
-            filling=filling,
-            tried_actions=tried_actions,
-            reports=self.run_actions(
-                actions=[tried.action for tried in tried_actions], filling=filling
-            ),
-        )
-        self.trials.append(trial)
-        return trial
+        run = [
+            Trial(
+                number=len(self.trials) + 1 + position,
+                filling=request.filling,
+                tried_actions=request.tried_actions,
+                reports=reports,
+            )
+            for position, (request, reports) in enumerate(
+                zip(requests, self.run_requests(requests=requests))
+            )
+        ]
+        self.trials.extend(run)
+        return run
 
 
 @dataclass(kw_only=True)
 class ProcessTrialRunner(TrialRunner):
     """
-    Runs trials in the hypothetical worlds of one process, each world spawned from the
-    mirror of the believed world.
+    Runs trials in the hypothetical worlds of its processes, each world spawned from
+    the mirror of the believed world, as many trials at the same time as it has
+    processes.
     """
 
-    process: HypotheticalWorldProcess
+    processes: list[HypotheticalWorldProcess]
     """
-    The process holding the hypothetical worlds.
+    The processes holding the hypothetical worlds, each one world at a time.
     """
 
     mirror: IsaacMirror
@@ -148,16 +173,88 @@ class ProcessTrialRunner(TrialRunner):
     The robot of the believed world that performs the actions.
     """
 
-    def run_actions(
-        self, *, actions: list[Action], filling: LiquidFilling | None
+    @classmethod
+    def launch(
+        cls,
+        *,
+        interpreter: IsaacInterpreter,
+        mirror: IsaacMirror,
+        robot: AbstractRobot,
+        process_count: int = 1,
+    ) -> Self:
+        """
+        :param interpreter: The interpreter the processes run under.
+        :param mirror: The mirror of the believed world.
+        :param robot: The robot of the believed world that performs the actions.
+        :param process_count: How many processes to start, each running Isaac Sim.
+        :return: A runner whose processes are started and take requests.
+        """
+        processes = [
+            HypotheticalWorldProcess.launch(interpreter=interpreter)
+            for _ in range(process_count)
+        ]
+        for process in processes:
+            process.wait_until_ready()
+        return cls(processes=processes, mirror=mirror, robot=robot)
+
+    def stop(self) -> None:
+        """
+        Let every process end, and wait until it has.
+        """
+        for process in self.processes:
+            process.stop()
+
+    def run_requests(
+        self, *, requests: list[TrialRequest]
+    ) -> list[list[ActionRunReport]]:
+        world = SerializedWorld.from_world(world=self.mirror.world)
+        spawn_requests = [
+            SpawnHypotheticalWorld(
+                scene_file=self.mirror.scene_file, world=world, filling=request.filling
+            )
+            for request in requests
+        ]
+        free_processes: SimpleQueue[HypotheticalWorldProcess] = SimpleQueue()
+        for process in self.processes:
+            free_processes.put(process)
+        with ThreadPoolExecutor(max_workers=len(self.processes)) as waiting:
+            return list(
+                waiting.map(
+                    lambda spawn_request, request: self._run_in_a_free_process(
+                        free_processes=free_processes,
+                        spawn_request=spawn_request,
+                        request=request,
+                    ),
+                    spawn_requests,
+                    requests,
+                )
+            )
+
+    def _run_in_a_free_process(
+        self,
+        *,
+        free_processes: SimpleQueue[HypotheticalWorldProcess],
+        spawn_request: SpawnHypotheticalWorld,
+        request: TrialRequest,
     ) -> list[ActionRunReport]:
-        self.process.spawn_hypothetical_world(mirror=self.mirror, filling=filling)
+        """
+        Run a trial in a process no other trial is running in, waiting for one to
+        become free.
+
+        :param free_processes: The processes no trial is running in.
+        :param spawn_request: The hypothetical world the trial starts in.
+        :param request: The trial asked for.
+        :return: How each action of the trial that ran went.
+        """
+        process = free_processes.get()
+        process.spawn_requested_world(request=spawn_request)
         reports = []
-        for action in actions:
-            report = self.process.run_action(robot=self.robot, action=action)
+        for tried in request.tried_actions:
+            report = process.run_action(robot=self.robot, action=tried.action)
             reports.append(report)
             if not report.succeeded:
                 break
+        free_processes.put(process)
         return reports
 
 
@@ -165,6 +262,11 @@ class ProcessTrialRunner(TrialRunner):
 class TrialResultKey(StrEnum):
     """
     The keys of what a model reads of a trial.
+    """
+
+    TRIALS = "trials"
+    """
+    The trials asked for together, in the order asked.
     """
 
     TRIAL = "trial"

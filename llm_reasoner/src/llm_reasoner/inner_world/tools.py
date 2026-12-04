@@ -42,7 +42,13 @@ from llm_reasoner.inner_world.rejections import (
     UnknownActionKind,
     UnknownTrial,
 )
-from llm_reasoner.inner_world.trials import TrialReading, TrialRunner, TriedAction
+from llm_reasoner.inner_world.trials import (
+    TrialReading,
+    TrialRequest,
+    TrialResultKey,
+    TrialRunner,
+    TriedAction,
+)
 from llm_reasoner.rejection import Rejection
 from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
 
@@ -103,6 +109,11 @@ class InnerWorldInputKey(StrEnum):
     FIELDS = "fields"
     """
     The values of an action's fields, by field name.
+    """
+
+    TRIALS = "trials"
+    """
+    The trials asked for together.
     """
 
     ACTIONS = "actions"
@@ -388,8 +399,8 @@ class ListFieldCandidates(ActionKindTool):
 @dataclass(kw_only=True)
 class TryActions(InnerWorldTool):
     """
-    Runs actions one after another in a hypothetical world starting as the robot
-    believes the world is now, and answers how each went.
+    Runs trials, the actions of each one after another in a hypothetical world of
+    its own starting as the robot believes the world is now, and answers how each went.
     """
 
     kinds: ActionKinds
@@ -412,21 +423,42 @@ class TryActions(InnerWorldTool):
         return InnerWorldToolFile.TRY_ACTIONS
 
     def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        requests = []
+        for stated in arguments[InnerWorldInputKey.TRIALS]:
+            request = self._stated_trial(stated=stated)
+            if isinstance(request, Rejection):
+                return ToolOutcome.from_rejection(rejection=request)
+            requests.append(request)
+        trials = self.runner.run_trials(requests=requests)
+        return ToolOutcome(
+            content={
+                TrialResultKey.TRIALS: [
+                    self.reading.summary(trial=trial) for trial in trials
+                ]
+            }
+        )
+
+    def _stated_trial(self, *, stated: Mapping[str, Any]) -> TrialRequest | Rejection:
+        """
+        :param stated: A trial as the model states it.
+        :return: The trial asked for, or why one of its actions or its filling cannot
+            be built.
+        """
         tried_actions = []
-        for stated in arguments[InnerWorldInputKey.ACTIONS]:
-            action = self._stated_action(stated=stated)
+        for stated_action in stated[InnerWorldInputKey.ACTIONS]:
+            action = self._stated_action(stated=stated_action)
             if isinstance(action, Rejection):
-                return ToolOutcome.from_rejection(rejection=action)
+                return action
             tried_actions.append(
                 TriedAction(
-                    action=action, stated_fields=dict(stated[InnerWorldInputKey.FIELDS])
+                    action=action,
+                    stated_fields=dict(stated_action[InnerWorldInputKey.FIELDS]),
                 )
             )
-        filling = self._filling(stated=arguments.get(InnerWorldInputKey.FILLING))
+        filling = self._filling(stated=stated.get(InnerWorldInputKey.FILLING))
         if isinstance(filling, Rejection):
-            return ToolOutcome.from_rejection(rejection=filling)
-        trial = self.runner.run_trial(tried_actions=tried_actions, filling=filling)
-        return ToolOutcome(content=self.reading.summary(trial=trial))
+            return filling
+        return TrialRequest(tried_actions=tried_actions, filling=filling)
 
     def _stated_action(self, *, stated: Mapping[str, Any]) -> Action | Rejection:
         """

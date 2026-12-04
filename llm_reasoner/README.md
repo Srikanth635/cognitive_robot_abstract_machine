@@ -217,10 +217,11 @@ A model tries actions through the inner world's tools (`inner_world/tools.py`, d
 kind of coraplex action and what to state for each field (`inner_world/action_kinds.py`:
 an individual by handle, a kind or plain value as the resolver reads it, or a pose in the
 frame of a body); `list_field_candidates` gives the handles a field takes. `try_actions`
-runs a trial (`inner_world/trials.py`): a hypothetical world spawned from the mirror,
-optionally with a container filled, and the actions one after another until one fails,
-summarised with handles and liquid shares; `read_trial` gives its events and samples.
-`TrialRunner` numbers and keeps the trials; `ProcessTrialRunner` runs them in the process.
+runs the trials asked for together (`inner_world/trials.py`), each a hypothetical world
+spawned from the mirror, optionally with a container filled, and its actions one after
+another until one fails, summarised with handles and liquid shares; `read_trial` gives a
+trial's events and samples.
+`TrialRunner` numbers and keeps the trials; `ProcessTrialRunner` runs them in its processes, as many at the same time as it has (`ProcessTrialRunner.launch(process_count=...)`, one by default).
 
 `InnerWorldSubAgent` (`inner_world/subagent.py`) is the sub-agent an orchestrator asks
 these questions in words, by `ask_inner_world`: its role (`inner_world/prompts/role.md`)

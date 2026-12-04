@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 from coraplex.plans.failures import MotionMadeNoProgress
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
+from coraplex.robot_plans.actions.core.robot_body import ParkArmsAction
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from coraplex.robot_plans.actions.core.robot_body import MoveManipulatorAction
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
@@ -75,7 +76,7 @@ def runner(
     """
     :return: Runs trials in the process, the PR2 performing the actions.
     """
-    return ProcessTrialRunner(process=process, mirror=mirror, robot=believed_robot)
+    return ProcessTrialRunner(processes=[process], mirror=mirror, robot=believed_robot)
 
 
 @pytest.fixture(scope="module")
@@ -195,7 +196,9 @@ def test_a_grasp_is_listed_with_the_thing_it_takes_hold_of(
 # %% trials
 @needs_isaac_sim
 def test_a_drive_tried_is_reported_as_it_went(try_actions: TryActions) -> None:
-    summary = try_actions.run(arguments={"actions": [drive_to(x=1.2, y=2.3)]}).content
+    (summary,) = try_actions.run(
+        arguments={"trials": [{"actions": [drive_to(x=1.2, y=2.3)]}]}
+    ).content[TrialResultKey.TRIALS]
 
     (driven,) = summary[TrialResultKey.ACTIONS]
     assert (
@@ -209,9 +212,11 @@ def test_a_drive_tried_is_reported_as_it_went(try_actions: TryActions) -> None:
 def test_the_actions_after_one_that_failed_are_not_run(
     try_actions: TryActions,
 ) -> None:
-    summary = try_actions.run(
-        arguments={"actions": [drive_to(x=2.6, y=2.0), drive_to(x=1.2, y=2.3)]}
-    ).content
+    (summary,) = try_actions.run(
+        arguments={
+            "trials": [{"actions": [drive_to(x=2.6, y=2.0), drive_to(x=1.2, y=2.3)]}]
+        }
+    ).content[TrialResultKey.TRIALS]
 
     (driven,) = summary[TrialResultKey.ACTIONS]
     assert (
@@ -221,15 +226,40 @@ def test_the_actions_after_one_that_failed_are_not_run(
 
 
 @needs_isaac_sim
+def test_trials_asked_for_together_are_reported_in_the_order_asked(
+    try_actions: TryActions, runner: TrialRunner
+) -> None:
+    trials_before = len(runner.trials)
+
+    summaries = try_actions.run(
+        arguments={
+            "trials": [
+                {"actions": [drive_to(x=2.6, y=2.0)]},
+                {"actions": [drive_to(x=1.2, y=2.3)]},
+            ]
+        }
+    ).content[TrialResultKey.TRIALS]
+
+    assert [
+        (
+            summary[TrialResultKey.TRIAL],
+            summary[TrialResultKey.ACTIONS][0][TrialResultKey.SUCCEEDED],
+        )
+        for summary in summaries
+    ] == [(trials_before + 1, False), (trials_before + 2, True)]
+
+
+@needs_isaac_sim
 def test_a_trial_read_back_names_the_bodies_of_its_events_by_handle(
     try_actions: TryActions,
     read_trial: ReadTrial,
     runner: TrialRunner,
     belief_state: BeliefState,
 ) -> None:
-    number = try_actions.run(arguments={"actions": [drive_to(x=1.2, y=2.3)]}).content[
-        TrialResultKey.TRIAL
-    ]
+    (summary,) = try_actions.run(
+        arguments={"trials": [{"actions": [drive_to(x=1.2, y=2.3)]}]}
+    ).content[TrialResultKey.TRIALS]
+    number = summary[TrialResultKey.TRIAL]
 
     detail = read_trial.run(arguments={"trial": number}).content
 
@@ -248,7 +278,9 @@ def test_a_kind_that_cannot_be_tried_is_refused_before_anything_runs(
     trials_before = len(runner.trials)
 
     outcome = try_actions.run(
-        arguments={"actions": [{"kind": "PickUpAction", "fields": {}}]}
+        arguments={
+            "trials": [{"actions": [{"kind": ParkArmsAction.__name__, "fields": {}}]}]
+        }
     )
 
     assert (outcome.content[ToolErrorKey.ERROR], len(runner.trials)) == (
@@ -263,11 +295,17 @@ def test_a_filling_of_something_that_is_no_body_is_refused(
 ) -> None:
     outcome = try_actions.run(
         arguments={
-            "actions": [drive_to(x=1.2, y=2.3)],
-            "filling": {
-                "container": belief_state.handles.handle_of(individual=believed_robot),
-                "fill_share": 0.5,
-            },
+            "trials": [
+                {
+                    "actions": [drive_to(x=1.2, y=2.3)],
+                    "filling": {
+                        "container": belief_state.handles.handle_of(
+                            individual=believed_robot
+                        ),
+                        "fill_share": 0.5,
+                    },
+                }
+            ]
         }
     )
 
