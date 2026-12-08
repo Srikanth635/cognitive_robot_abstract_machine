@@ -5,10 +5,15 @@ the handles they are named by and the relations between them.
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 from functools import cached_property
 
-from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
+from semantic_digital_twin.robots.robot_parts import AbstractRobot, AbstractRobotPart
+from semantic_digital_twin.semantic_annotations.mixins import (
+    HasRootKinematicStructureEntity,
+    IsGraspable,
+)
 from semantic_digital_twin.world import World
 from typing_extensions import Any
 
@@ -144,6 +149,21 @@ class BeliefState:
                 for grasp in self.grasps.grasps_of(graspable=individual)
             ),
         ]
+
+    def kinds_of_things(self) -> dict[str, int]:
+        """
+        :return: How many things the world holds of each kind, by the kind's name. A
+            thing is an annotated body or region that is no robot and no part of one,
+            and it is counted under its own kind, not under a more general one.
+        """
+        return dict(
+            Counter(
+                type(annotation).__name__
+                for annotation in self.world.semantic_annotations
+                if isinstance(annotation, HasRootKinematicStructureEntity)
+                and not isinstance(annotation, (AbstractRobot, AbstractRobotPart))
+            )
+        )
 
     def handles_of(self, *, kind: type) -> list[str]:
         """

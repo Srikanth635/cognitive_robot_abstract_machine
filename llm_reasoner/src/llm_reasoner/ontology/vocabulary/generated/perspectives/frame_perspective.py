@@ -706,6 +706,18 @@ class SlotOverride(DescriptionEntity):
     Abstract capability required by a description. This relation states a requirement, not satisfaction, provider availability or execution readiness. Specialized properties retain the kind of requiring description.
     """
 
+    override_reason: str | None = field(
+        default=None,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/frame-perspective.owl#overrideReason",
+            functional=True,
+            datatype_iri="http://www.w3.org/2001/XMLSchema#string",
+        ).as_dict(),
+    )
+    """
+    Why the frame changes the slot, in words: what makes another filler fit, or why nothing is assumed.
+    """
+
     overrides_slot: list[SlotDefinition] = field(
         default_factory=list,
         metadata=PropertyTerm(

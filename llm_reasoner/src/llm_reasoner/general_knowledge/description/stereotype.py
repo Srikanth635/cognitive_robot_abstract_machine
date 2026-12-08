@@ -6,7 +6,8 @@ at first what the ontologies state of the action.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from copy import deepcopy
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from llm_reasoner.general_knowledge.profiles import (
@@ -23,6 +24,7 @@ from llm_reasoner.ontology.vocabulary.generated.core.action_description_core imp
     RoleSpecification,
 )
 from llm_reasoner.ontology.vocabulary.terms import DescriptionEntity
+from typing_extensions import Self
 
 
 # %% names
@@ -101,6 +103,23 @@ class Stereotype:
         """
         self.fragments.extend(fragments)
         self.identifiers.update(identifiers)
+
+    def duplicate(self) -> Self:
+        """
+        :return: A stereotype of the same kind holding copies of the fragments under
+            the same names, so that what is written into one never reaches the other.
+        """
+        copy_by_original: dict[int, DescriptionEntity] = {}
+        fragments = deepcopy(self.fragments, copy_by_original)
+        return replace(
+            self,
+            description=copy_by_original[id(self.description)],
+            fragments=fragments,
+            identifiers={
+                id(copy_by_original[id(fragment)]): self.identifiers[id(fragment)]
+                for fragment in self.fragments
+            },
+        )
 
     def to_hypothesis(self) -> DecodedHypothesis:
         """

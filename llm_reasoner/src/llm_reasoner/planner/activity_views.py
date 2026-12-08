@@ -6,6 +6,7 @@ model state one of them from the instructions written for the activity.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -13,6 +14,7 @@ from pathlib import Path
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 
+from llm_reasoner.general_knowledge.description.slice_judge import FragmentCheck
 from llm_reasoner.general_knowledge.description.slice_writer import (
     DescribedSubject,
     SliceWriter,
@@ -35,6 +37,7 @@ from llm_reasoner.ontology.vocabulary.generated.core.action_description_core imp
 from llm_reasoner.ontology.vocabulary.generated.perspectives.frame_perspective import (
     FrameDefinition,
     SlotDefinition,
+    SlotOverride,
 )
 from llm_reasoner.ontology.vocabulary.generated.structure.conditions_outcomes import (
     AtomicCondition,
@@ -53,6 +56,7 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
 )
 from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.exceptions import InstructionsOfAnotherActivity
+from llm_reasoner.planner.home_kinds import HomeKindCheck, HomeKinds
 from llm_reasoner.planner.instructions import WrittenInstructions
 from llm_reasoner.prompt_structure import PromptBlock
 
@@ -74,6 +78,11 @@ class ActivityViewName(StrEnum):
     Where the things lie relative to one another once the activity is done.
     """
 
+    HOME = "home"
+    """
+    What the things one home holds change of what the activity needs.
+    """
+
 
 class ActivityViewFile(PathEnumeration):
     """
@@ -93,6 +102,11 @@ class ActivityViewFile(PathEnumeration):
     ARRANGEMENT = Path(__file__).parent / "prompts" / "activity_arrangement_brief.md"
     """
     What the view of an activity's arrangement is and what stating it means.
+    """
+
+    HOME = Path(__file__).parent / "prompts" / "activity_home_brief.md"
+    """
+    What the view of an activity in one home is and what stating it means.
     """
 
 
@@ -212,6 +226,35 @@ class ActivityViews:
             left_out_fields=tuple(FieldOutsideView),
         )
 
+    @classmethod
+    def home(cls, *, kinds: HomeKinds) -> DescriptionSlice:
+        """
+        :param kinds: What one home holds.
+        :return: The view of the activity in that home: for every frame stated before,
+            a frame specialising it that says what of the home fills each slot.
+        """
+        shown_here = (
+            FieldOutsideView.PARENT_FRAME,
+            FieldOutsideView.SLOT_OVERRIDE,
+            FieldOutsideView.OVERRIDE_REASON,
+        )
+        return DescriptionSlice(
+            name=ActivityViewName.HOME,
+            brief="\n".join(
+                (ActivityViewFile.HOME.read_text().strip(), kinds.worded())
+            ),
+            parts=(
+                SlicePart(
+                    description_field=DescriptionFieldOfView.PERSPECTIVE,
+                    required_classes=(FrameDefinition,),
+                ),
+            ),
+            stated_classes=(FrameDefinition, SlotOverride),
+            left_out_fields=tuple(
+                left_out for left_out in FieldOutsideView if left_out not in shown_here
+            ),
+        )
+
 
 # %% the writer
 @dataclass(kw_only=True)
@@ -235,11 +278,14 @@ class ActivityViewWriter:
         stereotype: ActivityStereotype,
         instructions: WrittenInstructions,
         view: DescriptionSlice,
+        further_checks: Sequence[FragmentCheck] = (),
     ) -> WrittenSlice:
         """
         :param stereotype: The stereotype of an activity, which the view is added to.
         :param instructions: The instructions written for that activity.
         :param view: The view to write.
+        :param further_checks: What the stated fragments have to pass beyond the
+            ontologies' rules.
         :return: The view as the model wrote it; the stereotype now holds its
             fragments.
         :raises InstructionsOfAnotherActivity: When the instructions were written for
@@ -266,4 +312,31 @@ class ActivityViewWriter:
                     ),
                 ),
             ),
+            further_checks=further_checks,
+        )
+
+    def write_for_home(
+        self,
+        *,
+        stereotype: ActivityStereotype,
+        instructions: WrittenInstructions,
+        kinds: HomeKinds,
+    ) -> WrittenSlice:
+        """
+        :param stereotype: A copy of the stereotype of an activity kept for one home,
+            which the view of the home is added to.
+        :param instructions: The instructions written for that activity.
+        :param kinds: What the home holds.
+        :return: The view of the home as the model wrote it, every kind it names being
+            one the home holds.
+        :raises InstructionsOfAnotherActivity: When the instructions were written for
+            another task than the activity.
+        :raises AnswerRepairsExhausted: When the model's statement is refused after
+            the repairs allowed, in which case the stereotype is as it was.
+        """
+        return self.write(
+            stereotype=stereotype,
+            instructions=instructions,
+            view=ActivityViews.home(kinds=kinds),
+            further_checks=[HomeKindCheck(kinds=kinds)],
         )

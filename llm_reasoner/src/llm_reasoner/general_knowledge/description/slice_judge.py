@@ -6,7 +6,8 @@ the slice requires and breaks no rule.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from abc import ABC, abstractmethod
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from operator import attrgetter
 
@@ -29,6 +30,23 @@ from llm_reasoner.general_knowledge.description.slices import (
 from llm_reasoner.general_knowledge.description.stereotype import Stereotype
 from llm_reasoner.ontology.acceptance.rules import Violation
 from llm_reasoner.ontology.vocabulary.terms import DescriptionEntity, PropertyTerm
+
+
+# %% checks beyond the ontologies' rules
+@dataclass(kw_only=True)
+class FragmentCheck(ABC):
+    """
+    A check of stated fragments beyond the ontologies' rules, such as against what a
+    world holds, made before the fragments become part of a stereotype.
+    """
+
+    @abstractmethod
+    def problems(self, *, decoded: StatedFragments) -> list[str]:
+        """
+        :param decoded: The fragments a statement holds, as they were read.
+        :return: Everything wrong with them, each naming the fragment at fault; empty
+            when they pass.
+        """
 
 
 # %% the judge
@@ -59,6 +77,11 @@ class SliceJudge:
     The rules the extended stereotype has to pass.
     """
 
+    further_checks: Sequence[FragmentCheck] = ()
+    """
+    What the stated fragments have to pass beyond the ontologies' rules.
+    """
+
     def judge(self, *, stated: Mapping[str, Any]) -> StatedFragments | FragmentsRefused:
         """
         :param stated: A statement of fragments, of the shape its tool gives it.
@@ -73,6 +96,11 @@ class SliceJudge:
             *self._missing_classes(decoded=decoded),
             *self._surplus_fragments(decoded=decoded),
             *self._unreferred_fragments(decoded=decoded),
+            *(
+                problem
+                for check in self.further_checks
+                for problem in check.problems(decoded=decoded)
+            ),
         ]
         if problems:
             return FragmentsRefused(problems=problems)

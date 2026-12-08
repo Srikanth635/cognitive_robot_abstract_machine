@@ -1,7 +1,7 @@
 """
 Setting a table for two as its tests need it: the instructions a model wrote for it,
 what it needs as a model would state it, with a place setting as a frame of its own,
-and how the things of a place setting are arranged.
+how the things of a place setting are arranged, and what one home changes of both.
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from llm_reasoner.ontology.vocabulary.generated.core.action_description_core imp
 from llm_reasoner.ontology.vocabulary.generated.perspectives.frame_perspective import (
     FrameDefinition,
     SlotDefinition,
+    SlotOverride,
 )
 from llm_reasoner.ontology.vocabulary.generated.structure.conditions_outcomes import (
     AtomicCondition,
@@ -329,5 +330,130 @@ def arrangement_statement() -> dict[str, Any]:
                     ),
                 ],
             }
+        ]
+    }
+
+
+# %% the activity in one home
+class HomeFrame(StrEnum):
+    """
+    The names the statement for one home gives its frames.
+    """
+
+    PLACE_SETTING = "place_setting_here"
+    """
+    The frame of a place setting in the home.
+    """
+
+    TABLE_SET = "table_set_here"
+    """
+    The frame of the activity as a whole in the home.
+    """
+
+
+class HeldKind(StrEnum):
+    """
+    The kinds of thing the home of the tests holds, as it names them.
+    """
+
+    PLATE = "Plate"
+    """
+    What the home has for a plate.
+    """
+
+    FORK = "Fork"
+    """
+    What the home has for a fork.
+    """
+
+    SEAT = "Seat"
+    """
+    What the home has for a seat.
+    """
+
+    TABLE = "DiningTable"
+    """
+    What the home has for a table.
+    """
+
+
+def override_name(*, key: NeededThing) -> str:
+    """
+    :return: The name the statement for one home gives its override of the thing's
+        slot.
+    """
+    return f"{key}_here"
+
+
+def override(*, key: NeededThing, kind: str | None, reason: str) -> dict[str, Any]:
+    """
+    :return: An override of the thing's slot saying that the kind fills it in this
+        home, or that nothing does when no kind is given, with the reason.
+    """
+    filled = (
+        {"suppress_default": True}
+        if kind is None
+        else {"replacement_entity": [f"{ConceptPrefix.HYPOTHESIS}:{kind}"]}
+    )
+    return {
+        FragmentKey.IDENTIFIER: override_name(key=key),
+        FragmentKey.TYPE: SlotOverride.__name__,
+        FragmentKey.LABEL: f"the {key} in this home",
+        "overrides_slot": [slot_name(key=key)],
+        "override_reason": reason,
+        **filled,
+    }
+
+
+def home_statement() -> dict[str, Any]:
+    """
+    :return: A statement of what one home changes that holds together: the home's
+        plates, forks, seats and table fill their slots, and nothing fills the slot of
+        the spoon.
+    """
+    return {
+        FragmentKey.FRAGMENTS: [
+            {
+                FragmentKey.IDENTIFIER: HomeFrame.PLACE_SETTING,
+                FragmentKey.TYPE: FrameDefinition.__name__,
+                FragmentKey.LABEL: "a place setting in this home",
+                "parent_frame": TableForTwo.PLACE_SETTING,
+                "has_override": [
+                    override_name(key=NeededThing.PLATE),
+                    override_name(key=NeededThing.FORK),
+                    override_name(key=NeededThing.SPOON),
+                    override_name(key=NeededThing.SEAT),
+                ],
+            },
+            override(
+                key=NeededThing.PLATE,
+                kind=HeldKind.PLATE,
+                reason="The home holds plates.",
+            ),
+            override(
+                key=NeededThing.FORK, kind=HeldKind.FORK, reason="The home holds forks."
+            ),
+            override(
+                key=NeededThing.SPOON,
+                kind=None,
+                reason="The home holds no spoon and nothing that stands in for one.",
+            ),
+            override(
+                key=NeededThing.SEAT,
+                kind=HeldKind.SEAT,
+                reason="The home marks seats at its table.",
+            ),
+            {
+                FragmentKey.IDENTIFIER: HomeFrame.TABLE_SET,
+                FragmentKey.TYPE: FrameDefinition.__name__,
+                FragmentKey.LABEL: "a table set for two in this home",
+                "parent_frame": TableForTwo.TABLE_SET,
+                "has_override": [override_name(key=NeededThing.TABLE)],
+            },
+            override(
+                key=NeededThing.TABLE,
+                kind=HeldKind.TABLE,
+                reason="The home holds a dining table.",
+            ),
         ]
     }

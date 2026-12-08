@@ -9,7 +9,7 @@
     rdfs:label "Frame perspective"@en ;
     rdfs:comment "An action seen as a frame (Minsky 1974): a stereotype with slots for what takes part in it and what has to be settled about it. A slot says what it stands for, how many fillers it takes and what is assumed for it when nothing is said; a frame says which conditions the fillers have to meet together. A frame may specialise another and override what it takes over. The projection classes describe a frame view made from one knowledge record."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
-    owl:versionInfo "0.12.0" .
+    owl:versionInfo "0.13.0" .
 
 fr:conformsToSpecification a owl:ObjectProperty ;
     rdfs:label "Conforms To Specification"@en ;
@@ -153,6 +153,12 @@ fr:minimumCount a owl:DatatypeProperty ;
     rdfs:domain fr:SlotDefinition ;
     rdfs:range xsd:nonNegativeInteger .
 
+fr:overrideReason a owl:DatatypeProperty ;
+    rdfs:label "Override Reason"@en ;
+    rdfs:comment "Why the frame changes the slot, in words: what makes another filler fit, or why nothing is assumed."@en ;
+    rdfs:domain fr:SlotOverride ;
+    rdfs:range xsd:string .
+
 fr:overridesSlot a owl:ObjectProperty ;
     rdfs:label "Overrides Slot"@en ;
     rdfs:comment "The slot of the parent frame an override changes."@en ;
@@ -261,6 +267,7 @@ fr:SlotDefinition a owl:Class ;
 <http://aicor.knowledge/ontologies/frame-perspective.owl#hasMapping> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/frame-perspective.owl#maximumCount> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/frame-perspective.owl#minimumCount> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/frame-perspective.owl#overrideReason> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/frame-perspective.owl#parentFrame> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/frame-perspective.owl#position> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/frame-perspective.owl#predicateIRI> a owl:FunctionalProperty .

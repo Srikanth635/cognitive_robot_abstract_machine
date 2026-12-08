@@ -390,6 +390,11 @@ class FieldOutsideView(StrEnum):
     The frame describing each filler of a slot, which only a view of an activity states.
     """
 
+    OVERRIDE_REASON = "override_reason"
+    """
+    Why a frame changes a slot, which only a view of an activity in one home states.
+    """
+
     SLOT_OVERRIDE = "has_override"
     """
     What a frame changes of the slots it takes over.
