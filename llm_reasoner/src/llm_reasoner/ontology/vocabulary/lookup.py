@@ -242,6 +242,9 @@ class Vocabulary:
         :return: The type each field of the class is declared to hold, by field name.
         """
         if owner not in self.value_types_by_class:
+            # A field typed by a class of another generated module is resolved among
+            # the modules loaded, so every generated module is loaded first.
+            _ = self.python_modules
             self.value_types_by_class[owner] = {
                 wrapped.field.name: wrapped.type_endpoint
                 for wrapped in WrappedClass(clazz=owner).fields
