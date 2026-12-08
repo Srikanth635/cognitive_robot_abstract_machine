@@ -20,6 +20,7 @@ from llm_reasoner.general_knowledge.description.slice_writer import (
 )
 from llm_reasoner.general_knowledge.description.slices import (
     DescriptionSlice,
+    ExtendedFields,
     SlicePart,
 )
 from llm_reasoner.general_knowledge.description.views import (
@@ -27,6 +28,7 @@ from llm_reasoner.general_knowledge.description.views import (
     FieldOutsideView,
 )
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
+    ConditionSpecification,
     EntitySpecification,
     RoleSpecification,
 )
@@ -34,9 +36,17 @@ from llm_reasoner.ontology.vocabulary.generated.perspectives.frame_perspective i
     FrameDefinition,
     SlotDefinition,
 )
+from llm_reasoner.ontology.vocabulary.generated.structure.conditions_outcomes import (
+    AtomicCondition,
+    Conjunction,
+    Disjunction,
+    Negation,
+)
 from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations import (
+    ArgumentBinding,
     DestinationRole,
     InstrumentRole,
+    RelationPattern,
     SourceRole,
     SupportRole,
     ThemeRole,
@@ -59,6 +69,11 @@ class ActivityViewName(StrEnum):
     together.
     """
 
+    ARRANGEMENT = "arrangement"
+    """
+    Where the things lie relative to one another once the activity is done.
+    """
+
 
 class ActivityViewFile(PathEnumeration):
     """
@@ -75,6 +90,11 @@ class ActivityViewFile(PathEnumeration):
     What the view of an activity's needs is and what stating it means.
     """
 
+    ARRANGEMENT = Path(__file__).parent / "prompts" / "activity_arrangement_brief.md"
+    """
+    What the view of an activity's arrangement is and what stating it means.
+    """
+
 
 class ActivityDescriptionField(StrEnum):
     """
@@ -84,6 +104,17 @@ class ActivityDescriptionField(StrEnum):
     ROLE_SPECIFICATION = "has_role_specification"
     """
     What each thing taking part is in the activity.
+    """
+
+
+class ArrangedFrameField(StrEnum):
+    """
+    The field of a frame the view of arrangement gives the frames stated before it.
+    """
+
+    FILLER_CONDITION = "filler_condition"
+    """
+    The conditions the fillers of the frame's slots meet together.
     """
 
 
@@ -151,6 +182,34 @@ class ActivityViews:
                 for left_out in FieldOutsideView
                 if left_out is not FieldOutsideView.FILLER_FRAME
             ),
+        )
+
+    @classproperty
+    def arrangement(cls) -> DescriptionSlice:
+        """
+        The view of how the things of the activity are arranged: for every frame the
+        view of needs stated, the positions its fillers have relative to one another.
+        """
+        return DescriptionSlice(
+            name=ActivityViewName.ARRANGEMENT,
+            brief=ActivityViewFile.ARRANGEMENT.read_text().strip(),
+            parts=(),
+            stated_classes=(
+                ConditionSpecification,
+                AtomicCondition,
+                Negation,
+                Conjunction,
+                Disjunction,
+                RelationPattern,
+                ArgumentBinding,
+            ),
+            extended_fields=(
+                ExtendedFields(
+                    fragment_class=FrameDefinition,
+                    field_names=(ArrangedFrameField.FILLER_CONDITION,),
+                ),
+            ),
+            left_out_fields=tuple(FieldOutsideView),
         )
 
 

@@ -1,6 +1,7 @@
 """
-Setting a table for two as its tests need it: the instructions a model wrote for it and
-what it needs as a model would state it, with a place setting as a frame of its own.
+Setting a table for two as its tests need it: the instructions a model wrote for it,
+what it needs as a model would state it, with a place setting as a frame of its own,
+and how the things of a place setting are arranged.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from typing_extensions import Any
 from llm_reasoner.general_knowledge.description.answer_format import FragmentKey
 from llm_reasoner.general_knowledge.description.fragment_decoder import ConceptPrefix
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
+    ConditionSpecification,
     EntitySpecification,
     RoleSpecification,
 )
@@ -19,7 +21,16 @@ from llm_reasoner.ontology.vocabulary.generated.perspectives.frame_perspective i
     FrameDefinition,
     SlotDefinition,
 )
+from llm_reasoner.ontology.vocabulary.generated.structure.conditions_outcomes import (
+    AtomicCondition,
+    StateScope,
+)
 from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations import (
+    ArgumentBinding,
+    ArgumentDefinition,
+    DestinationRole,
+    RelationDefinition,
+    RelationPattern,
     SupportRole,
     ThemeRole,
 )
@@ -74,6 +85,11 @@ class NeededThing(StrEnum):
     Optional in a place setting.
     """
 
+    SEAT = "seat"
+    """
+    Where a place setting is laid, and where its things are seen from.
+    """
+
     TABLE = "table"
     """
     Needed once for the activity.
@@ -118,7 +134,7 @@ def thing(
     """
     return [
         {
-            FragmentKey.IDENTIFIER: f"{key}_entity",
+            FragmentKey.IDENTIFIER: entity_name(key=key),
             FragmentKey.TYPE: EntitySpecification.__name__,
             FragmentKey.LABEL: f"a {key}",
         },
@@ -157,8 +173,8 @@ def slot_name(*, key: NeededThing) -> str:
 def needs_statement(*, people: int = 2) -> dict[str, Any]:
     """
     :return: A statement of what the activity needs that holds together: a place
-        setting with a plate, a fork and an optional spoon, and a table taking that
-        many place settings.
+        setting with a plate, a fork and an optional spoon laid at a seat, and a table
+        taking that many place settings.
     """
     return {
         FragmentKey.FRAGMENTS: [
@@ -170,8 +186,15 @@ def needs_statement(*, people: int = 2) -> dict[str, Any]:
                     slot_name(key=NeededThing.PLATE),
                     slot_name(key=NeededThing.FORK),
                     slot_name(key=NeededThing.SPOON),
+                    slot_name(key=NeededThing.SEAT),
                 ],
             },
+            *thing(
+                key=NeededThing.SEAT,
+                role=DestinationRole,
+                kind="Seat",
+                minimum_count=1,
+            ),
             *thing(
                 key=NeededThing.PLATE,
                 role=ThemeRole,
@@ -206,5 +229,105 @@ def needs_statement(*, people: int = 2) -> dict[str, Any]:
                 "minimum_count": people,
                 "maximum_count": people,
             },
+        ]
+    }
+
+
+# %% the arrangement
+class ArrangementName(StrEnum):
+    """
+    The names the statement of the arrangement gives its conditions.
+    """
+
+    PLATE_IN_FRONT_OF_SEAT = "plate_in_front_of_seat"
+    """
+    The plate lies straight ahead of the seat.
+    """
+
+    FORK_LEFT_OF_PLATE = "fork_left_of_plate"
+    """
+    The fork lies to the left of the plate, seen from the seat.
+    """
+
+
+def entity_name(*, key: NeededThing) -> str:
+    """
+    :return: The name the statement of needs gives what the thing is.
+    """
+    return f"{key}_entity"
+
+
+def position(
+    *,
+    name: ArrangementName,
+    held: RelationDefinition,
+    related: list[tuple[ArgumentDefinition, NeededThing]],
+) -> dict[str, Any]:
+    """
+    :return: A condition saying that the relation holds of the things after the
+        activity, each bound to the argument beside it.
+    """
+    return {
+        FragmentKey.IDENTIFIER: name,
+        FragmentKey.TYPE: ConditionSpecification.__name__,
+        FragmentKey.LABEL: name.replace("_", " "),
+        "has_expression": [
+            {
+                FragmentKey.TYPE: AtomicCondition.__name__,
+                "in_scope": [StateScope.POST_STATE.name],
+                "has_pattern": {
+                    FragmentKey.TYPE: RelationPattern.__name__,
+                    "uses_relation": held.name,
+                    "has_argument_binding": [
+                        {
+                            FragmentKey.TYPE: ArgumentBinding.__name__,
+                            "binds_argument": argument.name,
+                            "binds_entity": entity_name(key=key),
+                        }
+                        for argument, key in related
+                    ],
+                },
+            }
+        ],
+    }
+
+
+def arrangement_statement() -> dict[str, Any]:
+    """
+    :return: A statement of how a place setting is arranged that holds together: the
+        plate in front of the seat and the fork to its left, given to the frame of the
+        place setting as the conditions its fillers meet together.
+    """
+    return {
+        FragmentKey.FRAGMENTS: [
+            {
+                FragmentKey.IDENTIFIER: TableForTwo.PLACE_SETTING,
+                FragmentKey.TYPE: FrameDefinition.__name__,
+                "filler_condition": [
+                    position(
+                        name=ArrangementName.PLATE_IN_FRONT_OF_SEAT,
+                        held=RelationDefinition.IN_FRONT_OF,
+                        related=[
+                            (
+                                ArgumentDefinition.IN_FRONT_OF_ARGUMENT1,
+                                NeededThing.PLATE,
+                            ),
+                            (
+                                ArgumentDefinition.IN_FRONT_OF_ARGUMENT2,
+                                NeededThing.SEAT,
+                            ),
+                        ],
+                    ),
+                    position(
+                        name=ArrangementName.FORK_LEFT_OF_PLATE,
+                        held=RelationDefinition.LEFT_OF,
+                        related=[
+                            (ArgumentDefinition.LEFT_OF_ARGUMENT1, NeededThing.FORK),
+                            (ArgumentDefinition.LEFT_OF_ARGUMENT2, NeededThing.PLATE),
+                            (ArgumentDefinition.LEFT_OF_ARGUMENT3, NeededThing.SEAT),
+                        ],
+                    ),
+                ],
+            }
         ]
     }

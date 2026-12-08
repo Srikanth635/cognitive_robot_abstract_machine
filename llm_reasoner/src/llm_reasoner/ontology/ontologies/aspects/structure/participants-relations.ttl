@@ -8,7 +8,7 @@
 <http://aicor.knowledge/ontologies/participants-relations.owl> a owl:Ontology ;
     rdfs:label "Participants and relations"@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
-    owl:versionInfo "0.10.0" .
+    owl:versionInfo "0.11.0" .
 
 pr:Accessible a pr:RelationDefinition,
         owl:NamedIndividual ;
@@ -21,6 +21,15 @@ pr:AgentRole a owl:Class ;
     rdfs:label "Agent Role"@en ;
     rdfs:comment "Agent role, without requiring any particular robot. Role subclasses are not mutually disjoint: a conceptual role may serve multiple functions."@en ;
     rdfs:subClassOf ac:ParticipantRole .
+
+pr:Behind a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Behind"@en ;
+    pr:arity "3"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition pr:BehindArgument1,
+        pr:BehindArgument2,
+        pr:BehindArgument3 ;
+    rdfs:comment "The first entity lies farther from the third than the second does, as seen from the third looking at the second."@en .
 
 pr:ContainedIn a pr:RelationDefinition,
         owl:NamedIndividual ;
@@ -72,6 +81,23 @@ pr:InContactWith a pr:RelationDefinition,
         pr:InContactWithArgument2 ;
     rdfs:comment "Contact between the two entities; no force or stability is implied."@en .
 
+pr:InFrontOf a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "In Front Of"@en ;
+    pr:arity "2"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition pr:InFrontOfArgument1,
+        pr:InFrontOfArgument2 ;
+    rdfs:comment "The first entity lies straight ahead of the second, which is a place or an entity with a side it faces from."@en .
+
+pr:LeftOf a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Left Of"@en ;
+    pr:arity "3"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition pr:LeftOfArgument1,
+        pr:LeftOfArgument2,
+        pr:LeftOfArgument3 ;
+    rdfs:comment "The first entity lies to the left of the second, as seen from the third looking at the second."@en .
+
 pr:InstrumentRole a owl:Class ;
     rdfs:label "Instrument Role"@en ;
     rdfs:comment "Means used to carry out an action. Role subclasses are not mutually disjoint: a conceptual role may serve multiple functions."@en ;
@@ -81,6 +107,15 @@ pr:ManipulatorRole a owl:Class ;
     rdfs:label "Manipulator Role"@en ;
     rdfs:comment "Manipulator that holds, moves or operates an entity, such as a robot arm. Role subclasses are not mutually disjoint: a conceptual role may serve multiple functions."@en ;
     rdfs:subClassOf ac:ParticipantRole .
+
+pr:RightOf a pr:RelationDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "Right Of"@en ;
+    pr:arity "3"^^xsd:positiveInteger ;
+    pr:hasArgumentDefinition pr:RightOfArgument1,
+        pr:RightOfArgument2,
+        pr:RightOfArgument3 ;
+    rdfs:comment "The first entity lies to the right of the second, as seen from the third looking at the second."@en .
 
 pr:SourceRole a owl:Class ;
     rdfs:label "Source Role"@en ;
@@ -226,6 +261,61 @@ pr:SupportsArgument2 a pr:ArgumentDefinition,
     rdfs:label "supported entity"@en ;
     pr:argumentPosition "2"^^xsd:positiveInteger .
 
+pr:InFrontOfArgument1 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "located entity"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+pr:InFrontOfArgument2 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "viewpoint"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+pr:BehindArgument1 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "located entity"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+pr:BehindArgument2 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "reference entity"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+pr:BehindArgument3 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "viewpoint"@en ;
+    pr:argumentPosition "3"^^xsd:positiveInteger .
+
+pr:LeftOfArgument1 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "located entity"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+pr:LeftOfArgument2 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "reference entity"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+pr:LeftOfArgument3 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "viewpoint"@en ;
+    pr:argumentPosition "3"^^xsd:positiveInteger .
+
+pr:RightOfArgument1 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "located entity"@en ;
+    pr:argumentPosition "1"^^xsd:positiveInteger .
+
+pr:RightOfArgument2 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "reference entity"@en ;
+    pr:argumentPosition "2"^^xsd:positiveInteger .
+
+pr:RightOfArgument3 a pr:ArgumentDefinition,
+        owl:NamedIndividual ;
+    rdfs:label "viewpoint"@en ;
+    pr:argumentPosition "3"^^xsd:positiveInteger .
+
 pr:ArgumentBinding a owl:Class ;
     rdfs:label "Argument Binding"@en ;
     rdfs:comment "Associates one signature position with an entity specification in a relation pattern."@en ;
@@ -271,4 +361,8 @@ pr:ContainedIn ac:answeredBy ac:WorldComputation .
 pr:Supports ac:answeredBy ac:WorldComputation .
 pr:Empty ac:answeredBy ac:WorldComputation .
 pr:Upright ac:answeredBy ac:WorldComputation .
+pr:Behind ac:answeredBy ac:WorldComputation .
+pr:InFrontOf ac:answeredBy ac:WorldComputation .
+pr:LeftOf ac:answeredBy ac:WorldComputation .
+pr:RightOf ac:answeredBy ac:WorldComputation .
 pr:Dirty ac:answeredBy ac:ModelQuestion .

@@ -46,6 +46,27 @@ class ArgumentDefinition(OpenValuePartition):
     entity
     """
 
+    BEHIND_ARGUMENT1 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#BehindArgument1"
+    )
+    """
+    located entity
+    """
+
+    BEHIND_ARGUMENT2 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#BehindArgument2"
+    )
+    """
+    reference entity
+    """
+
+    BEHIND_ARGUMENT3 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#BehindArgument3"
+    )
+    """
+    viewpoint
+    """
+
     CONTAINED_IN_ARGUMENT1 = "http://aicor.knowledge/ontologies/participants-relations.owl#ContainedInArgument1"
     """
     content
@@ -97,6 +118,58 @@ class ArgumentDefinition(OpenValuePartition):
     IN_CONTACT_WITH_ARGUMENT2 = "http://aicor.knowledge/ontologies/participants-relations.owl#InContactWithArgument2"
     """
     second entity
+    """
+
+    IN_FRONT_OF_ARGUMENT1 = "http://aicor.knowledge/ontologies/participants-relations.owl#InFrontOfArgument1"
+    """
+    located entity
+    """
+
+    IN_FRONT_OF_ARGUMENT2 = "http://aicor.knowledge/ontologies/participants-relations.owl#InFrontOfArgument2"
+    """
+    viewpoint
+    """
+
+    LEFT_OF_ARGUMENT1 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#LeftOfArgument1"
+    )
+    """
+    located entity
+    """
+
+    LEFT_OF_ARGUMENT2 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#LeftOfArgument2"
+    )
+    """
+    reference entity
+    """
+
+    LEFT_OF_ARGUMENT3 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#LeftOfArgument3"
+    )
+    """
+    viewpoint
+    """
+
+    RIGHT_OF_ARGUMENT1 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#RightOfArgument1"
+    )
+    """
+    located entity
+    """
+
+    RIGHT_OF_ARGUMENT2 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#RightOfArgument2"
+    )
+    """
+    reference entity
+    """
+
+    RIGHT_OF_ARGUMENT3 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#RightOfArgument3"
+    )
+    """
+    viewpoint
     """
 
     SUPPORTS_ARGUMENT1 = (
@@ -796,6 +869,9 @@ class ArgumentDefinition(OpenValuePartition):
         """
         return {
             ArgumentDefinition.ACCESSIBLE_ARGUMENT1: 1,
+            ArgumentDefinition.BEHIND_ARGUMENT1: 1,
+            ArgumentDefinition.BEHIND_ARGUMENT2: 2,
+            ArgumentDefinition.BEHIND_ARGUMENT3: 3,
             ArgumentDefinition.CONTAINED_IN_ARGUMENT1: 1,
             ArgumentDefinition.CONTAINED_IN_ARGUMENT2: 2,
             ArgumentDefinition.CONTROLS_ARGUMENT1: 1,
@@ -805,6 +881,14 @@ class ArgumentDefinition(OpenValuePartition):
             ArgumentDefinition.GRASPABLE_ARGUMENT1: 1,
             ArgumentDefinition.IN_CONTACT_WITH_ARGUMENT1: 1,
             ArgumentDefinition.IN_CONTACT_WITH_ARGUMENT2: 2,
+            ArgumentDefinition.IN_FRONT_OF_ARGUMENT1: 1,
+            ArgumentDefinition.IN_FRONT_OF_ARGUMENT2: 2,
+            ArgumentDefinition.LEFT_OF_ARGUMENT1: 1,
+            ArgumentDefinition.LEFT_OF_ARGUMENT2: 2,
+            ArgumentDefinition.LEFT_OF_ARGUMENT3: 3,
+            ArgumentDefinition.RIGHT_OF_ARGUMENT1: 1,
+            ArgumentDefinition.RIGHT_OF_ARGUMENT2: 2,
+            ArgumentDefinition.RIGHT_OF_ARGUMENT3: 3,
             ArgumentDefinition.SUPPORTS_ARGUMENT1: 1,
             ArgumentDefinition.SUPPORTS_ARGUMENT2: 2,
             ArgumentDefinition.UPRIGHT_ARGUMENT1: 1,
@@ -933,6 +1017,9 @@ class ArgumentDefinition(OpenValuePartition):
         """
         return {
             ArgumentDefinition.ACCESSIBLE_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.BEHIND_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.BEHIND_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.BEHIND_ARGUMENT3: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.CONTAINED_IN_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.CONTAINED_IN_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.CONTROLS_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
@@ -942,6 +1029,14 @@ class ArgumentDefinition(OpenValuePartition):
             ArgumentDefinition.GRASPABLE_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.IN_CONTACT_WITH_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.IN_CONTACT_WITH_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.IN_FRONT_OF_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.IN_FRONT_OF_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.LEFT_OF_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.LEFT_OF_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.LEFT_OF_ARGUMENT3: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.RIGHT_OF_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.RIGHT_OF_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.RIGHT_OF_ARGUMENT3: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.SUPPORTS_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.SUPPORTS_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.UPRIGHT_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
@@ -1075,6 +1170,11 @@ class RelationDefinition(OpenValuePartition):
     Accessibility under the externally supplied context.
     """
 
+    BEHIND = "http://aicor.knowledge/ontologies/participants-relations.owl#Behind"
+    """
+    The first entity lies farther from the third than the second does, as seen from the third looking at the second.
+    """
+
     CONTAINED_IN = (
         "http://aicor.knowledge/ontologies/participants-relations.owl#ContainedIn"
     )
@@ -1107,6 +1207,23 @@ class RelationDefinition(OpenValuePartition):
     )
     """
     Contact between the two entities; no force or stability is implied.
+    """
+
+    IN_FRONT_OF = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#InFrontOf"
+    )
+    """
+    The first entity lies straight ahead of the second, which is a place or an entity with a side it faces from.
+    """
+
+    LEFT_OF = "http://aicor.knowledge/ontologies/participants-relations.owl#LeftOf"
+    """
+    The first entity lies to the left of the second, as seen from the third looking at the second.
+    """
+
+    RIGHT_OF = "http://aicor.knowledge/ontologies/participants-relations.owl#RightOf"
+    """
+    The first entity lies to the right of the second, as seen from the third looking at the second.
     """
 
     SUPPORTS = "http://aicor.knowledge/ontologies/participants-relations.owl#Supports"
@@ -1475,12 +1592,16 @@ class RelationDefinition(OpenValuePartition):
         """
         return {
             RelationDefinition.ACCESSIBLE: 1,
+            RelationDefinition.BEHIND: 3,
             RelationDefinition.CONTAINED_IN: 2,
             RelationDefinition.CONTROLS: 2,
             RelationDefinition.DIRTY: 1,
             RelationDefinition.EMPTY: 1,
             RelationDefinition.GRASPABLE: 1,
             RelationDefinition.IN_CONTACT_WITH: 2,
+            RelationDefinition.IN_FRONT_OF: 2,
+            RelationDefinition.LEFT_OF: 3,
+            RelationDefinition.RIGHT_OF: 3,
             RelationDefinition.SUPPORTS: 2,
             RelationDefinition.UPRIGHT: 1,
             RelationDefinition.CABIN_AT_LEVEL: 2,
@@ -1547,6 +1668,11 @@ class RelationDefinition(OpenValuePartition):
         """
         return {
             RelationDefinition.ACCESSIBLE: (ArgumentDefinition.ACCESSIBLE_ARGUMENT1,),
+            RelationDefinition.BEHIND: (
+                ArgumentDefinition.BEHIND_ARGUMENT1,
+                ArgumentDefinition.BEHIND_ARGUMENT2,
+                ArgumentDefinition.BEHIND_ARGUMENT3,
+            ),
             RelationDefinition.CONTAINED_IN: (
                 ArgumentDefinition.CONTAINED_IN_ARGUMENT1,
                 ArgumentDefinition.CONTAINED_IN_ARGUMENT2,
@@ -1561,6 +1687,20 @@ class RelationDefinition(OpenValuePartition):
             RelationDefinition.IN_CONTACT_WITH: (
                 ArgumentDefinition.IN_CONTACT_WITH_ARGUMENT1,
                 ArgumentDefinition.IN_CONTACT_WITH_ARGUMENT2,
+            ),
+            RelationDefinition.IN_FRONT_OF: (
+                ArgumentDefinition.IN_FRONT_OF_ARGUMENT1,
+                ArgumentDefinition.IN_FRONT_OF_ARGUMENT2,
+            ),
+            RelationDefinition.LEFT_OF: (
+                ArgumentDefinition.LEFT_OF_ARGUMENT1,
+                ArgumentDefinition.LEFT_OF_ARGUMENT2,
+                ArgumentDefinition.LEFT_OF_ARGUMENT3,
+            ),
+            RelationDefinition.RIGHT_OF: (
+                ArgumentDefinition.RIGHT_OF_ARGUMENT1,
+                ArgumentDefinition.RIGHT_OF_ARGUMENT2,
+                ArgumentDefinition.RIGHT_OF_ARGUMENT3,
             ),
             RelationDefinition.SUPPORTS: (
                 ArgumentDefinition.SUPPORTS_ARGUMENT1,
@@ -1798,12 +1938,16 @@ class RelationDefinition(OpenValuePartition):
         """
         return {
             RelationDefinition.ACCESSIBLE: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            RelationDefinition.BEHIND: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.CONTAINED_IN: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.CONTROLS: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.DIRTY: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.EMPTY: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.GRASPABLE: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.IN_CONTACT_WITH: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            RelationDefinition.IN_FRONT_OF: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            RelationDefinition.LEFT_OF: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            RelationDefinition.RIGHT_OF: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.SUPPORTS: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.UPRIGHT: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.CABIN_AT_LEVEL: "http://aicor.knowledge/ontologies/mobility-navigation.owl",
