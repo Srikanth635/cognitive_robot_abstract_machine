@@ -54,6 +54,8 @@ llm_reasoner = [
     "inner_world/prompts/*.md",
     "ontology/vocabulary/translation/templates/*.jinja",
     "world_source/objects/**/*",
+    "planner/tool_definitions/*.json",
+    "planner/prompts/*.md",
 ]
 
 [tool.setuptools.dynamic]
@@ -73,6 +75,7 @@ core = [
     "llm_reasoner.general_knowledge",
     "llm_reasoner.ontology",
     "llm_reasoner.orchestrator",
+    "llm_reasoner.planner",
     "llm_reasoner.prompt_structure",
     "llm_reasoner.rejection",
     "llm_reasoner.resolver",

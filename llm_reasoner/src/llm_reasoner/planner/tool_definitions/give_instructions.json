@@ -1,0 +1,47 @@
+{
+  "name": "give_instructions",
+  "description": {
+    "purpose": "Gives the step-by-step instructions for the task you were given, which ends your work on it.",
+    "returns": "Whether the instructions were accepted; refused instructions say what to correct.",
+    "use_when": "You have the steps in the order they are carried out and know what you took for granted.",
+    "avoid": "Do not call it more than once in a turn, and never write the instructions as plain text instead."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "steps": {
+        "type": "array",
+        "minItems": 1,
+        "description": "The steps, in the order they are carried out.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "instruction": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What is done in the step, as one sentence telling the reader to do it."
+            },
+            "detail": {
+              "type": "string",
+              "description": "How the step is done well or where exactly a thing goes, in at most two sentences; empty when the instruction says it all."
+            }
+          },
+          "required": ["instruction", "detail"],
+          "additionalProperties": false
+        }
+      },
+      "assumptions": {
+        "type": "array",
+        "description": "What you took for granted that the task did not say, one per entry; empty when you took nothing for granted.",
+        "items": {"type": "string", "minLength": 1}
+      },
+      "result": {
+        "type": "string",
+        "minLength": 1,
+        "description": "What is true once every step is done, as someone looking at it would check, in one or two sentences."
+      }
+    },
+    "required": ["steps", "assumptions", "result"],
+    "additionalProperties": false
+  }
+}
