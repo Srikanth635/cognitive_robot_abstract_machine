@@ -41,7 +41,9 @@ from llm_reasoner.inner_world.isaac_mirror import IsaacMirror
 from llm_reasoner.inner_world.liquid import LiquidFilling
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithBowlAndCup,
+    ApartmentWithTableware,
     Pr2InApartmentWithBowlAndCup,
+    Pr2InApartmentWithTableware,
 )
 
 from .placements import lifted_milk
@@ -422,3 +424,55 @@ def test_a_stopped_hypothetical_world_leaves_no_scene_behind(
     hypothetical.stop()
 
     assert list(tmp_path.iterdir()) == []
+
+
+# %% what lies in drawers
+@pytest.fixture(scope="module")
+def apartment_with_tableware() -> ApartmentWithTableware:
+    """
+    :return: The source of the apartment with tableware in its drawers, with its
+        defaults.
+    """
+    return ApartmentWithTableware()
+
+
+@pytest.fixture(scope="module")
+def mirror_with_tableware(
+    apartment_with_tableware: ApartmentWithTableware,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[IsaacMirror]:
+    """
+    :return: The mirror of the PR2 in the apartment with tableware, stopped after the
+        tests.
+    """
+    mirror = IsaacMirror(
+        believed_world=Pr2InApartmentWithTableware(
+            apartment=apartment_with_tableware
+        ).create_world(),
+        scene_directory=tmp_path_factory.mktemp("isaac_mirror_with_tableware"),
+    )
+    yield mirror
+    mirror.stop()
+
+
+def test_what_lies_free_in_a_drawer_stays_there_as_time_passes(
+    mirror_with_tableware: IsaacMirror,
+    apartment_with_tableware: ApartmentWithTableware,
+    tmp_path: Path,
+) -> None:
+    lying = [
+        mirror_with_tableware.world.get_body_by_name(placed.body_name)
+        for placed in apartment_with_tableware.tableware
+        if placed.placed_in is not None
+    ]
+    hypothetical = IsaacHypotheticalWorld.from_mirror(
+        mirror=mirror_with_tableware, scene_directory=tmp_path
+    )
+
+    hypothetical.simulation.step_simulation(timedelta(seconds=1))
+    places_after = places(world=hypothetical.world, bodies=lying)
+    hypothetical.stop()
+
+    assert places_after == pytest.approx(
+        places(world=mirror_with_tableware.world, bodies=lying), abs=0.005
+    )

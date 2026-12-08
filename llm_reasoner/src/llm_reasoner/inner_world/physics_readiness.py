@@ -55,8 +55,8 @@ class PhysicsReadiness:
     """
     What a world needs before physics moves it: its structures held in place, its free
     objects at its root and weighed, the base of every robot driven by servos, the
-    joints of robots no servo drives held by friction, its containers open, and the
-    fingers of its grippers, its free objects and its structures stating their friction.
+    joints of robots no servo drives held by friction, its containers and the drawers
+    objects lie in hollow, and its fingers, free objects and structures stating friction.
     """
 
     world: World
@@ -115,12 +115,13 @@ class PhysicsReadiness:
 
     def make_ready(self) -> None:
         """
-        Fix loose structures, attach free objects to the root, drive robot bases, hold
-        unservoed robot joints, split containers, weigh free objects, state the
-        friction of fingers, free objects and structures, keep the parts of structures
-        from colliding with one another and have structure joints resist motion.
+        Fix loose structures, split what holds free objects, attach free objects to the
+        root, drive robot bases, hold unservoed robot joints, split containers, weigh
+        free objects, state friction, keep the parts of structures from colliding with
+        one another and have structure joints resist motion.
         """
         self.fix_loose_structures()
+        self.split_moved_holders_of_free_objects()
         self.attach_free_objects_to_root()
         self.drive_robot_bases()
         self.hold_unservoed_robot_joints()
@@ -164,6 +165,41 @@ class PhysicsReadiness:
                     )
                 )
 
+    def moved_holders_of_free_objects(self) -> list[Body]:
+        """
+        :return: The bodies a joint moves that an object hangs free below, such as a
+            drawer cutlery lies in, each once.
+        """
+        return list(
+            dict.fromkeys(
+                connection.parent
+                for connection in self.world.connections
+                if isinstance(connection, Connection6DoF)
+                and isinstance(connection.parent, Body)
+                and isinstance(
+                    connection.parent.parent_connection, ActiveConnection1DOF
+                )
+            )
+        )
+
+    def split_moved_holders_of_free_objects(self) -> None:
+        """
+        Have every body of :meth:`moved_holders_of_free_objects` collide as convex parts
+        of its mesh, so that what lies in it stays in it: a simulator takes the mesh of
+        a moving body as its convex hull.
+        """
+        self._split_into_convex_parts(bodies=self.moved_holders_of_free_objects())
+
+    def _split_into_convex_parts(self, *, bodies: list[Body]) -> None:
+        """
+        :param bodies: The bodies to collide as convex parts of their meshes from now on.
+        """
+        if not bodies:
+            return
+        with self.world.modify_world():
+            for body in bodies:
+                self.container_decomposer.apply_to_body(body)
+
     def attach_free_objects_to_root(self) -> None:
         """
         Attach every object that moves freely below another body to the root, where it
@@ -199,12 +235,12 @@ class PhysicsReadiness:
         Have every container collide as convex parts of its mesh, so that its opening
         stays free: a simulator takes the mesh of a moving body as its convex hull.
         """
-        containers = self.world.get_semantic_annotations_by_type(Container)
-        if not containers:
-            return
-        with self.world.modify_world():
-            for container in containers:
-                self.container_decomposer.apply_to_body(container.root)
+        self._split_into_convex_parts(
+            bodies=[
+                container.root
+                for container in self.world.get_semantic_annotations_by_type(Container)
+            ]
+        )
 
     def free_objects(self) -> list[Body]:
         """

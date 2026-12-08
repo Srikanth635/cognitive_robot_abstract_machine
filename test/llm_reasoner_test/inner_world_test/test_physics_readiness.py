@@ -31,11 +31,14 @@ from semantic_digital_twin.world_description.world_entity import Body
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithBowlAndCup,
+    ApartmentWithTableware,
     MeshObject,
     Pr2InApartmentWithBowlAndCup,
+    Pr2InApartmentWithTableware,
+    WorldBodyName,
 )
 
-from .container_openings import is_closed
+from .container_openings import is_closed, is_filled_above_its_floor
 from .scene_names import (
     JointName,
     LooseStructureName,
@@ -377,6 +380,101 @@ def test_a_container_of_a_world_made_ready_again_collides_as_before(ready, apart
     PhysicsReadiness(world=ready).make_ready()
 
     assert [part.mesh.vertices.tolist() for part in bowl.collision] == parts
+
+
+# %% the drawers objects lie free in
+@pytest.fixture(scope="module")
+def apartment_with_tableware() -> ApartmentWithTableware:
+    """
+    :return: The source of the apartment with tableware in its drawers, with its
+        defaults.
+    """
+    return ApartmentWithTableware()
+
+
+@pytest.fixture(scope="module")
+def believed_world_with_tableware(
+    apartment_with_tableware: ApartmentWithTableware,
+) -> World:
+    """
+    :return: The PR2 in the apartment with tableware, created once and changed by no
+        test.
+    """
+    return Pr2InApartmentWithTableware(
+        apartment=apartment_with_tableware
+    ).create_world()
+
+
+@pytest.fixture(scope="module")
+def ready_with_tableware(believed_world_with_tableware: World) -> World:
+    """
+    :return: A copy of the world with tableware, made ready for physics once.
+    """
+    world = deepcopy(believed_world_with_tableware)
+    PhysicsReadiness(world=world).make_ready()
+    return world
+
+
+def drawers_holding_free_objects(*, source: ApartmentWithTableware) -> list[str]:
+    """
+    :return: The names of the drawers the source lays tableware in.
+    """
+    return sorted(
+        {
+            placed.placed_in
+            for placed in source.tableware
+            if placed.placed_in is not None
+        }
+    )
+
+
+def test_a_drawer_an_object_lies_free_in_is_hollow_in_a_ready_world(
+    believed_world_with_tableware, ready_with_tableware, apartment_with_tableware
+):
+    drawers = drawers_holding_free_objects(source=apartment_with_tableware)
+
+    assert [
+        is_filled_above_its_floor(
+            holder=believed_world_with_tableware.get_body_by_name(name)
+        )
+        for name in drawers
+    ] == [True] * len(drawers)
+    assert [
+        is_filled_above_its_floor(holder=ready_with_tableware.get_body_by_name(name))
+        for name in drawers
+    ] == [False] * len(drawers)
+
+
+def test_a_drawer_nothing_lies_free_in_collides_as_before(
+    believed_world_with_tableware, ready_with_tableware, apartment_with_tableware
+):
+    def collision_vertices(world: World) -> list:
+        return [
+            part.mesh.vertices.tolist()
+            for part in world.get_body_by_name(
+                StructurePartName.CABINET_DRAWER
+            ).collision
+        ]
+
+    assert StructurePartName.CABINET_DRAWER not in drawers_holding_free_objects(
+        source=apartment_with_tableware
+    )
+    assert collision_vertices(ready_with_tableware) == collision_vertices(
+        believed_world_with_tableware
+    )
+
+
+def test_a_drawer_of_a_world_made_ready_again_collides_as_before(
+    believed_world_with_tableware,
+):
+    world = deepcopy(believed_world_with_tableware)
+    PhysicsReadiness(world=world).make_ready()
+    drawer = world.get_body_by_name(WorldBodyName.PLATE_DRAWER)
+    parts = [part.mesh.vertices.tolist() for part in drawer.collision]
+
+    PhysicsReadiness(world=world).make_ready()
+
+    assert [part.mesh.vertices.tolist() for part in drawer.collision] == parts
 
 
 # %% the weight of objects lying free
