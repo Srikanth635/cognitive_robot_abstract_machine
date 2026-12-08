@@ -53,6 +53,7 @@ llm_reasoner = [
     "inner_world/tool_definitions/*.json",
     "inner_world/prompts/*.md",
     "ontology/vocabulary/translation/templates/*.jinja",
+    "world_source/objects/**/*",
 ]
 
 [tool.setuptools.dynamic]

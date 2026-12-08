@@ -1,19 +1,23 @@
 """
 The PR2 in the apartment: the robot on its drive, the apartment with a floor and its
-objects, that apartment given a bowl and a cup, and the robot in an apartment.
+objects, given a bowl and a cup and then tableware, and the robot in an apartment.
 
-The descriptions are read from the ROS packages ``iai_pr2_description``,
-``iai_apartment`` and ``iai_objects`` installed on the machine.
+.. note:: The descriptions are read from the ROS packages ``iai_pr2_description``,
+    ``iai_apartment`` and ``iai_objects`` installed on the machine; those of the
+    tableware are kept in ``objects`` beside this module, from Multiverse-Assets.
 """
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
+from krrood.patterns.path_enumeration import PathEnumeration
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.adapters.mesh import MeshParser
+from semantic_digital_twin.adapters.package_resolver import FileUriResolver
 from semantic_digital_twin.adapters.urdf import URDFParser
 from semantic_digital_twin.collision_checking.collision_rules import (
     AllowCollisionBetweenGroups,
@@ -29,10 +33,14 @@ from semantic_digital_twin.robots.robot_part_mixins import TGenericMobileBase
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Bowl,
     Cereal,
+    Door,
     Drawer,
     Floor,
+    Fork,
     Handle,
+    Knife,
     Milk,
+    Plate,
     PouringCup,
     SemanticEnvironmentAnnotation,
     Spoon,
@@ -92,6 +100,33 @@ class DescriptionFile(StrEnum):
     """
 
 
+class TablewareDescription(PathEnumeration):
+    """
+    The descriptions of tableware kept beside this module, each stating the shapes of
+    one object and what it weighs.
+    """
+
+    PLATE = Path(__file__).parent / "objects" / "medium_plate" / "medium_plate.urdf"
+    """
+    A plate 22 centimetres wide.
+    """
+
+    FORK = Path(__file__).parent / "objects" / "fork" / "fork.urdf"
+    """
+    A fork.
+    """
+
+    KNIFE = Path(__file__).parent / "objects" / "table_knife" / "table_knife.urdf"
+    """
+    A table knife.
+    """
+
+    SPOON = Path(__file__).parent / "objects" / "teaspoon" / "teaspoon.urdf"
+    """
+    A teaspoon.
+    """
+
+
 class WorldBodyName(StrEnum):
     """
     The bodies the sources add by name or refer to by the name a description gives them.
@@ -115,6 +150,106 @@ class WorldBodyName(StrEnum):
     SPOON_DRAWER_HANDLE = "handle_cab10_t"
     """
     The handle of :attr:`SPOON_DRAWER`.
+    """
+
+    PLATE_ON_THE_ISLAND = "plate_1"
+    """
+    The plate on the counter of the kitchen island.
+    """
+
+    PLATE_ALONG_THE_WALL = "plate_2"
+    """
+    The plate on the counter along the wall.
+    """
+
+    CUP_ALONG_THE_WALL = "cup_1"
+    """
+    The cup on the counter along the wall.
+    """
+
+    FORK_ON_THE_ISLAND = "fork_1"
+    """
+    The fork on the counter of the kitchen island.
+    """
+
+    KNIFE_ON_THE_ISLAND = "knife_1"
+    """
+    The knife on the counter of the kitchen island.
+    """
+
+    SPOON_ON_THE_ISLAND = "spoon_1"
+    """
+    The spoon on the counter of the kitchen island.
+    """
+
+    PLATE_DRAWER = "cabinet9_drawer_top"
+    """
+    The apartment's drawer a plate lies in.
+    """
+
+    PLATE_DRAWER_HANDLE = "handle_cab9_t"
+    """
+    The handle of :attr:`PLATE_DRAWER`.
+    """
+
+    CUP_DRAWER = "cabinet9_drawer_middle"
+    """
+    The apartment's drawer a cup stands in.
+    """
+
+    CUP_DRAWER_HANDLE = "handle_cab9_m"
+    """
+    The handle of :attr:`CUP_DRAWER`.
+    """
+
+    PLATE_IN_ITS_DRAWER = "plate_3"
+    """
+    The plate lying in :attr:`PLATE_DRAWER`.
+    """
+
+    CUP_IN_ITS_DRAWER = "cup_2"
+    """
+    The cup standing in :attr:`CUP_DRAWER`.
+    """
+
+    FORK_IN_THE_SPOON_DRAWER = "fork_2"
+    """
+    The fork lying in :attr:`SPOON_DRAWER`.
+    """
+
+    KNIFE_IN_THE_SPOON_DRAWER = "knife_2"
+    """
+    The knife lying in :attr:`SPOON_DRAWER`.
+    """
+
+    SPOON_FREE_IN_THE_SPOON_DRAWER = "spoon_2"
+    """
+    The spoon lying free in :attr:`SPOON_DRAWER`.
+    """
+
+    CUPBOARD = "cabinet1"
+    """
+    The apartment's cabinet whose cupboard above the oven a cup and a bowl stand in.
+    """
+
+    CUPBOARD_DOOR = "cabinet1_door_top_left"
+    """
+    The door of the cupboard of :attr:`CUPBOARD`.
+    """
+
+    CUPBOARD_DOOR_HANDLE = "handle_cab1_top_door"
+    """
+    The handle of :attr:`CUPBOARD_DOOR`.
+    """
+
+    CUP_IN_THE_CUPBOARD = "cup_3"
+    """
+    The cup standing in the cupboard of :attr:`CUPBOARD`.
+    """
+
+    BOWL_IN_THE_CUPBOARD = "bowl_1"
+    """
+    The bowl standing in the cupboard of :attr:`CUPBOARD`.
     """
 
 
@@ -212,17 +347,12 @@ class FurniturePart(StrEnum):
     """
 
 
-# %% objects read from a mesh
+# %% objects placed in a world
 @dataclass(frozen=True, kw_only=True)
-class MeshObject:
+class PlacedObject(ABC):
     """
-    An object of one body read from a mesh, and where it is put relative to the body
+    An object of one body read from a file, and where it is put relative to the body
     it is placed in.
-    """
-
-    mesh_file: DescriptionFile
-    """
-    The mesh of the object.
     """
 
     x: float
@@ -240,9 +370,84 @@ class MeshObject:
     Where the object is along the z axis of the body it is placed in, in metres.
     """
 
+    given_name: str | None = None
+    """
+    The name the object's body is given; ``None`` leaves it :attr:`name_from_file`.
+    """
+
     color: Color | None = None
     """
-    The one color the object is drawn in; ``None`` to draw it as its mesh states.
+    The one color the object is drawn in; ``None`` to draw it as its file states.
+    """
+
+    placed_in: WorldBodyName | None = None
+    """
+    The body the object is placed in; ``None`` for the root of the world it is added to.
+    """
+
+    @property
+    @abstractmethod
+    def name_from_file(self) -> str:
+        """
+        The name the object's body takes from its file.
+        """
+
+    @abstractmethod
+    def _read_file(self) -> World:
+        """
+        :return: A world holding nothing but the object's body, as its file states it.
+        """
+
+    @property
+    def body_name(self) -> str:
+        """
+        The name of the object's body.
+        """
+        return self.name_from_file if self.given_name is None else self.given_name
+
+    def read_alone(self) -> World:
+        """
+        :return: A world holding nothing but the object's body, named
+            :attr:`body_name` and drawn in :attr:`color`.
+        """
+        world = self._read_file()
+        world.root.name = PrefixedName(self.body_name)
+        if self.color is not None:
+            world.root.visual.dye_shapes(self.color)
+        return world
+
+    def add_as_free_object(self, *, world: World) -> None:
+        """
+        Add the object to the world, free to move below the body it is placed in.
+        """
+        object_world = self.read_alone()
+        added = object_world.root
+        parent = (
+            world.root
+            if self.placed_in is None
+            else world.get_body_by_name(self.placed_in)
+        )
+        with world.modify_world():
+            world.merge_world(
+                object_world,
+                Connection6DoF.create_with_dofs(
+                    parent=parent, child=added, world=world
+                ),
+            )
+        added.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
+            self.x, self.y, self.z, reference_frame=parent, child_frame=added
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class MeshObject(PlacedObject):
+    """
+    An object whose body is shaped by one mesh.
+    """
+
+    mesh_file: DescriptionFile
+    """
+    The mesh of the object.
     """
 
     mass: float | None = None
@@ -252,34 +457,71 @@ class MeshObject:
     """
 
     @property
-    def body_name(self) -> str:
-        """
-        The name of the object's body, which is the file name of its mesh.
-        """
+    def name_from_file(self) -> str:
         return PurePosixPath(self.mesh_file).name
 
-    def read_mesh(self) -> World:
-        """
-        :return: A world holding nothing but the object's body.
-        """
+    def _read_file(self) -> World:
         world = MeshParser(str(self.mesh_file)).create_world()
-        if self.color is not None:
-            world.root.visual.dye_shapes(self.color)
         if self.mass is not None:
             world.root.inertial = EvenlyFilledSolid(
                 body=world.root
             ).compute_inertial_from_mass(mass=self.mass)
         return world
 
-    def add_as_free_object(self, *, world: World) -> None:
+
+@dataclass(frozen=True, kw_only=True)
+class URDFObject(PlacedObject):
+    """
+    An object read from a description of its own, which states the shapes of its body
+    and what it weighs.
+    """
+
+    description: TablewareDescription
+    """
+    The description of the object.
+    """
+
+    @property
+    def name_from_file(self) -> str:
+        return self.description.stem
+
+    def _read_file(self) -> World:
+        return URDFParser.from_file(
+            file_path=str(self.description),
+            path_resolver=FileUriResolver(base_directory=str(self.description.parent)),
+        ).create_world()
+
+
+@dataclass(frozen=True, kw_only=True)
+class PartWithHandle:
+    """
+    A drawer or a door of the apartment and its handle, by the names of their bodies.
+    """
+
+    kind: type[Drawer] | type[Door]
+    """
+    What the part is annotated as.
+    """
+
+    part: WorldBodyName
+    """
+    The body of the drawer or the door.
+    """
+
+    handle: WorldBodyName
+    """
+    The body of its handle.
+    """
+
+    def annotate(self, *, world: World) -> None:
         """
-        Add the object to the world, placed in the world's root and free to move.
+        Annotate the part with its handle in the world, which is being modified.
         """
-        world.merge_world_at_pose(
-            self.read_mesh(),
-            HomogeneousTransformationMatrix.from_xyz_rpy(
-                self.x, self.y, self.z, reference_frame=world.root
-            ),
+        world.add_semantic_annotation_recursively(
+            self.kind(
+                root=world.get_body_by_name(self.part),
+                handle=Handle(root=world.get_body_by_name(self.handle)),
+            )
         )
 
 
@@ -486,7 +728,7 @@ class FurnishedApartment(WorldSource):
         """
         self.milk.add_as_free_object(world=world)
         self.cereal.add_as_free_object(world=world)
-        spoon_world = self.spoon.read_mesh()
+        spoon_world = self.spoon.read_alone()
         world.merge_world(
             spoon_world,
             FixedConnection(
@@ -534,14 +776,11 @@ class FurnishedApartment(WorldSource):
                 Spoon(root=world.get_body_by_name(self.spoon.body_name)),
             ]
         )
-        world.add_semantic_annotation_recursively(
-            Drawer(
-                root=world.get_body_by_name(WorldBodyName.SPOON_DRAWER),
-                handle=Handle(
-                    root=world.get_body_by_name(WorldBodyName.SPOON_DRAWER_HANDLE)
-                ),
-            )
-        )
+        PartWithHandle(
+            kind=Drawer,
+            part=WorldBodyName.SPOON_DRAWER,
+            handle=WorldBodyName.SPOON_DRAWER_HANDLE,
+        ).annotate(world=world)
 
 
 @dataclass(kw_only=True)
@@ -640,6 +879,238 @@ class ApartmentWithBowlAndCup(WorldSource):
             for name in ThinWallPanelName:
                 panel = world.get_body_by_name(name)
                 panel.collision = ShapeCollection([], reference_frame=panel)
+
+
+@dataclass(kw_only=True)
+class ApartmentWithTableware(WorldSource):
+    """
+    The apartment with the bowl and the cup, given tableware free to move on its two
+    counters, in three of its drawers and in a cupboard: plates, cups, forks, knives,
+    spoons and a bowl, each body with a name of its own.
+    """
+
+    apartment: ApartmentWithBowlAndCup = field(default_factory=ApartmentWithBowlAndCup)
+    """
+    Creates the apartment the tableware is added to.
+    """
+
+    plates: list[URDFObject] = field(
+        default_factory=lambda: [
+            URDFObject(
+                description=TablewareDescription.PLATE,
+                given_name=WorldBodyName.PLATE_ON_THE_ISLAND,
+                x=2.45,
+                y=2.80,
+                z=0.9603,
+            ),
+            URDFObject(
+                description=TablewareDescription.PLATE,
+                given_name=WorldBodyName.PLATE_ALONG_THE_WALL,
+                x=0.45,
+                y=2.95,
+                z=0.9343,
+            ),
+            URDFObject(
+                description=TablewareDescription.PLATE,
+                given_name=WorldBodyName.PLATE_IN_ITS_DRAWER,
+                placed_in=WorldBodyName.PLATE_DRAWER,
+                x=0.04,
+                y=0.0,
+                z=-0.0066,
+            ),
+        ]
+    )
+    """
+    The plates: one on the counter of the kitchen island, one on the counter along the
+    wall, one in a drawer.
+    """
+
+    cups: list[MeshObject] = field(
+        default_factory=lambda: [
+            MeshObject(
+                mesh_file=DescriptionFile.CUP,
+                given_name=WorldBodyName.CUP_ALONG_THE_WALL,
+                x=0.47,
+                y=3.22,
+                z=0.9221,
+                color=Color.from_rgba(red=0.55, green=0.3, blue=0.7),
+                mass=0.30,
+            ),
+            MeshObject(
+                mesh_file=DescriptionFile.CUP,
+                given_name=WorldBodyName.CUP_IN_ITS_DRAWER,
+                placed_in=WorldBodyName.CUP_DRAWER,
+                x=0.03,
+                y=0.0,
+                z=-0.0630,
+                color=Color.from_rgba(red=0.9, green=0.9, blue=0.85),
+                mass=0.30,
+            ),
+            MeshObject(
+                mesh_file=DescriptionFile.CUP,
+                given_name=WorldBodyName.CUP_IN_THE_CUPBOARD,
+                x=0.42,
+                y=1.32,
+                z=1.3901,
+                color=Color.from_rgba(red=0.9, green=0.8, blue=0.2),
+                mass=0.30,
+            ),
+        ]
+    )
+    """
+    The cups besides the one of :attr:`apartment`: one on the counter along the wall,
+    one in a drawer, one in the cupboard.
+    """
+
+    bowls: list[MeshObject] = field(
+        default_factory=lambda: [
+            MeshObject(
+                mesh_file=DescriptionFile.BOWL,
+                given_name=WorldBodyName.BOWL_IN_THE_CUPBOARD,
+                x=0.42,
+                y=1.58,
+                z=1.4227,
+                color=Color.from_rgba(red=0.2, green=0.35, blue=0.75),
+                mass=0.30,
+            )
+        ]
+    )
+    """
+    The bowls besides the one of :attr:`apartment`, in the cupboard.
+    """
+
+    forks: list[URDFObject] = field(
+        default_factory=lambda: [
+            URDFObject(
+                description=TablewareDescription.FORK,
+                given_name=WorldBodyName.FORK_ON_THE_ISLAND,
+                x=2.47,
+                y=3.72,
+                z=0.9591,
+            ),
+            URDFObject(
+                description=TablewareDescription.FORK,
+                given_name=WorldBodyName.FORK_IN_THE_SPOON_DRAWER,
+                placed_in=WorldBodyName.SPOON_DRAWER,
+                x=0.04,
+                y=-0.11,
+                z=-0.0098,
+            ),
+        ]
+    )
+    """
+    The forks: one on the counter of the kitchen island beyond the sink, one in the
+    drawer of the spoon.
+    """
+
+    knives: list[URDFObject] = field(
+        default_factory=lambda: [
+            URDFObject(
+                description=TablewareDescription.KNIFE,
+                given_name=WorldBodyName.KNIFE_ON_THE_ISLAND,
+                x=2.47,
+                y=3.86,
+                z=0.9541,
+            ),
+            URDFObject(
+                description=TablewareDescription.KNIFE,
+                given_name=WorldBodyName.KNIFE_IN_THE_SPOON_DRAWER,
+                placed_in=WorldBodyName.SPOON_DRAWER,
+                x=0.04,
+                y=0.09,
+                z=-0.0148,
+            ),
+        ]
+    )
+    """
+    The knives: one on the counter of the kitchen island beyond the sink, one in the
+    drawer of the spoon.
+    """
+
+    spoons: list[URDFObject] = field(
+        default_factory=lambda: [
+            URDFObject(
+                description=TablewareDescription.SPOON,
+                given_name=WorldBodyName.SPOON_ON_THE_ISLAND,
+                x=2.47,
+                y=4.00,
+                z=0.9580,
+            ),
+            URDFObject(
+                description=TablewareDescription.SPOON,
+                given_name=WorldBodyName.SPOON_FREE_IN_THE_SPOON_DRAWER,
+                placed_in=WorldBodyName.SPOON_DRAWER,
+                x=0.04,
+                y=0.02,
+                z=-0.0109,
+            ),
+        ]
+    )
+    """
+    The spoons besides the one fixed in the drawer of :attr:`apartment`: one on the
+    counter of the kitchen island beyond the sink, one free in that drawer.
+    """
+
+    parts_with_handles: list[PartWithHandle] = field(
+        default_factory=lambda: [
+            PartWithHandle(
+                kind=Drawer,
+                part=WorldBodyName.PLATE_DRAWER,
+                handle=WorldBodyName.PLATE_DRAWER_HANDLE,
+            ),
+            PartWithHandle(
+                kind=Drawer,
+                part=WorldBodyName.CUP_DRAWER,
+                handle=WorldBodyName.CUP_DRAWER_HANDLE,
+            ),
+            PartWithHandle(
+                kind=Door,
+                part=WorldBodyName.CUPBOARD_DOOR,
+                handle=WorldBodyName.CUPBOARD_DOOR_HANDLE,
+            ),
+        ]
+    )
+    """
+    The drawers tableware lies in and the door it stands behind, besides the drawer of
+    the spoon, which :attr:`apartment` annotates.
+    """
+
+    @property
+    def tableware(self) -> list[PlacedObject]:
+        """
+        Every object this adds to the apartment.
+        """
+        return [
+            *self.plates,
+            *self.cups,
+            *self.bowls,
+            *self.forks,
+            *self.knives,
+            *self.spoons,
+        ]
+
+    def create_world(self) -> World:
+        world = self.apartment.create_world()
+        for placed in self.tableware:
+            placed.add_as_free_object(world=world)
+        with world.modify_world():
+            for part in self.parts_with_handles:
+                part.annotate(world=world)
+            world.add_semantic_annotations(
+                [
+                    kind(root=world.get_body_by_name(placed.body_name))
+                    for kind, pieces in (
+                        (Plate, self.plates),
+                        (PouringCup, self.cups),
+                        (Bowl, self.bowls),
+                        (Fork, self.forks),
+                        (Knife, self.knives),
+                        (Spoon, self.spoons),
+                    )
+                    for placed in pieces
+                ]
+            )
+        return world
 
 
 # %% the robot in the apartment
@@ -746,4 +1217,17 @@ class Pr2InApartmentWithBowlAndCup(Pr2InApartment):
     """
     Whether the robot starts with every arm in its park position, folded clear of the
     furniture it drives along.
+    """
+
+
+@dataclass(kw_only=True)
+class Pr2InApartmentWithTableware(Pr2InApartmentWithBowlAndCup):
+    """
+    The PR2 standing in the apartment given tableware, as
+    :class:`Pr2InApartmentWithBowlAndCup` stands it.
+    """
+
+    apartment: WorldSource = field(default_factory=ApartmentWithTableware)
+    """
+    Creates the apartment with the tableware.
     """

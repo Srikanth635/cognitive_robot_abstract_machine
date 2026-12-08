@@ -22,7 +22,7 @@ def bowl_mesh() -> Mesh:
     """
     :return: The mesh of the bowl, read anew from its file.
     """
-    (mesh,) = ApartmentWithBowlAndCup().bowl.read_mesh().root.visual
+    (mesh,) = ApartmentWithBowlAndCup().bowl.read_alone().root.visual
     return mesh
 
 
