@@ -14,7 +14,8 @@ from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, EndEffector
+from krrood_spatial_math.spatial_types import Pose
+from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm, EndEffector
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Any
@@ -22,6 +23,8 @@ from typing_extensions import Any
 from llm_reasoner.belief_state.exceptions import HandleNamesOtherKind, UnknownKind
 from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.belief_state.grasps import GraspMethod
+from llm_reasoner.belief_state.resting_spots import RestingSpotMethod
+from llm_reasoner.belief_state.standing_poses import StandingPoseMethod
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 from llm_reasoner.evidence.graded_values import GradedValue, GradedValueKey, ValueSetup
@@ -112,6 +115,20 @@ class BeliefStateToolFile(PathEnumeration):
     Answers the grasps a graspable thing offers.
     """
 
+    LIST_STANDING_POSES = (
+        Path(__file__).parent / "tool_definitions" / "list_standing_poses.json"
+    )
+    """
+    Answers where the robot could stand to reach a thing or a place with an arm.
+    """
+
+    LIST_RESTING_SPOTS = (
+        Path(__file__).parent / "tool_definitions" / "list_resting_spots.json"
+    )
+    """
+    Answers the spots offered for putting a thing down.
+    """
+
     DERIVE_CONTAINER_CAPACITY = (
         Path(__file__).parent / "tool_definitions" / "derive_container_capacity.json"
     )
@@ -175,6 +192,11 @@ class BeliefStateInputKey(StrEnum):
     AGENT_HANDLE = "agent_handle"
     """
     The handle of the agent a distance is measured from.
+    """
+
+    ARM_HANDLE = "arm_handle"
+    """
+    The handle of the arm something is reached with.
     """
 
     GRAVITY_AZIMUTH = "gravity_azimuth"
@@ -266,6 +288,21 @@ class BeliefStateResultKey(StrEnum):
     GRASP_POSE = "grasp_pose"
     """
     Where the gripper takes hold, in the frame of the thing it takes hold of.
+    """
+
+    STANDING_POSES = "standing_poses"
+    """
+    Where the robot could stand, each a pose on the floor of the world.
+    """
+
+    RESTING_SPOTS = "resting_spots"
+    """
+    The spots offered for putting a thing down.
+    """
+
+    DISTANCE_TO_WHAT_LOCATES_IT = "distance_to_what_locates_it"
+    """
+    How far a spot is from the things its thing is to lie by, in metres.
     """
 
     MISSING = "missing"
@@ -728,6 +765,103 @@ class ListGraspCandidates(BeliefStateTool):
         )
 
 
+# %% standing poses
+@dataclass(kw_only=True)
+class ListStandingPoses(BeliefStateTool):
+    """
+    Answers where the robot could stand to reach a thing or a place with one of its
+    arms, each pose on the floor of the world and graded *Derived*.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_STANDING_POSES
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(
+                key=BeliefStateInputKey.HANDLE, accepted_kinds=(HasRootBody, Pose)
+            ),
+            HandleInput(key=BeliefStateInputKey.ARM_HANDLE, accepted_kinds=(Arm,)),
+        ]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        reached = self.belief_state.handles.individual_of(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.STANDING_POSES: [
+                    GradedValue(
+                        value=self.belief_state.statement_form.state_value(value=pose),
+                        grade=EvidenceGrade.DERIVED,
+                        setup=ValueSetup(
+                            method=StandingPoseMethod.SAMPLED_AT_THE_REACH_OF_THE_ARM
+                        ),
+                    ).to_statement()
+                    for pose in self.belief_state.standing.reaching(
+                        target_pose=reached
+                        if isinstance(reached, Pose)
+                        else Pose(reference_frame=reached.root),
+                        arm=self.belief_state.handles.individual_of(
+                            handle=arguments[BeliefStateInputKey.ARM_HANDLE]
+                        ),
+                    )
+                ]
+            }
+        )
+
+
+# %% resting spots
+@dataclass(kw_only=True)
+class ListRestingSpots(BeliefStateTool):
+    """
+    Answers the spots offered for putting a thing down, each with a handle of its own,
+    its pose in the world graded *Derived*, the nearest to what the thing is to lie by
+    first.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.LIST_RESTING_SPOTS
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, accepted_kinds=(HasRootBody,))
+        ]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        thing = self.belief_state.handles.individual_of(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.RESTING_SPOTS: [
+                    {
+                        BeliefStateResultKey.HANDLE: self.belief_state.handles.handle_of(
+                            individual=spot.pose
+                        ),
+                        BeliefStateResultKey.POSE: GradedValue(
+                            value=self.belief_state.statement_form.state_value(
+                                value=spot.pose
+                            ),
+                            grade=EvidenceGrade.DERIVED,
+                            setup=ValueSetup(
+                                method=RestingSpotMethod.TRIED_ON_A_GRID_OVER_THE_SUPPORT
+                            ),
+                        ).to_statement(),
+                        BeliefStateResultKey.DISTANCE_TO_WHAT_LOCATES_IT: (
+                            spot.distance_to_what_locates_it
+                        ),
+                    }
+                    for spot in self.belief_state.spots.spots_offered(thing=thing)
+                ]
+            }
+        )
+
+
 # %% derived quantities
 @dataclass(kw_only=True)
 class DerivedQuantityTool(BeliefStateTool, ABC):
@@ -938,6 +1072,8 @@ class BeliefStateToolCatalogue:
             ListThingsHeldByGripper,
             ListPourDestinations,
             ListGraspCandidates,
+            ListStandingPoses,
+            ListRestingSpots,
             DeriveContainerCapacity,
             DeriveFillVolume,
             DeriveContainerHeight,

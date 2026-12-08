@@ -1,0 +1,27 @@
+{
+  "name": "list_standing_poses",
+  "description": {
+    "purpose": "Lists poses on the floor from which the robot could reach a thing or a place with one of its arms.",
+    "returns": "Under \"standing_poses\", each pose under \"value\" as a pose on the floor of the world, with its \"grade\" Derived and the \"method\" that gave it. They are sampled where the base stands clear and the arm's reach meets what is to be reached; none was tried, so one may still fail.",
+    "use_when": "An action needs where the robot's base stands, such as the goal of a drive before a pick-up or a place.",
+    "avoid": "Do not change a pose you were given; state it as it is. Do not take a pose listed for one arm or one thing for another."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of what the arm is to reach: a thing, or a place a tool gave out with a handle, exactly as given, such as Plate#1."
+      },
+      "arm_handle": {
+        "type": "string",
+        "description": "The handle of the arm to reach with, exactly as a tool gave it out, such as PR2LeftArm#1."
+      }
+    },
+    "required": [
+      "handle",
+      "arm_handle"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -515,6 +515,13 @@ class LaidActivity:
     The frame of each set of things the activity gives a person or a place.
     """
 
+    @property
+    def things_taken(self) -> frozenset[str]:
+        """
+        The names of every thing laid for a slot of the activity.
+        """
+        return (self.sets[-1] if self.sets else self.activity).things_taken
+
     def laid_frame(self, *, set_number: int | None) -> LaidFrame:
         """
         :param set_number: Which set, counted from zero; ``None`` for what the

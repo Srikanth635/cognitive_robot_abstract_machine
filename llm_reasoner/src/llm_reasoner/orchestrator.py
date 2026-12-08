@@ -37,6 +37,7 @@ from llm_reasoner.resolver.prompt_format import (
     PromptSection,
     SlotKey,
 )
+from llm_reasoner.resolver.context import Task
 from llm_reasoner.resolver.prompts import PromptBuilder
 from llm_reasoner.resolver.reflection import Slot, SlotKind
 from llm_reasoner.resolver.rejections import (
@@ -451,11 +452,12 @@ class Orchestrator(Agent):
 
     # %% resolving
     def slot_assignments(
-        self, *, request: str, slots: list[Slot]
+        self, *, request: str, slots: list[Slot], task: Task | None = None
     ) -> list[dict[str, Any]]:
         """
         :param request: The query, in words.
         :param slots: Every reflected slot of the query, given and open.
+        :param task: What the action of the query serves, when the caller says so.
         :return: The values of the open slots by access path, one mapping per resolved
             designator, best first.
         :raises OpenSlotsUnresolved: When the sub-agents give no value for a slot.
@@ -463,7 +465,9 @@ class Orchestrator(Agent):
         self.slots = slots
         for agent in (self, *self.subagents):
             agent.start_conversation()
-        answer = self.ask(question=self.resolution_question(request=request).render())
+        answer = self.ask(
+            question=self.resolution_question(request=request, task=task).render()
+        )
         if answer.unknown:
             raise OpenSlotsUnresolved(
                 slot_paths=answer.unknown,
@@ -485,15 +489,18 @@ class Orchestrator(Agent):
         )
         return assignments
 
-    def resolution_question(self, *, request: str) -> Prompt:
+    def resolution_question(self, *, request: str, task: Task | None = None) -> Prompt:
         """
         :param request: The query, in words.
-        :return: What the model is asked for the query being resolved: the request, its
-            open slots, the slots it gives and the fields it leaves to their defaults,
-            the last four as data, each block only when it holds something.
+        :param task: What the action of the query serves, when the caller says so.
+        :return: What the model is asked for the query being resolved: the request,
+            the task, its open slots, the slots it gives and the fields it leaves to
+            their defaults, the last four as data, each block but the request and the
+            open slots only when it holds something.
         """
         blocks = [
             PromptBlock(section=PromptSection.REQUEST, body=request),
+            *([] if task is None else [task.block()]),
             PromptBlock(
                 section=PromptSection.SLOTS,
                 body=json.dumps(

@@ -17,6 +17,7 @@ from krrood.utils import T
 from typing_extensions import Any, Iterable
 
 from llm_reasoner.orchestrator import Orchestrator
+from llm_reasoner.resolver.context import Task
 from llm_reasoner.resolver.exceptions import (
     NoCandidateReferents,
     ReferentSlotHasNoDomain,
@@ -40,6 +41,12 @@ class LanguageModelBackend(GenerativeBackend):
     The agent that resolves what the query leaves open, through the sub-agents below it.
     """
 
+    task: Task | None = None
+    """
+    What the actions resolved serve, told to the orchestrator with every query; nothing
+    is told when ``None``.
+    """
+
     def __deepcopy__(self, memo: dict[int, Any]) -> LanguageModelBackend:
         """
         :return: This backend itself, so every copy of what holds it, such as the
@@ -59,7 +66,9 @@ class LanguageModelBackend(GenerativeBackend):
         assignments: list[dict[str, Any]] = [{}]
         if any(slot.is_open for slot in slots):
             assignments = self.orchestrator.slot_assignments(
-                request=verbalize_expression(expression, backend=self), slots=slots
+                request=verbalize_expression(expression, backend=self),
+                slots=slots,
+                task=self.task,
             )
         defaulted_fields = {
             slot.path: slot.attribute_name

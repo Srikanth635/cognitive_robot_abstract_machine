@@ -35,6 +35,7 @@ from llm_reasoner.orchestrator import (
     TooManyProposals,
 )
 from llm_reasoner.rejection import Rejection
+from llm_reasoner.resolver.context import Task
 from llm_reasoner.resolver.prompt_format import (
     AcceptedType,
     AcceptKey,
@@ -205,10 +206,11 @@ def resolved(
     subagent_turns: list[ModelTurn],
     orchestrator_turns: list[ModelTurn],
     request: str = "Resolve the action.",
+    task: Task | None = None,
 ) -> list[dict]:
     """
     :return: What the orchestrator resolves the query to when its model and its
-        sub-agent's take those turns.
+        sub-agent's take those turns, told the task when one is given.
     """
     (subagent,) = orchestrator.subagents
     subagent.client.turns.extend(subagent_turns)
@@ -220,6 +222,7 @@ def resolved(
             *reflector.reflect(expression=query),
             *reflector.defaulted_slots(expression=query),
         ],
+        task=task,
     )
 
 
@@ -301,6 +304,32 @@ class TestWhatTheModelIsTold:
             declared_field(ActionWithBodyAndValueSlots, "angle").default
         )
         assert asked.bodies(section=PromptSection.GIVEN) == []
+
+    def test_the_task_the_action_serves_is_told_when_one_is_given(self, jug):
+        orchestrator = orchestrator_over(jug)
+        task = Task(goal="Empty the jug into the pot.", constraints="Spill nothing.")
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(
+                orchestrator,
+                tilt_query(jug),
+                [],
+                [giving(unknown=(source_path(), angle_path()))],
+                task=task,
+            )
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert asked.bodies(section=PromptSection.TASK) == [task.block().body]
+
+    def test_no_task_is_told_when_none_is_given(self, jug):
+        orchestrator = orchestrator_over(jug)
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(
+                orchestrator,
+                tilt_query(jug),
+                [],
+                [giving(unknown=(source_path(), angle_path()))],
+            )
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert asked.bodies(section=PromptSection.TASK) == []
 
     def test_a_given_individual_is_named_by_the_handle_of_the_subagent_holding_it(
         self, jug

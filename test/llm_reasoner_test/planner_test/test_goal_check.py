@@ -326,6 +326,16 @@ def test_a_slot_to_fill_names_the_kinds_that_fill_it(
     assert plate_slot.kinds == (HeldKind.PLATE,)
 
 
+def test_the_things_laid_for_the_activity_are_those_filling_any_of_its_slots(
+    home: HomeOfStatedFacts, in_home: ActivityStereotype
+) -> None:
+    home.facts = {(RelationDefinition.IN_FRONT_OF, ("plate_a", "seat_a"))}
+
+    laid = GoalChecker(home=home).laid_frames(stereotype=in_home)
+
+    assert laid.things_taken == {"table", "seat_a", "plate_a", "seat_b"}
+
+
 # %% what cannot be decided
 def test_a_position_the_home_cannot_judge_leaves_the_thing_open_and_says_so(
     home: HomeOfStatedFacts, in_home: ActivityStereotype

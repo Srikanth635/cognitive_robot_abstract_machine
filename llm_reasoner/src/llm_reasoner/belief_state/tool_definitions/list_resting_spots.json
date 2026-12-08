@@ -1,0 +1,22 @@
+{
+  "name": "list_resting_spots",
+  "description": {
+    "purpose": "Lists the spots offered for putting a thing down.",
+    "returns": "Under \"resting_spots\", each spot with its own \"handle\", which names the same spot in every later question, its \"pose\": where the thing's own frame would lie in the world, under \"value\", with its \"grade\" Derived and the \"method\" that gave it, and under \"distance_to_what_locates_it\" how far it is, in metres along the ground, from what the thing is to lie by. The nearest spot comes first. The list is empty when no spot was offered for the thing.",
+    "use_when": "An action needs where to put a thing down, such as the goal of a place.",
+    "avoid": "Do not state a pose of your own where a spot is asked for; name a spot by its handle. A spot offered for one thing is not a spot for another."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of the thing to put down, exactly as a tool gave it out, such as Plate#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

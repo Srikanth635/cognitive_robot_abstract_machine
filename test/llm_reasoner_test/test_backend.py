@@ -14,6 +14,7 @@ from krrood.entity_query_language.verbalization.pipeline import verbalize_expres
 from llm_reasoner.exceptions import OpenSlotsUnresolved
 from llm_reasoner.orchestrator import Orchestrator
 from llm_reasoner.resolver.backend import LanguageModelBackend
+from llm_reasoner.resolver.context import Task
 from llm_reasoner.resolver.reflection import SlotKind
 from llm_reasoner.resolver.exceptions import (
     NoCandidateReferents,
@@ -102,6 +103,18 @@ class TestResolutionThroughTheOrchestrator:
         assert [slot.path for slot in slots if not slot.is_open] == [
             slot.path for slot in defaulted_slots(query)
         ]
+
+    def test_the_task_of_the_backend_is_handed_to_the_orchestrator(self, jug):
+        task = Task(goal="Empty the jug into the pot.")
+        backend = backend_resolving_with(tilt_assignment(jug, 1.2))
+        backend.task = task
+        list(tilt_query(jug).evaluate(backend=backend))
+        assert backend.orchestrator.tasks_asked == [task]
+
+    def test_a_backend_without_a_task_hands_none_to_the_orchestrator(self, jug):
+        backend = backend_resolving_with(tilt_assignment(jug, 1.2))
+        list(tilt_query(jug).evaluate(backend=backend))
+        assert backend.orchestrator.tasks_asked == [None]
 
     def test_the_orchestrator_is_asked_with_the_query_in_words(self, jug):
         backend = backend_resolving_with(tilt_assignment(jug, 1.2))

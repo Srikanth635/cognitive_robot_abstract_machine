@@ -5,7 +5,7 @@ answers.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -14,6 +14,7 @@ from krrood.patterns.classproperty import classproperty
 from typing_extensions import Any
 
 from llm_reasoner.orchestrator import Orchestrator
+from llm_reasoner.resolver.context import Task
 from llm_reasoner.resolver.reflection import Slot
 from llm_reasoner.subagents import (
     DescriptionCheck,
@@ -67,16 +68,68 @@ class OrchestratorAnsweringAsScripted(Orchestrator):
     Each query it was asked to resolve, in words, in order.
     """
 
+    tasks_asked: list[Task | None] = field(default_factory=list, init=False)
+    """
+    The task each query was asked with, in order; ``None`` where none was given.
+    """
+
     def slot_assignments(
-        self, *, request: str, slots: list[Slot]
+        self, *, request: str, slots: list[Slot], task: Task | None = None
     ) -> list[dict[str, Any]]:
         """
         Unlike :meth:`Orchestrator.slot_assignments`, answers with the given
         assignments.
         """
         self.requests_asked.append(request)
+        self.tasks_asked.append(task)
         self.slots_asked_about.append(slots)
         return self.assignments
+
+
+@dataclass(kw_only=True)
+class OrchestratorAnsweringFromTheSlots(Orchestrator):
+    """
+    An orchestrator that asks no model: it resolves each query in turn with what the
+    answer scripted for it makes of the query's slots, and keeps what it was asked.
+    """
+
+    answers: list[Callable[[list[Slot]], list[dict[str, Any]]]]
+    """
+    For each query in the order asked, what gives the values of its open slots by
+    access path, one mapping per resolved designator, from every slot of the query.
+    """
+
+    subagents: list[SubAgent] = field(default_factory=list)
+    """
+    The sub-agents, none of which is asked.
+    """
+
+    client: ScriptedToolClient = field(default_factory=ScriptedToolClient)
+    """
+    A model that is never asked.
+    """
+
+    slots_asked_about: list[list[Slot]] = field(default_factory=list, init=False)
+    """
+    The slots of each query it was asked to resolve, in order.
+    """
+
+    tasks_asked: list[Task | None] = field(default_factory=list, init=False)
+    """
+    The task each query was asked with, in order; ``None`` where none was given.
+    """
+
+    def slot_assignments(
+        self, *, request: str, slots: list[Slot], task: Task | None = None
+    ) -> list[dict[str, Any]]:
+        """
+        Unlike :meth:`Orchestrator.slot_assignments`, answers with what the answer
+        scripted for this query makes of its slots.
+        """
+        answer = self.answers[len(self.slots_asked_about)]
+        self.slots_asked_about.append(slots)
+        self.tasks_asked.append(task)
+        return answer(slots)
 
 
 # %% a sub-agent over the bodies it was given

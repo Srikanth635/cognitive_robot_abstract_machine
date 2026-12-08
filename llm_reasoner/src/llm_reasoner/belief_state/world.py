@@ -21,8 +21,10 @@ from llm_reasoner.belief_state.composite_queries import CompositeQueries
 from llm_reasoner.belief_state.derived_quantities import DerivedQuantities
 from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.belief_state.grasps import OfferedGrasps
+from llm_reasoner.belief_state.offered_spots import OfferedSpots
 from llm_reasoner.belief_state.poses import PoseStatementForm
 from llm_reasoner.belief_state.position_queries import PositionQueries
+from llm_reasoner.belief_state.standing_poses import StandingPoses
 from llm_reasoner.belief_state.relation_queries import RelationQueries
 from llm_reasoner.world.facts import WorldFacts
 from llm_reasoner.world.naming import HandleRegistry
@@ -88,6 +90,12 @@ class BeliefState:
     the same.
     """
 
+    spots: OfferedSpots = field(default_factory=OfferedSpots, init=False)
+    """
+    The spots offered for putting things of :attr:`world` down, kept so their handles
+    stay the same.
+    """
+
     source: WorldEntities = field(init=False)
     """
     The individuals of :attr:`world`.
@@ -102,6 +110,11 @@ class BeliefState:
     """
     Answers where a thing of :attr:`world` lies relative to another as seen from a
     viewpoint.
+    """
+
+    standing: StandingPoses = field(init=False)
+    """
+    Offers where the robot of :attr:`world` could stand to reach a place with an arm.
     """
 
     composites: CompositeQueries = field(init=False)
@@ -127,6 +140,7 @@ class BeliefState:
         self.source = WorldEntities(world=self.world)
         self.relations = RelationQueries(source=self.source)
         self.positions = PositionQueries(world=self.world)
+        self.standing = StandingPoses(world=self.world)
         self.composites = CompositeQueries(relations=self.relations)
         self.facts = WorldFacts(
             handles=self.handles,

@@ -10,7 +10,7 @@ from enum import StrEnum
 
 import numpy as np
 import trimesh
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix, Pose
 from semantic_digital_twin.world_description.world_entity import Body
 
 from llm_reasoner.belief_state.believed_home import BelievedHome, SupposedPlace
@@ -20,6 +20,22 @@ from llm_reasoner.planner.goal_check import SlotToFill
 
 
 # %% what is found
+class RestingSpotMethod(StrEnum):
+    """
+    How resting spots are taken, in the words a model is told.
+    """
+
+    TRIED_ON_A_GRID_OVER_THE_SUPPORT = (
+        "places tried on a grid over the top of what the thing is to rest on, kept "
+        "where the whole thing rests on that top clear of what lies there and every "
+        "stated condition on where it lies would hold; computed, not tried by the "
+        "robot"
+    )
+    """
+    Places on a grid over the support's top at which the thing would lie as stated.
+    """
+
+
 class NoSpotReason(StrEnum):
     """
     Why no spot is found for a thing.
@@ -42,7 +58,7 @@ class RestingSpot:
     A place a thing could be put down at.
     """
 
-    world_T_thing: HomogeneousTransformationMatrix
+    pose: Pose
     """
     Where the root of the thing would lie, in the frame of the world.
     """
@@ -150,7 +166,7 @@ class RestingSpotFinder:
         spots = sorted(
             (
                 RestingSpot(
-                    world_T_thing=world_T_body,
+                    pose=world_T_body.pose,
                     distance_to_what_locates_it=float(
                         np.linalg.norm(
                             anchors - world_T_body.to_np()[:2, 3], axis=1

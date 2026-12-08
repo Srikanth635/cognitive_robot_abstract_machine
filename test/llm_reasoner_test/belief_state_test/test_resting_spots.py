@@ -19,8 +19,16 @@ from llm_reasoner.belief_state.resting_spots import (
     FoundSpots,
     NoSpotReason,
     RestingSpotFinder,
+    RestingSpotMethod,
+)
+from llm_reasoner.belief_state.tools import (
+    BeliefStateInputKey,
+    BeliefStateResultKey,
+    ListRestingSpots,
 )
 from llm_reasoner.belief_state.world import BeliefState
+from llm_reasoner.evidence.evidence_grade import EvidenceGrade
+from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.ontology.files import OntologyRegistry
 from llm_reasoner.planner.activity import ActivityStereotype
@@ -114,7 +122,10 @@ def seen_from_the_first_seat(*, world: World, found: FoundSpots) -> np.ndarray:
     ]
     seat_T_world = np.linalg.inv(seat.root.global_transform.to_np())
     return np.array(
-        [(seat_T_world @ spot.world_T_thing.to_np())[:3, 3] for spot in found.spots]
+        [
+            (seat_T_world @ spot.pose.homogeneous_matrix.to_np())[:3, 3]
+            for spot in found.spots
+        ]
     )
 
 
@@ -195,7 +206,7 @@ def test_a_spot_rests_the_thing_on_the_top_of_what_it_rests_on(
     )
     lowest_points = [
         plate.collision.combined_mesh.copy()
-        .apply_transform(spot.world_T_thing.to_np())
+        .apply_transform(spot.pose.homogeneous_matrix.to_np())
         .bounds[0][2]
         for spot in found.spots
     ]
@@ -210,7 +221,7 @@ def test_a_plate_put_at_any_offered_spot_is_laid_for_its_seat(
     plate = body_of_the_plate(world=belief_state.world)
     laid_by = []
     for spot in found.spots:
-        plate.parent_connection.origin = spot.world_T_thing
+        plate.parent_connection.origin = spot.pose.homogeneous_matrix
         laid_by.append(
             plate_slot_checked(
                 belief_state=belief_state, on_the_table=on_the_table
@@ -233,7 +244,7 @@ def test_no_spot_is_offered_where_something_already_rests(
     first = spots_for_the_plate(
         belief_state=belief_state, on_the_table=on_the_table
     ).spots[0]
-    plate.parent_connection.origin = first.world_T_thing
+    plate.parent_connection.origin = first.pose.homogeneous_matrix
 
     for_another_plate = spots_for_the_plate(
         belief_state=belief_state,
@@ -244,7 +255,10 @@ def test_no_spot_is_offered_where_something_already_rests(
     width = plate.collision.combined_mesh.extents[0]
     apart = [
         np.linalg.norm(
-            (spot.world_T_thing.to_np() - first.world_T_thing.to_np())[:2, 3]
+            (
+                spot.pose.homogeneous_matrix.to_np()
+                - first.pose.homogeneous_matrix.to_np()
+            )[:2, 3]
         )
         for spot in for_another_plate.spots
     ]
@@ -278,3 +292,102 @@ def test_a_thing_that_lies_as_stated_nowhere_tried_is_given_no_spot(
     )
 
     assert found == FoundSpots(spots=[], reason_for_none=NoSpotReason.NOWHERE_AS_STATED)
+
+
+# %% the spots offered to a model
+def spots_listed_for_the_plate(*, belief_state: BeliefState) -> list[dict]:
+    """
+    :return: The spots the tool lists for the plate on the kitchen island.
+    """
+    outcome = ListRestingSpots(belief_state=belief_state).run(
+        arguments={
+            BeliefStateInputKey.HANDLE: thing_named(
+                belief_state=belief_state,
+                kind=Plate,
+                name=WorldBodyName.PLATE_ON_THE_ISLAND,
+            )
+        }
+    )
+    return outcome.content[BeliefStateResultKey.RESTING_SPOTS]
+
+
+def plate_with_its_spots_offered(
+    *, belief_state: BeliefState, on_the_table: ActivityStereotype
+) -> FoundSpots:
+    """
+    Offer the spots found for the plate on the kitchen island at the belief state.
+
+    :return: The spots found.
+    """
+    found = spots_for_the_plate(belief_state=belief_state, on_the_table=on_the_table)
+    (plate,) = [
+        plate
+        for plate in belief_state.world.get_semantic_annotations_by_type(Plate)
+        if plate.root.name.name == WorldBodyName.PLATE_ON_THE_ISLAND
+    ]
+    belief_state.spots.offer(thing=plate, spots=found.spots)
+    return found
+
+
+def test_a_spot_offered_for_a_thing_is_listed_by_a_handle_naming_its_pose(
+    belief_state: BeliefState, on_the_table: ActivityStereotype
+) -> None:
+    found = plate_with_its_spots_offered(
+        belief_state=belief_state, on_the_table=on_the_table
+    )
+
+    listed = spots_listed_for_the_plate(belief_state=belief_state)
+
+    named = [
+        belief_state.handles.individual_of(handle=spot[BeliefStateResultKey.HANDLE])
+        for spot in listed
+    ]
+    assert all(pose is spot.pose for pose, spot in zip(named, found.spots, strict=True))
+
+
+def test_a_listed_spot_states_its_pose_its_distance_and_how_it_was_taken(
+    belief_state: BeliefState, on_the_table: ActivityStereotype
+) -> None:
+    found = plate_with_its_spots_offered(
+        belief_state=belief_state, on_the_table=on_the_table
+    )
+
+    listed = spots_listed_for_the_plate(belief_state=belief_state)
+
+    assert [
+        (
+            spot[BeliefStateResultKey.POSE][GradedValueKey.VALUE],
+            spot[BeliefStateResultKey.POSE][GradedValueKey.GRADE],
+            spot[BeliefStateResultKey.POSE][GradedValueKey.METHOD],
+            spot[BeliefStateResultKey.DISTANCE_TO_WHAT_LOCATES_IT],
+        )
+        for spot in listed
+    ] == [
+        (
+            belief_state.statement_form.state_value(value=spot.pose),
+            EvidenceGrade.DERIVED,
+            RestingSpotMethod.TRIED_ON_A_GRID_OVER_THE_SUPPORT,
+            spot.distance_to_what_locates_it,
+        )
+        for spot in found.spots
+    ]
+
+
+def test_a_spot_keeps_its_handle_across_questions(
+    belief_state: BeliefState, on_the_table: ActivityStereotype
+) -> None:
+    plate_with_its_spots_offered(belief_state=belief_state, on_the_table=on_the_table)
+
+    def handles() -> list[str]:
+        return [
+            spot[BeliefStateResultKey.HANDLE]
+            for spot in spots_listed_for_the_plate(belief_state=belief_state)
+        ]
+
+    assert handles() == handles()
+
+
+def test_a_thing_no_spot_was_offered_for_is_listed_none(
+    belief_state: BeliefState,
+) -> None:
+    assert spots_listed_for_the_plate(belief_state=belief_state) == []
