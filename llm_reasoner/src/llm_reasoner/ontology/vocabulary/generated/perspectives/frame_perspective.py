@@ -542,6 +542,18 @@ class SlotDefinition(DescriptionEntity):
     The value assumed for the slot when nothing is said, for a slot holding a plain value.
     """
 
+    filler_frame: FrameDefinition | None = field(
+        default=None,
+        metadata=PropertyTerm(
+            iri="http://aicor.knowledge/ontologies/frame-perspective.owl#fillerFrame",
+            functional=True,
+            range_iri="http://aicor.knowledge/ontologies/frame-perspective.owl#FrameDefinition",
+        ).as_dict(),
+    )
+    """
+    The frame every filler of the slot is itself described by, where a filler is a whole with slots of its own, such as each place setting of a table.
+    """
+
     has_mapping: SlotMapping | None = field(
         default=None,
         metadata=PropertyTerm(
@@ -769,6 +781,13 @@ class FillerConditionProperty(ObjectPropertyDescriptor):
 
 
 @dataclass(kw_only=True, eq=False)
+class FillerFrameProperty(ObjectPropertyDescriptor):
+    """
+    The frame every filler of the slot is itself described by, where a filler is a whole with slots of its own, such as each place setting of a table.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
 class FillsSlotProperty(ObjectPropertyDescriptor):
     """
     Fills Slot
@@ -890,6 +909,9 @@ FrameProjectionArtifact.derived_from_record = DerivedFromRecordProperty(
 )
 FrameDefinition.filler_condition = FillerConditionProperty(
     domain=FrameDefinition, field_name="filler_condition"
+)
+SlotDefinition.filler_frame = FillerFrameProperty(
+    domain=SlotDefinition, field_name="filler_frame"
 )
 FrameSlotValue.fills_slot = FillsSlotProperty(
     domain=FrameSlotValue, field_name="fills_slot"

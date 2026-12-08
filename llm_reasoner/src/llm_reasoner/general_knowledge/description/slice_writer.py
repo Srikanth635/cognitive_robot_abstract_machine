@@ -35,8 +35,11 @@ from llm_reasoner.general_knowledge.description.fragment_encoder import (
 )
 from llm_reasoner.general_knowledge.description.slice_judge import SliceJudge
 from llm_reasoner.general_knowledge.description.slices import DescriptionSlice
-from llm_reasoner.general_knowledge.description.stereotype import ActionStereotype
-from llm_reasoner.general_knowledge.profiles import ActionProfile, ActionProfiles
+from llm_reasoner.general_knowledge.description.stereotype import (
+    ActionStereotype,
+    Stereotype,
+)
+from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.general_knowledge.statement_dialogue import StatementDialogue
 from llm_reasoner.ontology.graph import OntologyGraph
 from llm_reasoner.ontology.vocabulary.linked import LinkedOntologyTerms
@@ -201,6 +204,24 @@ class DescribedSliceKey(StrEnum):
     """
 
 
+# %% what a writing is about
+@dataclass(frozen=True, kw_only=True)
+class DescribedSubject:
+    """
+    What a writer's model is told of what it describes.
+    """
+
+    role: str
+    """
+    What the model is, what it is given and what a description is.
+    """
+
+    told: PromptBlock
+    """
+    The section telling the model whose description is being written.
+    """
+
+
 # %% what a writing gives
 @dataclass(frozen=True, kw_only=True)
 class WrittenSlice:
@@ -279,6 +300,40 @@ class SliceWriter:
         profile = self.profiles.profile_of(
             action_class_name=stereotype.action_class_name
         )
+        return self.write_about(
+            stereotype=stereotype,
+            description_slice=description_slice,
+            subject=DescribedSubject(
+                role=SliceWriterFile.ROLE.read_text().strip(),
+                told=PromptBlock(
+                    section=SlicePromptSection.ACTION,
+                    body=json.dumps(
+                        {
+                            DescribedSliceKey.NAME: profile.action_class.local_name,
+                            DescribedSliceKey.TASK: profile.task.local_name,
+                            DescribedSliceKey.DEFINITION: profile.task.definition,
+                        }
+                    ),
+                ),
+            ),
+        )
+
+    def write_about(
+        self,
+        *,
+        stereotype: Stereotype,
+        description_slice: DescriptionSlice,
+        subject: DescribedSubject,
+    ) -> WrittenSlice:
+        """
+        :param stereotype: A stereotype, which the slice is added to.
+        :param description_slice: The slice to write.
+        :param subject: What the model is told of what the stereotype describes.
+        :return: The slice as the model wrote it; the stereotype now holds its
+            fragments.
+        :raises AnswerRepairsExhausted: When the model's statement is refused after
+            the repairs allowed, in which case the stereotype is as it was.
+        """
         answer_format = self.answer_format(
             stereotype=stereotype, description_slice=description_slice
         )
@@ -292,11 +347,13 @@ class SliceWriter:
             ),
             suite=self.suite,
         )
-        conversation = Conversation(system_prompt=self.system_prompt().render())
+        conversation = Conversation(
+            system_prompt=self._prompt_of_role(role=subject.role).render()
+        )
         conversation.messages.append(
             UserMessage(
                 text=self.request(
-                    profile=profile,
+                    subject=subject,
                     stereotype=stereotype,
                     description_slice=description_slice,
                     answer_format=answer_format,
@@ -316,7 +373,7 @@ class SliceWriter:
         )
 
     def answer_format(
-        self, *, stereotype: ActionStereotype, description_slice: DescriptionSlice
+        self, *, stereotype: Stereotype, description_slice: DescriptionSlice
     ) -> AnswerFormat:
         """
         :return: The format a statement of the slice is given in: the slice's classes,
@@ -342,15 +399,20 @@ class SliceWriter:
     # %% what the model is told
     def system_prompt(self) -> Prompt:
         """
-        :return: The writer's system prompt: the model's role and the rules it states
-            fragments by.
+        :return: The writer's system prompt for an action: the model's role and the
+            rules it states fragments by.
+        """
+        return self._prompt_of_role(role=SliceWriterFile.ROLE.read_text().strip())
+
+    def _prompt_of_role(self, *, role: str) -> Prompt:
+        """
+        :param role: What the model is, what it is given and what a description is.
+        :return: The system prompt of a model with that role: the role and the rules
+            it states fragments by.
         """
         return Prompt(
             blocks=[
-                PromptBlock(
-                    section=SlicePromptSection.ROLE,
-                    body=SliceWriterFile.ROLE.read_text().strip(),
-                ),
+                PromptBlock(section=SlicePromptSection.ROLE, body=role),
                 PromptBlock(
                     section=SlicePromptSection.RULES,
                     body="\n".join(rule.render() for rule in self.rules()),
@@ -438,22 +500,17 @@ class SliceWriter:
     def request(
         self,
         *,
-        profile: ActionProfile,
-        stereotype: ActionStereotype,
+        subject: DescribedSubject,
+        stereotype: Stereotype,
         description_slice: DescriptionSlice,
         answer_format: AnswerFormat,
     ) -> Prompt:
         """
-        :return: What the model is asked: the action, the view, what the description
-            has to hold afterwards, the types it may state and the fragments it may
-            refer to.
+        :return: What the model is asked: what is described, the view, what the
+            description has to hold afterwards, the types it may state and the
+            fragments it may refer to.
         """
         vocabulary = answer_format.vocabulary
-        action = {
-            DescribedSliceKey.NAME: profile.action_class.local_name,
-            DescribedSliceKey.TASK: profile.task.local_name,
-            DescribedSliceKey.DEFINITION: profile.task.definition,
-        }
         required = [
             {
                 DescribedSliceKey.DESCRIPTION_FIELD: part.description_field,
@@ -475,7 +532,7 @@ class SliceWriter:
         ]
         return Prompt(
             blocks=[
-                PromptBlock(section=SlicePromptSection.ACTION, body=json.dumps(action)),
+                subject.told,
                 PromptBlock(
                     section=SlicePromptSection.VIEW, body=description_slice.brief
                 ),

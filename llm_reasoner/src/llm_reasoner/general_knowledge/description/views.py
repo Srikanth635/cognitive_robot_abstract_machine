@@ -385,6 +385,11 @@ class FieldOutsideView(StrEnum):
     The more general frame a frame specialises.
     """
 
+    FILLER_FRAME = "filler_frame"
+    """
+    The frame describing each filler of a slot, which only a view of an activity states.
+    """
+
     SLOT_OVERRIDE = "has_override"
     """
     What a frame changes of the slots it takes over.

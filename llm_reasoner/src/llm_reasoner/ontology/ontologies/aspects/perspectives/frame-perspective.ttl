@@ -9,7 +9,7 @@
     rdfs:label "Frame perspective"@en ;
     rdfs:comment "An action seen as a frame (Minsky 1974): a stereotype with slots for what takes part in it and what has to be settled about it. A slot says what it stands for, how many fillers it takes and what is assumed for it when nothing is said; a frame says which conditions the fillers have to meet together. A frame may specialise another and override what it takes over. The projection classes describe a frame view made from one knowledge record."@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
-    owl:versionInfo "0.11.0" .
+    owl:versionInfo "0.12.0" .
 
 fr:conformsToSpecification a owl:ObjectProperty ;
     rdfs:label "Conforms To Specification"@en ;
@@ -79,6 +79,12 @@ fr:fillerCondition a owl:ObjectProperty ;
     rdfs:comment "A condition the fillers of the frame's slots have to meet together, such as one container having room for what another holds."@en ;
     rdfs:domain fr:FrameDefinition ;
     rdfs:range ac:ConditionSpecification .
+
+fr:fillerFrame a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "Filler Frame"@en ;
+    rdfs:comment "The frame every filler of the slot is itself described by, where a filler is a whole with slots of its own, such as each place setting of a table."@en ;
+    rdfs:domain fr:SlotDefinition ;
+    rdfs:range fr:FrameDefinition .
 
 fr:standsForRole a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "Stands For Role"@en ;
