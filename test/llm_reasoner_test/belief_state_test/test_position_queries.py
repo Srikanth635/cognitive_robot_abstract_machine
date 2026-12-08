@@ -226,3 +226,81 @@ def test_a_seat_has_the_pose_of_the_region_it_stands_on(
 
     assert isinstance(seat.root, Region)
     assert (pose.position.x, pose.position.y, pose.position.z) == pytest.approx(placed)
+
+
+# %% a thing supposed to lie elsewhere
+def place_seen_from(
+    *, seat: Seat, body: Body, ahead: float, to_the_left: float
+) -> HomogeneousTransformationMatrix:
+    """
+    :return: Where the body would be that far ahead and that far to the left of the
+        seat, in metres, turned as the seat faces, at the height it has.
+    """
+    seen_from = seat.root.global_transform.to_np()
+    x, y, _ = (
+        seen_from[:3, 3] + ahead * seen_from[:3, 0] + to_the_left * seen_from[:3, 1]
+    )
+    return HomogeneousTransformationMatrix.from_xyz_rpy(
+        x,
+        y,
+        float(body.global_transform.to_np()[2, 3]),
+        yaw=float(np.arctan2(seen_from[1, 0], seen_from[0, 0])),
+        reference_frame=body._world.root,
+    )
+
+
+def test_a_plate_supposed_straight_ahead_of_the_seat_is_in_front_of_it_there(
+    world: World, seat: Seat
+) -> None:
+    plate = world.get_body_by_name(WorldBodyName.PLATE_ON_THE_ISLAND)
+    positions = BeliefState(world=world).positions
+
+    supposed = positions.supposing(
+        body=plate,
+        world_T_body=place_seen_from(
+            seat=seat, body=plate, ahead=0.20, to_the_left=0.0
+        ),
+    )
+
+    assert supposed.is_in_front_of(located=plate, viewpoint=seat.root)
+    assert not positions.is_in_front_of(located=plate, viewpoint=seat.root)
+
+
+def test_supposing_a_thing_elsewhere_leaves_it_where_it_is(
+    world: World, seat: Seat
+) -> None:
+    plate = world.get_body_by_name(WorldBodyName.PLATE_ON_THE_ISLAND)
+    before = plate.global_transform.to_np().copy()
+
+    BeliefState(world=world).positions.supposing(
+        body=plate,
+        world_T_body=place_seen_from(
+            seat=seat, body=plate, ahead=0.20, to_the_left=0.0
+        ),
+    ).is_in_front_of(located=plate, viewpoint=seat.root)
+
+    np.testing.assert_array_equal(plate.global_transform.to_np(), before)
+
+
+def test_a_thing_is_located_by_where_another_is_supposed_to_lie(
+    world: World, seat: Seat
+) -> None:
+    fork = lay(
+        world=world,
+        name=WorldBodyName.FORK_ON_THE_ISLAND,
+        seat=seat,
+        ahead=0.20,
+        to_the_left=0.20,
+    )
+    plate = world.get_body_by_name(WorldBodyName.PLATE_ON_THE_ISLAND)
+    positions = BeliefState(world=world).positions
+
+    supposed = positions.supposing(
+        body=plate,
+        world_T_body=place_seen_from(
+            seat=seat, body=plate, ahead=0.20, to_the_left=0.45
+        ),
+    )
+
+    assert supposed.is_right_of(located=fork, reference=plate, viewpoint=seat.root)
+    assert not positions.is_right_of(located=fork, reference=plate, viewpoint=seat.root)

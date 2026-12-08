@@ -22,6 +22,7 @@ from llm_reasoner.planner.goal_check import (
     GoalChecker,
     OpenReason,
     SlotState,
+    SlotToFill,
 )
 
 from .stated_home import HomeOfStatedFacts
@@ -236,6 +237,93 @@ def test_a_thing_of_a_set_also_meets_what_the_frame_of_the_activity_says_of_it(
     slots = slots_of(check=checked(home=home, in_home=in_home), place_setting=0)
 
     assert slots[NeededThing.PLATE][0] is state
+
+
+# %% a slot still to fill
+def slot_to_fill(
+    *, home: HomeOfStatedFacts, in_home: ActivityStereotype, key: NeededThing
+) -> SlotToFill:
+    """
+    :return: The slot of that thing in the first place setting, as the home stands.
+    """
+    laid = GoalChecker(home=home).laid_frames(stereotype=in_home)
+    return laid.laid_frame(set_number=0).slot_to_fill(slot_key=key)
+
+
+def supposing(*, home: HomeOfStatedFacts, fact: tuple) -> HomeOfStatedFacts:
+    """
+    :return: A home like the given one in which the fact holds as well.
+    """
+    supposed = deepcopy(home)
+    supposed.facts.add(fact)
+    return supposed
+
+
+def test_a_thing_would_fill_a_slot_in_a_home_where_it_lies_as_stated(
+    home: HomeOfStatedFacts, in_home: ActivityStereotype
+) -> None:
+    plate_slot = slot_to_fill(home=home, in_home=in_home, key=NeededThing.PLATE)
+    in_front_of_the_seat = supposing(
+        home=home, fact=(RelationDefinition.IN_FRONT_OF, ("plate_a", "seat_a"))
+    )
+
+    assert plate_slot.would_be_filled_by(thing="plate_a", home=in_front_of_the_seat)
+    assert not plate_slot.would_be_filled_by(thing="plate_b", home=in_front_of_the_seat)
+    assert not plate_slot.would_be_filled_by(thing="plate_a", home=home)
+
+
+def test_a_thing_would_fill_a_slot_only_beside_the_thing_laid_for_what_locates_it(
+    home: HomeOfStatedFacts, in_home: ActivityStereotype
+) -> None:
+    home.facts = {(RelationDefinition.IN_FRONT_OF, ("plate_a", "seat_a"))}
+    fork_slot = slot_to_fill(home=home, in_home=in_home, key=NeededThing.FORK)
+
+    assert fork_slot.would_be_filled_by(
+        thing="fork_a",
+        home=supposing(
+            home=home,
+            fact=(RelationDefinition.LEFT_OF, ("fork_a", "plate_a", "seat_a")),
+        ),
+    )
+    assert not fork_slot.would_be_filled_by(
+        thing="fork_a",
+        home=supposing(
+            home=home,
+            fact=(RelationDefinition.LEFT_OF, ("fork_a", "plate_b", "seat_a")),
+        ),
+    )
+
+
+def test_a_slot_to_fill_names_the_things_laid_that_locate_its_thing(
+    home: HomeOfStatedFacts, in_home: ActivityStereotype
+) -> None:
+    fork_before = slot_to_fill(home=home, in_home=in_home, key=NeededThing.FORK)
+    home.facts = {(RelationDefinition.IN_FRONT_OF, ("plate_a", "seat_a"))}
+    fork_after = slot_to_fill(home=home, in_home=in_home, key=NeededThing.FORK)
+
+    assert fork_before.locating_things == ("seat_a",)
+    assert fork_after.locating_things == ("plate_a", "seat_a")
+
+
+def test_a_slot_to_fill_names_the_thing_its_thing_is_said_to_rest_on(
+    home: HomeOfStatedFacts, profiles: ActionProfiles
+) -> None:
+    on_the_table = table_for_two_in_home(profiles=profiles, resting_on_the_table=True)
+
+    plate_slot = slot_to_fill(home=home, in_home=on_the_table, key=NeededThing.PLATE)
+    fork_slot = slot_to_fill(home=home, in_home=on_the_table, key=NeededThing.FORK)
+
+    assert plate_slot.supporting_thing == "table"
+    assert plate_slot.locating_things == ("seat_a",)
+    assert fork_slot.supporting_thing is None
+
+
+def test_a_slot_to_fill_names_the_kinds_that_fill_it(
+    home: HomeOfStatedFacts, in_home: ActivityStereotype
+) -> None:
+    plate_slot = slot_to_fill(home=home, in_home=in_home, key=NeededThing.PLATE)
+
+    assert plate_slot.kinds == (HeldKind.PLATE,)
 
 
 # %% what cannot be decided

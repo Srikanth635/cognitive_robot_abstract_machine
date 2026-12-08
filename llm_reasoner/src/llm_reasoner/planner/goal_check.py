@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
@@ -401,6 +401,130 @@ class LaidFrame:
     The names of every thing laid so far, here and before.
     """
 
+    laying: FrameLaying
+    """
+    The laying that came to this.
+    """
+
+    def slot_to_fill(self, *, slot_key: str) -> SlotToFill:
+        """
+        :param slot_key: The key of a slot of the frame that stands for a kind of
+            thing.
+        :return: What a thing has to meet to fill the slot, the other things laid as
+            they are.
+        """
+        (slot,) = [slot for slot in self.laying.slots if slot.slot.slot_key == slot_key]
+        others_laid = {
+            entity: thing
+            for entity, thing in self.things_by_entity.items()
+            if entity != id(slot.entity)
+        }
+        supports = self.laying.entities_supporting(slot=slot)
+        return SlotToFill(
+            slot_key=slot_key,
+            kinds=slot.kinds,
+            locating_things=tuple(
+                dict.fromkeys(
+                    others_laid[id(entity)]
+                    for entity in self.laying.entities_locating(slot=slot)
+                    if id(entity) in others_laid
+                    and not any(entity is support for support in supports)
+                )
+            ),
+            supporting_thing=next(
+                (
+                    others_laid[id(support)]
+                    for support in supports
+                    if id(support) in others_laid
+                ),
+                None,
+            ),
+            slot=slot,
+            laying=self.laying,
+            others_laid=others_laid,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SlotToFill:
+    """
+    One slot of a laid frame as what a thing has to meet to fill it.
+    """
+
+    slot_key: str
+    """
+    The key of the slot.
+    """
+
+    kinds: tuple[str, ...]
+    """
+    The kinds of thing of the home that fill the slot.
+    """
+
+    locating_things: tuple[str, ...]
+    """
+    The names of the things laid that the slot's thing is located by, the thing it is
+    said to rest on left out.
+    """
+
+    supporting_thing: str | None
+    """
+    The name of the thing laid that the slot's thing is said to rest on, if any.
+    """
+
+    slot: SlotInHome
+    """
+    The slot with what the home fills it with.
+    """
+
+    laying: FrameLaying
+    """
+    The laying of the frame the slot belongs to.
+    """
+
+    others_laid: Mapping[int, str]
+    """
+    The things laid for every other entity specification, keyed by its identity.
+    """
+
+    def would_be_filled_by(self, *, thing: str, home: HomeToCheck) -> bool:
+        """
+        :param thing: The name of a thing of the home.
+        :param home: A home, such as one in which the thing lies elsewhere than now.
+        :return: Whether every condition locating the slot's thing holds of the thing
+            in that home, the other things laid as they are.
+        """
+        return replace(self.laying, home=home).lies_as_stated(
+            slot=self.slot, thing=thing, laid=self.others_laid
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class LaidActivity:
+    """
+    What laying the frames of an activity in a home comes to.
+    """
+
+    activity: LaidFrame
+    """
+    The frame of what the activity needs once.
+    """
+
+    sets: list[LaidFrame]
+    """
+    The frame of each set of things the activity gives a person or a place.
+    """
+
+    def laid_frame(self, *, set_number: int | None) -> LaidFrame:
+        """
+        :param set_number: Which set, counted from zero; ``None`` for what the
+            activity needs once.
+        :return: The frame as laid.
+        """
+        if set_number is None:
+            return self.activity
+        return self.sets[set_number]
+
 
 @dataclass(kw_only=True)
 class FrameLaying:
@@ -464,6 +588,7 @@ class FrameLaying:
             ),
             things_by_entity=laid,
             things_taken=frozenset(taken),
+            laying=self,
         )
 
     # %% choosing things
@@ -480,7 +605,7 @@ class FrameLaying:
                 slot
                 for slot in waiting
                 if not still_waiting
-                & {id(entity) for entity in self._entities_locating(slot=slot)}
+                & {id(entity) for entity in self.entities_locating(slot=slot)}
             ] or waiting
             ordered.extend(ready)
             waiting = [slot for slot in waiting if slot not in ready]
@@ -510,7 +635,7 @@ class FrameLaying:
                 taken=taken | {thing},
             )
             for thing in self._free_things(slot=slot, taken=taken)
-            if self._lies_as_stated(slot=slot, thing=thing, laid=laid)
+            if self.lies_as_stated(slot=slot, thing=thing, laid=laid)
         ]
         if not choices:
             return self._most_laid(remaining=later, laid=laid, taken=taken)
@@ -527,7 +652,7 @@ class FrameLaying:
             if thing not in taken
         ]
 
-    def _lies_as_stated(
+    def lies_as_stated(
         self, *, slot: SlotInHome, thing: str, laid: Mapping[int, str]
     ) -> bool:
         """
@@ -558,7 +683,7 @@ class FrameLaying:
             )
         ]
 
-    def _entities_locating(self, *, slot: SlotInHome) -> list[EntitySpecification]:
+    def entities_locating(self, *, slot: SlotInHome) -> list[EntitySpecification]:
         """
         :return: What the conditions locating the slot's thing locate it by: every
             other entity specification they name, less those of slots left out.
@@ -571,6 +696,25 @@ class FrameLaying:
             for binding in atom.has_pattern.has_argument_binding
             if binding.binds_entity is not slot.entity
             and id(binding.binds_entity) not in left_out
+        ]
+
+    def entities_supporting(self, *, slot: SlotInHome) -> list[EntitySpecification]:
+        """
+        :return: What the conditions locating the slot's thing say it rests on.
+        """
+        return [
+            binding.binds_entity
+            for condition in self._conditions_locating(slot=slot)
+            for atom in self._atoms(expressions=condition.has_expression)
+            if atom.has_pattern.uses_relation is RelationDefinition.SUPPORTS
+            and any(
+                binding.binds_entity is slot.entity
+                and binding.binds_argument
+                is RelationDefinition.SUPPORTS.located_argument
+                for binding in atom.has_pattern.has_argument_binding
+            )
+            for binding in atom.has_pattern.has_argument_binding
+            if binding.binds_entity is not slot.entity
         ]
 
     def _entities_left_out(self) -> set[int]:
@@ -671,7 +815,7 @@ class FrameLaying:
         else:
             state = SlotState.OPEN
             reason = self._open_reason(slot=slot, laid=laid, taken=taken)
-        locating = {id(entity) for entity in self._entities_locating(slot=slot)}
+        locating = {id(entity) for entity in self.entities_locating(slot=slot)}
         return SlotCheck(
             slot=slot.slot,
             slot_key=slot.slot.slot_key,
@@ -698,7 +842,7 @@ class FrameLaying:
         free = self._free_things(slot=slot, taken=taken)
         if not free:
             return OpenReason.NOTHING_OF_ITS_KIND
-        if any(id(entity) not in laid for entity in self._entities_locating(slot=slot)):
+        if any(id(entity) not in laid for entity in self.entities_locating(slot=slot)):
             return OpenReason.LOCATED_BY_SOMETHING_NOT_LAID
         outcomes = [
             self._condition_outcome(
@@ -733,6 +877,19 @@ class GoalChecker:
         :raises ActivityWithoutOneFrame: When the description holds no frame for the
             activity as a whole, or several.
         """
+        laid = self.laid_frames(stereotype=stereotype)
+        return GoalCheck(
+            activity=laid.activity.check, sets=[each.check for each in laid.sets]
+        )
+
+    def laid_frames(self, *, stereotype: ActivityStereotype) -> LaidActivity:
+        """
+        :param stereotype: The description of an activity as written for the home.
+        :return: The frame of what the activity needs once and the frame of each set,
+            one set for each filler its slot needs, as the home's things lay them.
+        :raises ActivityWithoutOneFrame: When the description holds no frame for the
+            activity as a whole, or several.
+        """
         frames = HomeFrames(stereotype=stereotype)
         whole = frames.frame_of_the_activity()
         activity = FrameLaying(
@@ -741,7 +898,7 @@ class GoalChecker:
             slots=frames.slots_filled_by_things(frame=whole),
             conditions=list(whole.filler_condition),
         ).laid()
-        sets: list[FrameCheck] = []
+        sets: list[LaidFrame] = []
         taken = activity.things_taken
         for slot in whole.has_slot:
             if slot.filler_frame is None:
@@ -759,5 +916,5 @@ class GoalChecker:
                     things_taken=taken,
                 ).laid()
                 taken = one_set.things_taken
-                sets.append(one_set.check)
-        return GoalCheck(activity=activity.check, sets=sets)
+                sets.append(one_set)
+        return LaidActivity(activity=activity, sets=sets)

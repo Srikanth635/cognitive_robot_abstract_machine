@@ -174,7 +174,7 @@ class OfferedGrasps:
     The grasps taken so far, by the thing asked about.
     """
 
-    def source_of(self, *, graspable: IsGraspable) -> GraspSource:
+    def grasp_source(self, *, graspable: IsGraspable) -> GraspSource:
         """
         :param graspable: A graspable thing of the believed world.
         :return: How its grasps are taken.
@@ -194,7 +194,7 @@ class OfferedGrasps:
         :return: The grasps it offers, the same objects on every asking.
         """
         if graspable not in self.grasps_by_graspable:
-            self.grasps_by_graspable[graspable] = self.source_of(
+            self.grasps_by_graspable[graspable] = self.grasp_source(
                 graspable=graspable
             ).grasps_of(graspable=graspable)
         return self.grasps_by_graspable[graspable]

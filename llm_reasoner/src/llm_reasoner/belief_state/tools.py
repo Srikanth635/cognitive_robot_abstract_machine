@@ -701,7 +701,7 @@ class ListGraspCandidates(BeliefStateTool):
         graspable = self.belief_state.handles.individual_of(
             handle=arguments[BeliefStateInputKey.HANDLE]
         )
-        source = self.belief_state.grasps.source_of(graspable=graspable)
+        source = self.belief_state.grasps.grasp_source(graspable=graspable)
         return ToolOutcome(
             content={
                 BeliefStateResultKey.GRASPS: [

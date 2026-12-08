@@ -6,10 +6,11 @@ each asked of the semantic digital twin's own predicates.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
 
 import numpy as np
-from krrood_spatial_math.spatial_types import Point3
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix, Point3
 from semantic_digital_twin.reasoning.predicates import InFrontOf, LeftOf, RightOf
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import (
@@ -50,13 +51,19 @@ class OutermostPoints:
 
     @classmethod
     def from_body(
-        cls, *, body: Body, viewpoint: KinematicStructureEntity, world: World
+        cls,
+        *,
+        body: Body,
+        viewpoint: KinematicStructureEntity,
+        world: World,
+        world_T_body: HomogeneousTransformationMatrix | None = None,
     ) -> OutermostPoints:
         """
         :param body: A body of the world.
         :param viewpoint: The entity the body is seen from, whose x axis points the
             way it faces and whose y axis points to its left.
         :param world: The world both are of.
+        :param world_T_body: Where the body is supposed to lie, when not where it is.
         :return: The outermost points of the body's collision shape as seen from the
             viewpoint.
         :raises BodyWithoutCollisionShape: When the body has no collision shape.
@@ -64,7 +71,8 @@ class OutermostPoints:
         if not body.has_collision():
             raise BodyWithoutCollisionShape(body_name=str(body.name))
         shape = body.collision.combined_mesh.copy()
-        in_world = shape.apply_transform(body.global_transform.to_np()).vertices
+        lying_at = body.global_transform if world_T_body is None else world_T_body
+        in_world = shape.apply_transform(lying_at.to_np()).vertices
         seen = (
             np.linalg.inv(viewpoint.global_transform.to_np())
             @ np.column_stack([in_world, np.ones(len(in_world))]).T
@@ -97,6 +105,26 @@ class PositionQueries:
     """
     The world the things and the viewpoints are of.
     """
+
+    supposed_places: Mapping[Body, HomogeneousTransformationMatrix] = field(
+        default_factory=dict
+    )
+    """
+    Where a body is supposed to lie instead of where it is, in the frame of the world.
+    """
+
+    def supposing(
+        self, *, body: Body, world_T_body: HomogeneousTransformationMatrix
+    ) -> PositionQueries:
+        """
+        :param body: A body of the world.
+        :param world_T_body: Where the body is supposed to lie.
+        :return: The same questions, answered as if the body lay there; the world is
+            left as it is.
+        """
+        return replace(
+            self, supposed_places={**self.supposed_places, body: world_T_body}
+        )
 
     def is_left_of(
         self, *, located: Body, reference: Body, viewpoint: KinematicStructureEntity
@@ -189,5 +217,8 @@ class PositionQueries:
         :return: The outermost points of the body as seen from the viewpoint.
         """
         return OutermostPoints.from_body(
-            body=body, viewpoint=viewpoint, world=self.world
+            body=body,
+            viewpoint=viewpoint,
+            world=self.world,
+            world_T_body=self.supposed_places.get(body),
         )

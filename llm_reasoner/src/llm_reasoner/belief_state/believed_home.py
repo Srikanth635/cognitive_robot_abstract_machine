@@ -1,6 +1,7 @@
 """
 The belief state asked as the home an activity is checked in: the things it holds of a
-kind, and whether a relation holds of given things now.
+kind, and whether a relation holds of given things, now or with one thing supposed to
+rest elsewhere.
 """
 
 from __future__ import annotations
@@ -8,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.world_description.world_entity import (
     Body,
     KinematicStructureEntity,
@@ -15,6 +17,7 @@ from semantic_digital_twin.world_description.world_entity import (
 from typing_extensions import Any
 
 from llm_reasoner.belief_state.facts import BodyFacts
+from llm_reasoner.belief_state.position_queries import PositionQueries
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations import (
     RelationDefinition,
@@ -23,6 +26,28 @@ from llm_reasoner.planner.goal_check import ConditionOutcome, HomeToCheck
 
 
 # %% the home
+@dataclass(frozen=True, kw_only=True)
+class SupposedPlace:
+    """
+    Where a thing of the believed world is supposed to rest instead of where it is.
+    """
+
+    body: Body
+    """
+    The body of the thing.
+    """
+
+    world_T_body: HomogeneousTransformationMatrix
+    """
+    Where the body is supposed to lie, in the frame of the world.
+    """
+
+    support: Body
+    """
+    The body it is supposed to rest on there.
+    """
+
+
 @dataclass(kw_only=True)
 class BelievedHome(HomeToCheck):
     """
@@ -35,6 +60,12 @@ class BelievedHome(HomeToCheck):
     belief_state: BeliefState
     """
     The belief state asked.
+    """
+
+    supposed_place: SupposedPlace | None = None
+    """
+    One thing supposed to rest elsewhere than it does, if any; the world is left as it
+    is.
     """
 
     def things_of_kind(self, *, kind: str) -> list[str]:
@@ -67,8 +98,7 @@ class BelievedHome(HomeToCheck):
         :return: For each relation the belief state computes, the question answering
             it, taking the entities of the relation's arguments in their order.
         """
-        positions = self.belief_state.positions
-        relations = self.belief_state.relations
+        positions = self._positions_asked()
         return {
             RelationDefinition.LEFT_OF: lambda located, reference, viewpoint: (
                 positions.is_left_of(
@@ -88,10 +118,32 @@ class BelievedHome(HomeToCheck):
             RelationDefinition.IN_FRONT_OF: lambda located, viewpoint: (
                 positions.is_in_front_of(located=located, viewpoint=viewpoint)
             ),
-            RelationDefinition.SUPPORTS: lambda support, supported: (
-                support in relations.supporting_bodies(body=supported)
+            RelationDefinition.SUPPORTS: lambda support, supported: self._rests_on(
+                supported=supported, support=support
             ),
         }
+
+    def _positions_asked(self) -> PositionQueries:
+        """
+        :return: The questions of position, answered with the thing of
+            :attr:`supposed_place` lying where it is supposed to.
+        """
+        if self.supposed_place is None:
+            return self.belief_state.positions
+        return self.belief_state.positions.supposing(
+            body=self.supposed_place.body,
+            world_T_body=self.supposed_place.world_T_body,
+        )
+
+    def _rests_on(self, *, supported: Body, support: Body) -> bool:
+        """
+        :return: Whether the one body rests on the other; the thing of
+            :attr:`supposed_place` rests on what it is supposed to rest on and on
+            nothing else.
+        """
+        if self.supposed_place is not None and supported is self.supposed_place.body:
+            return support is self.supposed_place.support
+        return support in self.belief_state.relations.supporting_bodies(body=supported)
 
     @staticmethod
     def _are_bodies_but_a_viewpoint(

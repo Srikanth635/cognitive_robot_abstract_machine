@@ -97,14 +97,14 @@ def plate(belief_state_with_tableware: BeliefState) -> Plate:
 def test_a_plate_is_pinched_at_the_top_of_its_wall(
     belief_state_with_tableware: BeliefState, plate: Plate
 ) -> None:
-    source = belief_state_with_tableware.grasps.source_of(graspable=plate)
+    source = belief_state_with_tableware.grasps.grasp_source(graspable=plate)
     assert isinstance(source, PinchesAroundTheWallTop)
 
 
 def test_a_thing_of_another_kind_is_taken_as_its_kind_offers(
     belief_state: BeliefState, milk: Milk
 ) -> None:
-    source = belief_state.grasps.source_of(graspable=milk)
+    source = belief_state.grasps.grasp_source(graspable=milk)
     assert isinstance(source, GraspsOfferedByTheKind)
 
 
@@ -152,7 +152,7 @@ def test_every_pinch_of_a_plate_lies_in_the_top_of_its_wall(
     radii = np.array(
         [np.linalg.norm(pinch.grasp_pose.to_np()[:2, 3]) for pinch in pinches]
     )
-    rim_depth = grasps.source_of(graspable=plate).strategy.rim_depth
+    rim_depth = grasps.grasp_source(graspable=plate).strategy.rim_depth
     assert np.all(heights > highest[2] - rim_depth)
     assert np.all(heights < highest[2])
     assert np.all(radii < highest[0])
@@ -162,7 +162,7 @@ def test_every_pinch_of_a_plate_lies_in_the_top_of_its_wall(
 def test_the_grasps_of_a_plate_are_told_with_how_its_pinches_are_taken(
     belief_state_with_tableware: BeliefState, plate: Plate
 ) -> None:
-    source = belief_state_with_tableware.grasps.source_of(graspable=plate)
+    source = belief_state_with_tableware.grasps.grasp_source(graspable=plate)
     outcome = ListGraspCandidates(belief_state=belief_state_with_tableware).run(
         arguments={
             BeliefStateInputKey.HANDLE: belief_state_with_tableware.handles.handle_of(
