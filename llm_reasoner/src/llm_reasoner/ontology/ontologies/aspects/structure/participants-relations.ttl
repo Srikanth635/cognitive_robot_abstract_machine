@@ -8,7 +8,7 @@
 <http://aicor.knowledge/ontologies/participants-relations.owl> a owl:Ontology ;
     rdfs:label "Participants and relations"@en ;
     owl:imports <http://aicor.knowledge/ontologies/action-description-core.owl> ;
-    owl:versionInfo "0.11.0" .
+    owl:versionInfo "0.13.0" .
 
 pr:Accessible a pr:RelationDefinition,
         owl:NamedIndividual ;
@@ -22,13 +22,13 @@ pr:AgentRole a owl:Class ;
     rdfs:comment "Agent role, without requiring any particular robot. Role subclasses are not mutually disjoint: a conceptual role may serve multiple functions."@en ;
     rdfs:subClassOf ac:ParticipantRole .
 
-pr:Behind a pr:RelationDefinition,
+pr:Beyond a pr:RelationDefinition,
         owl:NamedIndividual ;
-    rdfs:label "Behind"@en ;
+    rdfs:label "Beyond"@en ;
     pr:arity "3"^^xsd:positiveInteger ;
-    pr:hasArgumentDefinition pr:BehindArgument1,
-        pr:BehindArgument2,
-        pr:BehindArgument3 ;
+    pr:hasArgumentDefinition pr:BeyondArgument1,
+        pr:BeyondArgument2,
+        pr:BeyondArgument3 ;
     rdfs:comment "The first entity lies farther from the third than the second does, as seen from the third looking at the second."@en .
 
 pr:ContainedIn a pr:RelationDefinition,
@@ -190,6 +190,12 @@ pr:hasRelationPattern a owl:ObjectProperty ;
     rdfs:range pr:RelationPattern ;
     rdfs:subPropertyOf ac:hasComponent .
 
+pr:locatedArgument a owl:ObjectProperty ;
+    rdfs:label "Located Argument"@en ;
+    rdfs:comment "The argument whose entity the relation says the place of, by the entities of its other arguments."@en ;
+    rdfs:domain pr:RelationDefinition ;
+    rdfs:range pr:ArgumentDefinition .
+
 pr:usesRelation a owl:ObjectProperty ;
     rdfs:label "Uses Relation"@en ;
     rdfs:comment "Predicate used by a symbolic relation pattern."@en ;
@@ -271,17 +277,17 @@ pr:InFrontOfArgument2 a pr:ArgumentDefinition,
     rdfs:label "viewpoint"@en ;
     pr:argumentPosition "2"^^xsd:positiveInteger .
 
-pr:BehindArgument1 a pr:ArgumentDefinition,
+pr:BeyondArgument1 a pr:ArgumentDefinition,
         owl:NamedIndividual ;
     rdfs:label "located entity"@en ;
     pr:argumentPosition "1"^^xsd:positiveInteger .
 
-pr:BehindArgument2 a pr:ArgumentDefinition,
+pr:BeyondArgument2 a pr:ArgumentDefinition,
         owl:NamedIndividual ;
     rdfs:label "reference entity"@en ;
     pr:argumentPosition "2"^^xsd:positiveInteger .
 
-pr:BehindArgument3 a pr:ArgumentDefinition,
+pr:BeyondArgument3 a pr:ArgumentDefinition,
         owl:NamedIndividual ;
     rdfs:label "viewpoint"@en ;
     pr:argumentPosition "3"^^xsd:positiveInteger .
@@ -338,6 +344,7 @@ pr:ArgumentDefinition a owl:Class ;
 
 # Single-valued links: every shape limited them to one value on their own domain.
 <http://aicor.knowledge/ontologies/participants-relations.owl#argumentPosition> a owl:FunctionalProperty .
+<http://aicor.knowledge/ontologies/participants-relations.owl#locatedArgument> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/participants-relations.owl#arity> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/participants-relations.owl#bindsArgument> a owl:FunctionalProperty .
 <http://aicor.knowledge/ontologies/participants-relations.owl#bindsEntity> a owl:FunctionalProperty .
@@ -356,12 +363,20 @@ pr:RelationPattern rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty pr:usesRelation ; owl:someValuesFrom pr:RelationDefinition ] ,
     [ a owl:Restriction ; owl:onProperty pr:hasArgumentBinding ; owl:someValuesFrom pr:ArgumentBinding ] .
 
+# Which argument each relation of place locates
+pr:Beyond pr:locatedArgument pr:BeyondArgument1 .
+pr:ContainedIn pr:locatedArgument pr:ContainedInArgument1 .
+pr:InFrontOf pr:locatedArgument pr:InFrontOfArgument1 .
+pr:LeftOf pr:locatedArgument pr:LeftOfArgument1 .
+pr:RightOf pr:locatedArgument pr:RightOfArgument1 .
+pr:Supports pr:locatedArgument pr:SupportsArgument2 .
+
 # Who answers each relation
 pr:ContainedIn ac:answeredBy ac:WorldComputation .
 pr:Supports ac:answeredBy ac:WorldComputation .
 pr:Empty ac:answeredBy ac:WorldComputation .
 pr:Upright ac:answeredBy ac:WorldComputation .
-pr:Behind ac:answeredBy ac:WorldComputation .
+pr:Beyond ac:answeredBy ac:WorldComputation .
 pr:InFrontOf ac:answeredBy ac:WorldComputation .
 pr:LeftOf ac:answeredBy ac:WorldComputation .
 pr:RightOf ac:answeredBy ac:WorldComputation .

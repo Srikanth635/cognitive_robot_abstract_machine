@@ -46,22 +46,22 @@ class ArgumentDefinition(OpenValuePartition):
     entity
     """
 
-    BEHIND_ARGUMENT1 = (
-        "http://aicor.knowledge/ontologies/participants-relations.owl#BehindArgument1"
+    BEYOND_ARGUMENT1 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#BeyondArgument1"
     )
     """
     located entity
     """
 
-    BEHIND_ARGUMENT2 = (
-        "http://aicor.knowledge/ontologies/participants-relations.owl#BehindArgument2"
+    BEYOND_ARGUMENT2 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#BeyondArgument2"
     )
     """
     reference entity
     """
 
-    BEHIND_ARGUMENT3 = (
-        "http://aicor.knowledge/ontologies/participants-relations.owl#BehindArgument3"
+    BEYOND_ARGUMENT3 = (
+        "http://aicor.knowledge/ontologies/participants-relations.owl#BeyondArgument3"
     )
     """
     viewpoint
@@ -869,9 +869,9 @@ class ArgumentDefinition(OpenValuePartition):
         """
         return {
             ArgumentDefinition.ACCESSIBLE_ARGUMENT1: 1,
-            ArgumentDefinition.BEHIND_ARGUMENT1: 1,
-            ArgumentDefinition.BEHIND_ARGUMENT2: 2,
-            ArgumentDefinition.BEHIND_ARGUMENT3: 3,
+            ArgumentDefinition.BEYOND_ARGUMENT1: 1,
+            ArgumentDefinition.BEYOND_ARGUMENT2: 2,
+            ArgumentDefinition.BEYOND_ARGUMENT3: 3,
             ArgumentDefinition.CONTAINED_IN_ARGUMENT1: 1,
             ArgumentDefinition.CONTAINED_IN_ARGUMENT2: 2,
             ArgumentDefinition.CONTROLS_ARGUMENT1: 1,
@@ -1017,9 +1017,9 @@ class ArgumentDefinition(OpenValuePartition):
         """
         return {
             ArgumentDefinition.ACCESSIBLE_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
-            ArgumentDefinition.BEHIND_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
-            ArgumentDefinition.BEHIND_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
-            ArgumentDefinition.BEHIND_ARGUMENT3: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.BEYOND_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.BEYOND_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            ArgumentDefinition.BEYOND_ARGUMENT3: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.CONTAINED_IN_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.CONTAINED_IN_ARGUMENT2: "http://aicor.knowledge/ontologies/participants-relations.owl",
             ArgumentDefinition.CONTROLS_ARGUMENT1: "http://aicor.knowledge/ontologies/participants-relations.owl",
@@ -1170,7 +1170,7 @@ class RelationDefinition(OpenValuePartition):
     Accessibility under the externally supplied context.
     """
 
-    BEHIND = "http://aicor.knowledge/ontologies/participants-relations.owl#Behind"
+    BEYOND = "http://aicor.knowledge/ontologies/participants-relations.owl#Beyond"
     """
     The first entity lies farther from the third than the second does, as seen from the third looking at the second.
     """
@@ -1592,7 +1592,7 @@ class RelationDefinition(OpenValuePartition):
         """
         return {
             RelationDefinition.ACCESSIBLE: 1,
-            RelationDefinition.BEHIND: 3,
+            RelationDefinition.BEYOND: 3,
             RelationDefinition.CONTAINED_IN: 2,
             RelationDefinition.CONTROLS: 2,
             RelationDefinition.DIRTY: 1,
@@ -1668,10 +1668,10 @@ class RelationDefinition(OpenValuePartition):
         """
         return {
             RelationDefinition.ACCESSIBLE: (ArgumentDefinition.ACCESSIBLE_ARGUMENT1,),
-            RelationDefinition.BEHIND: (
-                ArgumentDefinition.BEHIND_ARGUMENT1,
-                ArgumentDefinition.BEHIND_ARGUMENT2,
-                ArgumentDefinition.BEHIND_ARGUMENT3,
+            RelationDefinition.BEYOND: (
+                ArgumentDefinition.BEYOND_ARGUMENT1,
+                ArgumentDefinition.BEYOND_ARGUMENT2,
+                ArgumentDefinition.BEYOND_ARGUMENT3,
             ),
             RelationDefinition.CONTAINED_IN: (
                 ArgumentDefinition.CONTAINED_IN_ARGUMENT1,
@@ -1931,6 +1931,20 @@ class RelationDefinition(OpenValuePartition):
         }[self]
 
     @property
+    def located_argument(self) -> ArgumentDefinition | None:
+        """
+        The argument whose entity the relation says the place of, by the entities of its other arguments.
+        """
+        return {
+            RelationDefinition.BEYOND: ArgumentDefinition.BEYOND_ARGUMENT1,
+            RelationDefinition.CONTAINED_IN: ArgumentDefinition.CONTAINED_IN_ARGUMENT1,
+            RelationDefinition.IN_FRONT_OF: ArgumentDefinition.IN_FRONT_OF_ARGUMENT1,
+            RelationDefinition.LEFT_OF: ArgumentDefinition.LEFT_OF_ARGUMENT1,
+            RelationDefinition.RIGHT_OF: ArgumentDefinition.RIGHT_OF_ARGUMENT1,
+            RelationDefinition.SUPPORTS: ArgumentDefinition.SUPPORTS_ARGUMENT2,
+        }.get(self)
+
+    @property
     def declaring_ontology_iri(self) -> str:
         """
         Unlike :attr:`OpenValuePartition.declaring_ontology_iri`, names the ontology
@@ -1938,7 +1952,7 @@ class RelationDefinition(OpenValuePartition):
         """
         return {
             RelationDefinition.ACCESSIBLE: "http://aicor.knowledge/ontologies/participants-relations.owl",
-            RelationDefinition.BEHIND: "http://aicor.knowledge/ontologies/participants-relations.owl",
+            RelationDefinition.BEYOND: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.CONTAINED_IN: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.CONTROLS: "http://aicor.knowledge/ontologies/participants-relations.owl",
             RelationDefinition.DIRTY: "http://aicor.knowledge/ontologies/participants-relations.owl",

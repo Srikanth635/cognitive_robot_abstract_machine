@@ -88,3 +88,23 @@ class FillFractionOutOfRange(LLMReasonerError):
             "state a fill fraction above 0 and up to 1, which is filled to the "
             "container's lowest lip"
         )
+
+
+# %% positions
+@dataclass(kw_only=True)
+class BodyWithoutCollisionShape(LLMReasonerError):
+    """
+    The position of a body was asked about that has no collision shape to lie anywhere
+    with.
+    """
+
+    body_name: str
+    """
+    The name of the body.
+    """
+
+    def error_message(self) -> str:
+        return f"the body {self.body_name} has no collision shape to locate it by"
+
+    def suggest_correction(self) -> str:
+        return "ask about the position of a body that has a collision shape"

@@ -22,6 +22,7 @@ from llm_reasoner.belief_state.derived_quantities import DerivedQuantities
 from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.belief_state.grasps import OfferedGrasps
 from llm_reasoner.belief_state.poses import PoseStatementForm
+from llm_reasoner.belief_state.position_queries import PositionQueries
 from llm_reasoner.belief_state.relation_queries import RelationQueries
 from llm_reasoner.world.facts import WorldFacts
 from llm_reasoner.world.naming import HandleRegistry
@@ -97,6 +98,12 @@ class BeliefState:
     Answers what rests on, lies inside and is held by what in :attr:`world`.
     """
 
+    positions: PositionQueries = field(init=False)
+    """
+    Answers where a thing of :attr:`world` lies relative to another as seen from a
+    viewpoint.
+    """
+
     composites: CompositeQueries = field(init=False)
     """
     Answers the recurring questions that join several relations of :attr:`world`.
@@ -119,6 +126,7 @@ class BeliefState:
         """
         self.source = WorldEntities(world=self.world)
         self.relations = RelationQueries(source=self.source)
+        self.positions = PositionQueries(world=self.world)
         self.composites = CompositeQueries(relations=self.relations)
         self.facts = WorldFacts(
             handles=self.handles,
@@ -150,20 +158,24 @@ class BeliefState:
             ),
         ]
 
+    def things(self) -> list[HasRootKinematicStructureEntity]:
+        """
+        :return: The things the world holds: every annotated body or region that is no
+            robot and no part of one, in the order the world lists them.
+        """
+        return [
+            annotation
+            for annotation in self.world.semantic_annotations
+            if isinstance(annotation, HasRootKinematicStructureEntity)
+            and not isinstance(annotation, (AbstractRobot, AbstractRobotPart))
+        ]
+
     def kinds_of_things(self) -> dict[str, int]:
         """
-        :return: How many things the world holds of each kind, by the kind's name. A
-            thing is an annotated body or region that is no robot and no part of one,
-            and it is counted under its own kind, not under a more general one.
+        :return: How many things the world holds of each kind, by the kind's name; a
+            thing is counted under its own kind, not under a more general one.
         """
-        return dict(
-            Counter(
-                type(annotation).__name__
-                for annotation in self.world.semantic_annotations
-                if isinstance(annotation, HasRootKinematicStructureEntity)
-                and not isinstance(annotation, (AbstractRobot, AbstractRobotPart))
-            )
-        )
+        return dict(Counter(type(thing).__name__ for thing in self.things()))
 
     def handles_of(self, *, kind: type) -> list[str]:
         """

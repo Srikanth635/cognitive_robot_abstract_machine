@@ -204,7 +204,7 @@ def test_the_model_is_shown_the_relations_of_position(
     assert {
         RelationDefinition.LEFT_OF.name,
         RelationDefinition.RIGHT_OF.name,
-        RelationDefinition.BEHIND.name,
+        RelationDefinition.BEYOND.name,
         RelationDefinition.IN_FRONT_OF.name,
         RelationDefinition.SUPPORTS.name,
     } <= offered

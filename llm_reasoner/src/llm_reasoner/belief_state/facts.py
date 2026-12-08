@@ -8,7 +8,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from semantic_digital_twin.robots.robot_parts import EndEffector
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from semantic_digital_twin.semantic_annotations.mixins import (
+    HasRootBody,
+    HasRootKinematicStructureEntity,
+)
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import (
     Body,
@@ -48,7 +51,8 @@ class BodyFacts(PhysicalFacts):
         return PhysicalFactMethods(
             shape="the combined visual mesh of the body standing for it in the belief "
             "state",
-            pose="the global pose of the body standing for it in the belief state",
+            pose="the global pose of the body or the marked place standing for it in "
+            "the belief state",
             mass="the mass the inertial properties of the body standing for it state",
             held_at="the tool frame of the gripper the body standing for it is "
             "mounted under",
@@ -72,10 +76,10 @@ class BodyFacts(PhysicalFacts):
         )
 
     def pose(self, *, individual: Any) -> Pose | None:
-        body = self.root_body(individual=individual)
-        if body is None:
+        entity = self.root_entity(individual=individual)
+        if entity is None:
             return None
-        return self._pose_in_world(entity=body)
+        return self._pose_in_world(entity=entity)
 
     def mass(self, *, individual: Any) -> float | None:
         body = self.root_body(individual=individual)
@@ -107,6 +111,19 @@ class BodyFacts(PhysicalFacts):
         if isinstance(individual, HasRootBody):
             return individual.root
         if isinstance(individual, Body):
+            return individual
+        return None
+
+    @staticmethod
+    def root_entity(*, individual: Any) -> KinematicStructureEntity | None:
+        """
+        :param individual: An individual of the world.
+        :return: The body or the marked place the individual is, or the one an
+            annotated thing stands on; ``None`` for anything else.
+        """
+        if isinstance(individual, HasRootKinematicStructureEntity):
+            return individual.root
+        if isinstance(individual, KinematicStructureEntity):
             return individual
         return None
 
