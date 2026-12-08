@@ -36,6 +36,14 @@ class HomeKinds:
         """
         return ConceptReference(iri=HypothesisNamespace.CONCEPTS + kind)
 
+    @staticmethod
+    def kind_name(*, concept: ConceptReference) -> str:
+        """
+        :param concept: A concept a statement about a home names a kind by.
+        :return: The name the home gives the kind.
+        """
+        return concept.iri.removeprefix(HypothesisNamespace.CONCEPTS)
+
     def holds(self, *, concept: ConceptReference) -> bool:
         """
         :param concept: A concept a statement names.

@@ -251,6 +251,18 @@ class ArrangementName(StrEnum):
     """
 
 
+class RestingName(StrEnum):
+    """
+    The name the statement of the arrangement gives the condition it may state on the
+    frame of the activity as a whole.
+    """
+
+    PLATE_ON_TABLE = "plate_on_table"
+    """
+    The table supports the plate.
+    """
+
+
 def entity_name(*, key: NeededThing) -> str:
     """
     :return: The name the statement of needs gives what the thing is.
@@ -260,7 +272,7 @@ def entity_name(*, key: NeededThing) -> str:
 
 def position(
     *,
-    name: ArrangementName,
+    name: ArrangementName | RestingName,
     held: RelationDefinition,
     related: list[tuple[ArgumentDefinition, NeededThing]],
 ) -> dict[str, Any]:
@@ -293,14 +305,37 @@ def position(
     }
 
 
-def arrangement_statement() -> dict[str, Any]:
+def arrangement_statement(*, resting_on_the_table: bool = False) -> dict[str, Any]:
     """
+    :param resting_on_the_table: Whether the statement also says, on the frame of the
+        activity as a whole, that the table supports the plate.
     :return: A statement of how a place setting is arranged that holds together: the
         plate in front of the seat and the fork to its left, given to the frame of the
         place setting as the conditions its fillers meet together.
     """
+    on_the_table = (
+        [
+            {
+                FragmentKey.IDENTIFIER: TableForTwo.TABLE_SET,
+                FragmentKey.TYPE: FrameDefinition.__name__,
+                "filler_condition": [
+                    position(
+                        name=RestingName.PLATE_ON_TABLE,
+                        held=RelationDefinition.SUPPORTS,
+                        related=[
+                            (ArgumentDefinition.SUPPORTS_ARGUMENT1, NeededThing.TABLE),
+                            (ArgumentDefinition.SUPPORTS_ARGUMENT2, NeededThing.PLATE),
+                        ],
+                    )
+                ],
+            }
+        ]
+        if resting_on_the_table
+        else []
+    )
     return {
         FragmentKey.FRAGMENTS: [
+            *on_the_table,
             {
                 FragmentKey.IDENTIFIER: TableForTwo.PLACE_SETTING,
                 FragmentKey.TYPE: FrameDefinition.__name__,
@@ -329,7 +364,7 @@ def arrangement_statement() -> dict[str, Any]:
                         ],
                     ),
                 ],
-            }
+            },
         ]
     }
 

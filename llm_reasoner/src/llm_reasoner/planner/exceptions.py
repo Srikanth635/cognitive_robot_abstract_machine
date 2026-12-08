@@ -34,3 +34,31 @@ class InstructionsOfAnotherActivity(LLMReasonerError):
 
     def suggest_correction(self) -> str:
         return "write the view from the instructions written for the same activity"
+
+
+# %% the goal check
+@dataclass(kw_only=True)
+class ActivityWithoutOneFrame(LLMReasonerError):
+    """
+    How far an activity is done was asked of a description that does not hold exactly
+    one frame for the activity as a whole.
+    """
+
+    activity: str
+    """
+    The activity asked about.
+    """
+
+    frame_count: int
+    """
+    How many frames of the description are no set of another frame.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the description of '{self.activity}' holds {self.frame_count} frames "
+            "for the activity as a whole, where the check needs exactly one"
+        )
+
+    def suggest_correction(self) -> str:
+        return "write the view of what the activity needs before checking how far it is done"
