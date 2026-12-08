@@ -2,7 +2,7 @@
   "name": "list_grasp_candidates",
   "description": {
     "purpose": "Lists the grasps a graspable thing offers.",
-    "returns": "Under \"grasps\", each grasp with its own \"handle\", which names the same grasp in every later question, the \"handle\" of the thing it takes hold of under \"graspable\", which may be a part of the thing asked about such as its handle, and its \"grasp_pose\": where the gripper takes hold, under \"value\" as a pose whose \"frame\" is the handle of that thing's own body, with its \"grade\" Conventional and the \"method\" that gave it. These are the default grasps of the thing's kind, a starting guess: most ignore the thing's shape, and none was tried.",
+    "returns": "Under \"grasps\", each grasp with its own \"handle\", which names the same grasp in every later question, the \"handle\" of the thing it takes hold of under \"graspable\", which may be a part of the thing asked about such as its handle, and its \"grasp_pose\": where the gripper takes hold, under \"value\" as a pose whose \"frame\" is the handle of that thing's own body, with its \"grade\" and the \"method\" that gave it. A grasp pose says where on the thing the gripper takes hold and which way it comes, its own x axis being the way the gripper travels. The method says whether the grasps follow the thing's shape. None was tried: which of them an arm reaches depends on where the robot stands.",
     "use_when": "An action needs a grasp of a thing, such as the grasp pose of a pick-up.",
     "avoid": "Do not restate a grasp pose in another frame; a grasp pose holds only in the frame of the thing it takes hold of."
   },

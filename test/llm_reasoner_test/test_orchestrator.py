@@ -1110,6 +1110,47 @@ class TestStatedValues:
         )
         assert subagent.statement_form.state_value(value=place) == located_place()
 
+    def test_a_slot_choosing_among_values_of_a_stated_type_takes_a_handle(self):
+        near, far = Place(x=1.0, y=0.0), Place(x=4.0, y=0.0)
+        orchestrator = Orchestrator(
+            subagents=[SubAgentStatingPlaces(bodies=[near, far])],
+            client=ScriptedToolClient(),
+        )
+        path = slot_path(ActionToAPlace, "destination")
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(
+                orchestrator,
+                the(ActionToAPlace)(destination=variable(Place, [near, far])),
+                [],
+                [giving(unknown=(path,))],
+            )
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert asked.slot_entry(path=path)[SlotKey.ACCEPTS] == [
+            {
+                AcceptKey.TYPE: AcceptedType.STRING,
+                AcceptKey.HOLDS: CandidateReference.HANDLE,
+            }
+        ]
+
+    def test_a_slot_choosing_among_values_of_a_stated_type_is_given_the_one_named(
+        self,
+    ):
+        near, far = Place(x=1.0, y=0.0), Place(x=4.0, y=0.0)
+        orchestrator = Orchestrator(
+            subagents=[SubAgentStatingPlaces(bodies=[near, far])],
+            client=ScriptedToolClient(),
+        )
+        (subagent,) = orchestrator.subagents
+        handle = subagent.handles.handle_of(individual=far)
+        path = slot_path(ActionToAPlace, "destination")
+        (assignment,) = resolved(
+            orchestrator,
+            the(ActionToAPlace)(destination=variable(Place, [near, far])),
+            [listing(), answering(finding(handle, call=1))],
+            [asking(subagent), giving(slot_finding(path, handle))],
+        )
+        assert assignment[path] is far
+
     def test_a_stated_default_is_replaced_by_what_the_citing_subagent_reads(self, jug):
         orchestrator = orchestrator_stating_places(jug)
         (subagent,) = orchestrator.subagents

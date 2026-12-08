@@ -32,7 +32,7 @@ from llm_reasoner.orchestrator import Orchestrator
 from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.draft_plan import StepToCarryOut
 from llm_reasoner.planner.goal_check import GoalChecker, LaidActivity, SlotToFill
-from llm_reasoner.plans.exceptions import StepNotBringingOneThing
+from llm_reasoner.plans.exceptions import SlotNotBroughtByStep
 from llm_reasoner.plans.stage_actions import CarryAndPlaceAction, StandAndPickUpAction
 from llm_reasoner.resolver.backend import LanguageModelBackend
 from llm_reasoner.resolver.context import Task
@@ -46,7 +46,10 @@ class TransportStage(StrEnum):
 
     FETCH = (
         "This action fetches the thing to bring: the robot drives to where it stands "
-        "and picks the thing up."
+        "and picks the thing up. Which grasp an arm reaches depends on where the "
+        "robot stands: pair a standing pose only with the arm and the grasp it was "
+        "found to work with. Your proposals are tried in simulation in the order you "
+        "give them and the first that works is carried out, so give several."
     )
     """
     The robot picks up a thing of the kind the step brings.
@@ -54,7 +57,11 @@ class TransportStage(StrEnum):
 
     DELIVER = (
         "This action delivers the thing the robot holds: the robot carries it to where "
-        "it stands and puts it down at one of the spots offered for it."
+        "it stands and puts it down at one of the spots offered for it. Which spot "
+        "the arm reaches depends on where the robot stands: pair a standing pose only "
+        "with the spot it was found to work for. Your proposals are tried in "
+        "simulation in the order you give them and the first that works is carried "
+        "out, so give several."
     )
     """
     The robot puts the thing it fetched down where it fills its slot.
@@ -107,9 +114,10 @@ class TransportOutcome:
 @dataclass(kw_only=True)
 class TransportForStep:
     """
-    The robot fetches a thing of the kind :attr:`step` brings and delivers it to where
-    it fills the step's slot, each of the two stages tried in kinematic simulation with
-    :attr:`orchestrator` giving what it leaves open.
+    The robot fetches a thing that lies free of the kind filling one slot
+    :attr:`step` brings a thing for, and delivers it to where it fills that slot, each
+    of the two stages tried in kinematic simulation with :attr:`orchestrator` giving
+    what it leaves open.
     """
 
     belief_state: BeliefState
@@ -134,7 +142,13 @@ class TransportForStep:
 
     step: StepToCarryOut
     """
-    The step carried out, bringing one thing.
+    The step carried out.
+    """
+
+    slot_key: str
+    """
+    The key of the slot of :attr:`step` the thing is brought for; a step bringing
+    several things takes a transport for each.
     """
 
     def run(self) -> TransportOutcome:
@@ -142,18 +156,20 @@ class TransportForStep:
         Run the two stages one after the other, the robot avoiding collisions.
 
         :return: How the transport ended.
-        :raises StepNotBringingOneThing: When :attr:`step` brings things for no slot
-            or for several.
+        :raises SlotNotBroughtByStep: When :attr:`step` brings nothing for
+            :attr:`slot_key`.
         """
-        if len(self.step.slot_keys) != 1:
-            raise StepNotBringingOneThing(
-                step_name=self.step.step_name, slot_keys=self.step.slot_keys
+        if self.slot_key not in self.step.slot_keys:
+            raise SlotNotBroughtByStep(
+                step_name=self.step.step_name,
+                slot_key=self.slot_key,
+                slot_keys_of_step=self.step.slot_keys,
             )
         laid = GoalChecker(
             home=BelievedHome(belief_state=self.belief_state)
         ).laid_frames(stereotype=self.stereotype)
         slot = laid.laid_frame(set_number=self.step.set_number).slot_to_fill(
-            slot_key=self.step.slot_keys[0]
+            slot_key=self.slot_key
         )
         free_things = self._free_things(slot=slot, laid=laid)
         fetch = self._attempt(
@@ -199,7 +215,7 @@ class TransportForStep:
     ) -> list[IsGraspable]:
         """
         :return: The graspable things of the kinds filling the slot that fill no slot
-            of the activity yet.
+            of the activity yet and lie inside nothing, since the fetch opens nothing.
         """
         home = BelievedHome(belief_state=self.belief_state)
         return [
@@ -211,6 +227,7 @@ class TransportForStep:
                 individual := self.belief_state.handles.individual_of(handle=name),
                 IsGraspable,
             )
+            and not self.belief_state.relations.enclosing_bodies(body=individual.root)
         ]
 
     def _fetch(self, *, things: list[IsGraspable]) -> StandAndPickUpAction:

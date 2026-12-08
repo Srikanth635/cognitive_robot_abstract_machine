@@ -21,6 +21,7 @@ from llm_reasoner.belief_state.composite_queries import CompositeQueries
 from llm_reasoner.belief_state.derived_quantities import DerivedQuantities
 from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.belief_state.grasps import OfferedGrasps
+from llm_reasoner.belief_state.kinematic_trials import KinematicTrials
 from llm_reasoner.belief_state.offered_spots import OfferedSpots
 from llm_reasoner.belief_state.poses import PoseStatementForm
 from llm_reasoner.belief_state.position_queries import PositionQueries
@@ -114,7 +115,8 @@ class BeliefState:
 
     standing: StandingPoses = field(init=False)
     """
-    Offers where the robot of :attr:`world` could stand to reach a place with an arm.
+    Offers where the robot of :attr:`world` could stand to pick a thing up or to put one
+    down, tried on a copy of :attr:`world`.
     """
 
     composites: CompositeQueries = field(init=False)
@@ -140,7 +142,11 @@ class BeliefState:
         self.source = WorldEntities(world=self.world)
         self.relations = RelationQueries(source=self.source)
         self.positions = PositionQueries(world=self.world)
-        self.standing = StandingPoses(world=self.world)
+        self.standing = StandingPoses(
+            world=self.world,
+            grasps=self.grasps,
+            trials=KinematicTrials(world=self.world),
+        )
         self.composites = CompositeQueries(relations=self.relations)
         self.facts = WorldFacts(
             handles=self.handles,

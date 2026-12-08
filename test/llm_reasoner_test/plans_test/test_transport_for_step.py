@@ -26,6 +26,7 @@ from llm_reasoner.ontology.files import OntologyRegistry
 from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.draft_plan import DraftPlan
 from llm_reasoner.planner.goal_check import GoalChecker, SlotState
+from llm_reasoner.plans.exceptions import SlotNotBroughtByStep
 from llm_reasoner.plans.stage_actions import CarryAndPlaceAction, StandAndPickUpAction
 from llm_reasoner.plans.transport_for_step import (
     TransportForStep,
@@ -95,11 +96,15 @@ class FinishedTransport:
 
 
 def transport_of_the_first_step(
-    *, resting_on_the_table: bool, stance_at_the_plate: tuple[float, float, float]
+    *,
+    resting_on_the_table: bool,
+    stance_at_the_plate: tuple[float, float, float],
+    slot_key: NeededThing = NeededThing.PLATE,
 ) -> FinishedTransport:
     """
     :param resting_on_the_table: Whether the activity says that the table supports
         the plate.
+    :param slot_key: The key of the slot the transport is asked to bring a thing for.
     :param stance_at_the_plate: Where the orchestrator has the robot stand to fetch the
         plate: along the world's x axis, along its y axis and the way it faces.
     :return: The first step of setting a table for two carried out once, the
@@ -167,6 +172,7 @@ def transport_of_the_first_step(
         step=DraftPlan.from_description(
             stereotype=stereotype, goal_check=goal_check
         ).steps[0],
+        slot_key=slot_key,
     ).run()
     return FinishedTransport(
         belief_state=belief_state,
@@ -206,6 +212,28 @@ def test_the_orchestrator_is_asked_once_for_each_stage(
             deliver_path("place", "goal_pose"),
         ],
     ]
+
+
+def test_the_grasps_to_choose_among_are_those_of_the_things_lying_free(
+    finished: FinishedTransport,
+) -> None:
+    belief_state = finished.belief_state
+    (grasp_slot,) = [
+        slot
+        for slot in finished.orchestrator.slots_asked_about[0]
+        if slot.path == fetch_path("pick_up", "grasp_candidate")
+    ]
+    lying_free = [
+        plate
+        for plate in belief_state.world.get_semantic_annotations_by_type(Plate)
+        if not belief_state.relations.enclosing_bodies(body=plate.root)
+    ]
+    assert len(lying_free) == 2
+    assert {id(grasp) for grasp in grasp_slot.candidates} == {
+        id(grasp)
+        for plate in lying_free
+        for grasp in belief_state.grasps.grasps_of(graspable=plate)
+    }
 
 
 def test_the_delivery_is_given_the_thing_fetched_and_the_arm_holding_it(
@@ -306,3 +334,12 @@ def test_a_fetch_that_fails_ends_the_transport_with_nothing_fetched() -> None:
     assert failed.outcome.deliver is None
     assert failed.outcome.thing is None
     assert len(failed.orchestrator.slots_asked_about) == 1
+
+
+def test_a_transport_for_a_slot_the_step_brings_nothing_for_is_refused() -> None:
+    with pytest.raises(SlotNotBroughtByStep):
+        transport_of_the_first_step(
+            resting_on_the_table=True,
+            stance_at_the_plate=(1.75, 2.8, 0.0),
+            slot_key=NeededThing.FORK,
+        )

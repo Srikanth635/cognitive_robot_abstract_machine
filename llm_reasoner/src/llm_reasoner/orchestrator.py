@@ -604,9 +604,10 @@ class Orchestrator(Agent):
         """
         :param slot: A slot a finding may give a value, open or left to its default.
         :return: Whether the slot takes a value some sub-agent states in a form of its
-            own.
+            own; a slot choosing among candidates takes the handle of one instead,
+            whatever its type.
         """
-        return any(
+        return not slot.selects_a_candidate and any(
             issubclass(value_type, self.stated_types)
             for value_type in slot.decodable_types
             if isinstance(value_type, type)

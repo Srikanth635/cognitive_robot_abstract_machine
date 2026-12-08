@@ -10,7 +10,9 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 import numpy as np
+from coraplex.querying.grasp_closeness import GraspCloseness
 from krrood.bounds import Bounds
+from krrood_spatial_math.spatial_types import Pose2D
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.grasping.grasp_strategies import PinchTheTopOfAWall
 from semantic_digital_twin.grasping.surface_grasp import SurfaceGrasp
@@ -198,3 +200,24 @@ class OfferedGrasps:
                 graspable=graspable
             ).grasps_of(graspable=graspable)
         return self.grasps_by_graspable[graspable]
+
+    def closest_grasps(
+        self, *, graspable: IsGraspable, standing_pose: Pose2D, grasp_count: int
+    ) -> list[GraspCandidate]:
+        """
+        :param graspable: A graspable thing of the believed world.
+        :param standing_pose: Where the robot would stand, in the frame of the world.
+        :param grasp_count: How many grasps are given at most.
+        :return: The grasps kept for the thing that lie closest to the standing pose,
+            the closest first.
+        """
+        world_T_object = graspable.root.global_transform.to_np()
+        world_P_standing = standing_pose.pose.to_np()[:, 3]
+        return sorted(
+            self.grasps_of(graspable=graspable),
+            key=lambda grasp: GraspCloseness.from_grasp(
+                grasp=grasp,
+                world_T_object=world_T_object,
+                world_P_standing=world_P_standing,
+            ),
+        )[:grasp_count]

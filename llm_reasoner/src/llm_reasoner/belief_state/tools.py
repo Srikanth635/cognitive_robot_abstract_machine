@@ -14,7 +14,7 @@ from pathlib import Path
 
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
-from krrood_spatial_math.spatial_types import Pose
+from krrood_spatial_math.spatial_types import Pose, Pose2D
 from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm, EndEffector
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
 from semantic_digital_twin.world_description.world_entity import Body
@@ -293,6 +293,11 @@ class BeliefStateResultKey(StrEnum):
     STANDING_POSES = "standing_poses"
     """
     Where the robot could stand, each a pose on the floor of the world.
+    """
+
+    GRASP = "grasp"
+    """
+    The handle of the grasp a standing pose was tried with.
     """
 
     RESTING_SPOTS = "resting_spots"
@@ -769,8 +774,10 @@ class ListGraspCandidates(BeliefStateTool):
 @dataclass(kw_only=True)
 class ListStandingPoses(BeliefStateTool):
     """
-    Answers where the robot could stand to reach a thing or a place with one of its
-    arms, each pose on the floor of the world and graded *Derived*.
+    Answers where the robot could stand to pick a graspable thing up with an arm, or
+    to put the thing that arm holds down at a place, each pose tried on a copy of the
+    world; for anything else, poses sampled and not tried. Every pose is on the floor
+    of the world and graded *Derived*.
     """
 
     @classproperty
@@ -787,30 +794,65 @@ class ListStandingPoses(BeliefStateTool):
         ]
 
     def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
-        reached = self.belief_state.handles.individual_of(
-            handle=arguments[BeliefStateInputKey.HANDLE]
+        handles = self.belief_state.handles
+        reached = handles.individual_of(handle=arguments[BeliefStateInputKey.HANDLE])
+        arm = handles.individual_of(handle=arguments[BeliefStateInputKey.ARM_HANDLE])
+        standing = self.belief_state.standing
+        held = self.belief_state.relations.things_held_by_gripper(
+            gripper=arm.end_effector
         )
-        return ToolOutcome(
-            content={
-                BeliefStateResultKey.STANDING_POSES: [
-                    GradedValue(
-                        value=self.belief_state.statement_form.state_value(value=pose),
-                        grade=EvidenceGrade.DERIVED,
-                        setup=ValueSetup(
-                            method=StandingPoseMethod.SAMPLED_AT_THE_REACH_OF_THE_ARM
-                        ),
-                    ).to_statement()
-                    for pose in self.belief_state.standing.reaching(
-                        target_pose=reached
-                        if isinstance(reached, Pose)
-                        else Pose(reference_frame=reached.root),
-                        arm=self.belief_state.handles.individual_of(
-                            handle=arguments[BeliefStateInputKey.ARM_HANDLE]
-                        ),
-                    )
-                ]
-            }
-        )
+        if isinstance(reached, IsGraspable):
+            entries = [
+                {
+                    **self._pose_entry(
+                        pose=each.pose,
+                        method=StandingPoseMethod.TRIED_PICKING_THE_THING_UP,
+                    ),
+                    BeliefStateResultKey.GRASP: handles.handle_of(
+                        individual=each.grasp
+                    ),
+                }
+                for each in standing.picking_up(graspable=reached, arm=arm)
+            ]
+        elif isinstance(reached, Pose) and held:
+            entries = [
+                self._pose_entry(
+                    pose=pose,
+                    method=StandingPoseMethod.TRIED_PUTTING_THE_HELD_THING_DOWN,
+                )
+                for pose in standing.putting_down(
+                    graspable=held[0], arm=arm, goal_pose=reached
+                )
+            ]
+        else:
+            entries = [
+                self._pose_entry(
+                    pose=pose, method=StandingPoseMethod.SAMPLED_AT_THE_REACH_OF_THE_ARM
+                )
+                for pose in standing.sampled(
+                    target_pose=reached
+                    if isinstance(reached, Pose)
+                    else Pose(reference_frame=reached.root),
+                    arm=arm,
+                    pose_count=standing.poses_offered,
+                )
+            ]
+        return ToolOutcome(content={BeliefStateResultKey.STANDING_POSES: entries})
+
+    def _pose_entry(
+        self, *, pose: Pose2D, method: StandingPoseMethod
+    ) -> dict[str, Any]:
+        """
+        :return: The pose as the tool lists it: stated as the belief state states
+            poses, graded *Derived*, with how it was taken.
+        """
+        return {
+            BeliefStateResultKey.POSE: GradedValue(
+                value=self.belief_state.statement_form.state_value(value=pose),
+                grade=EvidenceGrade.DERIVED,
+                setup=ValueSetup(method=method),
+            ).to_statement()
+        }
 
 
 # %% resting spots

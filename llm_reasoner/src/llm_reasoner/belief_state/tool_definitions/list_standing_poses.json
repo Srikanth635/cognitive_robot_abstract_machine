@@ -1,10 +1,10 @@
 {
   "name": "list_standing_poses",
   "description": {
-    "purpose": "Lists poses on the floor from which the robot could reach a thing or a place with one of its arms.",
-    "returns": "Under \"standing_poses\", each pose under \"value\" as a pose on the floor of the world, with its \"grade\" Derived and the \"method\" that gave it. They are sampled where the base stands clear and the arm's reach meets what is to be reached; none was tried, so one may still fail.",
+    "purpose": "Lists poses on the floor from which the robot could pick a thing up with one of its arms, or put the thing that arm holds down at a place.",
+    "returns": "Under \"standing_poses\", each entry with its \"pose\": under \"value\" a pose on the floor of the world, with its \"grade\" Derived and the \"method\" that gave it. For a graspable thing, only poses are listed from which picking it up with the arm worked when tried in a simulation of reach and collisions, each with the handle of the \"grasp\" it was tried with. For a place, while the arm holds a thing, only poses are listed from which putting that thing down there worked when tried. For anything else the poses are sampled and not tried, as their method says. An empty list means no pose tried worked.",
     "use_when": "An action needs where the robot's base stands, such as the goal of a drive before a pick-up or a place.",
-    "avoid": "Do not change a pose you were given; state it as it is. Do not take a pose listed for one arm or one thing for another."
+    "avoid": "Do not change a pose you were given; state it as it is. Pair a pose only with the arm and the thing or place it was listed for, and a pose for picking up only with the grasp listed beside it."
   },
   "input_schema": {
     "type": "object",
