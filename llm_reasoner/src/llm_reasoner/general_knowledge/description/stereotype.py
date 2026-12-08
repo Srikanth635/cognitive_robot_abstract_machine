@@ -1,6 +1,6 @@
 """
-The stereotype of an action: its description as one object, holding at first what the
-ontologies state of the action whatever the scene.
+A stereotype: a description as one object, whatever the scene; that of an action holds
+at first what the ontologies state of the action.
 """
 
 from __future__ import annotations
@@ -50,25 +50,16 @@ class StereotypeIdentifier(StrEnum):
 
 # %% the stereotype
 @dataclass(kw_only=True)
-class ActionStereotype:
+class Stereotype:
     """
-    The description of one kind of action, whatever the scene: an instance of the
-    generated description class with the fragments it is made of.
-    """
-
-    action_class_name: str
-    """
-    The name of the class of the executed action described.
+    A description of what is done, whatever the scene: an instance of a generated
+    description class with the fragments it is made of.
     """
 
     ontology_iri: str
     """
-    The IRI of the ontology stating the action's profile.
-    """
-
-    profile_version: str | None
-    """
-    The version the profile's ontology stated of itself when the stereotype was built.
+    The IRI of the ontology the description is stated for: that of an action's profile,
+    or the one declaring what else is described.
     """
 
     description: ActionDescription
@@ -121,6 +112,23 @@ class ActionStereotype:
             fragments=list(self.fragments),
             identifiers=dict(self.identifiers),
         )
+
+
+@dataclass(kw_only=True)
+class ActionStereotype(Stereotype):
+    """
+    The description of one kind of action, whatever the scene.
+    """
+
+    action_class_name: str
+    """
+    The name of the class of the executed action described.
+    """
+
+    profile_version: str | None
+    """
+    The version the profile's ontology stated of itself when the stereotype was built.
+    """
 
 
 # %% stereotypes from the profiles

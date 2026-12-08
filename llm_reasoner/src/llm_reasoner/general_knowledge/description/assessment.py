@@ -10,7 +10,7 @@ from enum import StrEnum
 
 from typing_extensions import Sequence
 
-from llm_reasoner.general_knowledge.description.stereotype import ActionStereotype
+from llm_reasoner.general_knowledge.description.stereotype import Stereotype
 from llm_reasoner.ontology.acceptance.derived import RestrictionViolation
 from llm_reasoner.ontology.acceptance.rules import (
     AcceptanceRule,
@@ -155,7 +155,7 @@ class StereotypeSuite(AcceptanceSuite):
             vocabulary=vocabulary,
         )
 
-    def assess(self, *, stereotype: ActionStereotype) -> StereotypeAssessment:
+    def assess(self, *, stereotype: Stereotype) -> StereotypeAssessment:
         """
         :param stereotype: A stereotype.
         :return: The parts it leaves open and the faults it has. A named quantity

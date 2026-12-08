@@ -116,6 +116,11 @@ class ShippedOntology(StrEnum):
     The profile of the pouring action.
     """
 
+    COMPOSITE_ACTIONS = "http://aicor.knowledge/ontologies/composite-actions.owl"
+    """
+    The actions made of other actions, and the activities named in a caller's words.
+    """
+
 
 # %% the registry
 @dataclass(frozen=True, kw_only=True)

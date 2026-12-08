@@ -7,7 +7,7 @@ the slice requires and breaks no rule.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from operator import attrgetter
 
 from typing_extensions import Any
@@ -26,7 +26,7 @@ from llm_reasoner.general_knowledge.description.slices import (
     DescriptionSlice,
     SlicePart,
 )
-from llm_reasoner.general_knowledge.description.stereotype import ActionStereotype
+from llm_reasoner.general_knowledge.description.stereotype import Stereotype
 from llm_reasoner.ontology.acceptance.rules import Violation
 from llm_reasoner.ontology.vocabulary.terms import DescriptionEntity, PropertyTerm
 
@@ -39,7 +39,7 @@ class SliceJudge:
     stereotype keeps it.
     """
 
-    stereotype: ActionStereotype
+    stereotype: Stereotype
     """
     The stereotype the slice is written for, which an accepted statement extends.
     """
@@ -78,11 +78,8 @@ class SliceJudge:
             return FragmentsRefused(problems=problems)
         held_before = self._held_before(decoded=decoded)
         self._attach(decoded=decoded)
-        extended = ActionStereotype(
-            action_class_name=self.stereotype.action_class_name,
-            ontology_iri=self.stereotype.ontology_iri,
-            profile_version=self.stereotype.profile_version,
-            description=self.stereotype.description,
+        extended = replace(
+            self.stereotype,
             fragments=[*self.stereotype.fragments, *decoded.fragments],
             identifiers={**self.stereotype.identifiers, **decoded.identifiers},
         )
@@ -280,7 +277,7 @@ class SliceJudge:
         assessment: StereotypeAssessment,
         faults_before: list[Violation],
         decoded: StatedFragments,
-        extended: ActionStereotype,
+        extended: Stereotype,
     ) -> list[str]:
         """
         :param assessment: What the rules found of the extended stereotype.
@@ -303,7 +300,7 @@ class SliceJudge:
             ),
         ]
 
-    def _described(self, *, violation: Violation, extended: ActionStereotype) -> str:
+    def _described(self, *, violation: Violation, extended: Stereotype) -> str:
         """
         :return: A fault as the model is told it, naming the fragment at fault and the
             fragments it concerns by their names where they have one.
