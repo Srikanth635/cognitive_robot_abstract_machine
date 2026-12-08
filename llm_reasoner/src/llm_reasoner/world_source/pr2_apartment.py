@@ -9,6 +9,7 @@ objects, given a bowl and a cup and then tableware, and the robot in an apartmen
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -33,6 +34,7 @@ from semantic_digital_twin.robots.robot_part_mixins import TGenericMobileBase
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Bowl,
     Cereal,
+    DiningTable,
     Door,
     Drawer,
     Floor,
@@ -61,6 +63,7 @@ from semantic_digital_twin.world_description.world_entity import Body
 from semantic_digital_twin.world_source import WorldSource
 
 from llm_reasoner.world_source.evenly_filled_solid import EvenlyFilledSolid
+from llm_reasoner.world_source.seat import Seat
 
 
 # %% names
@@ -252,6 +255,21 @@ class WorldBodyName(StrEnum):
     The bowl standing in the cupboard of :attr:`CUPBOARD`.
     """
 
+    DINING_TABLE = "table_area_main"
+    """
+    The apartment's dining table.
+    """
+
+    SEAT_TOWARDS_THE_KITCHEN = "seat_1"
+    """
+    The seat at the long side of :attr:`DINING_TABLE` nearer to the kitchen.
+    """
+
+    SEAT_AWAY_FROM_THE_KITCHEN = "seat_2"
+    """
+    The seat at the long side of :attr:`DINING_TABLE` farther from the kitchen.
+    """
+
 
 class ThinWallPanelName(StrEnum):
     """
@@ -411,7 +429,7 @@ class PlacedObject(ABC):
             :attr:`body_name` and drawn in :attr:`color`.
         """
         world = self._read_file()
-        world.root.name = PrefixedName(self.body_name)
+        world.root.name = PrefixedName(str(self.body_name))
         if self.color is not None:
             world.root.visual.dye_shapes(self.color)
         return world
@@ -522,6 +540,56 @@ class PartWithHandle:
                 root=world.get_body_by_name(self.part),
                 handle=Handle(root=world.get_body_by_name(self.handle)),
             )
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class MarkedSeat:
+    """
+    A seat marked at a table: where it is in the root of the world it is added to, and
+    which way a person sitting there faces.
+    """
+
+    name: WorldBodyName
+    """
+    The name of the seat's region.
+    """
+
+    x: float
+    """
+    Where the seat is along the x axis of the world's root, in metres.
+    """
+
+    y: float
+    """
+    Where the seat is along the y axis of the world's root, in metres.
+    """
+
+    z: float
+    """
+    Where the seat is along the z axis of the world's root, in metres.
+    """
+
+    facing_yaw: float
+    """
+    The angle about the vertical axis, in radians, of the way a person at the seat
+    faces, counted from the x axis of the world's root.
+    """
+
+    def mark(self, *, world: World) -> None:
+        """
+        Mark the seat in the world, which is being modified.
+        """
+        Seat.create_with_new_region_in_world(
+            name=str(self.name),
+            world=world,
+            world_root_T_self=HomogeneousTransformationMatrix.from_xyz_rpy(
+                self.x,
+                self.y,
+                self.z,
+                yaw=self.facing_yaw,
+                reference_frame=world.root,
+            ),
         )
 
 
@@ -885,8 +953,8 @@ class ApartmentWithBowlAndCup(WorldSource):
 class ApartmentWithTableware(WorldSource):
     """
     The apartment with the bowl and the cup, given tableware free to move on its two
-    counters, in three of its drawers and in a cupboard: plates, cups, forks, knives,
-    spoons and a bowl, each body with a name of its own.
+    counters, in three of its drawers and in a cupboard, each body with a name of its
+    own, its dining table annotated and two seats marked at it.
     """
 
     apartment: ApartmentWithBowlAndCup = field(default_factory=ApartmentWithBowlAndCup)
@@ -1075,6 +1143,29 @@ class ApartmentWithTableware(WorldSource):
     the spoon, which :attr:`apartment` annotates.
     """
 
+    seats: list[MarkedSeat] = field(
+        default_factory=lambda: [
+            MarkedSeat(
+                name=WorldBodyName.SEAT_TOWARDS_THE_KITCHEN,
+                x=4.597,
+                y=4.0,
+                z=0.723,
+                facing_yaw=0.0,
+            ),
+            MarkedSeat(
+                name=WorldBodyName.SEAT_AWAY_FROM_THE_KITCHEN,
+                x=5.403,
+                y=4.0,
+                z=0.723,
+                facing_yaw=math.pi,
+            ),
+        ]
+    )
+    """
+    The seats at the dining table, one at the middle of each long side of its top,
+    facing each other.
+    """
+
     @property
     def tableware(self) -> list[PlacedObject]:
         """
@@ -1096,6 +1187,11 @@ class ApartmentWithTableware(WorldSource):
         with world.modify_world():
             for part in self.parts_with_handles:
                 part.annotate(world=world)
+            world.add_semantic_annotation(
+                DiningTable(root=world.get_body_by_name(WorldBodyName.DINING_TABLE))
+            )
+            for seat in self.seats:
+                seat.mark(world=world)
             world.add_semantic_annotations(
                 [
                     kind(root=world.get_body_by_name(placed.body_name))

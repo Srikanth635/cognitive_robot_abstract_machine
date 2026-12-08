@@ -1,5 +1,6 @@
 """
-The apartment given tableware on its two counters, in its drawers and in a cupboard as
+The apartment given tableware on its two counters, in its drawers and in a cupboard,
+and a dining table with marked seats, as
 :mod:`llm_reasoner.world_source.pr2_apartment` creates it, and the objects it is made
 of.
 """
@@ -15,6 +16,7 @@ from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.reasoning.predicates import InContactWith, SupportedBy
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Bowl,
+    DiningTable,
     Door,
     Drawer,
     Fork,
@@ -26,8 +28,11 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import Connection6DoF
 from semantic_digital_twin.world_description.geometry import Color
-from semantic_digital_twin.world_description.world_entity import Body
+from semantic_digital_twin.world_description.world_entity import Body, Region
 
+from llm_reasoner.belief_state.world import BeliefState
+
+from llm_reasoner.world_source.seat import Seat
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithTableware,
     DescriptionFile,
@@ -364,6 +369,103 @@ def test_a_piece_of_tableware_weighs_what_its_source_states(
     ] == pytest.approx(
         [placed.read_alone().root.inertial.mass for placed in source.tableware]
     )
+
+
+# %% the dining table and its seats
+def seats_by_name(*, world: World) -> dict[str, Seat]:
+    """
+    :return: The seats the world marks, by the name of the region each stands on.
+    """
+    return {
+        seat.root.name.name: seat
+        for seat in world.get_semantic_annotations_by_type(Seat)
+    }
+
+
+def table_extent(*, world: World) -> np.ndarray:
+    """
+    :return: The lowest and the highest corner of the dining table in the world.
+    """
+    table = world.get_body_by_name(WorldBodyName.DINING_TABLE)
+    mesh = table.collision.combined_mesh.copy()
+    return mesh.apply_transform(table.global_transform.to_np()).bounds
+
+
+def test_the_dining_table_is_annotated_as_one(world: World) -> None:
+    assert [
+        table.root.name.name
+        for table in world.get_semantic_annotations_by_type(DiningTable)
+    ] == [WorldBodyName.DINING_TABLE]
+
+
+def test_the_world_marks_every_seat_of_its_source_without_a_body(
+    world: World, world_without_tableware: World, source: ApartmentWithTableware
+) -> None:
+    seats = seats_by_name(world=world)
+
+    assert sorted(seats) == sorted(marked.name for marked in source.seats)
+    assert [type(seat.root) for seat in seats.values()] == [Region] * len(source.seats)
+    assert len(world.bodies) - len(world_without_tableware.bodies) == len(
+        source.tableware
+    )
+
+
+def test_a_seat_is_where_its_source_states_facing_the_way_it_states(
+    world: World, source: ApartmentWithTableware
+) -> None:
+    seats = seats_by_name(world=world)
+
+    for marked in source.seats:
+        placed = seats[marked.name].root.global_transform.to_np()
+        assert placed[:3, 3] == pytest.approx([marked.x, marked.y, marked.z])
+        assert placed[:3, 0] == pytest.approx(
+            [np.cos(marked.facing_yaw), np.sin(marked.facing_yaw), 0.0], abs=1e-9
+        )
+
+
+def test_a_seat_lies_at_the_edge_of_the_table_top_and_faces_the_table(
+    world: World,
+) -> None:
+    lowest, highest = table_extent(world=world)
+
+    for seat in seats_by_name(world=world).values():
+        placed = seat.root.global_transform.to_np()
+        a_step_ahead = placed[:2, 3] + 0.1 * placed[:2, 0]
+        a_step_back = placed[:2, 3] - 0.1 * placed[:2, 0]
+        assert placed[2, 3] == pytest.approx(highest[2], abs=0.002)
+        assert (lowest[:2] < a_step_ahead).all() and (a_step_ahead < highest[:2]).all()
+        assert not (
+            (lowest[:2] < a_step_back).all() and (a_step_back < highest[:2]).all()
+        )
+
+
+def test_the_seats_face_each_other_across_the_table(world: World) -> None:
+    first, second = (
+        seat.root.global_transform.to_np()
+        for seat in seats_by_name(world=world).values()
+    )
+
+    assert first[:3, 0] == pytest.approx(-second[:3, 0], abs=1e-9)
+
+
+def test_the_belief_state_lists_the_table_and_the_seats(
+    world: World, source: ApartmentWithTableware
+) -> None:
+    believed = BeliefState(world=world)
+
+    assert len(believed.handles_of(kind=DiningTable)) == 1
+    assert len(believed.handles_of(kind=Seat)) == len(source.seats)
+
+
+def test_the_names_the_world_keeps_are_plain_text(
+    world: World, source: ApartmentWithTableware
+) -> None:
+    kept = [
+        *(body.name.name for body in bodies_of(world=world, placed=source.tableware)),
+        *(seat.root.name.name for seat in seats_by_name(world=world).values()),
+    ]
+
+    assert [type(name) for name in kept] == [str] * len(kept)
 
 
 # %% the objects a world is given
