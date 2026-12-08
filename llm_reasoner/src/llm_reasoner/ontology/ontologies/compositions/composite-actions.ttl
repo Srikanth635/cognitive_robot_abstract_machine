@@ -14,7 +14,7 @@
     owl:imports <http://aicor.knowledge/ontologies/articulated-mechanisms.owl>,
         <http://aicor.knowledge/ontologies/mobility-navigation.owl>,
         <http://aicor.knowledge/ontologies/perception-attention.owl> ;
-    owl:versionInfo "0.4.0" .
+    owl:versionInfo "0.5.0" .
 
 # %% The description every composite action builds on.
 
@@ -156,7 +156,7 @@ ca:ActivityStep a owl:Class ;
     rdfs:label "Activity step"@en ;
     rdfs:comment "A plan carrying out one kind of action within an activity, naming the things it acts on in the roles of that kind."@en ;
     rdfs:subClassOf ac:ActionDescription ,
-        dul:Plan .
+        ca:CompositeActionStep .
 
 ca:hasStep a owl:ObjectProperty ;
     rdfs:label "has step"@en ;

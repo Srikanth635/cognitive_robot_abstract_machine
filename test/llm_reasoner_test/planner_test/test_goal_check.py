@@ -6,7 +6,6 @@ the things and the facts a test states.
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass, field
 
 import pytest
 
@@ -21,11 +20,11 @@ from llm_reasoner.planner.goal_check import (
     ConditionOutcome,
     GoalCheck,
     GoalChecker,
-    HomeToCheck,
     OpenReason,
     SlotState,
 )
 
+from .stated_home import HomeOfStatedFacts
 from .table_for_two import (
     HeldKind,
     HomeFrame,
@@ -36,43 +35,7 @@ from .table_for_two import (
 from .written_activity import table_for_two_in_home
 
 
-# %% a home of stated facts
-@dataclass(kw_only=True)
-class HomeOfStatedFacts(HomeToCheck):
-    """
-    A home that holds the things a test names and in which exactly the stated relations
-    hold.
-    """
-
-    things_by_kind: dict[str, list[str]]
-    """
-    The things of each kind, by the kind's name.
-    """
-
-    facts: set[tuple[RelationDefinition, tuple[str, ...]]] = field(default_factory=set)
-    """
-    The relations that hold, each with the things it holds of in the order of its
-    arguments.
-    """
-
-    unjudged: set[RelationDefinition] = field(default_factory=set)
-    """
-    The relations the home cannot judge.
-    """
-
-    def things_of_kind(self, *, kind: str) -> list[str]:
-        return list(self.things_by_kind.get(kind, []))
-
-    def relation_outcome(
-        self, *, relation: RelationDefinition, things: list[str]
-    ) -> ConditionOutcome:
-        if relation in self.unjudged:
-            return ConditionOutcome.CANNOT_BE_JUDGED
-        if (relation, tuple(things)) in self.facts:
-            return ConditionOutcome.HOLDS
-        return ConditionOutcome.DOES_NOT_HOLD
-
-
+# %% facts of a laid place setting
 def laid_out(*, plate: str, fork: str, seat: str) -> set:
     """
     :return: The facts of a plate lying in front of a seat with a fork to its left.
@@ -164,6 +127,19 @@ def test_what_is_needed_once_for_the_activity_is_laid_when_the_home_holds_it(
     assert {
         slot.slot_key: (slot.state, slot.filled_by) for slot in check.activity.slots
     } == {NeededThing.TABLE: (SlotState.LAID, "table")}
+
+
+def test_a_slot_names_the_slots_whose_things_locate_its_thing(
+    home: HomeOfStatedFacts, in_home: ActivityStereotype
+) -> None:
+    (place_setting, _) = checked(home=home, in_home=in_home).sets
+
+    assert {slot.slot_key: slot.located_by for slot in place_setting.slots} == {
+        NeededThing.PLATE: (NeededThing.SEAT,),
+        NeededThing.FORK: (NeededThing.PLATE, NeededThing.SEAT),
+        NeededThing.SPOON: (),
+        NeededThing.SEAT: (),
+    }
 
 
 # %% laying things

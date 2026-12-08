@@ -29,6 +29,9 @@ from llm_reasoner.general_knowledge.description.views import (
     DescriptionFieldOfView,
     FieldOutsideView,
 )
+from llm_reasoner.ontology.vocabulary.generated.compositions.composite_actions import (
+    ActivityStep,
+)
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
     ConditionSpecification,
     EntitySpecification,
@@ -55,7 +58,9 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
     ThemeRole,
 )
 from llm_reasoner.planner.activity import ActivityStereotype
+from llm_reasoner.planner.draft_plan import SlotStandings, StepsCheck
 from llm_reasoner.planner.exceptions import InstructionsOfAnotherActivity
+from llm_reasoner.planner.goal_check import GoalCheck
 from llm_reasoner.planner.home_kinds import HomeKindCheck, HomeKinds
 from llm_reasoner.planner.instructions import WrittenInstructions
 from llm_reasoner.prompt_structure import PromptBlock
@@ -81,6 +86,11 @@ class ActivityViewName(StrEnum):
     HOME = "home"
     """
     What the things one home holds change of what the activity needs.
+    """
+
+    STEPS = "steps"
+    """
+    What is done to bring the things of the activity to their places in one home.
     """
 
 
@@ -109,6 +119,11 @@ class ActivityViewFile(PathEnumeration):
     What the view of an activity in one home is and what stating it means.
     """
 
+    STEPS = Path(__file__).parent / "prompts" / "activity_steps_brief.md"
+    """
+    What the view of an activity's steps is and what stating it means.
+    """
+
 
 class ActivityDescriptionField(StrEnum):
     """
@@ -118,6 +133,32 @@ class ActivityDescriptionField(StrEnum):
     ROLE_SPECIFICATION = "has_role_specification"
     """
     What each thing taking part is in the activity.
+    """
+
+    STEP = "has_step"
+    """
+    The steps the activity is carried out by.
+    """
+
+
+class StepFieldOutsideView(StrEnum):
+    """
+    The fields of a step the view of steps leaves out of what a model is shown.
+    """
+
+    PERSPECTIVE = "has_perspective"
+    """
+    The frames of a step, which a step of an activity does not state.
+    """
+
+    SUB_ACTION = "has_sub_action_description"
+    """
+    The descriptions a step is made of, which the kind of its action gives.
+    """
+
+    RELATION_PATTERN = "has_relation_pattern"
+    """
+    The relations a step applies, which the conditions of the frames state.
     """
 
 
@@ -255,6 +296,28 @@ class ActivityViews:
             ),
         )
 
+    @classmethod
+    def steps(cls, *, standings: SlotStandings) -> DescriptionSlice:
+        """
+        :param standings: How every slot of the activity stands in one home.
+        :return: The view of the steps that bring the things still to bring to their
+            places in that home.
+        """
+        return DescriptionSlice(
+            name=ActivityViewName.STEPS,
+            brief="\n".join(
+                (ActivityViewFile.STEPS.read_text().strip(), standings.worded())
+            ),
+            parts=(
+                SlicePart(
+                    description_field=ActivityDescriptionField.STEP,
+                    required_classes=(ActivityStep,),
+                ),
+            ),
+            stated_classes=(ActivityStep,),
+            left_out_fields=(*FieldOutsideView, *StepFieldOutsideView),
+        )
+
 
 # %% the writer
 @dataclass(kw_only=True)
@@ -339,4 +402,33 @@ class ActivityViewWriter:
             instructions=instructions,
             view=ActivityViews.home(kinds=kinds),
             further_checks=[HomeKindCheck(kinds=kinds)],
+        )
+
+    def write_steps(
+        self,
+        *,
+        stereotype: ActivityStereotype,
+        instructions: WrittenInstructions,
+        goal_check: GoalCheck,
+    ) -> WrittenSlice:
+        """
+        :param stereotype: The stereotype of an activity as written for one home,
+            which the steps are added to.
+        :param instructions: The instructions written for that activity.
+        :param goal_check: How far the activity is done in the home.
+        :return: The steps as the model wrote them, every needed thing still to bring
+            having a step that comes after the things it is located by.
+        :raises InstructionsOfAnotherActivity: When the instructions were written for
+            another task than the activity.
+        :raises AnswerRepairsExhausted: When the model's statement is refused after
+            the repairs allowed, in which case the stereotype is as it was.
+        """
+        standings = SlotStandings.from_goal_check(
+            stereotype=stereotype, goal_check=goal_check
+        )
+        return self.write(
+            stereotype=stereotype,
+            instructions=instructions,
+            view=ActivityViews.steps(standings=standings),
+            further_checks=[StepsCheck(standings=standings)],
         )

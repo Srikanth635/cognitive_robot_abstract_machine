@@ -179,6 +179,11 @@ class SlotCheck:
     How one slot stands in a home.
     """
 
+    slot: SlotDefinition
+    """
+    The slot.
+    """
+
     slot_key: str
     """
     The key of the slot.
@@ -187,6 +192,12 @@ class SlotCheck:
     kinds: tuple[str, ...]
     """
     The kinds of thing of the home that fill the slot.
+    """
+
+    located_by: tuple[str, ...]
+    """
+    The keys of the slots of the same frame whose things the slot's thing is located
+    by, which have to be laid before it.
     """
 
     is_needed: bool
@@ -660,9 +671,16 @@ class FrameLaying:
         else:
             state = SlotState.OPEN
             reason = self._open_reason(slot=slot, laid=laid, taken=taken)
+        locating = {id(entity) for entity in self._entities_locating(slot=slot)}
         return SlotCheck(
+            slot=slot.slot,
             slot_key=slot.slot.slot_key,
             kinds=slot.kinds,
+            located_by=tuple(
+                other.slot.slot_key
+                for other in self.slots
+                if id(other.entity) in locating
+            ),
             is_needed=slot.is_needed,
             state=state,
             filled_by=thing,

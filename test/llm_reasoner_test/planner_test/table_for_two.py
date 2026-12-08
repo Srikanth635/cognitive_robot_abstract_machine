@@ -12,7 +12,11 @@ from typing_extensions import Any
 
 from llm_reasoner.general_knowledge.description.answer_format import FragmentKey
 from llm_reasoner.general_knowledge.description.fragment_decoder import ConceptPrefix
+from llm_reasoner.ontology.vocabulary.generated.compositions.composite_actions import (
+    ActivityStep,
+)
 from llm_reasoner.ontology.vocabulary.generated.core.action_description_core import (
+    ActionKind,
     ConditionSpecification,
     EntitySpecification,
     RoleSpecification,
@@ -145,7 +149,7 @@ def thing(
             FragmentKey.LABEL: f"what the {key} is in the activity",
         },
         {
-            FragmentKey.IDENTIFIER: f"{key}_specification",
+            FragmentKey.IDENTIFIER: specification_name(key=key),
             FragmentKey.TYPE: RoleSpecification.__name__,
             FragmentKey.LABEL: f"the {key}",
             "specifies_role": f"{key}_role",
@@ -156,7 +160,7 @@ def thing(
             FragmentKey.TYPE: SlotDefinition.__name__,
             FragmentKey.LABEL: f"the {key}",
             "slot_key": key.value,
-            "stands_for_role": f"{key}_specification",
+            "stands_for_role": specification_name(key=key),
             "minimum_count": minimum_count,
             "maximum_count": 1,
             "default_entity": [f"{ConceptPrefix.HYPOTHESIS}:{kind}"],
@@ -490,5 +494,54 @@ def home_statement() -> dict[str, Any]:
                 kind=HeldKind.TABLE,
                 reason="The home holds a dining table.",
             ),
+        ]
+    }
+
+
+# %% the steps
+def specification_name(*, key: NeededThing) -> str:
+    """
+    :return: The name the statement of needs gives what the thing is in the activity.
+    """
+    return f"{key}_specification"
+
+
+def step_name(*, key: NeededThing) -> str:
+    """
+    :return: The name the statement of steps gives the step bringing the thing.
+    """
+    return f"bring_{key}"
+
+
+def step(*, key: NeededThing, before: NeededThing | None) -> dict[str, Any]:
+    """
+    :return: A step transporting the thing to its place, directly before the step
+        bringing the other thing when one is given.
+    """
+    following = {} if before is None else {"directly_precedes": [step_name(key=before)]}
+    return {
+        FragmentKey.IDENTIFIER: step_name(key=key),
+        FragmentKey.TYPE: ActivityStep.__name__,
+        FragmentKey.LABEL: f"bring a {key} to its place",
+        "has_action_kind": ActionKind.TRANSPORTING.name,
+        "has_role_specification": [specification_name(key=key)],
+        **following,
+    }
+
+
+def steps_statement(
+    *, bringing: tuple[NeededThing, ...] | None = None
+) -> dict[str, Any]:
+    """
+    :param bringing: The things the steps bring, in the order of the steps, when not
+        the plate and then the fork.
+    :return: A statement of the steps of the activity: one step for each thing, each
+        directly before the next.
+    """
+    things = (NeededThing.PLATE, NeededThing.FORK) if bringing is None else bringing
+    return {
+        FragmentKey.FRAGMENTS: [
+            step(key=key, before=following)
+            for key, following in zip(things, [*things[1:], None])
         ]
     }

@@ -92,7 +92,37 @@ class ActivityDescription(CompositeActionDescription):
 
 
 @dataclass(eq=False, kw_only=True)
-class ActivityStep(action_description_core.ActionDescription):
+class CompositeActionStep(DescriptionEntity):
+    """
+    A plan carrying out one step of a composite action, defining the task of that step.
+    """
+
+    @classproperty
+    def term(cls) -> ClassTerm:
+        return ClassTerm(
+            iri="http://aicor.knowledge/ontologies/composite-actions.owl#CompositeActionStep",
+            linked_terms=(
+                "http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Plan",
+            ),
+            restrictions=(),
+            definition=None,
+        )
+
+    directly_precedes: list[CompositeActionStep] = field(
+        default_factory=list,
+        metadata=PropertyTerm(
+            iri="http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#directlyPrecedes",
+            functional=False,
+            range_iri="http://aicor.knowledge/ontologies/composite-actions.owl#CompositeActionStep",
+        ).as_dict(),
+    )
+    """
+    The linked ontology property http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#directlyPrecedes.
+    """
+
+
+@dataclass(eq=False, kw_only=True)
+class ActivityStep(action_description_core.ActionDescription, CompositeActionStep):
     """
     A plan carrying out one kind of action within an activity, naming the things it acts
     on in the roles of that kind.
@@ -102,9 +132,7 @@ class ActivityStep(action_description_core.ActionDescription):
     def term(cls) -> ClassTerm:
         return ClassTerm(
             iri="http://aicor.knowledge/ontologies/composite-actions.owl#ActivityStep",
-            linked_terms=(
-                "http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Plan",
-            ),
+            linked_terms=(),
             restrictions=(),
             definition=None,
         )
@@ -159,36 +187,6 @@ class CarryingDescription(CompositeActionDescription):
             ),
             definition=None,
         )
-
-
-@dataclass(eq=False, kw_only=True)
-class CompositeActionStep(DescriptionEntity):
-    """
-    A plan carrying out one step of a composite action, defining the task of that step.
-    """
-
-    @classproperty
-    def term(cls) -> ClassTerm:
-        return ClassTerm(
-            iri="http://aicor.knowledge/ontologies/composite-actions.owl#CompositeActionStep",
-            linked_terms=(
-                "http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#Plan",
-            ),
-            restrictions=(),
-            definition=None,
-        )
-
-    directly_precedes: list[CompositeActionStep] = field(
-        default_factory=list,
-        metadata=PropertyTerm(
-            iri="http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#directlyPrecedes",
-            functional=False,
-            range_iri="http://aicor.knowledge/ontologies/composite-actions.owl#CompositeActionStep",
-        ).as_dict(),
-    )
-    """
-    The linked ontology property http://www.ontologydesignpatterns.org/ont/dul/DUL.owl#directlyPrecedes.
-    """
 
 
 @dataclass(eq=False, kw_only=True)
