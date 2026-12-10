@@ -18,15 +18,22 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk
 from semantic_digital_twin.world import World
 from typing_extensions import Iterator
 
-from llm_reasoner.belief_state.grasp_outcomes import GraspOutcome
+from llm_reasoner.belief_state.grasp_outcomes import GraspOutcome, GraspOutcomeKey
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.action_kinds import ActionKinds
+from llm_reasoner.inner_world.expectations import (
+    Comparison,
+    Expectation,
+    ExpectationKey,
+)
 from llm_reasoner.inner_world.process_messages import ActionRunReport
+from llm_reasoner.inner_world.rejections import ExpectationOfNoAction
 from llm_reasoner.inner_world.run_observations import GraspOutcomeRecording
-from llm_reasoner.inner_world.tools import TryActions
+from llm_reasoner.inner_world.tools import InnerWorldInputKey, TryActions
 from llm_reasoner.inner_world.trajectories import Trajectory
 from llm_reasoner.inner_world.trials import TrialReading, TrialResultKey
 from llm_reasoner.plans.stage_actions import StandAndPickUpAction
+from llm_reasoner.tools import ToolOutcome
 
 from .trial_mimics import PreparedReportsTrialRunner
 
@@ -243,3 +250,103 @@ def test_a_recorded_pick_up_tells_how_the_thing_sits_in_the_gripper_at_its_end(
     assert outcome.turn_in_gripper == pytest.approx(
         as_the_gripper_holds_it.turn_in_gripper
     )
+
+
+# %% what was expected of a trial, told with what it reported
+def expecting_a_rise(*, action: int, at_least: float) -> dict:
+    """
+    :return: The expectation that the action of that position raises its thing by at
+        least so much, as a model states it.
+    """
+    return {
+        ExpectationKey.ACTION: action,
+        ExpectationKey.QUANTITY: Expectation.key_separator.join(
+            [TrialResultKey.GRASP_OUTCOME, GraspOutcomeKey.RAISED_BY]
+        ),
+        ExpectationKey.COMPARISON: Comparison.AT_LEAST,
+        ExpectationKey.VALUE: at_least,
+    }
+
+
+def test_a_trial_is_told_with_what_was_expected_of_it_and_whether_it_was_met(
+    belief_state: BeliefState, pick_up: PickUpAction, lifted_and_turned: GraspOutcome
+) -> None:
+    tool = tool_answering_with(
+        belief_state, report_of_a_run(grasp_outcome=lifted_and_turned)
+    )
+    (stated_trial,) = stated(belief_state, pick_up)["trials"]
+    expected = [
+        expecting_a_rise(action=1, at_least=lifted_and_turned.raised_by / 2),
+        expecting_a_rise(action=1, at_least=lifted_and_turned.raised_by * 2),
+    ]
+
+    (trial,) = tool.run(
+        arguments={"trials": [{**stated_trial, InnerWorldInputKey.EXPECTS: expected}]}
+    ).content[TrialResultKey.TRIALS]
+
+    assert trial[TrialResultKey.EXPECTATIONS] == [
+        {
+            **expectation,
+            ExpectationKey.REPORTED: True,
+            ExpectationKey.REPORTED_VALUE: lifted_and_turned.raised_by,
+            ExpectationKey.MET: met,
+        }
+        for expectation, met in zip(expected, (True, False))
+    ]
+
+
+def test_an_expectation_of_what_no_action_reported_is_told_as_not_reported(
+    belief_state: BeliefState, pick_up: PickUpAction
+) -> None:
+    tool = tool_answering_with(belief_state, report_of_a_run(grasp_outcome=None))
+    (stated_trial,) = stated(belief_state, pick_up)["trials"]
+    expected = expecting_a_rise(action=1, at_least=0.05)
+
+    (trial,) = tool.run(
+        arguments={"trials": [{**stated_trial, InnerWorldInputKey.EXPECTS: [expected]}]}
+    ).content[TrialResultKey.TRIALS]
+
+    assert trial[TrialResultKey.EXPECTATIONS] == [
+        {**expected, ExpectationKey.REPORTED: False}
+    ]
+
+
+def test_an_expectation_of_an_action_the_trial_does_not_have_is_refused_before_it_runs(
+    belief_state: BeliefState, pick_up: PickUpAction, lifted_and_turned: GraspOutcome
+) -> None:
+    tool = tool_answering_with(
+        belief_state, report_of_a_run(grasp_outcome=lifted_and_turned)
+    )
+    (stated_trial,) = stated(belief_state, pick_up)["trials"]
+
+    outcome = tool.run(
+        arguments={
+            "trials": [
+                {
+                    **stated_trial,
+                    InnerWorldInputKey.EXPECTS: [
+                        expecting_a_rise(action=2, at_least=0.05)
+                    ],
+                }
+            ]
+        }
+    )
+
+    assert outcome == ToolOutcome.from_rejection(
+        rejection=ExpectationOfNoAction(action_position=2, action_count=1)
+    )
+    assert tool.runner.trials == []
+
+
+def test_a_trial_nothing_was_expected_of_is_told_without_expectations(
+    belief_state: BeliefState, pick_up: PickUpAction, lifted_and_turned: GraspOutcome
+) -> None:
+    tool = tool_answering_with(
+        belief_state, report_of_a_run(grasp_outcome=lifted_and_turned)
+    )
+
+    (trial,) = tool.run(arguments=stated(belief_state, pick_up)).content[
+        TrialResultKey.TRIALS
+    ]
+
+    assert TrialResultKey.EXPECTATIONS not in trial

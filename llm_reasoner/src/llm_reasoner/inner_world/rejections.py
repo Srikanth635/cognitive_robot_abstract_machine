@@ -116,6 +116,24 @@ class NoSurfaceWithFriction(Rejection):
     """
 
 
+# %% an expectation stated wrongly
+@dataclass(frozen=True, kw_only=True)
+class ExpectationOfNoAction(Rejection):
+    """
+    An expectation is stated of an action its trial does not have.
+    """
+
+    action_position: int
+    """
+    The position the expectation names.
+    """
+
+    action_count: int
+    """
+    How many actions the trial has.
+    """
+
+
 # %% a trial the policy does not let run
 @dataclass(frozen=True, kw_only=True)
 class TrialRestsOnNoCall(Rejection):

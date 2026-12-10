@@ -26,6 +26,7 @@ from llm_reasoner.belief_state.tools import (
 )
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.clients.conversation import ModelTurn
+from llm_reasoner.inner_world.expectations import Comparison, ExpectationKey
 from llm_reasoner.inner_world.failure_details import (
     FailureDetail,
     NodeEnding,
@@ -50,6 +51,7 @@ from llm_reasoner.inner_world.subagent import (
 )
 from llm_reasoner.inner_world.tools import InnerWorldInputKey, InnerWorldToolFile
 from llm_reasoner.inner_world.trajectories import Trajectory
+from llm_reasoner.inner_world.trials import TrialResultKey
 from llm_reasoner.exceptions import AnswerRepairsExhausted
 from llm_reasoner.subagents import SubAgentInputKey, SubAgentName, TriedValues
 from llm_reasoner.rejection import Rejection
@@ -119,6 +121,19 @@ def answering(
         for number in (*working, *failing)
     ]
     return turn
+
+
+def expecting_success() -> dict:
+    """
+    :return: The expectation that the first action of a trial succeeds, as a model
+        states it.
+    """
+    return {
+        ExpectationKey.ACTION: 1,
+        ExpectationKey.QUANTITY: TrialResultKey.SUCCEEDED,
+        ExpectationKey.COMPARISON: Comparison.EQUALS,
+        ExpectationKey.VALUE: True,
+    }
 
 
 def subagent_whose_model_takes(
@@ -320,7 +335,7 @@ def test_a_question_is_answered_from_what_a_trial_reported(
                                 }
                             ],
                             InnerWorldInputKey.RESTS_ON: [],
-                            InnerWorldInputKey.EXPECTS: "the drive arrives",
+                            InnerWorldInputKey.EXPECTS: [expecting_success()],
                         }
                     ]
                 },
@@ -364,7 +379,7 @@ def test_the_values_a_trial_tried_can_be_cited(
                                 }
                             ],
                             InnerWorldInputKey.RESTS_ON: [],
-                            InnerWorldInputKey.EXPECTS: "the drive arrives",
+                            InnerWorldInputKey.EXPECTS: [expecting_success()],
                         }
                     ]
                 },
@@ -434,7 +449,7 @@ def trying_drives(*, count: int, rests_on: list[int]) -> ModelTurn:
                                 }
                             ],
                             InnerWorldInputKey.RESTS_ON: rests_on,
-                            InnerWorldInputKey.EXPECTS: "the drive arrives",
+                            InnerWorldInputKey.EXPECTS: [expecting_success()],
                         }
                     ]
                     * count
@@ -579,7 +594,7 @@ def trying_a_pick_up(*, grasp: str, arm: str, rests_on: list[int]) -> ModelTurn:
                         }
                     ],
                     InnerWorldInputKey.RESTS_ON: rests_on,
-                    InnerWorldInputKey.EXPECTS: "the bowl rises",
+                    InnerWorldInputKey.EXPECTS: [expecting_success()],
                 }
             ]
         },

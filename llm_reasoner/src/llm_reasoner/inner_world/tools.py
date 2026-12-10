@@ -46,9 +46,11 @@ from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 from llm_reasoner.evidence.graded_values import GradedValue, ValueSetup
 from llm_reasoner.inner_world.action_kinds import ActionKind, ActionKinds
+from llm_reasoner.inner_world.expectations import Expectation
 from llm_reasoner.inner_world.liquid import LiquidFilling
 from llm_reasoner.inner_world.rejections import (
     ActionKindNotTriable,
+    ExpectationOfNoAction,
     FillingNotAContainer,
     NoSurfaceWithFriction,
     UnknownActionFields,
@@ -154,7 +156,7 @@ class InnerWorldInputKey(StrEnum):
 
     EXPECTS = "expects"
     """
-    What a trial is expected to show.
+    What the actions of a trial are expected to report.
     """
 
     FILLING = "filling"
@@ -460,21 +462,54 @@ class TryActions(InnerWorldTool):
 
     def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
         requests = []
+        expectations_by_trial = []
         for stated in arguments[InnerWorldInputKey.TRIALS]:
             request = self._stated_trial(stated=stated)
             if isinstance(request, Rejection):
                 return ToolOutcome.from_rejection(rejection=request)
+            expectations = [
+                Expectation.from_json(stated=expected)
+                for expected in stated.get(InnerWorldInputKey.EXPECTS, [])
+            ]
+            action_count = len(request.tried_actions)
+            for expectation in expectations:
+                if not 1 <= expectation.action_position <= action_count:
+                    return ToolOutcome.from_rejection(
+                        rejection=ExpectationOfNoAction(
+                            action_position=expectation.action_position,
+                            action_count=action_count,
+                        )
+                    )
             requests.append(request)
+            expectations_by_trial.append(expectations)
         trials = self.runner.run_trials(requests=requests)
         for trial in trials:
             self._keep_grasp_outcomes(trial=trial)
         return ToolOutcome(
             content={
                 TrialResultKey.TRIALS: [
-                    self.reading.summary(trial=trial) for trial in trials
+                    self._told_trial(trial=trial, expectations=expectations)
+                    for trial, expectations in zip(trials, expectations_by_trial)
                 ]
             }
         )
+
+    def _told_trial(
+        self, *, trial: Trial, expectations: list[Expectation]
+    ) -> dict[str, Any]:
+        """
+        :param trial: A trial that was run.
+        :param expectations: What was expected of it before it ran.
+        :return: How each action of the trial went and, where anything was expected,
+            each expectation with what the trial reported for it.
+        """
+        told = self.reading.summary(trial=trial)
+        if expectations:
+            told[TrialResultKey.EXPECTATIONS] = [
+                expectation.checked_against(action_results=told[TrialResultKey.ACTIONS])
+                for expectation in expectations
+            ]
+        return told
 
     def _keep_grasp_outcomes(self, *, trial: Trial) -> None:
         """

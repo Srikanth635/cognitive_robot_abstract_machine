@@ -408,6 +408,11 @@ class TrialResultKey(StrEnum):
     What an action did to the thing it picked up.
     """
 
+    EXPECTATIONS = "expectations"
+    """
+    What was expected of a trial before it ran, with what it reported.
+    """
+
     SAMPLES = "samples"
     """
     Where the liquid was, at every sample of an action's run.
