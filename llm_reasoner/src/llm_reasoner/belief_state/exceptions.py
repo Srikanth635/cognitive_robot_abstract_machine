@@ -150,3 +150,25 @@ class GraspStrategyOfUnknownKind(LLMReasonerError):
 
     def suggest_correction(self) -> str:
         return "add the kind of grasp the strategy allows to the kinds of grasp"
+
+
+@dataclass(kw_only=True)
+class GripperWithoutTwoFingers(LLMReasonerError):
+    """
+    The fingertips of a gripper were asked about that does not close two fingers on what
+    it grasps.
+    """
+
+    arm_handle: str
+    """
+    The handle of the arm the gripper is of.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the gripper of {self.arm_handle} does not close two fingers on what it "
+            "grasps, so it has no fingertips to measure"
+        )
+
+    def suggest_correction(self) -> str:
+        return "name an arm whose gripper has two fingers"

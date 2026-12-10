@@ -16,13 +16,23 @@ from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 from krrood_spatial_math.spatial_types import Pose, Pose2D
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
+from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
 from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm, EndEffector
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Any
 
-from llm_reasoner.belief_state.exceptions import HandleNamesOtherKind, UnknownKind
+from llm_reasoner.belief_state.exceptions import (
+    GripperWithoutTwoFingers,
+    HandleNamesOtherKind,
+    UnknownKind,
+)
 from llm_reasoner.belief_state.facts import BodyFacts
+from llm_reasoner.belief_state.grasp_measures import (
+    FingerSurface,
+    FingertipShape,
+    GraspMeasureMethod,
+)
 from llm_reasoner.belief_state.grasps import (
     GraspMethod,
     GraspSource,
@@ -126,6 +136,12 @@ class BeliefStateToolFile(PathEnumeration):
     """
     Answers where a graspable thing may be grasped: the kind of grasp and the range of
     each of its parameters.
+    """
+
+    MEASURE_GRASP = Path(__file__).parent / "tool_definitions" / "measure_grasp.json"
+    """
+    Answers what a grasp meets where it takes hold, and the measures of an arm's
+    gripper.
     """
 
     LIST_STANDING_POSES = (
@@ -321,6 +337,77 @@ class BeliefStateResultKey(StrEnum):
     PARAMETER_RANGES = "parameter_ranges"
     """
     The range a strategy allows each parameter of a grasp on a thing.
+    """
+
+    GRASP_MEASURES = "grasp_measures"
+    """
+    What a grasp meets where it takes hold.
+    """
+
+    MATERIAL_BETWEEN_FINGERS = "material_between_fingers"
+    """
+    How much material of the thing lies between the fingers of a grasp.
+    """
+
+    FINGER_SURFACES = "finger_surfaces"
+    """
+    The surface each finger of a grasp meets.
+    """
+
+    SIDE = "side"
+    """
+    The side of the grasp point a finger stands on.
+    """
+
+    ELEVATION = "elevation"
+    """
+    How far the direction from the grasp point to a finger points above the horizontal.
+    """
+
+    DISTANCE_FROM_GRASP_POINT = "distance_from_grasp_point"
+    """
+    How far from the grasp point the surface a finger meets lies.
+    """
+
+    ANGLE_OFF_SQUARE = "angle_off_square"
+    """
+    The angle between the surface a finger meets and a finger pad square to the closing
+    axis.
+    """
+
+    ROOM_BEHIND = "room_behind"
+    """
+    How far behind the surface a finger meets the finger has room.
+    """
+
+    BODY_BEHIND = "body_behind"
+    """
+    The handle of the body that ends the room behind a surface.
+    """
+
+    GRIPPER_MEASURES = "gripper_measures"
+    """
+    The measures of a gripper that a grasp has to fit.
+    """
+
+    OPENING = "opening"
+    """
+    How far apart the fingertips of a gripper stand when it is open.
+    """
+
+    FINGERTIP_THICKNESS = "fingertip_thickness"
+    """
+    How thick the fingertips of a gripper are beyond the point where its fingers meet.
+    """
+
+    FINGERTIP_END_THICKNESS = "fingertip_end_thickness"
+    """
+    How thick the fingertips of a gripper are near their end.
+    """
+
+    FINGERTIP_REACH = "fingertip_reach"
+    """
+    How far the fingertips of a gripper stand beyond the point where its fingers meet.
     """
 
     STANDING_POSES = "standing_poses"
@@ -860,6 +947,96 @@ class DescribeGraspStrategy(BeliefStateTool):
         )
 
 
+@dataclass(kw_only=True)
+class MeasureGrasp(BeliefStateTool):
+    """
+    Answers what a grasp meets where it takes hold, measured on the collision shapes of
+    the believed world, and the measures of an arm's gripper it has to fit, both graded
+    *Derived*.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.MEASURE_GRASP
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(
+                key=BeliefStateInputKey.HANDLE, accepted_kinds=(GraspCandidate,)
+            ),
+            HandleInput(key=BeliefStateInputKey.ARM_HANDLE, accepted_kinds=(Arm,)),
+        ]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        handles = self.belief_state.handles
+        grasp_handle = arguments[BeliefStateInputKey.HANDLE]
+        arm_handle = arguments[BeliefStateInputKey.ARM_HANDLE]
+        gripper = handles.individual_of(handle=arm_handle).end_effector
+        if not isinstance(gripper, HasTwoFingers):
+            return ToolOutcome.from_exception(
+                error=GripperWithoutTwoFingers(arm_handle=arm_handle)
+            )
+        measures = self.belief_state.grasp_geometry.measure_grasp(
+            grasp=handles.individual_of(handle=grasp_handle)
+        )
+        fingertips = FingertipShape.from_gripper(gripper=gripper)
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.GRASP: grasp_handle,
+                BeliefStateResultKey.GRASP_MEASURES: GradedValue(
+                    value={
+                        BeliefStateResultKey.MATERIAL_BETWEEN_FINGERS: (
+                            measures.material_between_fingers
+                        ),
+                        BeliefStateResultKey.FINGER_SURFACES: [
+                            self._told_finger_surface(surface=surface)
+                            for surface in measures.finger_surfaces
+                        ],
+                    },
+                    grade=EvidenceGrade.DERIVED,
+                    setup=ValueSetup(method=GraspMeasureMethod.ON_THE_COLLISION_SHAPES),
+                ).to_statement(),
+                BeliefStateResultKey.GRIPPER_MEASURES: GradedValue(
+                    value={
+                        BeliefStateResultKey.OPENING: gripper.separation_when_open,
+                        BeliefStateResultKey.FINGERTIP_THICKNESS: (
+                            fingertips.thickness_beyond_meeting_point
+                        ),
+                        BeliefStateResultKey.FINGERTIP_END_THICKNESS: (
+                            fingertips.thickness_near_end
+                        ),
+                        BeliefStateResultKey.FINGERTIP_REACH: (
+                            fingertips.reach_beyond_meeting_point
+                        ),
+                    },
+                    grade=EvidenceGrade.DERIVED,
+                    setup=ValueSetup(method=GraspMeasureMethod.ON_THE_FINGERTIPS),
+                ).to_statement(),
+            }
+        )
+
+    def _told_finger_surface(self, *, surface: FingerSurface) -> dict[str, Any]:
+        """
+        :param surface: The surface a finger of a grasp meets.
+        :return: The surface as a model is told it, the body behind it by its handle.
+        """
+        return {
+            BeliefStateResultKey.SIDE: surface.side,
+            BeliefStateResultKey.ELEVATION: surface.elevation,
+            BeliefStateResultKey.DISTANCE_FROM_GRASP_POINT: (
+                surface.distance_from_grasp_point
+            ),
+            BeliefStateResultKey.ANGLE_OFF_SQUARE: surface.angle_off_square,
+            BeliefStateResultKey.ROOM_BEHIND: surface.room_behind,
+            BeliefStateResultKey.BODY_BEHIND: (
+                None
+                if surface.body_behind is None
+                else self.belief_state.handles.handle_of(individual=surface.body_behind)
+            ),
+        }
+
+
 # %% standing poses
 @dataclass(kw_only=True)
 class ListStandingPoses(BeliefStateTool):
@@ -1205,6 +1382,7 @@ class BeliefStateToolCatalogue:
             ListPourDestinations,
             ListGraspCandidates,
             DescribeGraspStrategy,
+            MeasureGrasp,
             ListStandingPoses,
             ListRestingSpots,
             DeriveContainerCapacity,
