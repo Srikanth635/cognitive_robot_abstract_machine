@@ -36,7 +36,11 @@ from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.draft_plan import StepToCarryOut
 from llm_reasoner.planner.goal_check import GoalChecker, LaidActivity, SlotToFill
 from llm_reasoner.plans.exceptions import SlotNotBroughtByStep
-from llm_reasoner.plans.stage_actions import CarryAndPlaceAction, StandAndPickUpAction
+from llm_reasoner.plans.stage_actions import (
+    CarryAndPlaceAction,
+    StandAndPickUpAction,
+    WayOfFetching,
+)
 from llm_reasoner.resolver.backend import LanguageModelBackend
 from llm_reasoner.resolver.context import Task
 
@@ -45,6 +49,17 @@ from llm_reasoner.resolver.context import Task
 class TransportStage(StrEnum):
     """
     The stages of a transport, each in the words the orchestrator is told it by.
+    """
+
+    WAY_OF_FETCHING = (
+        "This chooses how the robot fetches the thing to bring: one of the kinds of "
+        "fetching offered, each said by its description. Choose from what you find of "
+        "the things, what they rest on and the gripper, such as whether the gripper can "
+        "take hold of a thing where it lies; the values of the way chosen are asked "
+        "for next."
+    )
+    """
+    The way the robot fetches a thing of the kind the step brings.
     """
 
     FETCH = (
@@ -245,12 +260,30 @@ class TransportForStep:
         rehearsals: list[Rehearsal] = []
         no_spot_reasons: dict[str, NoSpotReason] = {}
         unsettled: list[UnsettledStage] = []
-        fetches = self._settled(
-            stage=TransportStage.FETCH,
+        ways = self._settled(
+            stage=TransportStage.WAY_OF_FETCHING,
             slot=slot,
-            query=self._fetch(things=free_things),
+            query=a(WayOfFetching)(kind=...),
             unsettled=unsettled,
         )
+        fetches = [
+            fetch
+            for way in ways[:1]
+            for fetch in self._settled(
+                stage=TransportStage.FETCH,
+                slot=slot,
+                query=way.kind.query_leaving_open(
+                    things=free_things,
+                    grasps=[
+                        grasp
+                        for thing in free_things
+                        for grasp in self.belief_state.grasps.grasps_of(graspable=thing)
+                    ],
+                    arms=self.robot.all_arms,
+                ),
+                unsettled=unsettled,
+            )
+        ]
         deliveries_by_taking: dict[tuple[int, int], list[CarryAndPlaceAction]] = {}
         handles = self.belief_state.handles
         for fetch in fetches:
@@ -479,26 +512,6 @@ class TransportForStep:
             )
             and not self.belief_state.relations.enclosing_bodies(body=individual.root)
         ]
-
-    def _fetch(self, *, things: list[IsGraspable]) -> StandAndPickUpAction:
-        """
-        :return: The fetch of one of the things, left open where the robot stands, by
-            which grasp of which thing it takes hold and with which arm.
-        """
-        return a(StandAndPickUpAction)(
-            navigate=a(NavigateAction)(planar_goal_pose=...),
-            pick_up=a(PickUpAction)(
-                grasp_candidate=variable(
-                    GraspCandidate,
-                    domain=[
-                        grasp
-                        for thing in things
-                        for grasp in self.belief_state.grasps.grasps_of(graspable=thing)
-                    ],
-                ),
-                arm=variable(Arm, domain=self.robot.all_arms),
-            ),
-        )
 
     def _deliver(self, *, thing: IsGraspable, arm: Arm) -> CarryAndPlaceAction:
         """

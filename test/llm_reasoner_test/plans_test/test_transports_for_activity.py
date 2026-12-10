@@ -27,6 +27,7 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
 from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.draft_plan import StepToCarryOut
 from llm_reasoner.planner.goal_check import GoalChecker
+from llm_reasoner.plans.stage_actions import StandAndPickUpAction
 from llm_reasoner.plans.transport_for_step import TransportOutcome
 from llm_reasoner.plans.transports_for_activity import (
     ActivityEnding,
@@ -52,7 +53,7 @@ from ..planner_test.table_for_two import (
 )
 from ..planner_test.written_activity import table_for_two_in_home, writer_stating
 from ..scripted_client import ScriptedToolClient
-from .test_transport_for_step import TrialRunnerPlacingTheThing, fetch_path
+from .test_transport_for_step import TrialRunnerPlacingTheThing, fetch_path, way_path
 
 
 # %% a transporter that states what a transport did
@@ -317,6 +318,9 @@ def test_a_transport_of_the_robot_that_finds_no_spot_stops_the_activity(
         goal_check=GoalChecker(home=home).check(stereotype=stereotype),
     )
 
+    def choosing_the_plain_way(slots: list[Slot]) -> list[dict[str, Any]]:
+        return [{way_path(): StandAndPickUpAction}]
+
     def fetching(slots: list[Slot]) -> list[dict[str, Any]]:
         return [
             {
@@ -330,7 +334,7 @@ def test_a_transport_of_the_robot_that_finds_no_spot_stops_the_activity(
         ]
 
     orchestrator = OrchestratorAnsweringFromTheSlots(
-        answers=[fetching],
+        answers=[choosing_the_plain_way, fetching],
         subagents=[
             BeliefStateSubAgent(belief_state=belief_state, client=ScriptedToolClient())
         ],

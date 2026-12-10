@@ -35,12 +35,17 @@ from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.draft_plan import DraftPlan
 from llm_reasoner.planner.goal_check import GoalChecker, SlotState
 from llm_reasoner.plans.exceptions import SlotNotBroughtByStep
-from llm_reasoner.plans.stage_actions import CarryAndPlaceAction, StandAndPickUpAction
+from llm_reasoner.plans.stage_actions import CarryAndPlaceAction
 from llm_reasoner.plans.transport_for_step import (
     TransportForStep,
     TransportOutcome,
     TransportStage,
     UnsettledStage,
+)
+from llm_reasoner.plans.stage_actions import (
+    SlideAndPickUpAction,
+    StandAndPickUpAction,
+    WayOfFetching,
 )
 from llm_reasoner.resolver.reflection import Slot
 from llm_reasoner.world_source.pr2_apartment import (
@@ -61,6 +66,13 @@ def fetch_path(*attribute_names: str) -> str:
     :return: The access path of a field of the fetch, as a slot names it.
     """
     return slot_path(StandAndPickUpAction, *attribute_names)
+
+
+def way_path() -> str:
+    """
+    :return: The access path of the kind of fetching, as a slot names it.
+    """
+    return slot_path(WayOfFetching, "kind")
 
 
 def deliver_path(*attribute_names: str) -> str:
@@ -207,6 +219,11 @@ class FinishedTransport:
     The orchestrator the two stages were asked of.
     """
 
+    runner: TrialRunnerPlacingTheThing
+    """
+    What tried the fetches and deliveries in place of Isaac.
+    """
+
     outcome: TransportOutcome
     """
     How the transport ended.
@@ -220,6 +237,7 @@ def transport_of_the_first_step(
     left_lying_in: frozenset[int] = frozenset(),
     other_plate_pushed_by: float | None = None,
     fetch_left_open: bool = False,
+    slid_first: bool = False,
 ) -> FinishedTransport:
     """
     :param resting_on_the_table: Whether the activity says that the table supports
@@ -230,6 +248,9 @@ def transport_of_the_first_step(
         on the island along the world's x axis, in metres; it stays put when not given.
     :param fetch_left_open: Whether the orchestrator leaves every slot of the fetch
         open.
+    :param slid_first: Whether the orchestrator chooses to slide the plate before
+        picking it up, from in front of the island, 9 cm, the fingertips' ends 13 mm
+        above the island's top and 65 mm from the plate's origin.
     :return: The first step of setting a table for two carried out once, the
         orchestrator, over the belief state as its sub-agent stating poses, proposing
         the plate on the kitchen island by each of its grasps with the left arm from in
@@ -254,16 +275,33 @@ def transport_of_the_first_step(
         stereotype=stereotype, instructions=instructions(), goal_check=goal_check
     )
 
+    way = SlideAndPickUpAction if slid_first else StandAndPickUpAction
+
+    def choosing_the_way(slots: list[Slot]) -> list[dict[str, Any]]:
+        return [{way_path(): way}]
+
     def fetching(slots: list[Slot]) -> list[dict[str, Any]]:
         if fetch_left_open:
             return []
+        stance = Pose2D.from_xy_yaw(x=1.75, y=2.8, yaw=0.0, reference_frame=world.root)
+        slide = (
+            {
+                slot_path(way, "preparation", "navigate", "planar_goal_pose"): stance,
+                slot_path(way, "preparation", "slide", "arm"): robot.left_arm,
+                slot_path(way, "preparation", "slide", "thing"): plate,
+                slot_path(way, "preparation", "slide", "drag_distance"): 0.09,
+                slot_path(way, "preparation", "slide", "fingertip_clearance"): 0.013,
+                slot_path(way, "preparation", "slide", "grip_offset"): 0.065,
+            }
+            if slid_first
+            else {}
+        )
         return [
             {
-                fetch_path("navigate", "planar_goal_pose"): Pose2D.from_xy_yaw(
-                    x=1.75, y=2.8, yaw=0.0, reference_frame=world.root
-                ),
-                fetch_path("pick_up", "grasp_candidate"): grasp,
-                fetch_path("pick_up", "arm"): robot.left_arm,
+                **slide,
+                slot_path(way, "navigate", "planar_goal_pose"): stance,
+                slot_path(way, "pick_up", "grasp_candidate"): grasp,
+                slot_path(way, "pick_up", "arm"): robot.left_arm,
             }
             for grasp in reached_first(
                 grasps=belief_state.grasps.grasps_of(graspable=plate)
@@ -285,21 +323,22 @@ def transport_of_the_first_step(
         ]
 
     orchestrator = OrchestratorAnsweringFromTheSlots(
-        answers=[fetching, delivering],
+        answers=[choosing_the_way, fetching, delivering],
         subagents=[
             BeliefStateSubAgent(belief_state=belief_state, client=ScriptedToolClient())
         ],
+    )
+    runner = TrialRunnerPlacingTheThing(
+        left_lying_in=left_lying_in,
+        other_moves=pushes_of_the_other_plate(
+            world=world, distance=other_plate_pushed_by
+        ),
     )
     outcome = TransportForStep(
         belief_state=belief_state,
         robot=robot,
         orchestrator=orchestrator,
-        runner=TrialRunnerPlacingTheThing(
-            left_lying_in=left_lying_in,
-            other_moves=pushes_of_the_other_plate(
-                world=world, distance=other_plate_pushed_by
-            ),
-        ),
+        runner=runner,
         stereotype=stereotype,
         step=DraftPlan.from_description(
             stereotype=stereotype, goal_check=goal_check
@@ -311,6 +350,7 @@ def transport_of_the_first_step(
         stereotype=stereotype,
         plate=plate,
         orchestrator=orchestrator,
+        runner=runner,
         outcome=outcome,
     )
 
@@ -332,6 +372,7 @@ def test_the_orchestrator_is_asked_once_for_each_stage(
         [slot.path for slot in slots if slot.is_open]
         for slots in finished.orchestrator.slots_asked_about
     ] == [
+        [way_path()],
         [
             fetch_path("navigate", "planar_goal_pose"),
             fetch_path("pick_up", "grasp_candidate"),
@@ -350,7 +391,7 @@ def test_the_grasps_to_choose_among_are_those_of_the_things_lying_free(
     belief_state = finished.belief_state
     (grasp_slot,) = [
         slot
-        for slot in finished.orchestrator.slots_asked_about[0]
+        for slot in finished.orchestrator.slots_asked_about[1]
         if slot.path == fetch_path("pick_up", "grasp_candidate")
     ]
     lying_free = [
@@ -372,7 +413,7 @@ def test_the_delivery_is_given_the_thing_fetched_and_the_arm_holding_it(
     (robot,) = finished.belief_state.world.get_semantic_annotations_by_type(PR2)
     given = {
         slot.path: slot.bound_value
-        for slot in finished.orchestrator.slots_asked_about[1]
+        for slot in finished.orchestrator.slots_asked_about[2]
         if slot.is_given
     }
     assert given == {
@@ -386,7 +427,7 @@ def test_the_spots_to_choose_among_are_those_offered_for_the_thing_fetched(
 ) -> None:
     (spot_slot,) = [
         slot
-        for slot in finished.orchestrator.slots_asked_about[1]
+        for slot in finished.orchestrator.slots_asked_about[2]
         if slot.path == deliver_path("place", "goal_pose")
     ]
     offered = finished.belief_state.spots.spots_offered(thing=finished.plate)
@@ -400,14 +441,19 @@ def test_the_spots_to_choose_among_are_those_offered_for_the_thing_fetched(
 def test_each_stage_is_told_the_step_it_serves_and_what_it_does(
     finished: FinishedTransport,
 ) -> None:
-    fetch_task, deliver_task = finished.orchestrator.tasks_asked
+    way_task, fetch_task, deliver_task = finished.orchestrator.tasks_asked
     step_label = finished.stereotype.description.has_step[0].label
-    assert [fetch_task.constraints, deliver_task.constraints] == [
+    assert [
+        way_task.constraints,
+        fetch_task.constraints,
+        deliver_task.constraints,
+    ] == [
+        TransportStage.WAY_OF_FETCHING,
         TransportStage.FETCH,
         TransportStage.DELIVER,
     ]
     assert step_label in fetch_task.goal
-    assert fetch_task.goal == deliver_task.goal
+    assert way_task.goal == fetch_task.goal == deliver_task.goal
 
 
 # %% how the transport ends
@@ -498,7 +544,7 @@ def test_a_thing_offered_no_spot_is_tried_nowhere_and_the_reason_is_told() -> No
         )
         == []
     )
-    assert len(stopped.orchestrator.slots_asked_about) == 1
+    assert len(stopped.orchestrator.slots_asked_about) == 2
 
 
 def test_other_things_a_trial_moves_are_told_with_how_far_they_moved() -> None:
@@ -535,6 +581,28 @@ def test_a_fetch_the_orchestrator_leaves_open_ends_the_transport_with_its_reason
     ]
     assert unsettled.outcome.rehearsals == []
     assert unsettled.outcome.carried_out is None
+
+
+def test_a_way_of_fetching_that_slides_first_is_tried_with_its_slide() -> None:
+    slid = transport_of_the_first_step(
+        resting_on_the_table=True,
+        slid_first=True,
+        left_lying_in=frozenset(range(1, 1000)),
+    )
+
+    (first_trial, *_) = slid.runner.trials
+    (fetch,) = [
+        tried.action
+        for tried in first_trial.tried_actions
+        if isinstance(tried.action, SlideAndPickUpAction)
+    ]
+    slide = fetch.preparation.slide
+    assert slide.thing is slid.plate
+    assert [slide.drag_distance, slide.fingertip_clearance, slide.grip_offset] == [
+        0.09,
+        0.013,
+        0.065,
+    ]
 
 
 def test_a_transport_for_a_slot_the_step_brings_nothing_for_is_refused() -> None:
