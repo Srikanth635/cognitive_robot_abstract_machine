@@ -5,15 +5,25 @@ orchestrator asks it by, and a question answered by a trial, without Isaac Sim.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 import pytest
 from coraplex.plans.failures import MotionMadeNoProgress
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
+from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from cramph.data_types import LifeCycleValue
+from krrood.patterns.path_enumeration import PathEnumeration
+from semantic_digital_twin.robots.robot_parts import Arm
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Bowl
 from semantic_digital_twin.world import World
 
 from llm_reasoner.agent import AgentPromptSection, AgentRuleName, ToolResultKey
-from llm_reasoner.belief_state.tools import BeliefStateTool, BeliefStateToolFile
+from llm_reasoner.belief_state.tools import (
+    BeliefStateInputKey,
+    BeliefStateTool,
+    BeliefStateToolFile,
+)
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.clients.conversation import ModelTurn
 from llm_reasoner.inner_world.failure_details import (
@@ -24,6 +34,7 @@ from llm_reasoner.inner_world.failure_details import (
 from llm_reasoner.inner_world.process_messages import ActionRunReport
 from llm_reasoner.inner_world.rejections import (
     FixedBeyondTheRequest,
+    TrialOfWhatWasNotMeasured,
     TrialRestsOnNoCall,
     TrialsBeyondWorth,
 )
@@ -463,5 +474,149 @@ def test_trials_within_what_the_question_is_worth_run(
             InnerWorldQuestionKey.TRIALS_WORTH: 2,
         }
     )
+
+    assert len(subagent.runner.trials) == 2
+
+
+# %% a trial of what can be measured rests on its measure
+def call_of(tool_file: PathEnumeration, arguments: dict) -> ModelTurn:
+    """
+    :return: A turn in which the model calls the tool that file defines.
+    """
+    return ModelTurn(
+        tool_requests=[
+            ToolRequest(
+                call_id=tool_file.stem, tool_name=tool_file.stem, arguments=arguments
+            )
+        ]
+    )
+
+
+def trying_a_pick_up(*, grasp: str, arm: str, rests_on: list[int]) -> ModelTurn:
+    """
+    :return: A turn in which the model asks for one trial of a pick-up by that grasp
+        with that arm, resting on those calls.
+    """
+    return call_of(
+        InnerWorldToolFile.TRY_ACTIONS,
+        {
+            InnerWorldInputKey.TRIALS: [
+                {
+                    InnerWorldInputKey.ACTIONS: [
+                        {
+                            InnerWorldInputKey.KIND: PickUpAction.__name__,
+                            InnerWorldInputKey.FIELDS: {
+                                "grasp_candidate": grasp,
+                                "arm": arm,
+                            },
+                        }
+                    ],
+                    InnerWorldInputKey.RESTS_ON: rests_on,
+                    InnerWorldInputKey.EXPECTS: "the bowl rises",
+                }
+            ]
+        },
+    )
+
+
+@dataclass(kw_only=True)
+class GraspOfTheBowl:
+    """
+    A grasp the belief state keeps of the bowl and an arm of the robot, by the handles a
+    sub-agent names them by.
+    """
+
+    grasp: str
+    """
+    The handle of the grasp.
+    """
+
+    arm: str
+    """
+    The handle of the arm.
+    """
+
+    @classmethod
+    def from_belief_state(cls, *, belief_state: BeliefState) -> GraspOfTheBowl:
+        """
+        :return: The first grasp of the world's bowl and the world's first arm.
+        """
+        world = belief_state.world
+        (bowl,) = world.get_semantic_annotations_by_type(Bowl)
+        (grasp, *_) = belief_state.grasps.grasps_of(graspable=bowl)
+        (arm, *_) = world.get_semantic_annotations_by_type(Arm)
+        return cls(
+            grasp=belief_state.handles.handle_of(individual=grasp),
+            arm=belief_state.handles.handle_of(individual=arm),
+        )
+
+    def measuring(self) -> ModelTurn:
+        """
+        :return: A turn in which the model measures the grasp for the arm's gripper.
+        """
+        return call_of(
+            BeliefStateToolFile.MEASURE_GRASP,
+            {
+                BeliefStateInputKey.HANDLE: self.grasp,
+                BeliefStateInputKey.ARM_HANDLE: self.arm,
+            },
+        )
+
+    def trying(self, *, rests_on: list[int]) -> ModelTurn:
+        """
+        :return: A turn in which the model tries a pick-up by the grasp with the arm.
+        """
+        return trying_a_pick_up(grasp=self.grasp, arm=self.arm, rests_on=rests_on)
+
+
+def test_a_trial_of_a_grasp_never_measured_is_refused_before_it_runs(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(believed_world, failed_drive)
+    tried = GraspOfTheBowl.from_belief_state(belief_state=subagent.belief_state)
+    subagent.client.turns.extend([tried.trying(rests_on=[]), answering()])
+
+    subagent.ask(question="Does the pick-up lift the bowl?")
+
+    assert result_of_the_first_call(subagent) == (
+        ToolOutcome.from_rejection(
+            rejection=TrialOfWhatWasNotMeasured(
+                handle=tried.grasp,
+                measuring_tool=BeliefStateToolFile.MEASURE_GRASP.stem,
+            )
+        ).content
+    )
+    assert subagent.runner.trials == []
+
+
+def test_a_trial_of_a_grasp_resting_on_its_measure_runs(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(believed_world, failed_drive)
+    tried = GraspOfTheBowl.from_belief_state(belief_state=subagent.belief_state)
+    subagent.client.turns.extend(
+        [tried.measuring(), tried.trying(rests_on=[1]), answering()]
+    )
+
+    subagent.ask(question="Does the pick-up lift the bowl?")
+
+    assert len(subagent.runner.trials) == 1
+
+
+def test_a_trial_of_a_grasp_resting_on_an_earlier_trial_of_it_runs(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(believed_world, failed_drive)
+    tried = GraspOfTheBowl.from_belief_state(belief_state=subagent.belief_state)
+    subagent.client.turns.extend(
+        [
+            tried.measuring(),
+            tried.trying(rests_on=[1]),
+            tried.trying(rests_on=[2]),
+            answering(),
+        ]
+    )
+
+    subagent.ask(question="Does the pick-up lift the bowl?")
 
     assert len(subagent.runner.trials) == 2

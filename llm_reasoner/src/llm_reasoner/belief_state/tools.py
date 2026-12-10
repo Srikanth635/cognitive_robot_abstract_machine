@@ -532,6 +532,15 @@ class BeliefStateTool(Tool, ABC):
         The inputs of the tool that name individuals by handle.
         """
 
+    @classproperty
+    def measured_input(cls) -> HandleInput | None:
+        """
+        The input naming the individual the tool measures, for a tool whose answer
+        tells what trying that individual would meet; none unless a tool says
+        otherwise.
+        """
+        return None
+
     @abstractmethod
     def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
         """
@@ -1071,6 +1080,14 @@ class MeasureGrasp(BeliefStateTool):
             ),
             HandleInput(key=BeliefStateInputKey.ARM_HANDLE, accepted_kinds=(Arm,)),
         ]
+
+    @classproperty
+    def measured_input(cls) -> HandleInput | None:
+        """
+        The grasp, which the gripper of the arm given beside it is measured against.
+        """
+        (grasp_input, _) = cls.handle_inputs
+        return grasp_input
 
     def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
         handles = self.belief_state.handles

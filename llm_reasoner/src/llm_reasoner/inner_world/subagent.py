@@ -16,9 +16,11 @@ from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
 from llm_reasoner.belief_state.description_checks import GraspFrameCheck
+from llm_reasoner.belief_state.tools import BeliefStateTool
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.rejections import (
     FixedBeyondTheRequest,
+    TrialOfWhatWasNotMeasured,
     TrialRestsOnNoCall,
     TrialsBeyondWorth,
 )
@@ -38,7 +40,7 @@ from llm_reasoner.subagents import (
     SubAgent,
     SubAgentName,
 )
-from llm_reasoner.tools import Tool, ToolOutcome, ToolRequest
+from llm_reasoner.tools import Tool, ToolCall, ToolOutcome, ToolRequest
 from llm_reasoner.world.naming import HandleRegistry
 
 
@@ -241,8 +243,9 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
     def _call_refusal(self, *, request: ToolRequest) -> Rejection | None:
         """
         Differs from :meth:`~llm_reasoner.agent.Agent._call_refusal` in refusing trials
-        that rest on a call never made, and trials beyond what the question being
-        answered is worth.
+        that rest on a call never made, trials of an individual a tool measures that
+        rest neither on its measure nor on an earlier trial of it, and trials beyond
+        what the question being answered is worth.
         """
         if request.tool_name != InnerWorldToolFile.TRY_ACTIONS.stem:
             return None
@@ -254,6 +257,10 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
                     return TrialRestsOnNoCall(
                         cited_call=cited_call, calls_made=calls_made
                     )
+        for trial in trials:
+            unmeasured = self._unmeasured_individual(trial=trial)
+            if unmeasured is not None:
+                return unmeasured
         if self._trials_worth is None:
             return None
         trials_run = len(self.runner.trials) - self._trials_run_before_question
@@ -264,6 +271,73 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
                 trials_asked=len(trials),
             )
         return None
+
+    def _unmeasured_individual(
+        self, *, trial: Mapping[str, Any]
+    ) -> TrialOfWhatWasNotMeasured | None:
+        """
+        :param trial: A trial as the model states it, resting on calls that were made.
+        :return: The first individual the trial tries that a tool of the sub-agent
+            measures while no call the trial rests on measured or tried it; ``None``
+            when there is none.
+        """
+        cited_calls = [
+            self._numbered_calls()[number]
+            for number in trial.get(InnerWorldInputKey.RESTS_ON, [])
+        ]
+        for handle in self._handles_tried(trial=trial):
+            individual = self.handles.individual_of(handle=handle)
+            for tool in self.tools:
+                if not isinstance(tool, BeliefStateTool):
+                    continue
+                measured = tool.measured_input
+                if measured is None or not isinstance(
+                    individual, measured.accepted_kinds
+                ):
+                    continue
+                if not any(
+                    self._tells_of_trying(call=call, handle=handle, measuring_tool=tool)
+                    for call in cited_calls
+                ):
+                    return TrialOfWhatWasNotMeasured(
+                        handle=handle, measuring_tool=tool.definition.name
+                    )
+        return None
+
+    def _handles_tried(self, *, trial: Mapping[str, Any]) -> list[str]:
+        """
+        :param trial: A trial as the model states it.
+        :return: The values of the fields of the trial's actions that are handles
+            naming an individual, in the order stated.
+        """
+        return [
+            value
+            for action in trial.get(InnerWorldInputKey.ACTIONS, [])
+            for value in action.get(InnerWorldInputKey.FIELDS, {}).values()
+            if isinstance(value, str)
+            and self.handles.naming_error(handle=value) is None
+        ]
+
+    def _tells_of_trying(
+        self, *, call: ToolCall, handle: str, measuring_tool: BeliefStateTool
+    ) -> bool:
+        """
+        :param call: A call made in the conversation.
+        :param handle: The handle of an individual the measuring tool measures.
+        :return: Whether the call answered a measure of the individual by that tool,
+            or trials one of which tried it.
+        """
+        if call.outcome.is_error:
+            return False
+        arguments = call.request.arguments
+        if call.request.tool_name == measuring_tool.definition.name:
+            return arguments[measuring_tool.measured_input.key] == handle
+        if call.request.tool_name != InnerWorldToolFile.TRY_ACTIONS.stem:
+            return False
+        return any(
+            handle in self._handles_tried(trial=earlier_trial)
+            for earlier_trial in arguments[InnerWorldInputKey.TRIALS]
+        )
 
     def answers_about(self, *, individual: Any) -> bool:
         return any(

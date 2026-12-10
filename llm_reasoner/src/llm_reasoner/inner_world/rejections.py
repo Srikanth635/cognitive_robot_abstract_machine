@@ -143,6 +143,24 @@ class TrialsBeyondWorth(Rejection):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
+class TrialOfWhatWasNotMeasured(Rejection):
+    """
+    A trial tries an individual a tool measures, and rests neither on that measure of it
+    nor on an earlier trial of it.
+    """
+
+    handle: str
+    """
+    The handle of the individual tried.
+    """
+
+    measuring_tool: str
+    """
+    The name of the tool that measures individuals of its kind.
+    """
+
+
 # %% a question stated wrongly
 @dataclass(frozen=True, kw_only=True)
 class FixedBeyondTheRequest(Rejection):
