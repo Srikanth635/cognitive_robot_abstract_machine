@@ -81,6 +81,12 @@ class GraspOutcomeKey(StrEnum):
     How far the thing is turned from how the grasp aimed to hold it, by grasp axis.
     """
 
+    PARAMETERS_AIMING_WHERE_IT_SETTLED = "parameters_aiming_where_it_settled"
+    """
+    The parameters of the grasp that would aim at how the thing came to sit in the
+    gripper, turned as it ended.
+    """
+
 
 # %% the outcome
 @dataclass(frozen=True, kw_only=True)

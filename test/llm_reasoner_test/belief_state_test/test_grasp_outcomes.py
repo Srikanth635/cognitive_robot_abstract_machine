@@ -9,14 +9,20 @@ from __future__ import annotations
 import numpy as np
 import pytest
 from scipy.spatial.transform import Rotation
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk, Plate
 
+from llm_reasoner.belief_state.grasp_kinds import (
+    GraspParameter,
+    ParameterEffect,
+    SurfaceGraspKind,
+)
 from llm_reasoner.belief_state.grasp_outcomes import (
     GraspAxis,
     GraspOutcome,
     GraspOutcomeKey,
     GraspOutcomeMethod,
 )
+from llm_reasoner.belief_state.grasps import PlacedGraspCandidate
 from llm_reasoner.belief_state.tools import (
     BeliefStateInputKey,
     BeliefStateResultKey,
@@ -25,7 +31,10 @@ from llm_reasoner.belief_state.tools import (
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 from llm_reasoner.evidence.graded_values import GradedValue, ValueSetup
-from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
+from llm_reasoner.world_source.pr2_apartment import (
+    Pr2InApartmentWithBowlAndCup,
+    Pr2InApartmentWithTableware,
+)
 
 
 # %% poses of a thing and of the grasp a gripper has on it
@@ -220,3 +229,116 @@ def test_a_grasp_tried_is_listed_with_what_its_pick_ups_did(
         ).to_statement()
     )
     assert BeliefStateResultKey.OUTCOMES_TRIED not in untried
+
+
+# %% what a parameter does to a grasp, and the grasp aiming where a thing settled
+@pytest.fixture(scope="module")
+def tableware_belief_state() -> BeliefState:
+    """
+    :return: A belief state over the PR2 in the apartment with its tableware.
+    """
+    return BeliefState(world=Pr2InApartmentWithTableware().create_world())
+
+
+@pytest.fixture
+def plate_pinch(tableware_belief_state: BeliefState) -> PlacedGraspCandidate:
+    """
+    :return: A pinch of a plate's wall that parameters placed.
+    """
+    (plate, *_) = tableware_belief_state.world.get_semantic_annotations_by_type(Plate)
+    (pinch, *_) = tableware_belief_state.grasps.grasps_of(graspable=plate)
+    return pinch
+
+
+def effects_of(pinch: PlacedGraspCandidate) -> dict[GraspParameter, ParameterEffect]:
+    """
+    :return: What raising each parameter of the pinch does to it.
+    """
+    return SurfaceGraspKind().parameter_effects(
+        grasp=pinch.object_relative_grasp, graspable=pinch.graspable
+    )
+
+
+def test_raising_the_pitch_of_a_pinch_turns_it_as_far_without_moving_it(
+    plate_pinch: PlacedGraspCandidate,
+) -> None:
+    pitch = effects_of(plate_pinch)[GraspParameter.PITCH]
+
+    assert np.linalg.norm(list(pitch.turn.values())) == pytest.approx(1.0, abs=1e-3)
+    assert np.linalg.norm(list(pitch.shift.values())) == pytest.approx(0.0, abs=1e-3)
+
+
+def test_raising_the_depth_of_a_pinch_moves_it_as_far_without_turning_it(
+    plate_pinch: PlacedGraspCandidate,
+) -> None:
+    depth = effects_of(plate_pinch)[GraspParameter.DEPTH]
+
+    assert np.linalg.norm(list(depth.shift.values())) == pytest.approx(1.0, abs=1e-3)
+    assert np.linalg.norm(list(depth.turn.values())) == pytest.approx(0.0, abs=1e-3)
+
+
+def test_the_grasp_aiming_where_a_thing_settled_is_turned_as_the_thing_ended(
+    tableware_belief_state: BeliefState, plate_pinch: PlacedGraspCandidate
+) -> None:
+    thing_T_aimed = plate_pinch.grasp_pose.to_np()
+    turned = outcome_of(
+        aimed_grasp=thing_T_aimed,
+        thing_moved_in_gripper=moved(rotation_vector=[0.0, 0.0, 0.2]),
+        world_T_thing_after=moved(translation=[0.0, 0.0, 0.1]),
+    )
+
+    settled = tableware_belief_state.grasps.parameters_aiming_where_settled(
+        grasp=plate_pinch, outcome=turned
+    )
+
+    thing_T_settled = (
+        SurfaceGraspKind()
+        .placed_grasp(parameter_values=settled)
+        .grasp_candidate(graspable=plate_pinch.graspable)
+        .grasp_pose.to_np()
+    )
+    thing_T_held = thing_T_aimed @ np.linalg.inv(moved(rotation_vector=[0.0, 0.0, 0.2]))
+    assert thing_T_settled[:3, :3] == pytest.approx(thing_T_held[:3, :3], abs=1e-3)
+
+
+def test_a_thing_held_as_aimed_settled_where_the_grasp_already_aims(
+    tableware_belief_state: BeliefState,
+    plate_pinch: PlacedGraspCandidate,
+    lifted: GraspOutcome,
+) -> None:
+    grasps = tableware_belief_state.grasps
+
+    settled = grasps.parameters_aiming_where_settled(grasp=plate_pinch, outcome=lifted)
+
+    assert settled == pytest.approx(grasps.parameter_values(grasp=plate_pinch))
+
+
+def test_a_grasp_no_parameters_placed_has_no_parameters_aiming_where_a_thing_settled(
+    belief_state: BeliefState, lifted: GraspOutcome
+) -> None:
+    (milk,) = belief_state.world.get_semantic_annotations_by_type(Milk)
+    (grasp, *_) = belief_state.grasps.grasps_of(graspable=milk)
+
+    assert (
+        belief_state.grasps.parameters_aiming_where_settled(grasp=grasp, outcome=lifted)
+        == {}
+    )
+    assert (
+        belief_state.grasps.told_outcome(grasp=grasp, outcome=lifted)
+        == lifted.to_statement()
+    )
+
+
+def test_an_outcome_of_a_placed_grasp_is_told_with_the_parameters_aiming_where_it_settled(
+    tableware_belief_state: BeliefState,
+    plate_pinch: PlacedGraspCandidate,
+    lifted: GraspOutcome,
+) -> None:
+    grasps = tableware_belief_state.grasps
+
+    assert grasps.told_outcome(grasp=plate_pinch, outcome=lifted) == {
+        **lifted.to_statement(),
+        GraspOutcomeKey.PARAMETERS_AIMING_WHERE_IT_SETTLED: (
+            grasps.parameters_aiming_where_settled(grasp=plate_pinch, outcome=lifted)
+        ),
+    }

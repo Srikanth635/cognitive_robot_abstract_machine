@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+import numpy as np
 from krrood.bounds import Bounds
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
@@ -23,8 +24,10 @@ from semantic_digital_twin.grasping.grasp_strategies import (
 from semantic_digital_twin.grasping.object_relative_grasp import ObjectRelativeGrasp
 from semantic_digital_twin.grasping.surface_grasp import SurfaceGrasp
 from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
+from scipy.spatial.transform import Rotation
 from typing_extensions import Generic, TypeVar
 
+from llm_reasoner.belief_state.grasp_outcomes import GraspAxis
 from llm_reasoner.belief_state.exceptions import (
     GraspOfUnknownKind,
     GraspStrategyOfUnknownKind,
@@ -75,6 +78,24 @@ class GraspParameter(StrEnum):
     """
 
 
+@dataclass(frozen=True, kw_only=True)
+class ParameterEffect:
+    """
+    What raising one parameter of a grasp by one unit does to where the grasp takes
+    hold, in the axes of the grasp itself and to first order.
+    """
+
+    turn: dict[GraspAxis, float]
+    """
+    How far the grasp turns about each of its axes, as a rotation vector in radians.
+    """
+
+    shift: dict[GraspAxis, float]
+    """
+    How far the grasp moves along each of its axes, in metres.
+    """
+
+
 # %% the kinds of grasp
 @dataclass(kw_only=True)
 class GraspKind(Generic[GraspT, StrategyT], SubClassSafeGeneric, ABC):
@@ -120,6 +141,77 @@ class GraspKind(Generic[GraspT, StrategyT], SubClassSafeGeneric, ABC):
         :param parameter_values: A value for each of :attr:`parameters`.
         :return: The grasp of this kind with those values.
         """
+
+    def parameter_effects(
+        self, *, grasp: GraspT, graspable: IsGraspable, parameter_step: float = 1e-4
+    ) -> dict[GraspParameter, ParameterEffect]:
+        """
+        :param grasp: A grasp of this kind.
+        :param graspable: The thing the grasp is placed on.
+        :param parameter_step: How far each parameter is raised to see what it does.
+        :return: What raising each of :attr:`parameters` does to the grasp where it
+            lies on the thing.
+        """
+        values = self.parameter_values(grasp=grasp)
+        thing_T_grasp = self._grasp_frame(parameter_values=values, graspable=graspable)
+        effects: dict[GraspParameter, ParameterEffect] = {}
+        for parameter in self.parameters:
+            raised = {**values, parameter: values[parameter] + parameter_step}
+            grasp_T_raised = np.linalg.inv(thing_T_grasp) @ self._grasp_frame(
+                parameter_values=raised, graspable=graspable
+            )
+            turn = Rotation.from_matrix(grasp_T_raised[:3, :3]).as_rotvec()
+            effects[parameter] = ParameterEffect(
+                turn={
+                    axis: float(value / parameter_step)
+                    for axis, value in zip(GraspAxis, turn)
+                },
+                shift={
+                    axis: float(value / parameter_step)
+                    for axis, value in zip(GraspAxis, grasp_T_raised[:3, 3])
+                },
+            )
+        return effects
+
+    def parameter_values_turned(
+        self, *, grasp: GraspT, graspable: IsGraspable, turn: Mapping[GraspAxis, float]
+    ) -> dict[GraspParameter, float]:
+        """
+        :param grasp: A grasp of this kind.
+        :param graspable: The thing the grasp is placed on.
+        :param turn: A turn of the grasp about its own axes, as a rotation vector in
+            radians.
+        :return: The values of the grasp of this kind that comes nearest the given one
+            turned so, changing the parameters as little as that takes.
+        """
+        effects = self.parameter_effects(grasp=grasp, graspable=graspable)
+        turn_by_parameter = np.array(
+            [
+                [effects[parameter].turn[axis] for parameter in self.parameters]
+                for axis in GraspAxis
+            ]
+        )
+        changes = np.linalg.lstsq(
+            turn_by_parameter, np.array([turn[axis] for axis in GraspAxis]), rcond=None
+        )[0]
+        values = self.parameter_values(grasp=grasp)
+        return {
+            parameter: values[parameter] + float(change)
+            for parameter, change in zip(self.parameters, changes)
+        }
+
+    def _grasp_frame(
+        self,
+        *,
+        parameter_values: Mapping[GraspParameter, float],
+        graspable: IsGraspable,
+    ) -> np.ndarray:
+        """
+        :return: Where the grasp with those values takes hold of the thing, as a
+            transform in the frame its grasps are placed in.
+        """
+        placed = self.placed_grasp(parameter_values=parameter_values)
+        return placed.grasp_candidate(graspable=graspable).grasp_pose.to_np()
 
     @abstractmethod
     def allowed_ranges(

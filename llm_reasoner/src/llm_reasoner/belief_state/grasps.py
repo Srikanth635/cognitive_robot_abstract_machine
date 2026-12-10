@@ -32,7 +32,7 @@ from typing_extensions import Any
 
 from llm_reasoner.belief_state.exceptions import GraspNotKept
 from llm_reasoner.belief_state.grasp_kinds import GraspKind, GraspKinds, GraspParameter
-from llm_reasoner.belief_state.grasp_outcomes import GraspOutcome
+from llm_reasoner.belief_state.grasp_outcomes import GraspOutcome, GraspOutcomeKey
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 
 
@@ -470,6 +470,43 @@ class OfferedGrasps:
             tried; none for a grasp never tried.
         """
         return list(self.outcomes_by_grasp.get(grasp, []))
+
+    def parameters_aiming_where_settled(
+        self, *, grasp: GraspCandidate, outcome: GraspOutcome
+    ) -> dict[GraspParameter, float]:
+        """
+        :param grasp: A grasp of a thing of the believed world.
+        :param outcome: What a pick-up tried by the grasp did to the thing.
+        :return: The parameter values of the grasp of the same kind that would aim at
+            how the thing came to sit in the gripper, turned as it ended; none for a
+            grasp that no parameters placed.
+
+        .. note:: A hypothesis: it holds where the thing was lifted and settled against
+            the fingers, and follows the turn only, not the shift.
+        """
+        if not isinstance(grasp, PlacedGraspCandidate):
+            return {}
+        placed = grasp.object_relative_grasp
+        return self.grasp_kinds.grasp_kind(grasp=placed).parameter_values_turned(
+            grasp=placed,
+            graspable=grasp.graspable,
+            turn={axis: -turned for axis, turned in outcome.turn_in_gripper.items()},
+        )
+
+    def told_outcome(
+        self, *, grasp: GraspCandidate, outcome: GraspOutcome
+    ) -> dict[str, Any]:
+        """
+        :param grasp: A grasp of a thing of the believed world.
+        :param outcome: What a pick-up tried by the grasp did to the thing.
+        :return: The outcome as a tool states it to a model, for a grasp that
+            parameters placed with the :meth:`parameters_aiming_where_settled`.
+        """
+        told = outcome.to_statement()
+        settled = self.parameters_aiming_where_settled(grasp=grasp, outcome=outcome)
+        if settled:
+            told[GraspOutcomeKey.PARAMETERS_AIMING_WHERE_IT_SETTLED] = settled
+        return told
 
     def grasp_origin(self, *, grasp: GraspCandidate) -> GraspOrigin:
         """

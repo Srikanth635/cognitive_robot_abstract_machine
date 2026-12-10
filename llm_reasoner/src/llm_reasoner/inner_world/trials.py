@@ -32,7 +32,10 @@ from llm_reasoner.inner_world.process_messages import (
     ActionRunReport,
     SpawnHypotheticalWorld,
 )
-from llm_reasoner.inner_world.run_observations import DetectedEvent
+from llm_reasoner.inner_world.run_observations import (
+    DetectedEvent,
+    GraspOutcomeRecording,
+)
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
 
 
@@ -510,8 +513,13 @@ class TrialReading:
                 TrialResultKey.SPILLED_SHARE_AT_END: last.spilled_particles
                 / flow.particle_count,
             }
-        if report.grasp_outcome is not None:
-            summary[TrialResultKey.GRASP_OUTCOME] = report.grasp_outcome.to_statement()
+        pick_up = GraspOutcomeRecording.pick_up_within(action=tried.action)
+        if report.grasp_outcome is not None and pick_up is not None:
+            summary[TrialResultKey.GRASP_OUTCOME] = (
+                self.belief_state.grasps.told_outcome(
+                    grasp=pick_up.grasp_candidate, outcome=report.grasp_outcome
+                )
+            )
         return summary
 
     def _failure(self, *, failure: FailureDetail) -> dict[str, Any]:

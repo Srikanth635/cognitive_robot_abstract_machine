@@ -922,7 +922,10 @@ class GraspTool(BeliefStateTool, ABC):
         outcomes = grasps.outcomes_tried(grasp=candidate)
         if outcomes:
             told[BeliefStateResultKey.OUTCOMES_TRIED] = GradedValue(
-                value=[outcome.to_statement() for outcome in outcomes],
+                value=[
+                    grasps.told_outcome(grasp=candidate, outcome=outcome)
+                    for outcome in outcomes
+                ],
                 grade=EvidenceGrade.MEASURED,
                 setup=ValueSetup(method=GraspOutcomeMethod.PICK_UP_TRIED_IN_SIMULATION),
             ).to_statement()
