@@ -25,6 +25,7 @@ from llm_reasoner.belief_state.grasp_kinds import (
     SurfaceGraspKind,
 )
 from llm_reasoner.belief_state.grasps import GraspMethod, PinchesAroundTheWallTop
+from llm_reasoner.belief_state.subagent import BeliefStateSubAgent
 from llm_reasoner.belief_state.tools import (
     BeliefStateInputKey,
     BeliefStateResultKey,
@@ -39,6 +40,8 @@ from llm_reasoner.world_source.pr2_apartment import (
     Pr2InApartmentWithTableware,
     WorldBodyName,
 )
+
+from ..scripted_client import ScriptedToolClient
 
 
 # %% the kinds of grasp, by their parameters
@@ -185,6 +188,34 @@ def test_a_grasp_proposed_across_a_fork_lies_where_its_values_place_it(
         .grasp_candidate(graspable=part)
         .grasp_pose.to_np(),
     )
+
+
+# %% a proposed grasp among the candidates of a pick-up read before it
+def test_a_proposed_grasp_is_kept_beside_the_grasps_the_thing_offered_before(
+    belief_state: BeliefState, plate: Plate, tilted_values: dict
+) -> None:
+    offered_before = list(belief_state.grasps.grasps_of(graspable=plate))
+    proposed = belief_state.proposals.propose_grasp(
+        graspable=plate, parameter_values=tilted_values
+    )
+    assert belief_state.grasps.grasps_kept_beside(grasps=offered_before) == [proposed]
+    assert (
+        belief_state.grasps.grasps_kept_beside(grasps=[*offered_before, proposed]) == []
+    )
+
+
+def test_the_belief_states_subagent_adds_a_proposed_grasp_to_the_candidates(
+    belief_state: BeliefState, plate: Plate, tilted_values: dict
+) -> None:
+    subagent = BeliefStateSubAgent(
+        belief_state=belief_state, client=ScriptedToolClient()
+    )
+    offered_before = list(belief_state.grasps.grasps_of(graspable=plate))
+    proposed = belief_state.proposals.propose_grasp(
+        graspable=plate, parameter_values=tilted_values
+    )
+    assert subagent.candidates_added(candidates=offered_before) == [proposed]
+    assert subagent.candidates_added(candidates=[plate]) == []
 
 
 # %% proposals that cannot be placed

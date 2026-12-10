@@ -28,6 +28,7 @@ from semantic_digital_twin.semantic_annotations.mixins import (
     IsGraspable,
 )
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Plate
+from typing_extensions import Any
 
 from llm_reasoner.belief_state.exceptions import GraspNotKept
 from llm_reasoner.belief_state.grasp_kinds import GraspKind, GraspKinds, GraspParameter
@@ -491,6 +492,25 @@ class OfferedGrasps:
             if any(grasp is each for each in kept):
                 return graspable
         raise GraspNotKept(grasp_type_name=type(grasp).__name__)
+
+    def grasps_kept_beside(self, *, grasps: list[Any]) -> list[GraspCandidate]:
+        """
+        :param grasps: Individuals, those of them that are grasps kept for things of
+            the believed world taken as the grasps those things offered at some time.
+        :return: The grasps kept for the same things that are not among them, such as
+            a grasp proposed since, in the order they are kept.
+        """
+        things = [
+            thing
+            for thing, kept in self.grasps_by_graspable.items()
+            if any(grasp is each for grasp in grasps for each in kept)
+        ]
+        return [
+            kept_grasp
+            for thing in things
+            for kept_grasp in self.grasps_by_graspable[thing]
+            if not any(kept_grasp is grasp for grasp in grasps)
+        ]
 
     def parameters_outside_ranges(
         self, *, grasp: GraspCandidate

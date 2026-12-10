@@ -670,6 +670,7 @@ class Orchestrator(Agent):
         every open slot exactly once, one repeating an earlier proposal, and one whose
         values of a nested description do not fit together.
         """
+        self._take_in_added_candidates()
         stated_proposals = [
             proposal[AnswerKey.FINDINGS]
             for proposal in stated[OrchestratorAnswerKey.PROPOSALS]
@@ -712,6 +713,21 @@ class Orchestrator(Agent):
             unknown=judged.unknown,
             proposals=proposals,
         )
+
+    def _take_in_added_candidates(self) -> None:
+        """
+        Adds to the candidates of every slot choosing an individual the individuals the
+        sub-agents came to hold beside them since the query was read, each once.
+        """
+        for slot in self.slots:
+            if slot.kind is not SlotKind.REFERENT:
+                continue
+            for subagent in self.subagents:
+                slot.candidates.extend(
+                    added
+                    for added in subagent.candidates_added(candidates=slot.candidates)
+                    if not any(added is candidate for candidate in slot.candidates)
+                )
 
     def _proposal_rejection(self, *, proposals: list[SlotProposal]) -> Rejection | None:
         """

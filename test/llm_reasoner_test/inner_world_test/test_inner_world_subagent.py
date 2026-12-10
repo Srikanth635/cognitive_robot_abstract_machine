@@ -109,6 +109,9 @@ def test_its_tools_are_its_own_then_the_belief_states_it_reads_by(
         BeliefStateToolFile.DESCRIBE_INDIVIDUAL,
         BeliefStateToolFile.LIST_THINGS_HELD_BY_GRIPPER,
         BeliefStateToolFile.LIST_GRASP_CANDIDATES,
+        BeliefStateToolFile.DESCRIBE_GRASP_STRATEGY,
+        BeliefStateToolFile.PROPOSE_GRASP,
+        BeliefStateToolFile.MEASURE_GRASP,
     ]
 
 

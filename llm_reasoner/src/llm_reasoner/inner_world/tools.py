@@ -26,11 +26,14 @@ from typing_extensions import Any
 from llm_reasoner.belief_state.tools import (
     BeliefStateResultKey,
     BeliefStateTool,
+    DescribeGraspStrategy,
     DescribeIndividual,
     ListGraspCandidates,
     ListIndividuals,
     ListKinds,
     ListThingsHeldByGripper,
+    MeasureGrasp,
+    ProposeGrasp,
 )
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.action_kinds import ActionKind, ActionKinds
@@ -569,8 +572,9 @@ class InnerWorldToolCatalogue:
     @classproperty
     def belief_state_tool_types(cls) -> list[type[BeliefStateTool]]:
         """
-        The belief state's tools the inner world reads by: what exists, where it
-        stands, which gripper holds what and which grasps a thing offers.
+        The belief state's tools the inner world reads by, and proposes grasps to try
+        by: what exists, where it stands, which gripper holds what, which grasps a
+        thing offers, where it may be grasped and what a grasp meets.
         """
         return [
             ListKinds,
@@ -578,6 +582,9 @@ class InnerWorldToolCatalogue:
             DescribeIndividual,
             ListThingsHeldByGripper,
             ListGraspCandidates,
+            DescribeGraspStrategy,
+            ProposeGrasp,
+            MeasureGrasp,
         ]
 
     def tools(self) -> list[Tool]:

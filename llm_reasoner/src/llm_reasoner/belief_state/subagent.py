@@ -129,11 +129,26 @@ class BeliefStateSubAgent(SubAgent):
 
     @property
     def statement_form(self) -> StatementForm:
+        """
+        Differs from :attr:`~llm_reasoner.subagents.SubAgent.statement_form` in stating
+        poses as the belief state states them.
+        """
         return self.belief_state.statement_form
 
     @property
     def description_check(self) -> DescriptionCheck:
+        """
+        Differs from :attr:`~llm_reasoner.subagents.SubAgent.description_check` in
+        checking the frame of a grasp against the thing it takes hold of.
+        """
         return GraspFrameCheck()
+
+    def candidates_added(self, *, candidates: list[Any]) -> list[Any]:
+        """
+        Differs from :meth:`~llm_reasoner.subagents.SubAgent.candidates_added` in
+        adding the grasps kept since for the things the candidates are grasps of.
+        """
+        return self.belief_state.grasps.grasps_kept_beside(grasps=candidates)
 
     def answers_about(self, *, individual: Any) -> bool:
         return any(

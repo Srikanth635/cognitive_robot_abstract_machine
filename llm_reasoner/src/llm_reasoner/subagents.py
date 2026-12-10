@@ -237,6 +237,16 @@ class SubAgent(Agent, Tool, ABC):
         """
         return []
 
+    def candidates_added(self, *, candidates: list[Any]) -> list[Any]:
+        """
+        :param candidates: The individuals a slot chooses from, as they were when the
+            query was read.
+        :return: The individuals the sub-agent's subsystem came to hold since that
+            belong with them, such as a grasp proposed for the thing they are grasps
+            of; none unless a sub-agent says otherwise.
+        """
+        return []
+
     @cached_property
     def definition(self) -> ToolDefinition:
         return ToolDefinition.from_file(path=self.definition_file)

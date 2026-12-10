@@ -246,6 +246,22 @@ class SubAgentCarryingKnowledge(SubAgentOverGivenBodies):
         return list(self.worked_out)
 
 
+@dataclass(kw_only=True)
+class SubAgentAddingCandidates(SubAgentOverGivenBodies):
+    """
+    A sub-agent over given bodies some of which came to belong with a slot's candidates
+    only after the query was read.
+    """
+
+    added_bodies: list[Any] = field(default_factory=list)
+    """
+    The bodies that belong with any candidates since the query was read.
+    """
+
+    def candidates_added(self, *, candidates: list[Any]) -> list[Any]:
+        return list(self.added_bodies)
+
+
 class PlaceProblem(StrEnum):
     """
     Why a place a model states cannot be read.

@@ -56,6 +56,7 @@ from .orchestrator_mimics import (
     HoldForceCheck,
     HoldProblem,
     PlaceProblem,
+    SubAgentAddingCandidates,
     SubAgentCarryingKnowledge,
     SubAgentCheckingHolds,
     SubAgentOverGivenBodies,
@@ -774,6 +775,46 @@ class TestProposals:
             ],
         )
         assert refused == MissingSlotInResponse(slot_path=angle_path())
+
+
+# %% candidates a sub-agent added while the query was resolved
+class TestCandidatesAdded:
+    def test_a_slot_takes_an_individual_a_subagent_added_to_its_candidates(
+        self, jug, pot
+    ):
+        orchestrator = Orchestrator(
+            subagents=[SubAgentAddingCandidates(bodies=[jug, pot], added_bodies=[pot])],
+            client=ScriptedToolClient(),
+        )
+        (subagent,) = orchestrator.subagents
+        pot_handle = handle_of(orchestrator, pot)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        assignments = resolved(
+            orchestrator,
+            query_for_a_body(jug),
+            [listing(), answering(finding(pot_handle, call=1))],
+            [asking(subagent), giving(slot_finding(path, pot_handle))],
+        )
+        assert assignments == [{path: pot}]
+
+    def test_an_individual_no_subagent_added_stays_refused(self, jug, pot):
+        orchestrator = Orchestrator(
+            subagents=[SubAgentAddingCandidates(bodies=[jug, pot], added_bodies=[])],
+            client=ScriptedToolClient(),
+            max_repairs=0,
+        )
+        (subagent,) = orchestrator.subagents
+        pot_handle = handle_of(orchestrator, pot)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        rejection = last_rejection_of(
+            orchestrator,
+            query_for_a_body(jug),
+            [listing(), answering(finding(pot_handle, call=1))],
+            [asking(subagent), giving(slot_finding(path, pot_handle))],
+        )
+        assert rejection == SlotValueRejected(
+            slot_path=path, value=pot_handle, reason=SlotValueProblem.NOT_A_CANDIDATE
+        )
 
 
 # %% refused values
