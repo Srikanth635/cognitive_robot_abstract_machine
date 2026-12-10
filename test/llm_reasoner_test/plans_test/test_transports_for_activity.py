@@ -52,7 +52,7 @@ from ..planner_test.table_for_two import (
 )
 from ..planner_test.written_activity import table_for_two_in_home, writer_stating
 from ..scripted_client import ScriptedToolClient
-from .test_transport_for_step import fetch_path
+from .test_transport_for_step import TrialRunnerPlacingTheThing, fetch_path
 
 
 # %% a transporter that states what a transport did
@@ -90,19 +90,19 @@ class TransporterStatingFacts(Transporter):
         self.transported.append(slot)
         if slot == self.failing:
             return TransportOutcome(
-                fetch=PlanOutcome(),
-                deliver=None,
+                rehearsals=[],
+                carried_out=None,
                 thing=None,
                 arm=None,
-                no_spot_reason=NoSpotReason.NO_SUPPORT_STATED,
+                no_spot_reasons={},
             )
         self.home.facts |= self.facts_by_slot.get(slot, set())
         return TransportOutcome(
-            fetch=PlanOutcome(),
-            deliver=PlanOutcome(),
+            rehearsals=[],
+            carried_out=PlanOutcome(),
             thing=None,
             arm=None,
-            no_spot_reason=None,
+            no_spot_reasons={},
         )
 
 
@@ -298,7 +298,7 @@ def test_an_activity_already_done_needs_no_transport(profiles: ActionProfiles) -
 
 
 # %% the robot carrying the transports out
-def test_the_robot_carries_out_the_first_transport_and_a_failed_fetch_stops_it(
+def test_a_transport_of_the_robot_that_finds_no_spot_stops_the_activity(
     profiles: ActionProfiles,
 ) -> None:
     world = Pr2InApartmentWithTableware().create_world()
@@ -310,18 +310,18 @@ def test_the_robot_carries_out_the_first_transport_and_a_failed_fetch_stops_it(
         if plate.root.name.name == WorldBodyName.PLATE_ON_THE_ISLAND
     ]
     home = BelievedHome(belief_state=belief_state)
-    stereotype = table_for_two_in_home(profiles=profiles, resting_on_the_table=True)
+    stereotype = table_for_two_in_home(profiles=profiles)
     writer_stating(statement=steps_statement(), profiles=profiles).write_steps(
         stereotype=stereotype,
         instructions=instructions(),
         goal_check=GoalChecker(home=home).check(stereotype=stereotype),
     )
 
-    def fetching_out_of_reach(slots: list[Slot]) -> list[dict[str, Any]]:
+    def fetching(slots: list[Slot]) -> list[dict[str, Any]]:
         return [
             {
                 fetch_path("navigate", "planar_goal_pose"): Pose2D.from_xy_yaw(
-                    x=1.2, y=2.0, yaw=0.0, reference_frame=world.root
+                    x=1.75, y=2.8, yaw=0.0, reference_frame=world.root
                 ),
                 fetch_path("pick_up", "grasp_candidate"): grasp,
                 fetch_path("pick_up", "arm"): robot.left_arm,
@@ -330,7 +330,7 @@ def test_the_robot_carries_out_the_first_transport_and_a_failed_fetch_stops_it(
         ]
 
     orchestrator = OrchestratorAnsweringFromTheSlots(
-        answers=[fetching_out_of_reach],
+        answers=[fetching],
         subagents=[
             BeliefStateSubAgent(belief_state=belief_state, client=ScriptedToolClient())
         ],
@@ -340,10 +340,15 @@ def test_the_robot_carries_out_the_first_transport_and_a_failed_fetch_stops_it(
         home=home,
         stereotype=stereotype,
         transporter=RobotTransporter(
-            belief_state=belief_state, robot=robot, orchestrator=orchestrator
+            belief_state=belief_state,
+            robot=robot,
+            orchestrator=orchestrator,
+            runner=TrialRunnerPlacingTheThing(),
         ),
     ).run()
 
     assert outcome.ending is ActivityEnding.TRANSPORT_FAILED
     assert slots_transported(outcome=outcome) == [(NeededThing.PLATE, 0)]
-    assert not outcome.transports[0].outcome.fetch.succeeded
+    assert outcome.transports[0].outcome.no_spot_reasons == {
+        belief_state.handles.handle_of(individual=plate): NoSpotReason.NO_SUPPORT_STATED
+    }

@@ -37,6 +37,8 @@ from llm_reasoner.inner_world.run_observations import (
     LiquidRecording,
     RunObservation,
     TrajectoryRecording,
+    FreeObjectMove,
+    FreeObjectPlacementRecording,
 )
 from llm_reasoner.inner_world.trajectories import Trajectory
 from llm_reasoner.inner_world.touched_free_objects import TouchedFreeObjects
@@ -99,6 +101,11 @@ class ActionRun:
     ``None`` if it picked nothing up so.
     """
 
+    free_object_moves: list[FreeObjectMove] = field(default_factory=list)
+    """
+    Where each object lying free was as the action started and ended.
+    """
+
 
 # %% running actions
 @dataclass(kw_only=True)
@@ -140,14 +147,18 @@ class ActionRunner:
         action_in_the_hypothetical_world = action.rebound_to(world=world)
         simulation.step_simulation(self.settling_time)
         trajectory_recording = TrajectoryRecording(world=world)
+        free_objects = PhysicsReadiness(world=world).free_objects()
         event_recording = EventRecording(
-            segmentation=Segmind.create_for_bodies(
-                world, PhysicsReadiness(world=world).free_objects()
-            )
+            segmentation=Segmind.create_for_bodies(world, free_objects)
         )
+        placement_recording = FreeObjectPlacementRecording(bodies=free_objects)
         liquid = self.hypothetical.liquid
         liquid_recording = None if liquid is None else LiquidRecording(liquid=liquid)
-        observations: list[RunObservation] = [trajectory_recording, event_recording]
+        observations: list[RunObservation] = [
+            trajectory_recording,
+            event_recording,
+            placement_recording,
+        ]
         if liquid_recording is not None:
             observations.append(liquid_recording)
         grasp_recording = self._grasp_recording(action=action_in_the_hypothetical_world)
@@ -194,6 +205,7 @@ class ActionRunner:
                     motion_completed=outcome.failure is None
                 )
             ),
+            free_object_moves=placement_recording.recorded_moves(),
         )
 
     @staticmethod

@@ -255,6 +255,90 @@ class GraspOutcomeRecording(RunObservation):
 
 
 # %% what happened
+# %% where the objects lying free went
+@dataclass(frozen=True, kw_only=True)
+class FreeObjectMove:
+    """
+    Where an object lying free was in the world as a run started and as it ended.
+    """
+
+    body_id: UUID
+    """
+    The id of the object's body, the same in the believed world.
+    """
+
+    world_T_body_at_start: np.ndarray
+    """
+    Where the body was as the run started.
+    """
+
+    world_T_body_at_end: np.ndarray
+    """
+    Where the body was as the run ended.
+    """
+
+    @property
+    def distance_moved(self) -> float:
+        """
+        How far the body's origin lies from where it was, in metres.
+        """
+        return float(
+            np.linalg.norm(
+                self.world_T_body_at_end[:3, 3] - self.world_T_body_at_start[:3, 3]
+            )
+        )
+
+
+@dataclass(kw_only=True)
+class FreeObjectPlacementRecording(RunObservation):
+    """
+    Records where every object lying free is as the run starts and as it ends.
+    """
+
+    bodies: list[Body]
+    """
+    The bodies of the objects lying free, of the world the action is run in.
+    """
+
+    _at_start: dict[UUID, np.ndarray] = field(default_factory=dict, init=False)
+    """
+    Where each body was as the run started, by its id.
+    """
+
+    _moves: list[FreeObjectMove] = field(default_factory=list, init=False)
+    """
+    Where each body was as the run started and ended, once it ended.
+    """
+
+    def observe_start(self) -> None:
+        self._at_start = {
+            body.id: body.global_transform.to_np() for body in self.bodies
+        }
+
+    def observe(self, *, time: float) -> None:
+        return None
+
+    def observe_end(self, *, time: float) -> None:
+        """
+        Unless the run ended before it started, records where each body ended.
+        """
+        self._moves = [
+            FreeObjectMove(
+                body_id=body.id,
+                world_T_body_at_start=self._at_start[body.id],
+                world_T_body_at_end=body.global_transform.to_np(),
+            )
+            for body in self.bodies
+            if body.id in self._at_start
+        ]
+
+    def recorded_moves(self) -> list[FreeObjectMove]:
+        """
+        :return: Where each object lying free was as the run started and ended.
+        """
+        return list(self._moves)
+
+
 @dataclass(frozen=True, kw_only=True)
 class DetectedEvent:
     """

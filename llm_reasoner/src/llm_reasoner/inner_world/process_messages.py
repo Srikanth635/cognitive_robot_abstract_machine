@@ -4,7 +4,7 @@ What the reasoner and the process of hypothetical worlds send each other.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from multiprocessing.connection import Connection
 from pathlib import Path
 
@@ -16,7 +16,7 @@ from llm_reasoner.belief_state.grasp_outcomes import GraspOutcome
 from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencingPickle
 from llm_reasoner.inner_world.failure_details import FailureDetail
 from llm_reasoner.inner_world.liquid import LiquidFilling, LiquidFlow
-from llm_reasoner.inner_world.run_observations import DetectedEvent
+from llm_reasoner.inner_world.run_observations import DetectedEvent, FreeObjectMove
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
 from llm_reasoner.inner_world.trajectories import Trajectory
 
@@ -137,6 +137,11 @@ class ActionRunReport:
     ``None`` if it picked nothing up so.
     """
 
+    free_object_moves: list[FreeObjectMove] = field(default_factory=list)
+    """
+    Where each object lying free was as the action started and ended.
+    """
+
     @classmethod
     def from_run(cls, *, run: ActionRun) -> Self:
         """
@@ -150,6 +155,7 @@ class ActionRunReport:
             detected_events=run.detected_events,
             liquid_flow=run.liquid_flow,
             grasp_outcome=run.grasp_outcome,
+            free_object_moves=run.free_object_moves,
         )
 
     @property

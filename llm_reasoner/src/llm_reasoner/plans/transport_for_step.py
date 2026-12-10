@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from coraplex.plans.context_extensions import RobotAccess, StatementGrounding
+from coraplex.plans.context_extensions import RobotAccess
 from coraplex.plans.executors import KinematicallySimulatedPlanExecutor, PlanOutcome
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction
@@ -17,17 +17,20 @@ from coraplex.robot_plans.actions.core.placing import PlaceAction
 from coraplex.robot_plans.actions.core.robot_body import ParkArmsAction
 from cramph.composites import Sequence
 from cramph.context import StatechartContext
-from cramph.node import StatechartNode
 from cramph.statechart import Statechart
+from coraplex.robot_plans.actions.base import Action
 from krrood.entity_query_language.factories import a, variable
-from krrood_spatial_math.spatial_types import Pose
+from krrood.entity_query_language.query.match import Match
+from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix, Pose
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm
 from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
 
-from llm_reasoner.belief_state.believed_home import BelievedHome
+from llm_reasoner.belief_state.believed_home import BelievedHome, SupposedPlace
+from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.belief_state.resting_spots import NoSpotReason, RestingSpotFinder
 from llm_reasoner.belief_state.world import BeliefState
+from llm_reasoner.inner_world.trials import TrialRequest, TrialRunner, TriedAction
 from llm_reasoner.orchestrator import Orchestrator
 from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.draft_plan import StepToCarryOut
@@ -69,45 +72,78 @@ class TransportStage(StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
+class Rehearsal:
+    """
+    One fetch and delivery tried together in a hypothetical world in Isaac.
+    """
+
+    trial_number: int
+    """
+    The number of the trial the inner world ran them in.
+    """
+
+    ran_through: bool
+    """
+    Whether every action of the trial ran and succeeded.
+    """
+
+    fills_the_slot: bool
+    """
+    Whether, where the trial left it, the thing fills its slot by the goal check.
+    """
+
+    other_things_moved: dict[str, float]
+    """
+    How far each other object lying free moved during the trial, in metres, by its
+    handle; measured only, judged nowhere.
+    """
+
+    @property
+    def worked(self) -> bool:
+        """
+        Whether the trial ran through and left the thing filling its slot.
+        """
+        return self.ran_through and self.fills_the_slot
+
+
+@dataclass(frozen=True, kw_only=True)
 class TransportOutcome:
     """
     How the transport for a step ended.
     """
 
-    fetch: PlanOutcome
+    rehearsals: list[Rehearsal]
     """
-    How fetching the thing ended.
+    The fetches and deliveries tried in Isaac, in the order tried.
     """
 
-    deliver: PlanOutcome | None
+    carried_out: PlanOutcome | None
     """
-    How delivering the thing ended; ``None`` when the transport stopped before.
+    How carrying out the first pair that worked ended in the believed world; ``None``
+    when none worked.
     """
 
     thing: str | None
     """
-    The handle of the thing fetched; ``None`` when none was.
+    The handle of the thing carried; ``None`` when nothing was carried out.
     """
 
     arm: str | None
     """
-    The handle of the arm that fetched it; ``None`` when none did.
+    The handle of the arm that carried it; ``None`` when nothing was carried out.
     """
 
-    no_spot_reason: NoSpotReason | None
+    no_spot_reasons: dict[str, NoSpotReason]
     """
-    Why the thing fetched was offered no spot to be put down at; ``None`` when it was
-    offered one or nothing was fetched.
+    Why a thing a fetch would take was offered no spot, by the thing's handle.
     """
 
     @property
     def succeeded(self) -> bool:
         """
-        Whether the thing was fetched and delivered.
+        Whether a pair that worked in Isaac was carried out in the believed world.
         """
-        return (
-            self.fetch.succeeded and self.deliver is not None and self.deliver.succeeded
-        )
+        return self.carried_out is not None and self.carried_out.succeeded
 
 
 # %% the plan
@@ -115,9 +151,10 @@ class TransportOutcome:
 class TransportForStep:
     """
     The robot fetches a thing that lies free of the kind filling one slot
-    :attr:`step` brings a thing for, and delivers it to where it fills that slot, each
-    of the two stages tried in kinematic simulation with :attr:`orchestrator` giving
-    what it leaves open.
+    :attr:`step` brings a thing for, and delivers it to where it fills that slot:
+    :attr:`orchestrator` settles both stages, the fetches and deliveries are tried in
+    Isaac through :attr:`runner`, and the first pair that works is carried out once in
+    the believed world.
     """
 
     belief_state: BeliefState
@@ -133,6 +170,11 @@ class TransportForStep:
     orchestrator: Orchestrator
     """
     The agent asked for what the stages leave open.
+    """
+
+    runner: TrialRunner
+    """
+    Runs the trials of fetches and deliveries in hypothetical worlds in Isaac.
     """
 
     stereotype: ActivityStereotype
@@ -153,7 +195,8 @@ class TransportForStep:
 
     def run(self) -> TransportOutcome:
         """
-        Run the two stages one after the other, the robot avoiding collisions.
+        Settle the fetch, then for each fetch in turn the delivery of what it takes,
+        try each pair in Isaac and carry out the first that works.
 
         :return: How the transport ended.
         :raises SlotNotBroughtByStep: When :attr:`step` brings nothing for
@@ -172,42 +215,199 @@ class TransportForStep:
             slot_key=self.slot_key
         )
         free_things = self._free_things(slot=slot, laid=laid)
-        fetch = self._attempt(
+        fetches = self._settled(
             stage=TransportStage.FETCH,
             slot=slot,
-            action=self._fetch(things=free_things),
+            query=self._fetch(things=free_things),
         )
-        held = [
-            (thing, arm)
-            for arm in self.robot.all_arms
-            for thing in self.belief_state.relations.things_held_by_gripper(
-                gripper=arm.end_effector
-            )
-            if any(thing is free for free in free_things)
-        ]
-        if not fetch.succeeded or not held:
-            return TransportOutcome(
-                fetch=fetch, deliver=None, thing=None, arm=None, no_spot_reason=None
-            )
-        thing, arm = held[0]
+        rehearsals: list[Rehearsal] = []
+        no_spot_reasons: dict[str, NoSpotReason] = {}
+        deliveries_by_taking: dict[tuple[int, int], list[CarryAndPlaceAction]] = {}
         handles = self.belief_state.handles
-        found = RestingSpotFinder(belief_state=self.belief_state).spots(
-            slot=slot, thing=handles.handle_of(individual=thing)
-        )
-        self.belief_state.spots.offer(thing=thing, spots=found.spots)
+        for fetch in fetches:
+            thing = self._thing_taken(fetch=fetch, things=free_things)
+            arm = fetch.pick_up.arm
+            taking = (id(thing), id(arm))
+            if taking not in deliveries_by_taking:
+                deliveries_by_taking[taking] = self._deliveries(
+                    slot=slot, thing=thing, arm=arm, no_spot_reasons=no_spot_reasons
+                )
+            for deliver in deliveries_by_taking[taking]:
+                rehearsals.append(
+                    self._rehearsal(
+                        slot=slot, thing=thing, fetch=fetch, deliver=deliver
+                    )
+                )
+                if rehearsals[-1].worked:
+                    return TransportOutcome(
+                        rehearsals=rehearsals,
+                        carried_out=self._carried_out(fetch=fetch, deliver=deliver),
+                        thing=handles.handle_of(individual=thing),
+                        arm=handles.handle_of(individual=arm),
+                        no_spot_reasons=no_spot_reasons,
+                    )
         return TransportOutcome(
-            fetch=fetch,
-            deliver=self._attempt(
-                stage=TransportStage.DELIVER,
-                slot=slot,
-                action=self._deliver(thing=thing, arm=arm),
-            )
-            if found.spots
-            else None,
-            thing=handles.handle_of(individual=thing),
-            arm=handles.handle_of(individual=arm),
-            no_spot_reason=found.reason_for_none,
+            rehearsals=rehearsals,
+            carried_out=None,
+            thing=None,
+            arm=None,
+            no_spot_reasons=no_spot_reasons,
         )
+
+    # %% settling, trying and carrying out
+    def _settled(
+        self, *, stage: TransportStage, slot: SlotToFill, query: Match
+    ) -> list[Action]:
+        """
+        :param query: The action of the stage, with what it leaves open.
+        :return: The actions :attr:`orchestrator` proposes for the stage, best first,
+            nothing run.
+        """
+        return list(
+            query.evaluate(
+                backend=LanguageModelBackend(
+                    orchestrator=self.orchestrator,
+                    task=self.task(stage=stage, slot=slot),
+                )
+            )
+        )
+
+    def _deliveries(
+        self,
+        *,
+        slot: SlotToFill,
+        thing: IsGraspable,
+        arm: Arm,
+        no_spot_reasons: dict[str, NoSpotReason],
+    ) -> list[CarryAndPlaceAction]:
+        """
+        :param no_spot_reasons: Where the reason is kept when the thing is offered no
+            spot.
+        :return: The deliveries of the thing by the arm :attr:`orchestrator` proposes
+            among the spots offered for it; none when it is offered no spot.
+        """
+        handle = self.belief_state.handles.handle_of(individual=thing)
+        found = RestingSpotFinder(belief_state=self.belief_state).spots(
+            slot=slot, thing=handle
+        )
+        if not found.spots:
+            no_spot_reasons[handle] = found.reason_for_none
+            return []
+        self.belief_state.spots.offer(thing=thing, spots=found.spots)
+        return self._settled(
+            stage=TransportStage.DELIVER,
+            slot=slot,
+            query=self._deliver(thing=thing, arm=arm),
+        )
+
+    def _rehearsal(
+        self,
+        *,
+        slot: SlotToFill,
+        thing: IsGraspable,
+        fetch: StandAndPickUpAction,
+        deliver: CarryAndPlaceAction,
+    ) -> Rehearsal:
+        """
+        :return: How the fetch and the delivery went, tried together in Isaac.
+        """
+        (trial,) = self.runner.run_trials(
+            requests=[
+                TrialRequest(
+                    tried_actions=[
+                        TriedAction(action=action, stated_fields={})
+                        for action in self._parked_between(fetch=fetch, deliver=deliver)
+                    ],
+                    filling=None,
+                )
+            ]
+        )
+        world = self.belief_state.world
+        handles = self.belief_state.handles
+        moves = {move.body_id: move for move in trial.free_object_moves}
+        thing_move = moves.get(thing.root.id)
+        return Rehearsal(
+            trial_number=trial.number,
+            ran_through=trial.ran_through,
+            fills_the_slot=thing_move is not None
+            and slot.supporting_thing is not None
+            and slot.would_be_filled_by(
+                thing=handles.handle_of(individual=thing),
+                home=BelievedHome(
+                    belief_state=self.belief_state,
+                    supposed_place=SupposedPlace(
+                        body=thing.root,
+                        world_T_body=HomogeneousTransformationMatrix(
+                            data=thing_move.world_T_body_at_end,
+                            reference_frame=world.root,
+                        ),
+                        support=BodyFacts.root_entity(
+                            individual=handles.individual_of(
+                                handle=slot.supporting_thing
+                            )
+                        ),
+                    ),
+                ),
+            ),
+            other_things_moved={
+                handles.handle_of(
+                    individual=world.get_kinematic_structure_entity_by_id(body_id)
+                ): move.distance_moved
+                for body_id, move in moves.items()
+                if body_id != thing.root.id
+            },
+        )
+
+    def _carried_out(
+        self, *, fetch: StandAndPickUpAction, deliver: CarryAndPlaceAction
+    ) -> PlanOutcome:
+        """
+        :return: How the fetch and the delivery ended, carried out once in the believed
+            world in kinematic simulation, nothing left open in them.
+        """
+        executor = KinematicallySimulatedPlanExecutor(
+            context=StatechartContext.with_extensions(
+                world=self.belief_state.world,
+                extensions=[RobotAccess(robot=self.robot)],
+            ),
+            collision_avoidance=True,
+        )
+        statechart = Statechart(context=executor.context)
+        statechart.add_node(
+            node=Sequence(nodes=self._parked_between(fetch=fetch, deliver=deliver))
+        )
+        executor.compile(statechart=statechart)
+        return executor.attempt()
+
+    def _parked_between(
+        self, *, fetch: StandAndPickUpAction, deliver: CarryAndPlaceAction
+    ) -> list[Action]:
+        """
+        :return: The fetch and the delivery, the arms parked before, between and after.
+        """
+        return [
+            ParkArmsAction(arms=self.robot.all_arms),
+            fetch,
+            ParkArmsAction(arms=self.robot.all_arms),
+            deliver,
+            ParkArmsAction(arms=self.robot.all_arms),
+        ]
+
+    @staticmethod
+    def _thing_taken(
+        *, fetch: StandAndPickUpAction, things: list[IsGraspable]
+    ) -> IsGraspable:
+        """
+        :param things: The things the fetch chooses among.
+        :return: The thing whose grasp the fetch takes, itself or a part of it.
+        """
+        graspable = fetch.pick_up.grasp_candidate.graspable
+        (thing,) = [
+            each
+            for each in things
+            if each is graspable or graspable.root in each.bodies
+        ]
+        return thing
 
     # %% the two stages
     def _free_things(
@@ -269,44 +469,6 @@ class TransportForStep:
                 ),
             ),
         )
-
-    def _attempt(
-        self, *, stage: TransportStage, slot: SlotToFill, action: StatechartNode
-    ) -> PlanOutcome:
-        """
-        :param stage: The stage the action is of.
-        :param slot: The slot the thing brought fills.
-        :param action: The action of the stage, with what it leaves open.
-        :return: How the action ended, run between parked arms in kinematic simulation
-            with the orchestrator told what the stage serves.
-        """
-        executor = KinematicallySimulatedPlanExecutor(
-            context=StatechartContext.with_extensions(
-                world=self.belief_state.world,
-                extensions=[
-                    RobotAccess(robot=self.robot),
-                    StatementGrounding(
-                        query_backend=LanguageModelBackend(
-                            orchestrator=self.orchestrator,
-                            task=self.task(stage=stage, slot=slot),
-                        )
-                    ),
-                ],
-            ),
-            collision_avoidance=True,
-        )
-        statechart = Statechart(context=executor.context)
-        statechart.add_node(
-            node=Sequence(
-                nodes=[
-                    ParkArmsAction(arms=self.robot.all_arms),
-                    action,
-                    ParkArmsAction(arms=self.robot.all_arms),
-                ]
-            )
-        )
-        executor.compile(statechart=statechart)
-        return executor.attempt()
 
     def task(self, *, stage: TransportStage, slot: SlotToFill) -> Task:
         """

@@ -13,6 +13,7 @@ from enum import StrEnum
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 
 from llm_reasoner.belief_state.world import BeliefState
+from llm_reasoner.inner_world.trials import TrialRunner
 from llm_reasoner.orchestrator import Orchestrator
 from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.draft_plan import DraftPlan, StepToCarryOut
@@ -46,9 +47,9 @@ class Transporter(ABC):
 @dataclass(kw_only=True)
 class RobotTransporter(Transporter):
     """
-    The robot carries a transport out by :class:`TransportForStep` in kinematic
-    simulation of the world it believes, :attr:`orchestrator` giving what the transport
-    leaves open.
+    The robot carries a transport out by :class:`TransportForStep`: settled by
+    :attr:`orchestrator`, tried in Isaac through :attr:`runner`, and carried out once in
+    the world it believes.
     """
 
     belief_state: BeliefState
@@ -66,6 +67,11 @@ class RobotTransporter(Transporter):
     The agent asked for what a transport leaves open.
     """
 
+    runner: TrialRunner
+    """
+    Runs the trials of a transport's fetches and deliveries in Isaac.
+    """
+
     def transport(
         self, *, stereotype: ActivityStereotype, step: StepToCarryOut, slot_key: str
     ) -> TransportOutcome:
@@ -73,6 +79,7 @@ class RobotTransporter(Transporter):
             belief_state=self.belief_state,
             robot=self.robot,
             orchestrator=self.orchestrator,
+            runner=self.runner,
             stereotype=stereotype,
             step=step,
             slot_key=slot_key,

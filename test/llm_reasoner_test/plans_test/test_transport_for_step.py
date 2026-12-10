@@ -6,15 +6,19 @@ given by a scripted orchestrator.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+import numpy as np
 
 import pytest
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from coraplex.robot_plans.actions.core.placing import PlaceAction
 from krrood_spatial_math.spatial_types import Pose2D
+from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Plate
+from semantic_digital_twin.world import World
 from typing_extensions import Any
 
 from llm_reasoner.belief_state.believed_home import BelievedHome
@@ -22,6 +26,10 @@ from llm_reasoner.belief_state.resting_spots import NoSpotReason
 from llm_reasoner.belief_state.subagent import BeliefStateSubAgent
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
+from llm_reasoner.inner_world.process_messages import ActionRunReport
+from llm_reasoner.inner_world.run_observations import FreeObjectMove
+from llm_reasoner.inner_world.trajectories import Trajectory
+from llm_reasoner.inner_world.trials import TrialRequest, TrialRunner
 from llm_reasoner.ontology.files import OntologyRegistry
 from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.draft_plan import DraftPlan
@@ -61,6 +69,115 @@ def deliver_path(*attribute_names: str) -> str:
     return slot_path(CarryAndPlaceAction, *attribute_names)
 
 
+# %% trials in Isaac, answered by a stand-in
+def report_of_an_action(*, moves: list[FreeObjectMove]) -> ActionRunReport:
+    """
+    :return: The report of an action that succeeded, the objects lying free moved so.
+    """
+    return ActionRunReport(
+        failure=None,
+        duration=1.0,
+        trajectory=Trajectory(
+            times=np.array([0.0]), degree_of_freedom_ids=[], positions=np.zeros((1, 0))
+        ),
+        detected_events=[],
+        liquid_flow=None,
+        free_object_moves=moves,
+    )
+
+
+@dataclass(kw_only=True)
+class TrialRunnerPlacingTheThing(TrialRunner):
+    """
+    Answers a trial of a fetch and a delivery as if every action succeeded: the thing
+    delivered ends where the delivery puts it, unless the trial leaves it lying.
+    """
+
+    left_lying_in: frozenset[int] = frozenset()
+    """
+    The numbers of the trials that leave the thing where it lay.
+    """
+
+    other_moves: list[FreeObjectMove] = field(default_factory=list)
+    """
+    How other objects lying free move in every trial.
+    """
+
+    def run_requests(
+        self, *, requests: list[TrialRequest]
+    ) -> list[list[ActionRunReport]]:
+        return [
+            self._reports(request=request, number=len(self.trials) + 1 + position)
+            for position, request in enumerate(requests)
+        ]
+
+    def _reports(self, *, request: TrialRequest, number: int) -> list[ActionRunReport]:
+        """
+        :return: A report for each action of the trial, the last telling where the
+            thing delivered and the other objects ended.
+        """
+        (place,) = [
+            tried.action.place
+            for tried in request.tried_actions
+            if isinstance(tried.action, CarryAndPlaceAction)
+        ]
+        world_T_thing = place.graspable.root.global_transform.to_np()
+        thing_move = FreeObjectMove(
+            body_id=place.graspable.root.id,
+            world_T_body_at_start=world_T_thing,
+            world_T_body_at_end=(
+                world_T_thing
+                if number in self.left_lying_in
+                else place.goal_pose.to_np()
+            ),
+        )
+        reports = [report_of_an_action(moves=[]) for _ in request.tried_actions[:-1]]
+        return [*reports, report_of_an_action(moves=[thing_move, *self.other_moves])]
+
+
+def reached_first(*, grasps: list[GraspCandidate]) -> list[GraspCandidate]:
+    """
+    :param grasps: The grasps the plate on the kitchen island offers, in their order.
+    :return: The grasps with the first two put last: tried kinematically when this test
+        was written, the left arm does not reach those two from in front of the island,
+        and a stand-in for Isaac cannot tell.
+    """
+    return [*grasps[2:], *grasps[:2]]
+
+
+def other_plates(*, world: World) -> list[Plate]:
+    """
+    :return: The plates of the world that do not lie on the kitchen island.
+    """
+    return [
+        plate
+        for plate in world.get_semantic_annotations_by_type(Plate)
+        if plate.root.name.name != WorldBodyName.PLATE_ON_THE_ISLAND
+    ]
+
+
+def pushes_of_the_other_plate(
+    *, world: World, distance: float | None
+) -> list[FreeObjectMove]:
+    """
+    :return: The first of the other plates pushed so far along the world's x axis, or
+        nothing when no distance is given.
+    """
+    if distance is None:
+        return []
+    (other_plate, *_) = other_plates(world=world)
+    world_T_plate = other_plate.root.global_transform.to_np()
+    pushed = world_T_plate.copy()
+    pushed[0, 3] += distance
+    return [
+        FreeObjectMove(
+            body_id=other_plate.root.id,
+            world_T_body_at_start=world_T_plate,
+            world_T_body_at_end=pushed,
+        )
+    ]
+
+
 # %% the transport run once
 @dataclass(kw_only=True)
 class FinishedTransport:
@@ -98,19 +215,21 @@ class FinishedTransport:
 def transport_of_the_first_step(
     *,
     resting_on_the_table: bool,
-    stance_at_the_plate: tuple[float, float, float],
     slot_key: NeededThing = NeededThing.PLATE,
+    left_lying_in: frozenset[int] = frozenset(),
+    other_plate_pushed_by: float | None = None,
 ) -> FinishedTransport:
     """
     :param resting_on_the_table: Whether the activity says that the table supports
         the plate.
     :param slot_key: The key of the slot the transport is asked to bring a thing for.
-    :param stance_at_the_plate: Where the orchestrator has the robot stand to fetch the
-        plate: along the world's x axis, along its y axis and the way it faces.
+    :param left_lying_in: The numbers of the trials in Isaac that leave the plate lying.
+    :param other_plate_pushed_by: How far every trial pushes the first plate that is not
+        on the island along the world's x axis, in metres; it stays put when not given.
     :return: The first step of setting a table for two carried out once, the
         orchestrator, over the belief state as its sub-agent stating poses, proposing
-        the plate on the kitchen island by each of its grasps with the left arm from
-        that stance, and then each spot offered from behind the seat.
+        the plate on the kitchen island by each of its grasps with the left arm from in
+        front of the island, and then each spot offered from behind the seat.
     """
     world = Pr2InApartmentWithTableware().create_world()
     belief_state = BeliefState(world=world)
@@ -132,16 +251,17 @@ def transport_of_the_first_step(
     )
 
     def fetching(slots: list[Slot]) -> list[dict[str, Any]]:
-        x, y, yaw = stance_at_the_plate
         return [
             {
                 fetch_path("navigate", "planar_goal_pose"): Pose2D.from_xy_yaw(
-                    x=x, y=y, yaw=yaw, reference_frame=world.root
+                    x=1.75, y=2.8, yaw=0.0, reference_frame=world.root
                 ),
                 fetch_path("pick_up", "grasp_candidate"): grasp,
                 fetch_path("pick_up", "arm"): robot.left_arm,
             }
-            for grasp in belief_state.grasps.grasps_of(graspable=plate)
+            for grasp in reached_first(
+                grasps=belief_state.grasps.grasps_of(graspable=plate)
+            )
         ]
 
     def delivering(slots: list[Slot]) -> list[dict[str, Any]]:
@@ -168,6 +288,12 @@ def transport_of_the_first_step(
         belief_state=belief_state,
         robot=robot,
         orchestrator=orchestrator,
+        runner=TrialRunnerPlacingTheThing(
+            left_lying_in=left_lying_in,
+            other_moves=pushes_of_the_other_plate(
+                world=world, distance=other_plate_pushed_by
+            ),
+        ),
         stereotype=stereotype,
         step=DraftPlan.from_description(
             stereotype=stereotype, goal_check=goal_check
@@ -186,12 +312,10 @@ def transport_of_the_first_step(
 @pytest.fixture(scope="module")
 def finished() -> FinishedTransport:
     """
-    :return: The transport run once, the plate said to rest on the table and fetched
-        from in front of the kitchen island.
+    :return: The transport run once, the plate said to rest on the table, the first
+        pair tried in Isaac working.
     """
-    return transport_of_the_first_step(
-        resting_on_the_table=True, stance_at_the_plate=(1.75, 2.8, 0.0)
-    )
+    return transport_of_the_first_step(resting_on_the_table=True)
 
 
 # %% what the orchestrator is asked
@@ -289,7 +413,15 @@ def test_the_transport_succeeds_with_the_thing_and_the_arm_it_used(
     assert finished.outcome.succeeded
     assert finished.outcome.thing == handles.handle_of(individual=finished.plate)
     assert finished.outcome.arm == handles.handle_of(individual=robot.left_arm)
-    assert finished.outcome.no_spot_reason is None
+    assert finished.outcome.no_spot_reasons == {}
+
+
+def test_the_first_pair_tried_that_works_in_isaac_is_the_one_carried_out(
+    finished: FinishedTransport,
+) -> None:
+    (rehearsal,) = finished.outcome.rehearsals
+
+    assert rehearsal.worked
 
 
 def test_the_plate_of_the_first_seat_is_laid_by_the_plate_fetched(
@@ -306,40 +438,79 @@ def test_the_plate_of_the_first_seat_is_laid_by_the_plate_fetched(
 
 
 # %% a transport that stops
-def test_a_thing_fetched_that_is_offered_no_spot_stays_held_and_the_reason_is_told() -> (
+def test_a_pair_that_leaves_the_thing_lying_in_isaac_is_passed_over_for_the_next() -> (
     None
 ):
-    stopped = transport_of_the_first_step(
-        resting_on_the_table=False, stance_at_the_plate=(1.75, 2.8, 0.0)
+    passed_over = transport_of_the_first_step(
+        resting_on_the_table=True, left_lying_in=frozenset({1})
     )
-    (robot,) = stopped.belief_state.world.get_semantic_annotations_by_type(PR2)
 
-    assert not stopped.outcome.succeeded
-    assert stopped.outcome.fetch.succeeded
-    assert stopped.outcome.deliver is None
-    assert stopped.outcome.no_spot_reason is NoSpotReason.NO_SUPPORT_STATED
-    assert stopped.belief_state.relations.things_held_by_gripper(
-        gripper=robot.left_arm.end_effector
-    ) == [stopped.plate]
+    assert [rehearsal.worked for rehearsal in passed_over.outcome.rehearsals] == [
+        False,
+        True,
+    ]
+    assert passed_over.outcome.succeeded
+
+
+def test_when_no_pair_works_in_isaac_nothing_is_carried_out_in_the_believed_world() -> (
+    None
+):
+    world = Pr2InApartmentWithTableware().create_world()
+    (plate,) = [
+        plate
+        for plate in world.get_semantic_annotations_by_type(Plate)
+        if plate.root.name.name == WorldBodyName.PLATE_ON_THE_ISLAND
+    ]
+    world_T_plate_as_sent = plate.root.global_transform.to_np()
+
+    stopped = transport_of_the_first_step(
+        resting_on_the_table=True, left_lying_in=frozenset(range(1, 1000))
+    )
+
+    assert stopped.outcome.rehearsals != []
+    assert not any(rehearsal.worked for rehearsal in stopped.outcome.rehearsals)
+    assert stopped.outcome.carried_out is None
+    assert stopped.outcome.thing is None
+    assert stopped.plate.root.global_transform.to_np() == pytest.approx(
+        world_T_plate_as_sent
+    )
+
+
+def test_a_thing_offered_no_spot_is_tried_nowhere_and_the_reason_is_told() -> None:
+    stopped = transport_of_the_first_step(resting_on_the_table=False)
+    (robot,) = stopped.belief_state.world.get_semantic_annotations_by_type(PR2)
+    handles = stopped.belief_state.handles
+
+    assert stopped.outcome.rehearsals == []
+    assert stopped.outcome.carried_out is None
+    assert stopped.outcome.no_spot_reasons == {
+        handles.handle_of(individual=stopped.plate): NoSpotReason.NO_SUPPORT_STATED
+    }
+    assert (
+        stopped.belief_state.relations.things_held_by_gripper(
+            gripper=robot.left_arm.end_effector
+        )
+        == []
+    )
     assert len(stopped.orchestrator.slots_asked_about) == 1
 
 
-def test_a_fetch_that_fails_ends_the_transport_with_nothing_fetched() -> None:
-    failed = transport_of_the_first_step(
-        resting_on_the_table=True, stance_at_the_plate=(1.2, 2.0, 0.0)
+def test_other_things_a_trial_moves_are_told_with_how_far_they_moved() -> None:
+    finished = transport_of_the_first_step(
+        resting_on_the_table=True, other_plate_pushed_by=0.05
     )
 
-    assert not failed.outcome.succeeded
-    assert not failed.outcome.fetch.succeeded
-    assert failed.outcome.deliver is None
-    assert failed.outcome.thing is None
-    assert len(failed.orchestrator.slots_asked_about) == 1
+    (rehearsal,) = finished.outcome.rehearsals
+    (other_plate, *_) = other_plates(world=finished.belief_state.world)
+    assert rehearsal.other_things_moved == {
+        finished.belief_state.handles.handle_of(individual=other_plate.root): (
+            pytest.approx(0.05)
+        )
+    }
 
 
 def test_a_transport_for_a_slot_the_step_brings_nothing_for_is_refused() -> None:
     with pytest.raises(SlotNotBroughtByStep):
         transport_of_the_first_step(
-            resting_on_the_table=True,
-            stance_at_the_plate=(1.75, 2.8, 0.0),
-            slot_key=NeededThing.FORK,
+            resting_on_the_table=True, slot_key=NeededThing.FORK
         )

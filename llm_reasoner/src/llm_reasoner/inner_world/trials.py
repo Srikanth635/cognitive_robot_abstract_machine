@@ -15,6 +15,8 @@ from functools import cached_property
 from queue import SimpleQueue
 from uuid import UUID
 
+import numpy as np
+
 from coraplex.robot_plans.actions.base import Action
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.world_description.world_entity import WorldEntityWithID
@@ -34,6 +36,7 @@ from llm_reasoner.inner_world.process_messages import (
 )
 from llm_reasoner.inner_world.run_observations import (
     DetectedEvent,
+    FreeObjectMove,
     GraspOutcomeRecording,
 )
 from llm_reasoner.inner_world.serialized_world import SerializedWorld
@@ -101,6 +104,36 @@ class Trial:
     """
     How each action that ran went, in the order they ran.
     """
+
+    @property
+    def ran_through(self) -> bool:
+        """
+        Whether every action asked for ran and succeeded.
+        """
+        return not self.actions_not_run and all(
+            report.succeeded for report in self.reports
+        )
+
+    @property
+    def free_object_moves(self) -> list[FreeObjectMove]:
+        """
+        Where each object lying free was as the first action started and as the last
+        that ran ended.
+        """
+        at_start: dict[UUID, np.ndarray] = {}
+        at_end: dict[UUID, np.ndarray] = {}
+        for report in self.reports:
+            for move in report.free_object_moves:
+                at_start.setdefault(move.body_id, move.world_T_body_at_start)
+                at_end[move.body_id] = move.world_T_body_at_end
+        return [
+            FreeObjectMove(
+                body_id=body_id,
+                world_T_body_at_start=world_T_body,
+                world_T_body_at_end=at_end[body_id],
+            )
+            for body_id, world_T_body in at_start.items()
+        ]
 
     @property
     def actions_not_run(self) -> list[TriedAction]:

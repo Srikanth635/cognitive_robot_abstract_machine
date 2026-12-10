@@ -28,12 +28,16 @@ from llm_reasoner.inner_world.expectations import (
 )
 from llm_reasoner.inner_world.process_messages import ActionRunReport
 from llm_reasoner.inner_world.rejections import ExpectationOfNoAction
-from llm_reasoner.inner_world.run_observations import GraspOutcomeRecording
+from llm_reasoner.inner_world.run_observations import (
+    FreeObjectPlacementRecording,
+    GraspOutcomeRecording,
+)
 from llm_reasoner.inner_world.tools import InnerWorldInputKey, TryActions
 from llm_reasoner.inner_world.trajectories import Trajectory
 from llm_reasoner.inner_world.trials import TrialReading, TrialResultKey
 from llm_reasoner.plans.stage_actions import StandAndPickUpAction
 from llm_reasoner.tools import ToolOutcome
+from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
 
 from .trial_mimics import PreparedReportsTrialRunner
 
@@ -350,3 +354,25 @@ def test_a_trial_nothing_was_expected_of_is_told_without_expectations(
     ]
 
     assert TrialResultKey.EXPECTATIONS not in trial
+
+
+# %% where the objects lying free went
+def test_an_object_lying_free_is_recorded_where_it_started_and_where_it_ended() -> None:
+    world = Pr2InApartmentWithBowlAndCup().create_world()
+    (milk,) = world.get_semantic_annotations_by_type(Milk)
+    recording = FreeObjectPlacementRecording(bodies=[milk.root])
+    world_T_milk = milk.root.global_transform.to_np()
+    shifted = world_T_milk.copy()
+    shifted[1, 3] += 0.05
+
+    recording.observe_start()
+    connection = milk.root.parent_connection
+    connection.origin = HomogeneousTransformationMatrix(
+        data=shifted, reference_frame=world.root
+    )
+    recording.observe_end(time=1.0)
+
+    (move,) = recording.recorded_moves()
+    assert move.body_id == milk.root.id
+    assert move.world_T_body_at_start == pytest.approx(world_T_milk)
+    assert move.distance_moved == pytest.approx(0.05)
