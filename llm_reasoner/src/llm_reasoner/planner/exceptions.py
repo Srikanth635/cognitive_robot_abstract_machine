@@ -62,3 +62,34 @@ class ActivityWithoutOneFrame(LLMReasonerError):
 
     def suggest_correction(self) -> str:
         return "write the view of what the activity needs before checking how far it is done"
+
+
+@dataclass(kw_only=True)
+class SlotKeyNotInFrame(LLMReasonerError):
+    """
+    How a slot stands was asked of a frame that has no slot of its key.
+    """
+
+    slot_key: str
+    """
+    The key asked about.
+    """
+
+    frame_label: str
+    """
+    What the frame stands for, in words.
+    """
+
+    slot_keys: list[str]
+    """
+    The keys of the slots the frame has.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"the frame '{self.frame_label}' has no slot '{self.slot_key}'; its slots "
+            f"are {self.slot_keys}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "ask about a slot the frame lists"

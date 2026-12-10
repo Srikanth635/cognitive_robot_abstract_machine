@@ -30,7 +30,10 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
 )
 from llm_reasoner.ontology.vocabulary.terms import ConceptReference
 from llm_reasoner.planner.activity import ActivityStereotype
-from llm_reasoner.planner.exceptions import ActivityWithoutOneFrame
+from llm_reasoner.planner.exceptions import (
+    ActivityWithoutOneFrame,
+    SlotKeyNotInFrame,
+)
 from llm_reasoner.planner.home_kinds import HomeKinds
 
 
@@ -246,6 +249,21 @@ class FrameCheck:
             slot.state is SlotState.LAID for slot in self.slots if slot.is_needed
         )
 
+    def slot_check(self, *, slot_key: str) -> SlotCheck:
+        """
+        :param slot_key: The key of a slot of the frame.
+        :return: How that slot stands.
+        :raises SlotKeyNotInFrame: When the frame has no slot of that key.
+        """
+        for slot in self.slots:
+            if slot.slot_key == slot_key:
+                return slot
+        raise SlotKeyNotInFrame(
+            slot_key=slot_key,
+            frame_label=self.frame_label,
+            slot_keys=[slot.slot_key for slot in self.slots],
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class GoalCheck:
@@ -269,6 +287,16 @@ class GoalCheck:
         Whether what the activity needs once and every set is done.
         """
         return self.activity.is_done and all(each.is_done for each in self.sets)
+
+    def frame_check(self, *, set_number: int | None) -> FrameCheck:
+        """
+        :param set_number: Which set, counted from zero; ``None`` for what the activity
+            needs once.
+        :return: How the slots of that frame stand.
+        """
+        if set_number is None:
+            return self.activity
+        return self.sets[set_number]
 
 
 # %% the frames as one home fills them
