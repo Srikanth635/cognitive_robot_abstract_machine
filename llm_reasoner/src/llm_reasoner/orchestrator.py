@@ -8,7 +8,7 @@ from __future__ import annotations
 import enum
 import json
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -124,6 +124,11 @@ class OrchestratorRuleName(StrEnum):
     DEFAULTS = "defaults"
     """
     When a field left to its default is given a value, and when it keeps its default.
+    """
+
+    NAMED_IN_CONDITIONS = "named_in_conditions"
+    """
+    What the handles of the individuals the request's conditions name are for.
     """
 
 
@@ -449,16 +454,29 @@ class Orchestrator(KeepsTrialPolicy):
                 f'"{AnswerKey.UNKNOWN}"; a field under '
                 f'"{PromptSection.FIXED}" always keeps its default.',
             ),
+            PromptRule(
+                name=OrchestratorRuleName.NAMED_IN_CONDITIONS,
+                text=f'the handles under "{PromptSection.NAMED_IN_CONDITIONS}" name '
+                "the individuals the conditions of the request speak of; name those "
+                "individuals by these handles in what you ask a sub-agent.",
+            ),
         ]
 
     # %% resolving
     def slot_assignments(
-        self, *, request: str, slots: list[Slot], task: Task | None = None
+        self,
+        *,
+        request: str,
+        slots: list[Slot],
+        task: Task | None = None,
+        individuals_named_in_conditions: Sequence[Any] = (),
     ) -> list[dict[str, Any]]:
         """
         :param request: The query, in words.
         :param slots: Every reflected slot of the query, given and open.
         :param task: What the action of the query serves, when the caller says so.
+        :param individuals_named_in_conditions: What the query's conditions compare
+            with; those a sub-agent answers about are told to the model by handle.
         :return: The values of the open slots by access path, one mapping per resolved
             designator, best first.
         :raises OpenSlotsUnresolved: When the sub-agents give no value for a slot.
@@ -467,7 +485,11 @@ class Orchestrator(KeepsTrialPolicy):
         for agent in (self, *self.subagents):
             agent.start_conversation()
         answer = self.ask(
-            question=self.resolution_question(request=request, task=task).render()
+            question=self.resolution_question(
+                request=request,
+                task=task,
+                individuals_named_in_conditions=individuals_named_in_conditions,
+            ).render()
         )
         if answer.unknown:
             raise OpenSlotsUnresolved(
@@ -490,14 +512,23 @@ class Orchestrator(KeepsTrialPolicy):
         )
         return assignments
 
-    def resolution_question(self, *, request: str, task: Task | None = None) -> Prompt:
+    def resolution_question(
+        self,
+        *,
+        request: str,
+        task: Task | None = None,
+        individuals_named_in_conditions: Sequence[Any] = (),
+    ) -> Prompt:
         """
         :param request: The query, in words.
         :param task: What the action of the query serves, when the caller says so.
+        :param individuals_named_in_conditions: What the query's conditions compare
+            with.
         :return: What the model is asked for the query being resolved: the request,
-            the task, its open slots, the slots it gives and the fields it leaves to
-            their defaults, the last four as data, each block but the request and the
-            open slots only when it holds something.
+            the task, its open slots, the slots it gives, the fields it leaves to their
+            defaults and the handles of the individuals its conditions name, all but
+            the first two as data, each block but the request and the open slots only
+            when it holds something.
         """
         blocks = [
             PromptBlock(section=PromptSection.REQUEST, body=request),
@@ -530,10 +561,30 @@ class Orchestrator(KeepsTrialPolicy):
                     if slot.kind in (SlotKind.UNSTATABLE, SlotKind.INHERITED)
                 ],
             ),
+            (
+                PromptSection.NAMED_IN_CONDITIONS,
+                self._handles_held(individuals=individuals_named_in_conditions),
+            ),
         ):
             if entries:
                 blocks.append(PromptBlock(section=section, body=json.dumps(entries)))
         return Prompt(blocks=blocks)
+
+    def _handles_held(self, *, individuals: Sequence[Any]) -> list[str]:
+        """
+        :return: The handle of each of the individuals a sub-agent answers about, as
+            the first sub-agent holding it names it; the others are left out.
+        """
+        handles: list[str] = []
+        for individual in individuals:
+            holding = [
+                subagent
+                for subagent in self.subagents
+                if subagent.answers_about(individual=individual)
+            ]
+            if holding:
+                handles.append(holding[0].handles.handle_of(individual=individual))
+        return handles
 
     def _open_slots(self) -> list[Slot]:
         """

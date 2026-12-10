@@ -69,6 +69,9 @@ class LanguageModelBackend(GenerativeBackend):
                 request=verbalize_expression(expression, backend=self),
                 slots=slots,
                 task=self.task,
+                individuals_named_in_conditions=(
+                    reflector.individuals_named_in_conditions(expression=expression)
+                ),
             )
         defaulted_fields = {
             slot.path: slot.attribute_name

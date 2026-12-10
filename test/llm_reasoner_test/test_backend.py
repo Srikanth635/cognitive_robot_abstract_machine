@@ -111,6 +111,23 @@ class TestResolutionThroughTheOrchestrator:
         list(tilt_query(jug).evaluate(backend=backend))
         assert backend.orchestrator.tasks_asked == [task]
 
+    def test_the_individuals_a_condition_names_are_handed_to_the_orchestrator(
+        self, jug, pot
+    ):
+        source = variable(CandidateBody, [jug, pot])
+        query = the(ActionWithADefaultChoice)(source=source)
+        query.where(source == jug)
+        backend = backend_resolving_with(
+            {slot_path(ActionWithADefaultChoice, "source"): jug}
+        )
+        list(query.evaluate(backend=backend))
+        assert backend.orchestrator.individuals_named_asked == [[jug]]
+
+    def test_a_query_without_conditions_hands_no_named_individual(self, jug):
+        backend = backend_resolving_with(tilt_assignment(jug, 1.2))
+        list(tilt_query(jug).evaluate(backend=backend))
+        assert backend.orchestrator.individuals_named_asked == [[]]
+
     def test_a_backend_without_a_task_hands_none_to_the_orchestrator(self, jug):
         backend = backend_resolving_with(tilt_assignment(jug, 1.2))
         list(tilt_query(jug).evaluate(backend=backend))

@@ -332,6 +332,33 @@ class TestWhatTheModelIsTold:
         asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
         assert asked.bodies(section=PromptSection.TASK) == []
 
+    def test_an_individual_a_condition_names_is_told_by_its_handle(self, jug, pot):
+        orchestrator = orchestrator_over(jug)
+        reflector = SlotReflector(stated_types=orchestrator.stated_types)
+        orchestrator.client.turns.append(giving(unknown=(source_path(), angle_path())))
+        with pytest.raises(OpenSlotsUnresolved):
+            orchestrator.slot_assignments(
+                request="Resolve the action.",
+                slots=reflector.reflect(expression=tilt_query(jug)),
+                individuals_named_in_conditions=[jug, pot],
+            )
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert asked.data(section=PromptSection.NAMED_IN_CONDITIONS) == [
+            handle_of(orchestrator, jug)
+        ]
+
+    def test_a_query_naming_no_individual_has_no_block_of_named_ones(self, jug):
+        orchestrator = orchestrator_over(jug)
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(
+                orchestrator,
+                tilt_query(jug),
+                [],
+                [giving(unknown=(source_path(), angle_path()))],
+            )
+        asked = RenderedPrompt(text=orchestrator.conversation.messages[0].text)
+        assert asked.bodies(section=PromptSection.NAMED_IN_CONDITIONS) == []
+
     def test_a_given_individual_is_named_by_the_handle_of_the_subagent_holding_it(
         self, jug
     ):

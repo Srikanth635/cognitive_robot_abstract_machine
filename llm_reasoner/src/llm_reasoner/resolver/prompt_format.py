@@ -70,6 +70,11 @@ class PromptSection(StrEnum):
     from the classes the queried class specialises and those no model can state.
     """
 
+    NAMED_IN_CONDITIONS = "named_in_conditions"
+    """
+    The individuals the query's conditions name, by their handles, as data.
+    """
+
     OUTPUT = "output"
     """
     The shape of the answer.

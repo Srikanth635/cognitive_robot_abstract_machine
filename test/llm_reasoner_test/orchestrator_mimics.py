@@ -5,7 +5,7 @@ answers.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -73,13 +73,24 @@ class OrchestratorAnsweringAsScripted(Orchestrator):
     The task each query was asked with, in order; ``None`` where none was given.
     """
 
+    individuals_named_asked: list[list[Any]] = field(default_factory=list, init=False)
+    """
+    The individuals the conditions of each query name, in order.
+    """
+
     def slot_assignments(
-        self, *, request: str, slots: list[Slot], task: Task | None = None
+        self,
+        *,
+        request: str,
+        slots: list[Slot],
+        task: Task | None = None,
+        individuals_named_in_conditions: Sequence[Any] = (),
     ) -> list[dict[str, Any]]:
         """
         Unlike :meth:`Orchestrator.slot_assignments`, answers with the given
         assignments.
         """
+        self.individuals_named_asked.append(list(individuals_named_in_conditions))
         self.requests_asked.append(request)
         self.tasks_asked.append(task)
         self.slots_asked_about.append(slots)
@@ -120,7 +131,12 @@ class OrchestratorAnsweringFromTheSlots(Orchestrator):
     """
 
     def slot_assignments(
-        self, *, request: str, slots: list[Slot], task: Task | None = None
+        self,
+        *,
+        request: str,
+        slots: list[Slot],
+        task: Task | None = None,
+        individuals_named_in_conditions: Sequence[Any] = (),
     ) -> list[dict[str, Any]]:
         """
         Unlike :meth:`Orchestrator.slot_assignments`, answers with what the answer

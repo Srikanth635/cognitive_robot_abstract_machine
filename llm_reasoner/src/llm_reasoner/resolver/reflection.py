@@ -14,6 +14,7 @@ import types
 from dataclasses import dataclass, field
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+from krrood.entity_query_language.core.variable import Literal
 from krrood.entity_query_language.factories import the
 from krrood.entity_query_language.operators.causal import Cause
 from krrood.entity_query_language.query.match import AttributeMatch, Match
@@ -290,6 +291,22 @@ class SlotReflector:
             self._slot(attribute_match=attribute_match)
             for attribute_match in expression._matches_with_variables_
         ]
+
+    @staticmethod
+    def individuals_named_in_conditions(*, expression: Match) -> list[Any]:
+        """
+        :param expression: The match to reflect over.
+        :return: The values the conditions put on the match compare with, each once,
+            in the order the conditions name them.
+        """
+        named: list[Any] = []
+        for condition in expression._where_conditions_:
+            for part in condition._all_expressions_:
+                if isinstance(part, Literal) and not any(
+                    part._value_ is known for known in named
+                ):
+                    named.append(part._value_)
+        return named
 
     def defaulted_slots(self, *, expression: Match) -> list[Slot]:
         """
