@@ -16,7 +16,7 @@ from krrood.entity_query_language.verbalization.pipeline import verbalize_expres
 from krrood.utils import T
 from typing_extensions import Any, Iterable
 
-from llm_reasoner.orchestrator import Orchestrator
+from llm_reasoner.orchestrator import Orchestrator, QueryResolution
 from llm_reasoner.resolver.context import Task
 from llm_reasoner.resolver.exceptions import (
     NoCandidateReferents,
@@ -25,7 +25,28 @@ from llm_reasoner.resolver.exceptions import (
 from llm_reasoner.resolver.reflection import Slot, SlotKind, SlotReflector
 
 
+# %% what settling a match gives
+@dataclass(frozen=True, kw_only=True)
+class SettledMatch:
+    """
+    What settling an underspecified match gave: the instances its open slots were given,
+    or none and the slots the orchestrator left open.
+    """
+
+    instances: list[Any]
+    """
+    The instances described, best first; none when slots were left open.
+    """
+
+    resolution: QueryResolution | None
+    """
+    How the orchestrator answered; ``None`` when the match left nothing open.
+    """
+
+
 # %% backend
+
+
 @dataclass(kw_only=True)
 class LanguageModelBackend(GenerativeBackend):
     """
@@ -58,11 +79,7 @@ class LanguageModelBackend(GenerativeBackend):
     def _evaluate(self, *, expression: Match[T]) -> Iterable[T]:
         self._warn_or_raise_on_unresolved_cause_(expression=expression)
         reflector = SlotReflector(stated_types=self.orchestrator.stated_types)
-        slots = [
-            *reflector.reflect(expression=expression),
-            *reflector.defaulted_slots(expression=expression),
-        ]
-        self._refuse_slots_without_candidates(slots=slots)
+        slots = self._slots(expression=expression, reflector=reflector)
         assignments: list[dict[str, Any]] = [{}]
         if any(slot.is_open for slot in slots):
             assignments = self.orchestrator.slot_assignments(
@@ -73,6 +90,76 @@ class LanguageModelBackend(GenerativeBackend):
                     reflector.individuals_named_in_conditions(expression=expression)
                 ),
             )
+        yield from self._instances(
+            expression=expression, slots=slots, assignments=assignments
+        )
+
+    def settle(self, *, expression: Match[T]) -> SettledMatch:
+        """
+        :param expression: An underspecified match.
+        :return: The instances the orchestrator's values for its open slots describe,
+            best first, or, when the orchestrator leaves slots open, none and how it
+            answered; nothing is run.
+        """
+        self._warn_or_raise_on_unresolved_cause_(expression=expression)
+        reflector = SlotReflector(stated_types=self.orchestrator.stated_types)
+        slots = self._slots(expression=expression, reflector=reflector)
+        if not any(slot.is_open for slot in slots):
+            return SettledMatch(
+                instances=list(
+                    self._instances(
+                        expression=expression, slots=slots, assignments=[{}]
+                    )
+                ),
+                resolution=None,
+            )
+        resolution = self.orchestrator.resolve(
+            request=verbalize_expression(expression, backend=self),
+            slots=slots,
+            task=self.task,
+            individuals_named_in_conditions=(
+                reflector.individuals_named_in_conditions(expression=expression)
+            ),
+        )
+        if resolution.slots_left_open:
+            return SettledMatch(instances=[], resolution=resolution)
+        return SettledMatch(
+            instances=list(
+                self._instances(
+                    expression=expression,
+                    slots=slots,
+                    assignments=resolution.assignments,
+                )
+            ),
+            resolution=resolution,
+        )
+
+    def _slots(self, *, expression: Match[T], reflector: SlotReflector) -> list[Slot]:
+        """
+        :return: Every slot of the match, those it leaves to defaults included.
+        :raises ReferentSlotHasNoDomain: When a slot asking for an individual is given
+            nothing to choose from.
+        :raises NoCandidateReferents: When what it is given to choose from is empty.
+        """
+        slots = [
+            *reflector.reflect(expression=expression),
+            *reflector.defaulted_slots(expression=expression),
+        ]
+        self._refuse_slots_without_candidates(slots=slots)
+        return slots
+
+    def _instances(
+        self,
+        *,
+        expression: Match[T],
+        slots: list[Slot],
+        assignments: list[dict[str, Any]],
+    ) -> Iterable[T]:
+        """
+        :param assignments: The values of the open slots, one mapping per instance.
+        :return: The instances the values describe that meet the match, as its
+            quantifier lets them through.
+        """
         defaulted_fields = {
             slot.path: slot.attribute_name
             for slot in slots

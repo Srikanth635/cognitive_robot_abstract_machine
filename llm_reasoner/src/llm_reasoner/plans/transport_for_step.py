@@ -6,7 +6,7 @@ slot, the reasoner's orchestrator deciding what the two stages leave open.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 
 from coraplex.plans.context_extensions import RobotAccess
@@ -107,6 +107,28 @@ class Rehearsal:
 
 
 @dataclass(frozen=True, kw_only=True)
+class UnsettledStage:
+    """
+    A stage the orchestrator left open: it found no value for some of its slots.
+    """
+
+    stage: TransportStage
+    """
+    The stage.
+    """
+
+    slots_left_open: list[str]
+    """
+    The access paths of the slots it found no value for.
+    """
+
+    reason: str
+    """
+    The orchestrator's answer, in words.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class TransportOutcome:
     """
     How the transport for a step ended.
@@ -136,6 +158,11 @@ class TransportOutcome:
     no_spot_reasons: dict[str, NoSpotReason]
     """
     Why a thing a fetch would take was offered no spot, by the thing's handle.
+    """
+
+    unsettled: list[UnsettledStage] = field(default_factory=list)
+    """
+    The stages the orchestrator left open, in the order asked.
     """
 
     @property
@@ -215,13 +242,15 @@ class TransportForStep:
             slot_key=self.slot_key
         )
         free_things = self._free_things(slot=slot, laid=laid)
+        rehearsals: list[Rehearsal] = []
+        no_spot_reasons: dict[str, NoSpotReason] = {}
+        unsettled: list[UnsettledStage] = []
         fetches = self._settled(
             stage=TransportStage.FETCH,
             slot=slot,
             query=self._fetch(things=free_things),
+            unsettled=unsettled,
         )
-        rehearsals: list[Rehearsal] = []
-        no_spot_reasons: dict[str, NoSpotReason] = {}
         deliveries_by_taking: dict[tuple[int, int], list[CarryAndPlaceAction]] = {}
         handles = self.belief_state.handles
         for fetch in fetches:
@@ -230,7 +259,11 @@ class TransportForStep:
             taking = (id(thing), id(arm))
             if taking not in deliveries_by_taking:
                 deliveries_by_taking[taking] = self._deliveries(
-                    slot=slot, thing=thing, arm=arm, no_spot_reasons=no_spot_reasons
+                    slot=slot,
+                    thing=thing,
+                    arm=arm,
+                    no_spot_reasons=no_spot_reasons,
+                    unsettled=unsettled,
                 )
             for deliver in deliveries_by_taking[taking]:
                 rehearsals.append(
@@ -245,6 +278,7 @@ class TransportForStep:
                         thing=handles.handle_of(individual=thing),
                         arm=handles.handle_of(individual=arm),
                         no_spot_reasons=no_spot_reasons,
+                        unsettled=unsettled,
                     )
         return TransportOutcome(
             rehearsals=rehearsals,
@@ -252,25 +286,37 @@ class TransportForStep:
             thing=None,
             arm=None,
             no_spot_reasons=no_spot_reasons,
+            unsettled=unsettled,
         )
 
     # %% settling, trying and carrying out
     def _settled(
-        self, *, stage: TransportStage, slot: SlotToFill, query: Match
+        self,
+        *,
+        stage: TransportStage,
+        slot: SlotToFill,
+        query: Match,
+        unsettled: list[UnsettledStage],
     ) -> list[Action]:
         """
         :param query: The action of the stage, with what it leaves open.
+        :param unsettled: Where the stage is kept when the orchestrator leaves it open.
         :return: The actions :attr:`orchestrator` proposes for the stage, best first,
-            nothing run.
+            nothing run; none when it leaves the stage open.
         """
-        return list(
-            query.evaluate(
-                backend=LanguageModelBackend(
-                    orchestrator=self.orchestrator,
-                    task=self.task(stage=stage, slot=slot),
+        settled = LanguageModelBackend(
+            orchestrator=self.orchestrator, task=self.task(stage=stage, slot=slot)
+        ).settle(expression=query)
+        resolution = settled.resolution
+        if resolution is not None and resolution.slots_left_open:
+            unsettled.append(
+                UnsettledStage(
+                    stage=stage,
+                    slots_left_open=resolution.slots_left_open,
+                    reason=resolution.explanation,
                 )
             )
-        )
+        return settled.instances
 
     def _deliveries(
         self,
@@ -279,10 +325,13 @@ class TransportForStep:
         thing: IsGraspable,
         arm: Arm,
         no_spot_reasons: dict[str, NoSpotReason],
+        unsettled: list[UnsettledStage],
     ) -> list[CarryAndPlaceAction]:
         """
         :param no_spot_reasons: Where the reason is kept when the thing is offered no
             spot.
+        :param unsettled: Where the delivery is kept when the orchestrator leaves it
+            open.
         :return: The deliveries of the thing by the arm :attr:`orchestrator` proposes
             among the spots offered for it; none when it is offered no spot.
         """
@@ -298,6 +347,7 @@ class TransportForStep:
             stage=TransportStage.DELIVER,
             slot=slot,
             query=self._deliver(thing=thing, arm=arm),
+            unsettled=unsettled,
         )
 
     def _rehearsal(

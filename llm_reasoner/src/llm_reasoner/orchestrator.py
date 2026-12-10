@@ -353,6 +353,12 @@ class QueryResolution:
     after the other's, such as the comprehensive designator of the action.
     """
 
+    slots_left_open: list[str] = field(default_factory=list)
+    """
+    The access paths of the open slots the orchestrator found no value for; none when
+    it resolved them all.
+    """
+
 
 @dataclass(kw_only=True)
 class Orchestrator(KeepsTrialPolicy):
@@ -496,8 +502,40 @@ class Orchestrator(KeepsTrialPolicy):
         :param individuals_named_in_conditions: What the query's conditions compare
             with; those a sub-agent answers about are told to the model by handle.
         :return: The values of the open slots by access path, one mapping per resolved
-            designator, best first.
+            designator, best first, the :meth:`resolve` kept in :attr:`resolutions`.
         :raises OpenSlotsUnresolved: When the sub-agents give no value for a slot.
+        """
+        resolution = self.resolve(
+            request=request,
+            slots=slots,
+            task=task,
+            individuals_named_in_conditions=individuals_named_in_conditions,
+        )
+        if resolution.slots_left_open:
+            raise OpenSlotsUnresolved(
+                slot_paths=resolution.slots_left_open,
+                explanation=resolution.explanation,
+                subagent_names=[subagent.name for subagent in self.subagents],
+            )
+        self.resolutions.append(resolution)
+        return resolution.assignments
+
+    def resolve(
+        self,
+        *,
+        request: str,
+        slots: list[Slot],
+        task: Task | None = None,
+        individuals_named_in_conditions: Sequence[Any] = (),
+    ) -> QueryResolution:
+        """
+        :param request: The query, in words.
+        :param slots: Every reflected slot of the query, given and open.
+        :param task: What the action of the query serves, when the caller says so.
+        :param individuals_named_in_conditions: What the query's conditions compare
+            with; those a sub-agent answers about are told to the model by handle.
+        :return: How the sub-agents resolved the query, with the slots they found no
+            value for, if any.
         """
         self.slots = slots
         request_fixes = self._handles_held(
@@ -520,26 +558,17 @@ class Orchestrator(KeepsTrialPolicy):
                 individuals_named_in_conditions=individuals_named_in_conditions,
             ).render()
         )
-        if answer.unknown:
-            raise OpenSlotsUnresolved(
-                slot_paths=answer.unknown,
-                explanation=answer.answer,
-                subagent_names=[subagent.name for subagent in self.subagents],
-            )
-        assignments = [proposal.assignment() for proposal in answer.proposals]
-        self.resolutions.append(
-            QueryResolution(
-                request=request,
-                assignments=assignments,
-                explanation=answer.answer,
-                carried_knowledge=[
-                    carried
-                    for subagent in self.subagents
-                    for carried in subagent.carried_knowledge()
-                ],
-            )
+        return QueryResolution(
+            request=request,
+            assignments=[proposal.assignment() for proposal in answer.proposals],
+            explanation=answer.answer,
+            carried_knowledge=[
+                carried
+                for subagent in self.subagents
+                for carried in subagent.carried_knowledge()
+            ],
+            slots_left_open=list(answer.unknown),
         )
-        return assignments
 
     def resolution_question(
         self,

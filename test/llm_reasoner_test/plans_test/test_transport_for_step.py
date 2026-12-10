@@ -40,6 +40,7 @@ from llm_reasoner.plans.transport_for_step import (
     TransportForStep,
     TransportOutcome,
     TransportStage,
+    UnsettledStage,
 )
 from llm_reasoner.resolver.reflection import Slot
 from llm_reasoner.world_source.pr2_apartment import (
@@ -218,6 +219,7 @@ def transport_of_the_first_step(
     slot_key: NeededThing = NeededThing.PLATE,
     left_lying_in: frozenset[int] = frozenset(),
     other_plate_pushed_by: float | None = None,
+    fetch_left_open: bool = False,
 ) -> FinishedTransport:
     """
     :param resting_on_the_table: Whether the activity says that the table supports
@@ -226,6 +228,8 @@ def transport_of_the_first_step(
     :param left_lying_in: The numbers of the trials in Isaac that leave the plate lying.
     :param other_plate_pushed_by: How far every trial pushes the first plate that is not
         on the island along the world's x axis, in metres; it stays put when not given.
+    :param fetch_left_open: Whether the orchestrator leaves every slot of the fetch
+        open.
     :return: The first step of setting a table for two carried out once, the
         orchestrator, over the belief state as its sub-agent stating poses, proposing
         the plate on the kitchen island by each of its grasps with the left arm from in
@@ -251,6 +255,8 @@ def transport_of_the_first_step(
     )
 
     def fetching(slots: list[Slot]) -> list[dict[str, Any]]:
+        if fetch_left_open:
+            return []
         return [
             {
                 fetch_path("navigate", "planar_goal_pose"): Pose2D.from_xy_yaw(
@@ -507,6 +513,28 @@ def test_other_things_a_trial_moves_are_told_with_how_far_they_moved() -> None:
             pytest.approx(0.05)
         )
     }
+
+
+def test_a_fetch_the_orchestrator_leaves_open_ends_the_transport_with_its_reason() -> (
+    None
+):
+    unsettled = transport_of_the_first_step(
+        resting_on_the_table=True, fetch_left_open=True
+    )
+
+    assert unsettled.outcome.unsettled == [
+        UnsettledStage(
+            stage=TransportStage.FETCH,
+            slots_left_open=[
+                fetch_path("navigate", "planar_goal_pose"),
+                fetch_path("pick_up", "grasp_candidate"),
+                fetch_path("pick_up", "arm"),
+            ],
+            reason="",
+        )
+    ]
+    assert unsettled.outcome.rehearsals == []
+    assert unsettled.outcome.carried_out is None
 
 
 def test_a_transport_for_a_slot_the_step_brings_nothing_for_is_refused() -> None:

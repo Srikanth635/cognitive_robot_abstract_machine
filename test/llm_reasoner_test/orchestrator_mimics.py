@@ -13,7 +13,7 @@ from pathlib import Path
 from krrood.patterns.classproperty import classproperty
 from typing_extensions import Any
 
-from llm_reasoner.orchestrator import Orchestrator
+from llm_reasoner.orchestrator import Orchestrator, QueryResolution
 from llm_reasoner.resolver.context import Task
 from llm_reasoner.resolver.reflection import Slot
 from llm_reasoner.subagents import (
@@ -79,23 +79,27 @@ class OrchestratorAnsweringAsScripted(Orchestrator):
     The individuals the conditions of each query name, in order.
     """
 
-    def slot_assignments(
+    def resolve(
         self,
         *,
         request: str,
         slots: list[Slot],
         task: Task | None = None,
         individuals_named_in_conditions: Sequence[Any] = (),
-    ) -> list[dict[str, Any]]:
+    ) -> QueryResolution:
         """
-        Unlike :meth:`Orchestrator.slot_assignments`, answers with the given
-        assignments.
+        Unlike :meth:`Orchestrator.resolve`, answers with the given assignments.
         """
         self.individuals_named_asked.append(list(individuals_named_in_conditions))
         self.requests_asked.append(request)
         self.tasks_asked.append(task)
         self.slots_asked_about.append(slots)
-        return self.assignments
+        return QueryResolution(
+            request=request,
+            assignments=self.assignments,
+            explanation="",
+            carried_knowledge=[],
+        )
 
 
 @dataclass(kw_only=True)
@@ -131,22 +135,32 @@ class OrchestratorAnsweringFromTheSlots(Orchestrator):
     The task each query was asked with, in order; ``None`` where none was given.
     """
 
-    def slot_assignments(
+    def resolve(
         self,
         *,
         request: str,
         slots: list[Slot],
         task: Task | None = None,
         individuals_named_in_conditions: Sequence[Any] = (),
-    ) -> list[dict[str, Any]]:
+    ) -> QueryResolution:
         """
-        Unlike :meth:`Orchestrator.slot_assignments`, answers with what the answer
-        scripted for this query makes of its slots.
+        Unlike :meth:`Orchestrator.resolve`, answers with what the answer scripted for
+        this query makes of its slots; an answer of no values leaves every open slot
+        open.
         """
         answer = self.answers[len(self.slots_asked_about)]
         self.slots_asked_about.append(slots)
         self.tasks_asked.append(task)
-        return answer(slots)
+        assignments = answer(slots)
+        return QueryResolution(
+            request=request,
+            assignments=assignments,
+            explanation="",
+            carried_knowledge=[],
+            slots_left_open=(
+                [] if assignments else [slot.path for slot in slots if slot.is_open]
+            ),
+        )
 
 
 # %% a sub-agent over the bodies it was given

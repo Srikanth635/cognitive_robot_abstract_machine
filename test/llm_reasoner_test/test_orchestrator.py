@@ -381,6 +381,20 @@ class TestWhatTheModelIsTold:
             )
         assert subagent.trials_worth_of_request == 4
 
+    def test_a_resolution_answers_the_slots_left_open_without_raising(self, jug):
+        orchestrator = orchestrator_over(jug)
+        reflector = SlotReflector(stated_types=orchestrator.stated_types)
+        orchestrator.client.turns.append(giving(unknown=(source_path(), angle_path())))
+
+        resolution = orchestrator.resolve(
+            request="Resolve the action.",
+            slots=reflector.reflect(expression=tilt_query(jug)),
+        )
+
+        assert resolution.slots_left_open == [source_path(), angle_path()]
+        assert resolution.assignments == []
+        assert orchestrator.resolutions == []
+
     def test_a_query_naming_no_individual_has_no_block_of_named_ones(self, jug):
         orchestrator = orchestrator_over(jug)
         with pytest.raises(OpenSlotsUnresolved):
