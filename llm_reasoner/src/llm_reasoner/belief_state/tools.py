@@ -26,6 +26,7 @@ from llm_reasoner.belief_state.exceptions import (
     GripperWithoutTwoFingers,
     HandleNamesOtherKind,
     UnknownKind,
+    NothingSupportsTheBody,
 )
 from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.belief_state.grasp_measures import (
@@ -42,6 +43,8 @@ from llm_reasoner.belief_state.grasps import (
 )
 from llm_reasoner.belief_state.resting_spots import RestingSpotMethod
 from llm_reasoner.belief_state.standing_poses import StandingPoseMethod
+from llm_reasoner.belief_state.support_edges import SupportEdgeFinder
+from llm_reasoner.belief_state.poses import PoseKey
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 from llm_reasoner.evidence.graded_values import GradedValue, GradedValueKey, ValueSetup
@@ -149,6 +152,13 @@ class BeliefStateToolFile(PathEnumeration):
     """
     Answers what a grasp meets where it takes hold, and the measures of an arm's
     gripper.
+    """
+
+    DESCRIBE_SUPPORT_EDGE = (
+        Path(__file__).parent / "tool_definitions" / "describe_support_edge.json"
+    )
+    """
+    Answers what a thing rests on and the edge of that support's top nearest it.
     """
 
     LIST_STANDING_POSES = (
@@ -446,6 +456,41 @@ class BeliefStateResultKey(StrEnum):
     FINGERTIP_REACH = "fingertip_reach"
     """
     How far the fingertips of a gripper stand beyond the point where its fingers meet.
+    """
+
+    THING = "thing"
+    """
+    The handle of the thing asked about.
+    """
+
+    SUPPORT_EDGE = "support_edge"
+    """
+    The edge of a support's top nearest a thing resting on it.
+    """
+
+    SUPPORT = "support"
+    """
+    The handle of the body a thing rests on.
+    """
+
+    TOP_HEIGHT = "top_height"
+    """
+    The height of a support's top in the world.
+    """
+
+    EDGE_POINT = "edge_point"
+    """
+    The point of a support's top outline nearest a thing.
+    """
+
+    DIRECTION = "direction"
+    """
+    The unit direction from a thing to the edge of its support.
+    """
+
+    GAP = "gap"
+    """
+    How far a thing's outermost point lies from the edge of its support.
     """
 
     STANDING_POSES = "standing_poses"
@@ -1485,6 +1530,75 @@ class DeriveFlowOnsetTilt(BeliefStateTool):
 
 
 # %% the catalogue
+# %% the edge of a support
+class SupportEdgeMethod(StrEnum):
+    """
+    How the edge of a support is found, in the words a model is told.
+    """
+
+    ON_THE_COLLISION_SHAPES = (
+        "found on the collision shapes: the support is what the thing rests on, its top "
+        "the part within a few millimetres of its highest point, and the edge the point "
+        "of that top's outline, seen from above, nearest the thing's origin"
+    )
+    """
+    Found on the collision shapes of the thing and of its support.
+    """
+
+
+@dataclass(kw_only=True)
+class DescribeSupportEdge(BeliefStateTool):
+    """
+    Answers what a thing rests on and where the edge of that support's top nearest the
+    thing lies, graded *Derived*.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.DESCRIBE_SUPPORT_EDGE
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, accepted_kinds=(HasRootBody,))
+        ]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        handles = self.belief_state.handles
+        thing_handle = arguments[BeliefStateInputKey.HANDLE]
+        body = handles.individual_of(handle=thing_handle).root
+        finder = SupportEdgeFinder(world=self.belief_state.world)
+        if finder.support(body=body) is None:
+            return ToolOutcome.from_exception(
+                error=NothingSupportsTheBody(body_name=body.name.name)
+            )
+        edge = finder.edge_nearest(body=body)
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.THING: thing_handle,
+                BeliefStateResultKey.SUPPORT_EDGE: GradedValue(
+                    value={
+                        BeliefStateResultKey.SUPPORT: handles.handle_of(
+                            individual=edge.support
+                        ),
+                        BeliefStateResultKey.TOP_HEIGHT: edge.top_height,
+                        BeliefStateResultKey.EDGE_POINT: {
+                            PoseKey.X: float(edge.edge_point[0]),
+                            PoseKey.Y: float(edge.edge_point[1]),
+                        },
+                        BeliefStateResultKey.DIRECTION: {
+                            PoseKey.X: float(edge.direction[0]),
+                            PoseKey.Y: float(edge.direction[1]),
+                        },
+                        BeliefStateResultKey.GAP: edge.gap,
+                    },
+                    grade=EvidenceGrade.DERIVED,
+                    setup=ValueSetup(method=SupportEdgeMethod.ON_THE_COLLISION_SHAPES),
+                ).to_statement(),
+            }
+        )
+
+
 @dataclass(kw_only=True)
 class BeliefStateToolCatalogue:
     """
@@ -1516,6 +1630,7 @@ class BeliefStateToolCatalogue:
             DescribeGraspStrategy,
             ProposeGrasp,
             MeasureGrasp,
+            DescribeSupportEdge,
             ListStandingPoses,
             ListRestingSpots,
             DeriveContainerCapacity,

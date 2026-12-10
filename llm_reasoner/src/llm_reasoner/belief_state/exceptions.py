@@ -262,3 +262,21 @@ class GripperWithoutTwoFingers(LLMReasonerError):
 
     def suggest_correction(self) -> str:
         return "name an arm whose gripper has two fingers"
+
+
+@dataclass(kw_only=True)
+class NothingSupportsTheBody(LLMReasonerError):
+    """
+    The edge of what supports a body was asked for, and the body rests on nothing.
+    """
+
+    body_name: str
+    """
+    The name of the body.
+    """
+
+    def error_message(self) -> str:
+        return f"the body '{self.body_name}' rests on no body with collision shapes"
+
+    def suggest_correction(self) -> str:
+        return "ask about a thing that rests on something, such as a counter or a table"
