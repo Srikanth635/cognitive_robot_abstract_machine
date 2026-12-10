@@ -603,17 +603,30 @@ class Agent:
             if request.tool_name == answer_tool:
                 calls.append(self._refused(request=request, rejection=refusing))
                 continue
-            run = toolbox.call(request=request)
+            refusal = self._call_refusal(request=request)
+            outcome = (
+                toolbox.call(request=request).outcome
+                if refusal is None
+                else ToolOutcome.from_rejection(rejection=refusal)
+            )
             numbered = ToolOutcome(
                 content={
                     ToolResultKey.CALL: next_number,
-                    ToolResultKey.RESULT: run.outcome.content,
+                    ToolResultKey.RESULT: outcome.content,
                 },
-                is_error=run.outcome.is_error,
+                is_error=outcome.is_error,
             )
             calls.append(ToolCall(request=request, outcome=numbered))
             next_number += 1
         return calls
+
+    def _call_refusal(self, *, request: ToolRequest) -> Rejection | None:
+        """
+        :param request: A call of one of the agent's tools its model asks for.
+        :return: Why the agent does not let the call run, or ``None`` when it does;
+            every call runs unless an agent says otherwise.
+        """
+        return None
 
     def _tell_results(self, *, calls: list[ToolCall]) -> None:
         """

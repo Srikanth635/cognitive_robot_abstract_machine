@@ -17,7 +17,13 @@ from typing_extensions import Any
 
 from llm_reasoner.belief_state.description_checks import GraspFrameCheck
 from llm_reasoner.belief_state.world import BeliefState
-from llm_reasoner.inner_world.tools import InnerWorldToolCatalogue
+from llm_reasoner.inner_world.rejections import TrialRestsOnNoCall, TrialsBeyondWorth
+from llm_reasoner.inner_world.tools import (
+    InnerWorldInputKey,
+    InnerWorldToolCatalogue,
+    InnerWorldToolFile,
+)
+from llm_reasoner.rejection import Rejection
 from llm_reasoner.inner_world.trials import TrialRunner
 from llm_reasoner.prompt_structure import Prompt, PromptBlock, PromptRule
 from llm_reasoner.trial_policy import KeepsTrialPolicy
@@ -28,7 +34,7 @@ from llm_reasoner.subagents import (
     SubAgent,
     SubAgentName,
 )
-from llm_reasoner.tools import Tool, ToolOutcome
+from llm_reasoner.tools import Tool, ToolOutcome, ToolRequest
 from llm_reasoner.world.naming import HandleRegistry
 
 
@@ -137,6 +143,17 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
     :attr:`runner`.
     """
 
+    _trials_worth: int | None = field(default=None, init=False)
+    """
+    How many trials the question being answered is worth to its asker; ``None`` for a
+    question whose asker stated no number.
+    """
+
+    _trials_run_before_question: int = field(default=0, init=False)
+    """
+    How many trials :attr:`runner` had run when the question being answered was asked.
+    """
+
     def __post_init__(self) -> None:
         """
         Takes the sub-agent's role and tools, then starts its first conversation.
@@ -185,6 +202,8 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
             naming_error = self.handles.naming_error(handle=handle)
             if naming_error is not None:
                 return ToolOutcome.from_exception(error=naming_error)
+        self._trials_worth = arguments[InnerWorldQuestionKey.TRIALS_WORTH]
+        self._trials_run_before_question = len(self.runner.trials)
         asked = Prompt(
             blocks=[
                 PromptBlock(
@@ -200,6 +219,33 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
             ]
         )
         return ToolOutcome(content=self.ask(question=asked.render()).to_statement())
+
+    def _call_refusal(self, *, request: ToolRequest) -> Rejection | None:
+        """
+        Differs from :meth:`~llm_reasoner.agent.Agent._call_refusal` in refusing trials
+        that rest on a call never made, and trials beyond what the question being
+        answered is worth.
+        """
+        if request.tool_name != InnerWorldToolFile.TRY_ACTIONS.stem:
+            return None
+        trials = request.arguments.get(InnerWorldInputKey.TRIALS, [])
+        calls_made = len(self._numbered_calls())
+        for trial in trials:
+            for cited_call in trial.get(InnerWorldInputKey.RESTS_ON, []):
+                if cited_call > calls_made:
+                    return TrialRestsOnNoCall(
+                        cited_call=cited_call, calls_made=calls_made
+                    )
+        if self._trials_worth is None:
+            return None
+        trials_run = len(self.runner.trials) - self._trials_run_before_question
+        if trials_run + len(trials) > self._trials_worth:
+            return TrialsBeyondWorth(
+                trials_worth=self._trials_worth,
+                trials_run=trials_run,
+                trials_asked=len(trials),
+            )
+        return None
 
     def answers_about(self, *, individual: Any) -> bool:
         return any(

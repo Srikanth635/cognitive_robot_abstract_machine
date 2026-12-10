@@ -126,6 +126,16 @@ class InnerWorldInputKey(StrEnum):
     The actions of a trial, in the order they are to run.
     """
 
+    RESTS_ON = "rests_on"
+    """
+    The numbers of the earlier calls a trial rests on.
+    """
+
+    EXPECTS = "expects"
+    """
+    What a trial is expected to show.
+    """
+
     FILLING = "filling"
     """
     The container filled with a liquid before a trial starts.

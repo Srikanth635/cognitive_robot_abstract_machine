@@ -101,3 +101,43 @@ class UnknownTrial(Rejection):
     """
     How many trials were run, numbered from 1.
     """
+
+
+# %% a trial the policy does not let run
+@dataclass(frozen=True, kw_only=True)
+class TrialRestsOnNoCall(Rejection):
+    """
+    A trial rests on a call that was not made in the conversation before it.
+    """
+
+    cited_call: int
+    """
+    The number of the call the trial says it rests on.
+    """
+
+    calls_made: int
+    """
+    How many calls a trial could rest on were made before it.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class TrialsBeyondWorth(Rejection):
+    """
+    More trials are asked for than the question is still worth to its asker.
+    """
+
+    trials_worth: int
+    """
+    How many trials the question is worth.
+    """
+
+    trials_run: int
+    """
+    How many trials were run for the question already.
+    """
+
+    trials_asked: int
+    """
+    How many trials are asked for now.
+    """

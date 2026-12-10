@@ -12,7 +12,7 @@ from coraplex.robot_plans.actions.core.navigation import NavigateAction
 from cramph.data_types import LifeCycleValue
 from semantic_digital_twin.world import World
 
-from llm_reasoner.agent import AgentPromptSection, AgentRuleName
+from llm_reasoner.agent import AgentPromptSection, AgentRuleName, ToolResultKey
 from llm_reasoner.belief_state.tools import BeliefStateTool, BeliefStateToolFile
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.clients.conversation import ModelTurn
@@ -22,6 +22,7 @@ from llm_reasoner.inner_world.failure_details import (
     StalledTasks,
 )
 from llm_reasoner.inner_world.process_messages import ActionRunReport
+from llm_reasoner.inner_world.rejections import TrialRestsOnNoCall, TrialsBeyondWorth
 from llm_reasoner.inner_world.subagent import (
     InnerWorldQuestionKey,
     InnerWorldQuestionSection,
@@ -259,7 +260,9 @@ def test_a_question_is_answered_from_what_a_trial_reported(
                                         "planar_goal_pose": {"x": 2.6, "y": 2.0}
                                     },
                                 }
-                            ]
+                            ],
+                            InnerWorldInputKey.RESTS_ON: [],
+                            InnerWorldInputKey.EXPECTS: "the drive arrives",
                         }
                     ]
                 },
@@ -301,7 +304,9 @@ def test_the_values_a_trial_tried_can_be_cited(
                                         "threshold": threshold,
                                     },
                                 }
-                            ]
+                            ],
+                            InnerWorldInputKey.RESTS_ON: [],
+                            InnerWorldInputKey.EXPECTS: "the drive arrives",
                         }
                     ]
                 },
@@ -319,3 +324,113 @@ def test_the_values_a_trial_tried_can_be_cited(
     answer = subagent.ask(question="Does a drive to x 2.6, y 2.0 work?")
 
     assert [cited.value for cited in answer.findings] == [goal, threshold]
+
+
+# %% trials checked against the policy before they run
+def trying_drives(*, count: int, rests_on: list[int]) -> ModelTurn:
+    """
+    :return: A turn in which the model asks for that many trials of one drive, each
+        resting on those calls.
+    """
+    return ModelTurn(
+        tool_requests=[
+            ToolRequest(
+                call_id=InnerWorldToolFile.TRY_ACTIONS.stem,
+                tool_name=InnerWorldToolFile.TRY_ACTIONS.stem,
+                arguments={
+                    InnerWorldInputKey.TRIALS: [
+                        {
+                            InnerWorldInputKey.ACTIONS: [
+                                {
+                                    InnerWorldInputKey.KIND: NavigateAction.__name__,
+                                    InnerWorldInputKey.FIELDS: {
+                                        "planar_goal_pose": {"x": 2.6, "y": 2.0}
+                                    },
+                                }
+                            ],
+                            InnerWorldInputKey.RESTS_ON: rests_on,
+                            InnerWorldInputKey.EXPECTS: "the drive arrives",
+                        }
+                    ]
+                    * count
+                },
+            )
+        ]
+    )
+
+
+def result_of_the_first_call(subagent: InnerWorldSubAgent) -> dict:
+    """
+    :return: What the first tool call of the sub-agent's conversation returned.
+    """
+    (first, *_) = subagent.conversation.tool_calls()
+    return first.outcome.content[ToolResultKey.RESULT]
+
+
+def test_a_trial_resting_on_a_call_never_made_is_refused_before_it_runs(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(
+        believed_world,
+        failed_drive,
+        trying_drives(count=1, rests_on=[4]),
+        answering(),
+    )
+
+    subagent.ask(question="Can the robot drive to x 2.6, y 2.0?")
+
+    assert result_of_the_first_call(subagent) == (
+        ToolOutcome.from_rejection(
+            rejection=TrialRestsOnNoCall(cited_call=4, calls_made=0)
+        ).content
+    )
+    assert subagent.runner.trials == []
+
+
+def test_trials_beyond_what_the_question_is_worth_are_refused_before_they_run(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(
+        believed_world,
+        failed_drive,
+        trying_drives(count=2, rests_on=[]),
+        answering(),
+    )
+
+    subagent.run(
+        arguments={
+            SubAgentInputKey.QUESTION: "Can the robot drive to x 2.6, y 2.0?",
+            InnerWorldQuestionKey.FIXED: [],
+            InnerWorldQuestionKey.ANSWERS_WANTED: 1,
+            InnerWorldQuestionKey.TRIALS_WORTH: 1,
+        }
+    )
+
+    assert result_of_the_first_call(subagent) == (
+        ToolOutcome.from_rejection(
+            rejection=TrialsBeyondWorth(trials_worth=1, trials_run=0, trials_asked=2)
+        ).content
+    )
+    assert subagent.runner.trials == []
+
+
+def test_trials_within_what_the_question_is_worth_run(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(
+        believed_world,
+        failed_drive,
+        trying_drives(count=2, rests_on=[]),
+        answering(),
+    )
+
+    subagent.run(
+        arguments={
+            SubAgentInputKey.QUESTION: "Can the robot drive to x 2.6, y 2.0?",
+            InnerWorldQuestionKey.FIXED: [],
+            InnerWorldQuestionKey.ANSWERS_WANTED: 1,
+            InnerWorldQuestionKey.TRIALS_WORTH: 2,
+        }
+    )
+
+    assert len(subagent.runner.trials) == 2
