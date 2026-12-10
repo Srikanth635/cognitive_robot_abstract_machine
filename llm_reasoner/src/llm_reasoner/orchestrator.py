@@ -52,6 +52,7 @@ from llm_reasoner.resolver.slot_values import (
 )
 from llm_reasoner.subagents import StatementForm, SubAgent
 from llm_reasoner.tools import Tool, ToolCall
+from llm_reasoner.trial_policy import KeepsTrialPolicy
 
 
 # %% names
@@ -331,7 +332,7 @@ class QueryResolution:
 
 
 @dataclass(kw_only=True)
-class Orchestrator(Agent):
+class Orchestrator(KeepsTrialPolicy):
     """
     Resolves what a query leaves open by asking the sub-agents below it, its tools, so
     that every value rests on a subsystem rather than on a model's guess. A value it
@@ -433,11 +434,11 @@ class Orchestrator(Agent):
                 name=OrchestratorRuleName.CANDIDATES,
                 text="when several individuals could fill a slot and neither the "
                 "request nor a finding decides between them, ask a sub-agent that "
-                f"tries actions for up to {self.proposal_limit} different combinations "
-                "of them that work, best first, giving their handles; propose each "
-                "combination a trial succeeded with, in the order that sub-agent "
-                "ranks them, and list the slot as unknown only when no trial "
-                "succeeded; never pick or rank them yourself.",
+                "tries actions which of them works, giving their handles and how "
+                f"many that work you need, at most {self.proposal_limit}; propose "
+                "each combination a trial did what was asked with, in the order "
+                "that sub-agent ranks them, and list the slot as unknown only when "
+                "no trial did; never pick or rank them yourself.",
             ),
             PromptRule(
                 name=OrchestratorRuleName.DEFAULTS,

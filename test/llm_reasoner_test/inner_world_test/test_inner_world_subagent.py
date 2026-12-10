@@ -31,6 +31,7 @@ from llm_reasoner.inner_world.tools import InnerWorldInputKey, InnerWorldToolFil
 from llm_reasoner.inner_world.trajectories import Trajectory
 from llm_reasoner.subagents import SubAgentInputKey, SubAgentName
 from llm_reasoner.tools import ToolRequest
+from llm_reasoner.trial_policy import TrialPolicySection
 from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
 
 from ..prompt_sections import RenderedPrompt
@@ -140,6 +141,13 @@ def test_it_answers_by_every_agents_rules_and_then_its_own(
     assert [rule.name for rule in subagent.rules()] == [
         *AgentRuleName,
         *InnerWorldRuleName,
+    ]
+
+
+def test_it_is_told_the_trial_policy(subagent: InnerWorldSubAgent) -> None:
+    prompt = RenderedPrompt(text=subagent.conversation.system_prompt)
+    assert prompt.bodies(section=TrialPolicySection.TRIAL_POLICY) == [
+        subagent.trial_policy.prompt_block().body
     ]
 
 

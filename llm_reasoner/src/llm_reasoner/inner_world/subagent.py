@@ -18,6 +18,7 @@ from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.tools import InnerWorldToolCatalogue
 from llm_reasoner.inner_world.trials import TrialRunner
 from llm_reasoner.prompt_structure import PromptRule
+from llm_reasoner.trial_policy import KeepsTrialPolicy
 from llm_reasoner.subagents import (
     DescriptionCheck,
     StatementForm,
@@ -69,7 +70,7 @@ class InnerWorldRuleName(StrEnum):
 
 # %% the sub-agent
 @dataclass(kw_only=True)
-class InnerWorldSubAgent(SubAgent):
+class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
     """
     Answers what would happen if the robot acted by running actions in hypothetical
     worlds that start as the robot believes the world is now.
@@ -120,10 +121,18 @@ class InnerWorldSubAgent(SubAgent):
 
     @property
     def statement_form(self) -> StatementForm:
+        """
+        Differs from :attr:`~llm_reasoner.subagents.SubAgent.statement_form` in stating
+        poses as the belief state states them.
+        """
         return self.belief_state.statement_form
 
     @property
     def description_check(self) -> DescriptionCheck:
+        """
+        Differs from :attr:`~llm_reasoner.subagents.SubAgent.description_check` in
+        checking the frame of a grasp against the thing it takes hold of.
+        """
         return GraspFrameCheck()
 
     def answers_about(self, *, individual: Any) -> bool:

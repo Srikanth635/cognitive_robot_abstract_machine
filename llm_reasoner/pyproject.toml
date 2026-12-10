@@ -81,6 +81,7 @@ core = [
     "llm_reasoner.resolver",
     "llm_reasoner.subagents",
     "llm_reasoner.tools",
+    "llm_reasoner.trial_policy",
     "llm_reasoner.world",
 ]
 dependencies = [
