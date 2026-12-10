@@ -6,6 +6,7 @@ values a grasp has for them, and which ranges a grasp strategy allows them on a 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -96,11 +97,28 @@ class GraspKind(Generic[GraspT, StrategyT], SubClassSafeGeneric, ABC):
         """
         return cls.get_type_of_generic_parameter(parameter=StrategyT)
 
+    @classproperty
+    @abstractmethod
+    def parameters(cls) -> list[GraspParameter]:
+        """
+        The parameters a grasp of this kind is placed by.
+        """
+
     @abstractmethod
     def parameter_values(self, *, grasp: GraspT) -> dict[GraspParameter, float]:
         """
         :param grasp: A grasp of this kind.
-        :return: The value the grasp has for each parameter of the kind.
+        :return: The value the grasp has for each of :attr:`parameters`, in their
+            order.
+        """
+
+    @abstractmethod
+    def placed_grasp(
+        self, *, parameter_values: Mapping[GraspParameter, float]
+    ) -> GraspT:
+        """
+        :param parameter_values: A value for each of :attr:`parameters`.
+        :return: The grasp of this kind with those values.
         """
 
     @abstractmethod
@@ -122,6 +140,16 @@ class SurfaceGraspKind(GraspKind[SurfaceGrasp, SurfaceGraspStrategy]):
     The grasps placed on the surface of a thing around its vertical axis.
     """
 
+    @classproperty
+    def parameters(cls) -> list[GraspParameter]:
+        return [
+            GraspParameter.YAW,
+            GraspParameter.HEIGHT,
+            GraspParameter.DEPTH,
+            GraspParameter.PITCH,
+            GraspParameter.ROLL,
+        ]
+
     def parameter_values(self, *, grasp: SurfaceGrasp) -> dict[GraspParameter, float]:
         return {
             GraspParameter.YAW: grasp.yaw,
@@ -130,6 +158,17 @@ class SurfaceGraspKind(GraspKind[SurfaceGrasp, SurfaceGraspStrategy]):
             GraspParameter.PITCH: grasp.pitch,
             GraspParameter.ROLL: grasp.roll,
         }
+
+    def placed_grasp(
+        self, *, parameter_values: Mapping[GraspParameter, float]
+    ) -> SurfaceGrasp:
+        return SurfaceGrasp(
+            yaw=parameter_values[GraspParameter.YAW],
+            height=parameter_values[GraspParameter.HEIGHT],
+            depth=parameter_values[GraspParameter.DEPTH],
+            pitch=parameter_values[GraspParameter.PITCH],
+            roll=parameter_values[GraspParameter.ROLL],
+        )
 
     def allowed_ranges(
         self, *, strategy: SurfaceGraspStrategy, graspable: IsGraspable
@@ -154,11 +193,23 @@ class AxialGraspKind(GraspKind[AxialGrasp, AxialGraspStrategy]):
     The grasps of an elongated thing that close across its axis.
     """
 
+    @classproperty
+    def parameters(cls) -> list[GraspParameter]:
+        return [GraspParameter.POSITION, GraspParameter.ANGLE]
+
     def parameter_values(self, *, grasp: AxialGrasp) -> dict[GraspParameter, float]:
         return {
             GraspParameter.POSITION: grasp.position,
             GraspParameter.ANGLE: grasp.angle,
         }
+
+    def placed_grasp(
+        self, *, parameter_values: Mapping[GraspParameter, float]
+    ) -> AxialGrasp:
+        return AxialGrasp(
+            position=parameter_values[GraspParameter.POSITION],
+            angle=parameter_values[GraspParameter.ANGLE],
+        )
 
     def allowed_ranges(
         self, *, strategy: AxialGraspStrategy, graspable: IsGraspable

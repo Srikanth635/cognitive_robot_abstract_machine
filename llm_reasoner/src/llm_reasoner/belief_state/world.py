@@ -21,6 +21,7 @@ from llm_reasoner.belief_state.composite_queries import CompositeQueries
 from llm_reasoner.belief_state.derived_quantities import DerivedQuantities
 from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.belief_state.grasp_measures import GraspGeometry
+from llm_reasoner.belief_state.grasp_proposals import GraspProposals
 from llm_reasoner.belief_state.grasps import OfferedGrasps
 from llm_reasoner.belief_state.kinematic_trials import KinematicTrials
 from llm_reasoner.belief_state.offered_spots import OfferedSpots
@@ -119,6 +120,12 @@ class BeliefState:
     Measures what a grasp of a thing of :attr:`world` meets where it takes hold.
     """
 
+    proposals: GraspProposals = field(init=False)
+    """
+    Places the grasps a model proposes for the things of :attr:`world` and keeps them
+    with :attr:`grasps`.
+    """
+
     standing: StandingPoses = field(init=False)
     """
     Offers where the robot of :attr:`world` could stand to pick a thing up or to put one
@@ -149,6 +156,9 @@ class BeliefState:
         self.relations = RelationQueries(source=self.source)
         self.positions = PositionQueries(world=self.world)
         self.grasp_geometry = GraspGeometry(world=self.world)
+        self.proposals = GraspProposals(
+            offered=self.grasps, geometry=self.grasp_geometry
+        )
         self.standing = StandingPoses(
             world=self.world,
             grasps=self.grasps,

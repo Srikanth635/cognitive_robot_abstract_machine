@@ -1,0 +1,51 @@
+{
+  "name": "propose_grasp",
+  "description": {
+    "purpose": "Places a new grasp on a graspable thing from parameter values you state, as a hypothesis to be measured and tried.",
+    "returns": "The new grasp as list_grasp_candidates tells a grasp: its own \"handle\", which names it in every later question and under which it is listed with the other grasps of the thing from then on; the \"handle\" of the thing it takes hold of under \"graspable\"; its \"grasp_pose\", computed from your values on the thing's shape, with the \"grade\" Generated, which marks a hypothesis; and under \"parameters\" the value of every parameter it was placed by. Under \"parameters_outside_ranges\" it names the parameters whose value lies outside the range the thing's grasp strategy usually allows; that is no error, since the ranges do not consider the gripper or what stands around the thing, but such a grasp is less tried. A proposal whose values place the grasp where the thing has no surface, or that states parameters of another kind of grasp, is refused with the reason and nothing is kept.",
+    "use_when": "No grasp a thing offers fits: one failed in a trial, or its measures show the fingers would not lie flat on the thing or have no room. State the values of a grasp that would do better, then ask measure_grasp about the new grasp before trying it.",
+    "avoid": "Do not state a grasp pose yourself; state parameter values and let the pose be computed. Do not propose blindly: read describe_grasp_strategy for what the parameters mean and measure_grasp for what a grasp meets."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of a graspable thing, such as Plate#1, with a value for every parameter of its kind of grasp under \"parameters\"; or the handle of a grasp that has parameters, such as WallPinch#1, to propose a grasp like it, with only the values that differ under \"parameters\"."
+      },
+      "parameters": {
+        "type": "object",
+        "description": "The values of the grasp, by parameter, in the units describe_grasp_strategy tells.",
+        "properties": {
+          "yaw": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "depth": {
+            "type": "number"
+          },
+          "pitch": {
+            "type": "number"
+          },
+          "roll": {
+            "type": "number"
+          },
+          "position": {
+            "type": "number"
+          },
+          "angle": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "handle",
+      "parameters"
+    ],
+    "additionalProperties": false
+  }
+}

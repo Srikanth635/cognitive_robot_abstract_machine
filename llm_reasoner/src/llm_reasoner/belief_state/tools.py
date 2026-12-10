@@ -33,10 +33,11 @@ from llm_reasoner.belief_state.grasp_measures import (
     FingertipShape,
     GraspMeasureMethod,
 )
+from llm_reasoner.belief_state.grasp_kinds import GraspParameter
 from llm_reasoner.belief_state.grasps import (
     GraspMethod,
-    GraspSource,
     GraspStrategyMethod,
+    PlacedGraspCandidate,
 )
 from llm_reasoner.belief_state.resting_spots import RestingSpotMethod
 from llm_reasoner.belief_state.standing_poses import StandingPoseMethod
@@ -138,6 +139,11 @@ class BeliefStateToolFile(PathEnumeration):
     each of its parameters.
     """
 
+    PROPOSE_GRASP = Path(__file__).parent / "tool_definitions" / "propose_grasp.json"
+    """
+    Places a grasp on a graspable thing from the parameter values a model states.
+    """
+
     MEASURE_GRASP = Path(__file__).parent / "tool_definitions" / "measure_grasp.json"
     """
     Answers what a grasp meets where it takes hold, and the measures of an arm's
@@ -231,6 +237,11 @@ class BeliefStateInputKey(StrEnum):
     GRAVITY_AZIMUTH = "gravity_azimuth"
     """
     The direction toward which a container is tilted.
+    """
+
+    PARAMETERS = "parameters"
+    """
+    The values a grasp is proposed with, by parameter.
     """
 
 
@@ -332,6 +343,12 @@ class BeliefStateResultKey(StrEnum):
     GRASP_KIND = "grasp_kind"
     """
     The name of the kind of grasp a strategy allows.
+    """
+
+    PARAMETERS_OUTSIDE_RANGES = "parameters_outside_ranges"
+    """
+    The parameters a grasp was placed by whose value lies outside the range the thing's
+    strategy allows.
     """
 
     PARAMETER_RANGES = "parameter_ranges"
@@ -851,7 +868,46 @@ class ListPourDestinations(RelationTool):
 
 # %% grasps
 @dataclass(kw_only=True)
-class ListGraspCandidates(BeliefStateTool):
+class GraspTool(BeliefStateTool, ABC):
+    """
+    A tool that tells grasps kept by the belief state.
+    """
+
+    def _told_grasp(self, *, candidate: GraspCandidate) -> dict[str, Any]:
+        """
+        :param candidate: A grasp kept by the belief state.
+        :return: The grasp as a model is told it, graded as it came to be; the
+            parameters it was placed by, and those of them outside the ranges of the
+            thing's strategy, are told only where there are any.
+        """
+        grasps = self.belief_state.grasps
+        origin = grasps.grasp_origin(grasp=candidate)
+        told = {
+            BeliefStateResultKey.HANDLE: self.belief_state.handles.handle_of(
+                individual=candidate
+            ),
+            BeliefStateResultKey.GRASPABLE: self.belief_state.handles.handle_of(
+                individual=candidate.graspable
+            ),
+            BeliefStateResultKey.GRASP_POSE: GradedValue(
+                value=self.belief_state.statement_form.state_value(
+                    value=candidate.grasp_pose
+                ),
+                grade=origin.grade,
+                setup=ValueSetup(method=origin.method),
+            ).to_statement(),
+        }
+        parameter_values = grasps.parameter_values(grasp=candidate)
+        if parameter_values:
+            told[BeliefStateResultKey.PARAMETERS] = parameter_values
+        outside_ranges = grasps.parameters_outside_ranges(grasp=candidate)
+        if outside_ranges:
+            told[BeliefStateResultKey.PARAMETERS_OUTSIDE_RANGES] = outside_ranges
+        return told
+
+
+@dataclass(kw_only=True)
+class ListGraspCandidates(GraspTool):
     """
     Answers the grasps a graspable thing offers, each pose in the frame of the root body
     of what it takes hold of, graded and told as the way its grasps are taken says.
@@ -878,11 +934,10 @@ class ListGraspCandidates(BeliefStateTool):
         graspable = self.belief_state.handles.individual_of(
             handle=arguments[BeliefStateInputKey.HANDLE]
         )
-        source = self.belief_state.grasps.grasp_source(graspable=graspable)
         return ToolOutcome(
             content={
                 BeliefStateResultKey.GRASPS: [
-                    self._told_grasp(candidate=candidate, source=source)
+                    self._told_grasp(candidate=candidate)
                     for candidate in self.belief_state.grasps.grasps_of(
                         graspable=graspable
                     )
@@ -890,34 +945,54 @@ class ListGraspCandidates(BeliefStateTool):
             }
         )
 
-    def _told_grasp(
-        self, *, candidate: GraspCandidate, source: GraspSource
-    ) -> dict[str, Any]:
-        """
-        :param candidate: A grasp kept by the belief state.
-        :param source: How the grasp was taken.
-        :return: The grasp as a model is told it; the parameters it was placed by are
-            told only where parameters placed it.
-        """
-        told = {
-            BeliefStateResultKey.HANDLE: self.belief_state.handles.handle_of(
-                individual=candidate
-            ),
-            BeliefStateResultKey.GRASPABLE: self.belief_state.handles.handle_of(
-                individual=candidate.graspable
-            ),
-            BeliefStateResultKey.GRASP_POSE: GradedValue(
-                value=self.belief_state.statement_form.state_value(
-                    value=candidate.grasp_pose
-                ),
-                grade=source.grade,
-                setup=ValueSetup(method=source.method),
-            ).to_statement(),
+
+@dataclass(kw_only=True)
+class ProposeGrasp(GraspTool):
+    """
+    Places a grasp on a graspable thing from the parameter values a model states and
+    answers it as the grasps of a thing are listed, graded *Generated*: a hypothesis.
+    Proposed like a grasp already placed, it keeps the values not stated anew.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.PROPOSE_GRASP
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(
+                key=BeliefStateInputKey.HANDLE,
+                accepted_kinds=(IsGraspable, PlacedGraspCandidate),
+            )
+        ]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        named = self.belief_state.handles.individual_of(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+        stated = {
+            GraspParameter(parameter): value
+            for parameter, value in arguments[BeliefStateInputKey.PARAMETERS].items()
         }
-        parameter_values = self.belief_state.grasps.parameter_values(grasp=candidate)
-        if parameter_values:
-            told[BeliefStateResultKey.PARAMETERS] = parameter_values
-        return told
+        grasps = self.belief_state.grasps
+        graspable, parameter_values = named, stated
+        if isinstance(named, PlacedGraspCandidate):
+            graspable = grasps.graspable_offering(grasp=named)
+            parameter_values = {**grasps.parameter_values(grasp=named), **stated}
+        proposals = self.belief_state.proposals
+        problem = proposals.proposal_problem(
+            graspable=graspable, parameter_values=parameter_values
+        )
+        if problem is not None:
+            return ToolOutcome.from_exception(error=problem)
+        return ToolOutcome(
+            content=self._told_grasp(
+                candidate=proposals.propose_grasp(
+                    graspable=graspable, parameter_values=parameter_values
+                )
+            )
+        )
 
 
 @dataclass(kw_only=True)
@@ -1405,6 +1480,7 @@ class BeliefStateToolCatalogue:
             ListPourDestinations,
             ListGraspCandidates,
             DescribeGraspStrategy,
+            ProposeGrasp,
             MeasureGrasp,
             ListStandingPoses,
             ListRestingSpots,

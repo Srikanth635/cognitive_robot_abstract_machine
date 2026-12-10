@@ -153,6 +153,96 @@ class GraspStrategyOfUnknownKind(LLMReasonerError):
 
 
 @dataclass(kw_only=True)
+class GraspNotKept(LLMReasonerError):
+    """
+    A grasp was asked about that the belief state keeps for no thing.
+    """
+
+    grasp_type_name: str
+    """
+    The name of the type of the grasp.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"a grasp of the type {self.grasp_type_name} was asked about that is kept "
+            "for no thing of the believed world"
+        )
+
+    def suggest_correction(self) -> str:
+        return "ask about a grasp the belief state gave out for a thing"
+
+
+@dataclass(kw_only=True)
+class GraspParametersOfAnotherKind(LLMReasonerError):
+    """
+    A grasp was proposed with parameters that are not those of the kind of grasp the
+    thing is taken by.
+    """
+
+    grasp_kind_name: str
+    """
+    The name of the kind of grasp the thing is taken by.
+    """
+
+    missing_parameters: list[str]
+    """
+    The parameters of that kind no value was stated for.
+    """
+
+    foreign_parameters: list[str]
+    """
+    The parameters a value was stated for that are not of that kind.
+    """
+
+    def error_message(self) -> str:
+        missing = ", ".join(self.missing_parameters) or "none"
+        foreign = ", ".join(self.foreign_parameters) or "none"
+        return (
+            f"the thing is taken by a {self.grasp_kind_name}; of its parameters "
+            f"{missing} got no value, and {foreign} are not parameters of it"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "ask for the grasp strategy of the thing, and state a value for exactly "
+            "the parameters it names, or propose the grasp like one already placed"
+        )
+
+
+@dataclass(kw_only=True)
+class ProposedGraspMissesTheThing(LLMReasonerError):
+    """
+    A grasp was proposed whose parameters place it where the thing has no surface.
+    """
+
+    graspable_name: str
+    """
+    The name of the thing the grasp was proposed for.
+    """
+
+    parameter_values: dict[str, float]
+    """
+    The values the grasp was proposed with, by parameter.
+    """
+
+    def error_message(self) -> str:
+        stated = ", ".join(
+            f"{parameter} {value}" for parameter, value in self.parameter_values.items()
+        )
+        return (
+            f"a grasp with {stated} lies where {self.graspable_name} has no surface to "
+            "take hold of"
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "state values inside the thing: compare them with the ranges of its grasp "
+            "strategy and with the values of a grasp already placed on it"
+        )
+
+
+@dataclass(kw_only=True)
 class GripperWithoutTwoFingers(LLMReasonerError):
     """
     The fingertips of a gripper were asked about that does not close two fingers on what

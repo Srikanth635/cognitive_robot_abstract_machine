@@ -29,6 +29,7 @@ from semantic_digital_twin.semantic_annotations.mixins import (
 )
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Plate
 
+from llm_reasoner.belief_state.exceptions import GraspNotKept
 from llm_reasoner.belief_state.grasp_kinds import GraspKind, GraspKinds, GraspParameter
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 
@@ -55,6 +56,14 @@ class GraspMethod(StrEnum):
     )
     """
     Pinches of the top of the thing's wall, measured on its shape.
+    """
+
+    PLACED_FROM_STATED_PARAMETERS = (
+        "placed on the object's shape from parameters a language model stated; a "
+        "hypothesis until a trial shows whether it holds"
+    )
+    """
+    A grasp placed from the parameters a model stated.
     """
 
     DRAWN_WHERE_THE_KIND_ALLOWS = (
@@ -117,9 +126,9 @@ class WallPinch(PlacedGraspCandidate):
 
 
 @dataclass(kw_only=True)
-class GraspSource(ABC):
+class GraspOrigin(ABC):
     """
-    One way of taking the grasps a thing offers.
+    How grasps came to be: how they were taken and how well that backs them.
     """
 
     @property
@@ -135,6 +144,28 @@ class GraspSource(ABC):
         """
         How the grasps are backed.
         """
+
+
+@dataclass(kw_only=True)
+class StatedByAModel(GraspOrigin):
+    """
+    The grasps a language model proposed by stating their parameters.
+    """
+
+    @property
+    def method(self) -> GraspMethod:
+        return GraspMethod.PLACED_FROM_STATED_PARAMETERS
+
+    @property
+    def grade(self) -> EvidenceGrade:
+        return EvidenceGrade.GENERATED
+
+
+@dataclass(kw_only=True)
+class GraspSource(GraspOrigin):
+    """
+    One way of taking the grasps a thing offers.
+    """
 
     @abstractmethod
     def grasps_of(self, *, graspable: IsGraspable) -> list[GraspCandidate]:
@@ -335,6 +366,13 @@ class OfferedGrasps:
     The grasps taken so far, by the thing asked about.
     """
 
+    origin_by_grasp: dict[GraspCandidate, GraspOrigin] = field(
+        default_factory=dict, init=False
+    )
+    """
+    How each grasp kept came to be.
+    """
+
     def grasp_source(self, *, graspable: IsGraspable) -> GraspSource:
         """
         :param graspable: A graspable thing of the believed world.
@@ -388,10 +426,67 @@ class OfferedGrasps:
         :return: The grasps it offers, the same objects on every asking.
         """
         if graspable not in self.grasps_by_graspable:
-            self.grasps_by_graspable[graspable] = self.grasp_source(
-                graspable=graspable
-            ).grasps_of(graspable=graspable)
+            source = self.grasp_source(graspable=graspable)
+            taken = source.grasps_of(graspable=graspable)
+            self.grasps_by_graspable[graspable] = taken
+            self.origin_by_grasp.update({grasp: source for grasp in taken})
         return self.grasps_by_graspable[graspable]
+
+    def keep_grasp(
+        self, *, graspable: IsGraspable, grasp: GraspCandidate, origin: GraspOrigin
+    ) -> None:
+        """
+        Keeps a grasp with the grasps the thing offers, after them.
+
+        :param graspable: A graspable thing of the believed world.
+        :param grasp: A grasp of the thing that is not among those kept for it.
+        :param origin: How the grasp came to be.
+        """
+        self.grasps_of(graspable=graspable).append(grasp)
+        self.origin_by_grasp[grasp] = origin
+
+    def grasp_origin(self, *, grasp: GraspCandidate) -> GraspOrigin:
+        """
+        :param grasp: A grasp kept for a thing of the believed world.
+        :return: How the grasp came to be.
+        :raises GraspNotKept: If the grasp is kept for no thing.
+        """
+        if grasp not in self.origin_by_grasp:
+            raise GraspNotKept(grasp_type_name=type(grasp).__name__)
+        return self.origin_by_grasp[grasp]
+
+    def graspable_offering(self, *, grasp: GraspCandidate) -> IsGraspable:
+        """
+        :param grasp: A grasp kept for a thing of the believed world.
+        :return: The thing the grasp is kept for, which the grasp takes hold of itself
+            or at one of its parts.
+        :raises GraspNotKept: If the grasp is kept for no thing.
+        """
+        for graspable, kept in self.grasps_by_graspable.items():
+            if any(grasp is each for each in kept):
+                return graspable
+        raise GraspNotKept(grasp_type_name=type(grasp).__name__)
+
+    def parameters_outside_ranges(
+        self, *, grasp: GraspCandidate
+    ) -> list[GraspParameter]:
+        """
+        :param grasp: A grasp kept for a thing of the believed world.
+        :return: The parameters the grasp was placed by whose value lies outside the
+            range the thing's strategy allows; none for a grasp that no parameters
+            placed.
+        """
+        parameter_values = self.parameter_values(grasp=grasp)
+        if not parameter_values:
+            return []
+        ranges = self.applied_strategy(
+            graspable=self.graspable_offering(grasp=grasp)
+        ).parameter_ranges
+        return [
+            parameter
+            for parameter, value in parameter_values.items()
+            if not ranges[parameter].lower <= value <= ranges[parameter].upper
+        ]
 
     def closest_grasps(
         self, *, graspable: IsGraspable, standing_pose: Pose2D, grasp_count: int
