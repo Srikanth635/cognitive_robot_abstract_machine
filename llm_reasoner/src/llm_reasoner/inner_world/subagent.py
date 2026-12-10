@@ -15,13 +15,16 @@ from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
 
+from llm_reasoner.agent import AgentAnswer, GiveAnswer
 from llm_reasoner.belief_state.description_checks import GraspFrameCheck
 from llm_reasoner.belief_state.tools import BeliefStateTool
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.rejections import (
     FixedBeyondTheRequest,
+    JudgedTrialsNotRun,
     TrialOfWhatWasNotMeasured,
     TrialRestsOnNoCall,
+    TrialsLeftUnjudged,
     TrialsBeyondWorth,
 )
 from llm_reasoner.inner_world.tools import (
@@ -34,6 +37,7 @@ from llm_reasoner.inner_world.trials import TrialRunner
 from llm_reasoner.prompt_structure import Prompt, PromptBlock, PromptRule
 from llm_reasoner.trial_policy import KeepsTrialPolicy
 from llm_reasoner.subagents import (
+    TriedValues,
     SubAgentInputKey,
     DescriptionCheck,
     StatementForm,
@@ -60,6 +64,63 @@ class InnerWorldSubAgentFile(PathEnumeration):
     """
     The tool the sub-agent is asked by: what it finds out and what it does not.
     """
+
+    TRIALS_JUDGED = (
+        Path(__file__).parent / "tool_definitions" / "answer_trials_judged.json"
+    )
+    """
+    The entry of the sub-agent's answer that judges the trials it ran.
+    """
+
+
+class InnerWorldAnswerKey(StrEnum):
+    """
+    What the sub-agent's answer holds beside the entries of every agent's answer.
+    """
+
+    TRIALS_JUDGED = "trials_judged"
+    """
+    Every trial run for the question, judged.
+    """
+
+    TRIAL = "trial"
+    """
+    The number of a trial judged.
+    """
+
+    DID_WHAT_WAS_ASKED = "did_what_was_asked"
+    """
+    Whether the trial did what the question asks for.
+    """
+
+    WHY = "why"
+    """
+    What in the trial's report the judgement rests on.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class TrialJudgingAnswer(AgentAnswer):
+    """
+    The inner world's answer: beside what every answer holds, how it judged each trial
+    it ran for the question.
+    """
+
+    trials_judged: list[dict[str, Any]]
+    """
+    The judgements, as the model stated them: the trial's number, whether it did what
+    was asked, and why.
+    """
+
+    def to_statement(self) -> dict[str, Any]:
+        """
+        Differs from :meth:`~llm_reasoner.agent.AgentAnswer.to_statement` in also
+        stating the judgements.
+        """
+        return {
+            **super().to_statement(),
+            InnerWorldAnswerKey.TRIALS_JUDGED: list(self.trials_judged),
+        }
 
 
 class InnerWorldQuestionKey(StrEnum):
@@ -147,6 +208,12 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
     """
     The tools of the inner world's catalogue over :attr:`belief_state` and
     :attr:`runner`.
+    """
+
+    _tried_values: list[TriedValues] = field(default_factory=list, init=False)
+    """
+    The values of every action tried since the conversation started, with how the
+    trial was judged.
     """
 
     _trials_worth: int | None = field(default=None, init=False)
@@ -239,6 +306,89 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
             ]
         )
         return ToolOutcome(content=self.ask(question=asked.render()).to_statement())
+
+    @classproperty
+    def answer_tool(cls) -> Tool:
+        """
+        Unlike :attr:`~llm_reasoner.agent.Agent.answer_tool`, also takes how each trial
+        run for the question is judged.
+        """
+        return GiveAnswer(further_entries_file=InnerWorldSubAgentFile.TRIALS_JUDGED)
+
+    def start_conversation(self) -> None:
+        """
+        Differs from :meth:`~llm_reasoner.agent.Agent.start_conversation` in also
+        forgetting the trials judged in the last one.
+        """
+        super().start_conversation()
+        self._tried_values = []
+
+    def tried_values(self) -> list[TriedValues]:
+        """
+        Differs from :meth:`~llm_reasoner.subagents.SubAgent.tried_values` in
+        answering the values of every action of a trial judged in this conversation.
+        """
+        return list(self._tried_values)
+
+    def _judged(self, *, stated: Mapping[str, Any]) -> AgentAnswer | Rejection:
+        """
+        Differs from :meth:`~llm_reasoner.agent.Agent._judged` in refusing an answer
+        that leaves a trial run for the question unjudged, or judges one that was not
+        run for it, and in keeping how each trial was judged.
+        """
+        trials = {
+            trial.number: trial
+            for trial in self.runner.trials[self._trials_run_before_question :]
+            if not any(kept.trial_number == trial.number for kept in self._tried_values)
+        }
+        judgements = stated[InnerWorldAnswerKey.TRIALS_JUDGED]
+        numbers_judged = [
+            judgement[InnerWorldAnswerKey.TRIAL] for judgement in judgements
+        ]
+        not_run = [
+            number
+            for position, number in enumerate(numbers_judged)
+            if number not in trials or number in numbers_judged[:position]
+        ]
+        if not_run:
+            return JudgedTrialsNotRun(trial_numbers=not_run)
+        unjudged = [number for number in trials if number not in numbers_judged]
+        if unjudged:
+            return TrialsLeftUnjudged(trial_numbers=unjudged)
+        judged = super()._judged(stated=stated)
+        if isinstance(judged, Rejection):
+            return judged
+        for judgement in judgements:
+            self._tried_values.extend(
+                TriedValues(
+                    described_type=type(tried.action),
+                    values_by_attribute={
+                        name: self._individual_stated(value=value)
+                        for name, value in tried.stated_fields.items()
+                    },
+                    trial_number=judgement[InnerWorldAnswerKey.TRIAL],
+                    did_what_was_asked=judgement[
+                        InnerWorldAnswerKey.DID_WHAT_WAS_ASKED
+                    ],
+                )
+                for tried in trials[judgement[InnerWorldAnswerKey.TRIAL]].tried_actions
+            )
+        return TrialJudgingAnswer(
+            answer=judged.answer,
+            findings=judged.findings,
+            unknown=judged.unknown,
+            trials_judged=list(judgements),
+        )
+
+    def _individual_stated(self, *, value: Any) -> Any:
+        """
+        :param value: The value of a field as a model stated it.
+        :return: The individual it names when it is a handle naming one, otherwise the
+            value as stated.
+        """
+        if isinstance(value, str) and self.handles.naming_error(handle=value) is None:
+            return self.handles.individual_of(handle=value)
+        return value
 
     def _call_refusal(self, *, request: ToolRequest) -> Rejection | None:
         """

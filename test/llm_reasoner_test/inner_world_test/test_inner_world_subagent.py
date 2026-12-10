@@ -34,11 +34,14 @@ from llm_reasoner.inner_world.failure_details import (
 from llm_reasoner.inner_world.process_messages import ActionRunReport
 from llm_reasoner.inner_world.rejections import (
     FixedBeyondTheRequest,
+    JudgedTrialsNotRun,
     TrialOfWhatWasNotMeasured,
     TrialRestsOnNoCall,
     TrialsBeyondWorth,
+    TrialsLeftUnjudged,
 )
 from llm_reasoner.inner_world.subagent import (
+    InnerWorldAnswerKey,
     InnerWorldQuestionKey,
     InnerWorldQuestionSection,
     InnerWorldRuleName,
@@ -47,14 +50,17 @@ from llm_reasoner.inner_world.subagent import (
 )
 from llm_reasoner.inner_world.tools import InnerWorldInputKey, InnerWorldToolFile
 from llm_reasoner.inner_world.trajectories import Trajectory
-from llm_reasoner.subagents import SubAgentInputKey, SubAgentName
+from llm_reasoner.exceptions import AnswerRepairsExhausted
+from llm_reasoner.subagents import SubAgentInputKey, SubAgentName, TriedValues
+from llm_reasoner.rejection import Rejection
 from llm_reasoner.tools import ToolOutcome, ToolRequest
 from llm_reasoner.trial_policy import TrialPolicySection
 from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
 
 from ..prompt_sections import RenderedPrompt
 from ..scripted_client import ScriptedToolClient
-from ..test_agent import answering, finding
+from ..test_agent import answering as answering_without_judging
+from ..test_agent import finding
 from .trial_mimics import PreparedReportsTrialRunner
 
 
@@ -93,6 +99,26 @@ def failed_drive() -> ActionRunReport:
         detected_events=[],
         liquid_flow=None,
     )
+
+
+def answering(
+    *findings: dict, working: tuple[int, ...] = (), failing: tuple[int, ...] = ()
+) -> ModelTurn:
+    """
+    :return: A turn in which the model gives an answer resting on those findings that
+        judges those trials to have done what was asked and those not to have.
+    """
+    turn = answering_without_judging(*findings)
+    (request,) = turn.tool_requests
+    request.arguments[InnerWorldAnswerKey.TRIALS_JUDGED] = [
+        {
+            InnerWorldAnswerKey.TRIAL: number,
+            InnerWorldAnswerKey.DID_WHAT_WAS_ASKED: number in working,
+            InnerWorldAnswerKey.WHY: "what the trial reported",
+        }
+        for number in (*working, *failing)
+    ]
+    return turn
 
 
 def subagent_whose_model_takes(
@@ -288,7 +314,7 @@ def test_a_question_is_answered_from_what_a_trial_reported(
         believed_world,
         failed_drive,
         trying,
-        answering(finding(MotionMadeNoProgress.__name__, call=1)),
+        answering(finding(MotionMadeNoProgress.__name__, call=1), failing=(1,)),
         max_repairs=0,
     )
 
@@ -332,7 +358,7 @@ def test_the_values_a_trial_tried_can_be_cited(
         believed_world,
         failed_drive,
         trying,
-        answering(finding(goal, call=1), finding(threshold, call=1)),
+        answering(finding(goal, call=1), finding(threshold, call=1), failing=(1,)),
         max_repairs=0,
     )
 
@@ -463,7 +489,7 @@ def test_trials_within_what_the_question_is_worth_run(
         believed_world,
         failed_drive,
         trying_drives(count=2, rests_on=[]),
-        answering(),
+        answering(failing=(1, 2)),
     )
 
     subagent.run(
@@ -595,7 +621,7 @@ def test_a_trial_of_a_grasp_resting_on_its_measure_runs(
     subagent = subagent_whose_model_takes(believed_world, failed_drive)
     tried = GraspOfTheBowl.from_belief_state(belief_state=subagent.belief_state)
     subagent.client.turns.extend(
-        [tried.measuring(), tried.trying(rests_on=[1]), answering()]
+        [tried.measuring(), tried.trying(rests_on=[1]), answering(failing=(1,))]
     )
 
     subagent.ask(question="Does the pick-up lift the bowl?")
@@ -613,10 +639,93 @@ def test_a_trial_of_a_grasp_resting_on_an_earlier_trial_of_it_runs(
             tried.measuring(),
             tried.trying(rests_on=[1]),
             tried.trying(rests_on=[2]),
-            answering(),
+            answering(failing=(1, 2)),
         ]
     )
 
     subagent.ask(question="Does the pick-up lift the bowl?")
 
     assert len(subagent.runner.trials) == 2
+
+
+# %% an answer judges the trials run for its question
+def refused_answer_after_one_drive(
+    believed_world: World, failed_drive: ActionRunReport, answer: ModelTurn
+) -> Rejection:
+    """
+    :return: Why the answer the model gives after trying one drive is refused.
+    """
+    subagent = subagent_whose_model_takes(
+        believed_world,
+        failed_drive,
+        trying_drives(count=1, rests_on=[]),
+        answer,
+        max_repairs=0,
+    )
+    with pytest.raises(AnswerRepairsExhausted) as raised:
+        subagent.ask(question="Can the robot drive to x 2.6, y 2.0?")
+    return raised.value.last_rejection
+
+
+def test_an_answer_leaving_a_trial_unjudged_is_refused(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    refused = refused_answer_after_one_drive(believed_world, failed_drive, answering())
+
+    assert refused == TrialsLeftUnjudged(trial_numbers=[1])
+
+
+def test_an_answer_judging_a_trial_never_run_is_refused(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    refused = refused_answer_after_one_drive(
+        believed_world, failed_drive, answering(failing=(1, 2))
+    )
+
+    assert refused == JudgedTrialsNotRun(trial_numbers=[2])
+
+
+def test_the_judgements_are_part_of_the_answer_an_orchestrator_reads(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(
+        believed_world,
+        failed_drive,
+        trying_drives(count=1, rests_on=[]),
+        answering(failing=(1,)),
+    )
+
+    answer = subagent.ask(question="Can the robot drive to x 2.6, y 2.0?")
+
+    assert answer.to_statement()[InnerWorldAnswerKey.TRIALS_JUDGED] == [
+        {
+            InnerWorldAnswerKey.TRIAL: 1,
+            InnerWorldAnswerKey.DID_WHAT_WAS_ASKED: False,
+            InnerWorldAnswerKey.WHY: "what the trial reported",
+        }
+    ]
+
+
+def test_the_values_of_a_judged_trial_are_kept_with_its_judgement(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(believed_world, failed_drive)
+    tried = GraspOfTheBowl.from_belief_state(belief_state=subagent.belief_state)
+    subagent.client.turns.extend(
+        [tried.measuring(), tried.trying(rests_on=[1]), answering(failing=(1,))]
+    )
+
+    subagent.ask(question="Does the pick-up lift the bowl?")
+
+    handles = subagent.handles
+    assert subagent.tried_values() == [
+        TriedValues(
+            described_type=PickUpAction,
+            values_by_attribute={
+                "grasp_candidate": handles.individual_of(handle=tried.grasp),
+                "arm": handles.individual_of(handle=tried.arm),
+            },
+            trial_number=1,
+            did_what_was_asked=False,
+        )
+    ]

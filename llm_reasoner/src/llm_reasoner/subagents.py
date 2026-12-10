@@ -175,6 +175,35 @@ class NoDescriptionCheck(DescriptionCheck):
         return None
 
 
+# %% what a sub-agent tried
+@dataclass(frozen=True, kw_only=True)
+class TriedValues:
+    """
+    Values a sub-agent tried together for the fields of one description, with how it
+    judged the trial.
+    """
+
+    described_type: type
+    """
+    The type whose fields the values were tried for.
+    """
+
+    values_by_attribute: dict[str, Any]
+    """
+    The values tried, in their own types where they name individuals, by field name.
+    """
+
+    trial_number: int
+    """
+    The number the sub-agent knows the trial by.
+    """
+
+    did_what_was_asked: bool
+    """
+    Whether the sub-agent judged the trial to have done what it was asked about.
+    """
+
+
 # %% the interface
 @dataclass(kw_only=True)
 class SubAgent(Agent, Tool, ABC):
@@ -241,6 +270,13 @@ class SubAgent(Agent, Tool, ABC):
         :return: What the sub-agent worked out in its conversation that a resolution
             carries along beside the values of its slots, such as a designator; none
             unless a sub-agent says otherwise.
+        """
+        return []
+
+    def tried_values(self) -> list[TriedValues]:
+        """
+        :return: The values the sub-agent tried for the request being resolved, each
+            with how it judged the trial; none unless a sub-agent says otherwise.
         """
         return []
 

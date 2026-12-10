@@ -1,0 +1,30 @@
+{
+  "properties": {
+    "trials_judged": {
+      "type": "array",
+      "description": "Every trial you ran for this question, judged from what it reported, each trial once; empty when you ran none. A trial left out, or one that was not run for this question, makes the answer refused.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "trial": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The number of the trial, as its result gives it."
+          },
+          "did_what_was_asked": {
+            "type": "boolean",
+            "description": "Whether what the trial reported shows that its actions did what the question asks for; a motion that completed without that effect did not."
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What in the trial's report the judgement rests on, in one sentence."
+          }
+        },
+        "required": ["trial", "did_what_was_asked", "why"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["trials_judged"]
+}

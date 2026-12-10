@@ -21,6 +21,7 @@ from llm_reasoner.subagents import (
     StatementForm,
     SubAgent,
     SubAgentName,
+    TriedValues,
 )
 from llm_reasoner.tools import Tool, ToolDefinition, ToolOutcome
 from llm_reasoner.world.naming import HandleRegistry
@@ -276,6 +277,22 @@ class SubAgentAddingCandidates(SubAgentOverGivenBodies):
 
     def candidates_added(self, *, candidates: list[Any]) -> list[Any]:
         return list(self.added_bodies)
+
+
+@dataclass(kw_only=True)
+class SubAgentHavingTriedValues(SubAgentOverGivenBodies):
+    """
+    A sub-agent over given bodies that tried values for a request and judged each
+    trial.
+    """
+
+    values_it_tried: list[TriedValues] = field(default_factory=list)
+    """
+    The values tried, each with how the trial was judged.
+    """
+
+    def tried_values(self) -> list[TriedValues]:
+        return list(self.values_it_tried)
 
 
 class PlaceProblem(StrEnum):

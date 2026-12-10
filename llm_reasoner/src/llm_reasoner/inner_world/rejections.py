@@ -161,6 +161,31 @@ class TrialOfWhatWasNotMeasured(Rejection):
     """
 
 
+# %% an answer that does not judge its trials
+@dataclass(frozen=True, kw_only=True)
+class TrialsLeftUnjudged(Rejection):
+    """
+    An answer does not judge every trial run for its question.
+    """
+
+    trial_numbers: list[int]
+    """
+    The numbers of the trials run for the question that the answer does not judge.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class JudgedTrialsNotRun(Rejection):
+    """
+    An answer judges trials that were not run for its question, or one trial twice.
+    """
+
+    trial_numbers: list[int]
+    """
+    The numbers judged that name no trial of the question, or name one again.
+    """
+
+
 # %% a question stated wrongly
 @dataclass(frozen=True, kw_only=True)
 class FixedBeyondTheRequest(Rejection):

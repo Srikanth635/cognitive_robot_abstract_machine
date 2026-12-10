@@ -373,6 +373,22 @@ class CitedResult:
 
 
 # %% the answer tool
+class SchemaKey(StrEnum):
+    """
+    The keys of a JSON schema an answer's shape is extended by.
+    """
+
+    PROPERTIES = "properties"
+    """
+    The entries an object takes, by name.
+    """
+
+    REQUIRED = "required"
+    """
+    The names of the entries an object has to give.
+    """
+
+
 @dataclass(kw_only=True)
 class GiveAnswer(Tool):
     """
@@ -385,9 +401,34 @@ class GiveAnswer(Tool):
     The file defining the tool, and with it the shape of an answer.
     """
 
+    further_entries_file: Path | None = None
+    """
+    A file holding entries an answer takes beside those of :attr:`definition_file`, as
+    the properties of a JSON schema and those of them required; ``None`` for none.
+    """
+
     @property
     def definition(self) -> ToolDefinition:
-        return ToolDefinition.from_file(path=self.definition_file)
+        definition = ToolDefinition.from_file(path=self.definition_file)
+        if self.further_entries_file is None:
+            return definition
+        further = json.loads(self.further_entries_file.read_text())
+        schema = definition.input_schema
+        return ToolDefinition(
+            name=definition.name,
+            description=definition.description,
+            input_schema={
+                **schema,
+                SchemaKey.PROPERTIES: {
+                    **schema[SchemaKey.PROPERTIES],
+                    **further[SchemaKey.PROPERTIES],
+                },
+                SchemaKey.REQUIRED: [
+                    *schema[SchemaKey.REQUIRED],
+                    *further[SchemaKey.REQUIRED],
+                ],
+            },
+        )
 
     def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
         return ToolOutcome(content={ToolResultKey.ACCEPTED: True})

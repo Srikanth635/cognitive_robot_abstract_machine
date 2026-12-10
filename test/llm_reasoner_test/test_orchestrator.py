@@ -30,6 +30,7 @@ from llm_reasoner.orchestrator import (
     OrchestratorFile,
     OrchestratorRuleName,
     ProposalGivenTwice,
+    ProposalJudgedNotToWork,
     SlotAnsweredTwice,
     SlotFindingKey,
     TooManyProposals,
@@ -49,7 +50,7 @@ from llm_reasoner.resolver.rejections import (
     UnknownSlotInResponse,
 )
 from llm_reasoner.resolver.slot_values import SlotValueProblem
-from llm_reasoner.subagents import SubAgentInputKey
+from llm_reasoner.subagents import SubAgentInputKey, TriedValues
 from llm_reasoner.tools import ToolCall, ToolDefinition, ToolOutcome, ToolRequest
 
 from .orchestrator_mimics import (
@@ -57,6 +58,7 @@ from .orchestrator_mimics import (
     HoldProblem,
     PlaceProblem,
     SubAgentAddingCandidates,
+    SubAgentHavingTriedValues,
     SubAgentCarryingKnowledge,
     SubAgentCheckingHolds,
     SubAgentOverGivenBodies,
@@ -1398,3 +1400,86 @@ class TestDescriptionsChecked:
             description_path=slot_path(ActionHoldingABody, "hold"),
             reason=HoldProblem.TOO_FIRM,
         )
+
+
+# %% proposals bound by how trials were judged
+def trial_of_a_source(
+    source: CandidateBody, *, number: int, did_what_was_asked: bool
+) -> TriedValues:
+    """
+    :return: A trial of the action asking for a body, tried with that body.
+    """
+    return TriedValues(
+        described_type=ActionInheritingItsPlan,
+        values_by_attribute={"source": source},
+        trial_number=number,
+        did_what_was_asked=did_what_was_asked,
+    )
+
+
+def orchestrator_whose_subagent_tried(
+    jug: CandidateBody, pot: CandidateBody, *trials: TriedValues
+) -> Orchestrator:
+    """
+    :return: An orchestrator over a sub-agent knowing both bodies that ran those
+        trials.
+    """
+    return Orchestrator(
+        subagents=[
+            SubAgentHavingTriedValues(bodies=[jug, pot], values_it_tried=list(trials))
+        ],
+        client=ScriptedToolClient(),
+        max_repairs=0,
+    )
+
+
+class TestProposalsBoundByJudgedTrials:
+    def test_a_proposal_every_trial_of_which_failed_is_refused(self, jug, pot):
+        orchestrator = orchestrator_whose_subagent_tried(
+            jug,
+            pot,
+            trial_of_a_source(pot, number=1, did_what_was_asked=False),
+            trial_of_a_source(pot, number=2, did_what_was_asked=False),
+        )
+        subagent_turns, asked = proposals_of_both(orchestrator, jug, pot)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        refused = last_rejection_of(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            subagent_turns,
+            [asked, giving(slot_finding(path, handle_of(orchestrator, pot)))],
+        )
+        assert refused == ProposalJudgedNotToWork(
+            proposal_number=1, trial_numbers=[1, 2]
+        )
+
+    def test_a_proposal_one_trial_of_which_worked_is_taken(self, jug, pot):
+        orchestrator = orchestrator_whose_subagent_tried(
+            jug,
+            pot,
+            trial_of_a_source(pot, number=1, did_what_was_asked=False),
+            trial_of_a_source(pot, number=2, did_what_was_asked=True),
+        )
+        subagent_turns, asked = proposals_of_both(orchestrator, jug, pot)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        assignments = resolved(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            subagent_turns,
+            [asked, giving(slot_finding(path, handle_of(orchestrator, pot)))],
+        )
+        assert assignments == [{path: pot}]
+
+    def test_a_proposal_no_trial_tried_is_taken(self, jug, pot):
+        orchestrator = orchestrator_whose_subagent_tried(
+            jug, pot, trial_of_a_source(pot, number=1, did_what_was_asked=False)
+        )
+        subagent_turns, asked = proposals_of_both(orchestrator, jug, pot)
+        path = slot_path(ActionInheritingItsPlan, "source")
+        assignments = resolved(
+            orchestrator,
+            query_for_a_body(jug, pot),
+            subagent_turns,
+            [asked, giving(slot_finding(path, handle_of(orchestrator, jug)))],
+        )
+        assert assignments == [{path: jug}]

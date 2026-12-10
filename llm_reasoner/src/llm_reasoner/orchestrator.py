@@ -50,7 +50,7 @@ from llm_reasoner.resolver.slot_values import (
     SlotValueProblem,
     StatedSlotValue,
 )
-from llm_reasoner.subagents import StatementForm, SubAgent
+from llm_reasoner.subagents import StatementForm, SubAgent, TriedValues
 from llm_reasoner.tools import Tool, ToolCall
 from llm_reasoner.trial_policy import KeepsTrialPolicy
 
@@ -192,6 +192,24 @@ class SlotAnsweredTwice(Rejection):
     slot_path: str
     """
     The access path of the slot.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class ProposalJudgedNotToWork(Rejection):
+    """
+    A proposal gives the open slots values a sub-agent tried, and every trial of them
+    was judged not to have done what was asked.
+    """
+
+    proposal_number: int
+    """
+    The position of the proposal in the answer, counted from 1.
+    """
+
+    trial_numbers: list[int]
+    """
+    The numbers of the trials that tried the proposal's values.
     """
 
 
@@ -767,12 +785,51 @@ class Orchestrator(KeepsTrialPolicy):
         rejection = self._proposal_rejection(proposals=proposals)
         if rejection is not None:
             return rejection
+        for number, proposal in enumerate(proposals, start=1):
+            trials = self._trials_of_proposed_values(assignment=proposal.assignment())
+            if trials and not any(tried.did_what_was_asked for tried in trials):
+                return ProposalJudgedNotToWork(
+                    proposal_number=number,
+                    trial_numbers=[tried.trial_number for tried in trials],
+                )
         return ProposingAnswer(
             answer=judged.answer,
             findings=judged.findings,
             unknown=judged.unknown,
             proposals=proposals,
         )
+
+    def _trials_of_proposed_values(
+        self, *, assignment: Mapping[str, Any]
+    ) -> list[TriedValues]:
+        """
+        :param assignment: The values a proposal gives slots, by access path.
+        :return: What the sub-agents tried that states a value for at least one of
+            those slots and, for every one of them it states, the proposal's value.
+        """
+        matching: list[TriedValues] = []
+        for subagent in self.subagents:
+            for tried in subagent.tried_values():
+                compared = [
+                    (
+                        assignment[slot.path],
+                        tried.values_by_attribute[slot.attribute_name],
+                    )
+                    for slot in self.slots
+                    if slot.path in assignment
+                    and issubclass(tried.described_type, slot.owner)
+                    and slot.attribute_name in tried.values_by_attribute
+                ]
+                if compared and all(
+                    proposed is tried_value
+                    or (
+                        isinstance(tried_value, (enum.Enum, bool, int, float, str))
+                        and proposed == tried_value
+                    )
+                    for proposed, tried_value in compared
+                ):
+                    matching.append(tried)
+        return matching
 
     def _take_in_added_candidates(self) -> None:
         """
