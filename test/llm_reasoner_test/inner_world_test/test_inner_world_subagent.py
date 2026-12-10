@@ -220,23 +220,40 @@ def test_the_subagent_speaks_for_the_inner_world_and_takes_a_question(
 def asked_as_a_tool(subagent: InnerWorldSubAgent, *, fixed: list[str]) -> ToolOutcome:
     """
     :return: What the sub-agent answers when an orchestrator asks it with those
-        individuals fixed, for one answer that works and as worth three trials.
+        individuals fixed, for one answer that works.
     """
     return subagent.run(
         arguments={
             SubAgentInputKey.QUESTION: "Can the robot drive to the counter?",
             InnerWorldQuestionKey.FIXED: fixed,
             InnerWorldQuestionKey.ANSWERS_WANTED: 1,
-            InnerWorldQuestionKey.TRIALS_WORTH: 3,
         }
     )
 
 
-def test_its_model_is_told_what_a_question_fixes_wants_and_is_worth(
+def test_its_model_is_told_what_a_question_fixes_and_wants(
     believed_world: World, failed_drive: ActionRunReport
 ) -> None:
     subagent = subagent_whose_model_takes(believed_world, failed_drive, answering())
     root_handle = subagent.handles.handle_of(individual=believed_world.root)
+
+    asked_as_a_tool(subagent, fixed=[root_handle])
+
+    (asked, *_) = subagent.conversation.messages
+    assert RenderedPrompt(text=asked.text).data(
+        section=InnerWorldQuestionSection.ASKED_FOR
+    ) == {
+        InnerWorldQuestionKey.FIXED: [root_handle],
+        InnerWorldQuestionKey.ANSWERS_WANTED: 1,
+    }
+
+
+def test_its_model_is_told_the_trials_a_request_given_a_worth_has_left(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(believed_world, failed_drive, answering())
+    root_handle = subagent.handles.handle_of(individual=believed_world.root)
+    subagent.trials_worth_of_request = 3
 
     asked_as_a_tool(subagent, fixed=[root_handle])
 
@@ -248,7 +265,7 @@ def test_its_model_is_told_what_a_question_fixes_wants_and_is_worth(
     assert told.data(section=InnerWorldQuestionSection.ASKED_FOR) == {
         InnerWorldQuestionKey.FIXED: [root_handle],
         InnerWorldQuestionKey.ANSWERS_WANTED: 1,
-        InnerWorldQuestionKey.TRIALS_WORTH: 3,
+        InnerWorldAnswerKey.TRIALS_LEFT: 3,
     }
 
 
@@ -455,7 +472,7 @@ def test_a_trial_resting_on_a_call_never_made_is_refused_before_it_runs(
     assert subagent.runner.trials == []
 
 
-def test_trials_beyond_what_the_question_is_worth_are_refused_before_they_run(
+def test_trials_beyond_what_the_request_is_worth_are_refused_before_they_run(
     believed_world: World, failed_drive: ActionRunReport
 ) -> None:
     subagent = subagent_whose_model_takes(
@@ -464,15 +481,9 @@ def test_trials_beyond_what_the_question_is_worth_are_refused_before_they_run(
         trying_drives(count=2, rests_on=[]),
         answering(),
     )
+    subagent.trials_worth_of_request = 1
 
-    subagent.run(
-        arguments={
-            SubAgentInputKey.QUESTION: "Can the robot drive to x 2.6, y 2.0?",
-            InnerWorldQuestionKey.FIXED: [],
-            InnerWorldQuestionKey.ANSWERS_WANTED: 1,
-            InnerWorldQuestionKey.TRIALS_WORTH: 1,
-        }
-    )
+    asked_as_a_tool(subagent, fixed=[])
 
     assert result_of_the_first_call(subagent) == (
         ToolOutcome.from_rejection(
@@ -482,7 +493,7 @@ def test_trials_beyond_what_the_question_is_worth_are_refused_before_they_run(
     assert subagent.runner.trials == []
 
 
-def test_trials_within_what_the_question_is_worth_run(
+def test_trials_within_what_the_request_is_worth_run_and_the_answer_tells_what_is_left(
     believed_world: World, failed_drive: ActionRunReport
 ) -> None:
     subagent = subagent_whose_model_takes(
@@ -491,17 +502,47 @@ def test_trials_within_what_the_question_is_worth_run(
         trying_drives(count=2, rests_on=[]),
         answering(failing=(1, 2)),
     )
+    subagent.trials_worth_of_request = 3
 
-    subagent.run(
-        arguments={
-            SubAgentInputKey.QUESTION: "Can the robot drive to x 2.6, y 2.0?",
-            InnerWorldQuestionKey.FIXED: [],
-            InnerWorldQuestionKey.ANSWERS_WANTED: 1,
-            InnerWorldQuestionKey.TRIALS_WORTH: 2,
-        }
-    )
+    outcome = asked_as_a_tool(subagent, fixed=[])
 
     assert len(subagent.runner.trials) == 2
+    assert outcome.content[InnerWorldAnswerKey.TRIALS_LEFT] == 1
+
+
+def test_the_worth_of_a_request_holds_over_its_questions(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(
+        believed_world,
+        failed_drive,
+        trying_drives(count=1, rests_on=[]),
+        answering(failing=(1,)),
+        trying_drives(count=1, rests_on=[]),
+        answering(),
+    )
+    subagent.trials_worth_of_request = 1
+
+    asked_as_a_tool(subagent, fixed=[])
+    asked_as_a_tool(subagent, fixed=[])
+
+    assert len(subagent.runner.trials) == 1
+
+
+def test_a_request_given_no_worth_has_no_limit_and_tells_none(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(
+        believed_world,
+        failed_drive,
+        trying_drives(count=3, rests_on=[]),
+        answering(failing=(1, 2, 3)),
+    )
+
+    outcome = asked_as_a_tool(subagent, fixed=[])
+
+    assert len(subagent.runner.trials) == 3
+    assert InnerWorldAnswerKey.TRIALS_LEFT not in outcome.content
 
 
 # %% a trial of what can be measured rests on its measure

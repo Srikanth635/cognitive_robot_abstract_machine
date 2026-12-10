@@ -366,6 +366,21 @@ class TestWhatTheModelIsTold:
             handle_of(orchestrator, pot),
         ]
 
+    def test_its_subagents_are_told_the_trials_the_task_says_a_query_is_worth(
+        self, jug
+    ):
+        orchestrator = orchestrator_over(jug)
+        (subagent,) = orchestrator.subagents
+        with pytest.raises(OpenSlotsUnresolved):
+            resolved(
+                orchestrator,
+                tilt_query(jug),
+                [],
+                [giving(unknown=(source_path(), angle_path()))],
+                task=Task(goal="Empty the jug into the pot.", trials_worth=4),
+            )
+        assert subagent.trials_worth_of_request == 4
+
     def test_a_query_naming_no_individual_has_no_block_of_named_ones(self, jug):
         orchestrator = orchestrator_over(jug)
         with pytest.raises(OpenSlotsUnresolved):

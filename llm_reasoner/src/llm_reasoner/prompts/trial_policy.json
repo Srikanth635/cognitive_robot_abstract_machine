@@ -3,5 +3,5 @@
   "cheapest_answer_first": "ask what is believed and what can be measured before a trial is asked for or run; a trial is for what only carrying an action out can tell, never for what a lookup or a measure already rules out.",
   "reason_of_a_trial": "every trial rests on an earlier answer that makes it worth running, a lookup, a measure or the outcome of an earlier trial, and on something it is expected to show; a trial with neither is not run.",
   "change_between_trials": "a trial differs from an earlier one only in the values an outcome or a measure pointed to; a value nothing pointed to keeps what it had.",
-  "when_to_stop": "one trial that does what was asked answers the question; further ones that work, and how many trials a question is worth, are for the asker to state, and where it states neither there is one answer and no trial beyond those it took."
+  "when_to_stop": "one trial that does what was asked answers the question; further ones that work are for the asker to ask for, and how many trials a request is worth is for whoever makes the request to state. Where a number of trials left is told, no trial goes beyond it; a trial that did not do what was asked is never the answer."
 }

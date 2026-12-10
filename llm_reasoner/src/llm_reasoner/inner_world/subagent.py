@@ -98,6 +98,11 @@ class InnerWorldAnswerKey(StrEnum):
     What in the trial's report the judgement rests on.
     """
 
+    TRIALS_LEFT = "trials_left"
+    """
+    How many trials the request being resolved is still worth.
+    """
+
 
 @dataclass(frozen=True, kw_only=True)
 class TrialJudgingAnswer(AgentAnswer):
@@ -112,15 +117,24 @@ class TrialJudgingAnswer(AgentAnswer):
     was asked, and why.
     """
 
+    trials_left: int | None
+    """
+    How many trials the request being resolved is still worth; ``None`` when no number
+    was stated for it.
+    """
+
     def to_statement(self) -> dict[str, Any]:
         """
         Differs from :meth:`~llm_reasoner.agent.AgentAnswer.to_statement` in also
-        stating the judgements.
+        stating the judgements and, where a number was stated, the trials left.
         """
-        return {
+        statement = {
             **super().to_statement(),
             InnerWorldAnswerKey.TRIALS_JUDGED: list(self.trials_judged),
         }
+        if self.trials_left is not None:
+            statement[InnerWorldAnswerKey.TRIALS_LEFT] = self.trials_left
+        return statement
 
 
 class InnerWorldQuestionKey(StrEnum):
@@ -138,11 +152,6 @@ class InnerWorldQuestionKey(StrEnum):
     How many answers that work the asker needs.
     """
 
-    TRIALS_WORTH = "trials_worth"
-    """
-    How many trials the question is worth to the asker.
-    """
-
 
 class InnerWorldQuestionSection(StrEnum):
     """
@@ -156,7 +165,8 @@ class InnerWorldQuestionSection(StrEnum):
 
     ASKED_FOR = "asked_for"
     """
-    What the asker fixes, wants and holds the question worth.
+    What the asker fixes and wants, and how many trials the request is still worth
+    where a number was stated for it.
     """
 
 
@@ -216,15 +226,9 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
     trial was judged.
     """
 
-    _trials_worth: int | None = field(default=None, init=False)
+    _trials_run_before_request: int = field(default=0, init=False)
     """
-    How many trials the question being answered is worth to its asker; ``None`` for a
-    question whose asker stated no number.
-    """
-
-    _trials_run_before_question: int = field(default=0, init=False)
-    """
-    How many trials :attr:`runner` had run when the question being answered was asked.
+    How many trials :attr:`runner` had run when the conversation started.
     """
 
     def __post_init__(self) -> None:
@@ -268,9 +272,9 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
     def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
         """
         Differs from :meth:`~llm_reasoner.subagents.SubAgent.run` in telling the model,
-        beside the question, what the asker fixes, wants and holds it worth, and in
-        refusing a question that fixes a handle naming no individual or one the
-        request being resolved does not fix.
+        beside the question, what the asker fixes and wants and the trials the request
+        is still worth, and in refusing a question that fixes a handle naming no
+        individual or one the request being resolved does not fix.
         """
         for handle in arguments[InnerWorldQuestionKey.FIXED]:
             naming_error = self.handles.naming_error(handle=handle)
@@ -289,8 +293,9 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
                         request_fixes=self.handles_request_fixes,
                     )
                 )
-        self._trials_worth = arguments[InnerWorldQuestionKey.TRIALS_WORTH]
-        self._trials_run_before_question = len(self.runner.trials)
+        asked_for = {key: arguments[key] for key in InnerWorldQuestionKey}
+        if self.trials_left is not None:
+            asked_for[InnerWorldAnswerKey.TRIALS_LEFT] = self.trials_left
         asked = Prompt(
             blocks=[
                 PromptBlock(
@@ -299,9 +304,7 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
                 ),
                 PromptBlock(
                     section=InnerWorldQuestionSection.ASKED_FOR,
-                    body=json.dumps(
-                        {key: arguments[key] for key in InnerWorldQuestionKey}
-                    ),
+                    body=json.dumps(asked_for),
                 ),
             ]
         )
@@ -318,10 +321,22 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
     def start_conversation(self) -> None:
         """
         Differs from :meth:`~llm_reasoner.agent.Agent.start_conversation` in also
-        forgetting the trials judged in the last one.
+        forgetting the trials judged in the last one and counting trials anew.
         """
         super().start_conversation()
         self._tried_values = []
+        self._trials_run_before_request = len(self.runner.trials)
+
+    @property
+    def trials_left(self) -> int | None:
+        """
+        How many trials the request being resolved is still worth; ``None`` when no
+        number was stated for it.
+        """
+        if self.trials_worth_of_request is None:
+            return None
+        trials_run = len(self.runner.trials) - self._trials_run_before_request
+        return self.trials_worth_of_request - trials_run
 
     def tried_values(self) -> list[TriedValues]:
         """
@@ -338,7 +353,7 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
         """
         trials = {
             trial.number: trial
-            for trial in self.runner.trials[self._trials_run_before_question :]
+            for trial in self.runner.trials[self._trials_run_before_request :]
             if not any(kept.trial_number == trial.number for kept in self._tried_values)
         }
         judgements = stated[InnerWorldAnswerKey.TRIALS_JUDGED]
@@ -378,6 +393,7 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
             findings=judged.findings,
             unknown=judged.unknown,
             trials_judged=list(judgements),
+            trials_left=self.trials_left,
         )
 
     def _individual_stated(self, *, value: Any) -> Any:
@@ -395,7 +411,7 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
         Differs from :meth:`~llm_reasoner.agent.Agent._call_refusal` in refusing trials
         that rest on a call never made, trials of an individual a tool measures that
         rest neither on its measure nor on an earlier trial of it, and trials beyond
-        what the question being answered is worth.
+        what the request being resolved is worth.
         """
         if request.tool_name != InnerWorldToolFile.TRY_ACTIONS.stem:
             return None
@@ -411,16 +427,13 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
             unmeasured = self._unmeasured_individual(trial=trial)
             if unmeasured is not None:
                 return unmeasured
-        if self._trials_worth is None:
+        if self.trials_left is None or len(trials) <= self.trials_left:
             return None
-        trials_run = len(self.runner.trials) - self._trials_run_before_question
-        if trials_run + len(trials) > self._trials_worth:
-            return TrialsBeyondWorth(
-                trials_worth=self._trials_worth,
-                trials_run=trials_run,
-                trials_asked=len(trials),
-            )
-        return None
+        return TrialsBeyondWorth(
+            trials_worth=self.trials_worth_of_request,
+            trials_run=self.trials_worth_of_request - self.trials_left,
+            trials_asked=len(trials),
+        )
 
     def _unmeasured_individual(
         self, *, trial: Mapping[str, Any]

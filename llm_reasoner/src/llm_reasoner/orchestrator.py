@@ -508,6 +508,9 @@ class Orchestrator(KeepsTrialPolicy):
         )
         for subagent in self.subagents:
             subagent.handles_request_fixes = request_fixes
+            subagent.trials_worth_of_request = (
+                None if task is None else task.trials_worth
+            )
         for agent in (self, *self.subagents):
             agent.start_conversation()
         answer = self.ask(

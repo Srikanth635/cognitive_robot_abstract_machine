@@ -34,6 +34,12 @@ class Task:
     Preferences or restrictions the caller wants respected.
     """
 
+    trials_worth: int | None = None
+    """
+    How many trials in hypothetical worlds resolving one query for the task is worth to
+    the caller; ``None`` when the caller sets no number.
+    """
+
     def block(self) -> PromptBlock:
         """
         :return: The task as a section of a prompt.

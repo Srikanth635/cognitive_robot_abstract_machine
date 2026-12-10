@@ -124,17 +124,17 @@ class TrialRestsOnNoCall(Rejection):
 @dataclass(frozen=True, kw_only=True)
 class TrialsBeyondWorth(Rejection):
     """
-    More trials are asked for than the question is still worth to its asker.
+    More trials are asked for than the request being resolved is still worth.
     """
 
     trials_worth: int
     """
-    How many trials the question is worth.
+    How many trials the request is worth to whoever made it.
     """
 
     trials_run: int
     """
-    How many trials were run for the question already.
+    How many trials were run for the request already.
     """
 
     trials_asked: int

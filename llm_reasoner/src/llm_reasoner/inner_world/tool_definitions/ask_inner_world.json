@@ -2,7 +2,7 @@
   "name": "ask_inner_world",
   "description": {
     "purpose": "Asks the inner world, which tries actions in physically simulated copies of the world as the robot believes it now, a question in plain words.",
-    "returns": "Its \"answer\" in words; under \"findings\" every outcome the answer rests on, each with a \"statement\" and the \"value\" a trial reported; under \"unknown\" what its trials did not show.",
+    "returns": "Its \"answer\" in words; under \"findings\" every outcome the answer rests on, each with a \"statement\" and the \"value\" a trial reported; under \"unknown\" what its trials did not show. Under \"trials_judged\" how it judged each trial it ran, and under \"trials_left\", where the request was given a number of trials it is worth, how many of them remain.",
     "use_when": "You need to know what would happen if the robot did something with given values, whether it can, or which of several values or combinations of them work, best first: whether an action succeeds, why it fails, how long it takes, what happens to the objects, and how much liquid stays in or leaves a container.",
     "avoid": "Do not ask it what the world holds now or what an action usually needs; ask the other sub-agents. Give it the handles of the individuals and the values to try, and never make up a handle."
   },
@@ -24,18 +24,12 @@
         "type": "integer",
         "minimum": 1,
         "description": "How many answers that work you need: one, unless the request or the task needs a choice among several."
-      },
-      "trials_worth": {
-        "type": "integer",
-        "minimum": 1,
-        "description": "How many trials the question is worth to you; a trial takes minutes."
       }
     },
     "required": [
       "question",
       "fixed",
-      "answers_wanted",
-      "trials_worth"
+      "answers_wanted"
     ],
     "additionalProperties": false
   }

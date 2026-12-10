@@ -221,6 +221,12 @@ class SubAgent(Agent, Tool, ABC):
     request.
     """
 
+    trials_worth_of_request: int | None = field(default=None, init=False)
+    """
+    How many trials the request being resolved is worth to whoever made it; ``None``
+    when no number was stated.
+    """
+
     @classproperty
     @abstractmethod
     def name(cls) -> SubAgentName:
