@@ -103,6 +103,19 @@ class UnknownTrial(Rejection):
     """
 
 
+# %% a contact that cannot be described
+@dataclass(frozen=True, kw_only=True)
+class NoSurfaceWithFriction(Rejection):
+    """
+    No collision shape of what a handle names has a friction in a trial.
+    """
+
+    handle: str
+    """
+    The handle of the thing or the arm asked about.
+    """
+
+
 # %% a trial the policy does not let run
 @dataclass(frozen=True, kw_only=True)
 class TrialRestsOnNoCall(Rejection):

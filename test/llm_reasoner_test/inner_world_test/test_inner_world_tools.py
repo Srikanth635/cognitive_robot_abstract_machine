@@ -8,6 +8,8 @@ is named.
 
 from __future__ import annotations
 
+import math
+
 import pytest
 from coraplex.plans.failures import MotionMadeNoProgress
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
@@ -17,11 +19,14 @@ from coraplex.robot_plans.actions.core.robot_body import MoveManipulatorAction
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Bowl, Milk
 from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.contact import ContactParameters
 
-from llm_reasoner.belief_state.tools import BeliefStateResultKey
+from llm_reasoner.belief_state.exceptions import HandleNamesOtherKind
+from llm_reasoner.belief_state.tools import BeliefStateInputKey, BeliefStateResultKey
 from llm_reasoner.belief_state.world import BeliefState
+from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.inner_world.action_kinds import ActionKinds, FieldValueForm
 from llm_reasoner.inner_world.hypothetical_world_process import (
     HypotheticalWorldProcess,
@@ -34,7 +39,9 @@ from llm_reasoner.inner_world.rejections import (
     UnknownTrial,
 )
 from llm_reasoner.inner_world.tools import (
+    ContactFrictionKey,
     DescribeActionKind,
+    DescribeContactFriction,
     InnerWorldResultKey,
     ListActionKinds,
     ListFieldCandidates,
@@ -47,6 +54,7 @@ from llm_reasoner.inner_world.trials import (
     ProcessTrialRunner,
     TrialRunner,
 )
+from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.tools import ToolErrorKey
 
 from .isaac_markers import needs_isaac_sim
@@ -107,6 +115,97 @@ def drive_to(*, x: float, y: float) -> dict:
         "kind": NavigateAction.__name__,
         "fields": {"planar_goal_pose": {"x": x, "y": y}},
     }
+
+
+# %% the friction of a contact
+def friction_told(belief_state: BeliefState, believed_robot: PR2) -> dict:
+    """
+    :return: What is told of the contact between the world's bowl and the fingers of
+        the robot's left arm.
+    """
+    (bowl,) = belief_state.world.get_semantic_annotations_by_type(Bowl)
+    handles = belief_state.handles
+    return (
+        DescribeContactFriction(belief_state=belief_state)
+        .run(
+            arguments={
+                BeliefStateInputKey.HANDLE: handles.handle_of(individual=bowl),
+                BeliefStateInputKey.ARM_HANDLE: handles.handle_of(
+                    individual=believed_robot.left_arm
+                ),
+            }
+        )
+        .content[ContactFrictionKey.CONTACT_FRICTION]
+    )
+
+
+def test_surfaces_stating_no_friction_are_told_with_what_a_trial_gives_them(
+    belief_state: BeliefState, believed_robot: PR2
+) -> None:
+    readiness = PhysicsReadiness(world=belief_state.world)
+
+    told = friction_told(belief_state, believed_robot)[GradedValueKey.VALUE]
+
+    assert told[ContactFrictionKey.THING_SURFACES] == [
+        {
+            ContactFrictionKey.SLIDING_FRICTION: readiness.free_object_sliding_friction,
+            ContactFrictionKey.STATED_BY_THE_WORLD: False,
+        }
+    ]
+    assert told[ContactFrictionKey.FINGER_SURFACES] == [
+        {
+            ContactFrictionKey.SLIDING_FRICTION: readiness.finger_sliding_friction,
+            ContactFrictionKey.STATED_BY_THE_WORLD: False,
+        }
+    ]
+
+
+def test_a_contact_has_the_larger_friction_and_holds_up_to_the_angle_of_that_tangent(
+    belief_state: BeliefState, believed_robot: PR2
+) -> None:
+    readiness = PhysicsReadiness(world=belief_state.world)
+    larger = max(
+        readiness.free_object_sliding_friction, readiness.finger_sliding_friction
+    )
+
+    told = friction_told(belief_state, believed_robot)[GradedValueKey.VALUE]
+
+    assert told[ContactFrictionKey.SLIDING_FRICTION_OF_CONTACT] == {
+        ContactFrictionKey.SMALLEST: larger,
+        ContactFrictionKey.LARGEST: larger,
+    }
+    assert told[ContactFrictionKey.ANGLE_OFF_SQUARE_HELD] == {
+        ContactFrictionKey.SMALLEST: math.atan(larger),
+        ContactFrictionKey.LARGEST: math.atan(larger),
+    }
+
+
+def test_telling_the_friction_of_a_contact_leaves_the_believed_world_as_it_is(
+    belief_state: BeliefState, believed_robot: PR2
+) -> None:
+    friction_told(belief_state, believed_robot)
+
+    assert not any(
+        shape.get_simulator_property_of_type(ContactParameters) is not None
+        for body in belief_state.world.bodies_with_collision
+        for shape in body.collision.shapes
+    )
+
+
+def test_the_friction_of_a_contact_is_asked_about_a_graspable_thing(
+    belief_state: BeliefState, believed_robot: PR2
+) -> None:
+    handles = belief_state.handles
+    arm_handle = handles.handle_of(individual=believed_robot.left_arm)
+
+    outcome = DescribeContactFriction(belief_state=belief_state).run(
+        arguments={
+            BeliefStateInputKey.HANDLE: arm_handle,
+            BeliefStateInputKey.ARM_HANDLE: arm_handle,
+        }
+    )
+
+    assert outcome.content[ToolErrorKey.ERROR] == HandleNamesOtherKind.__name__
 
 
 # %% what can be tried

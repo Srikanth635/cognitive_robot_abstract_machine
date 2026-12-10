@@ -47,6 +47,42 @@ class InnerWorldContactCategory(IntFlag):
     """
 
 
+# %% the friction of surfaces
+@dataclass(frozen=True, kw_only=True)
+class BodiesOfOneFriction:
+    """
+    Bodies whose collision shapes are given one sliding friction where they state none.
+    """
+
+    bodies: list[Body]
+    """
+    The bodies.
+    """
+
+    sliding_friction: float
+    """
+    The friction their shapes stating no contact parameters are given.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class SurfaceFriction:
+    """
+    The sliding friction a collision shape has when physics moves its world.
+    """
+
+    sliding: float
+    """
+    The sliding friction of the shape.
+    """
+
+    stated_by_the_world: bool
+    """
+    Whether the shape states the friction itself; otherwise it is given the friction
+    of bodies of its sort.
+    """
+
+
 # %% readiness
 
 
@@ -288,17 +324,57 @@ class PhysicsReadiness:
         :attr:`free_object_sliding_friction` and :attr:`structure_sliding_friction`; a
         shape stating contact parameters of its own keeps them.
         """
-        self._state_sliding_friction(
-            bodies=self.finger_bodies(), sliding_friction=self.finger_sliding_friction
-        )
-        self._state_sliding_friction(
-            bodies=self.free_objects(),
-            sliding_friction=self.free_object_sliding_friction,
-        )
-        self._state_sliding_friction(
-            bodies=self.structure_parts(),
-            sliding_friction=self.structure_sliding_friction,
-        )
+        for given in self.frictions_given_to_bodies():
+            self._state_sliding_friction(
+                bodies=given.bodies, sliding_friction=given.sliding_friction
+            )
+
+    def frictions_given_to_bodies(self) -> list[BodiesOfOneFriction]:
+        """
+        :return: The fingers, the free objects and the parts of structures of the
+            world, each sort with the friction its shapes stating none are given.
+        """
+        return [
+            BodiesOfOneFriction(
+                bodies=self.finger_bodies(),
+                sliding_friction=self.finger_sliding_friction,
+            ),
+            BodiesOfOneFriction(
+                bodies=self.free_objects(),
+                sliding_friction=self.free_object_sliding_friction,
+            ),
+            BodiesOfOneFriction(
+                bodies=self.structure_parts(),
+                sliding_friction=self.structure_sliding_friction,
+            ),
+        ]
+
+    def surface_frictions(self, *, bodies: list[Body]) -> list[SurfaceFriction]:
+        """
+        :param bodies: Bodies of the world.
+        :return: The friction each of their collision shapes has once the world is
+            made ready, without changing the world; a shape that states none and
+            belongs to no sort of :meth:`frictions_given_to_bodies` is left out.
+        """
+        given_frictions = self.frictions_given_to_bodies()
+        frictions: list[SurfaceFriction] = []
+        for body in bodies:
+            given = [
+                each.sliding_friction for each in given_frictions if body in each.bodies
+            ]
+            for shape in body.collision.shapes:
+                stated = shape.get_simulator_property_of_type(ContactParameters)
+                if stated is not None:
+                    frictions.append(
+                        SurfaceFriction(
+                            sliding=stated.friction.sliding, stated_by_the_world=True
+                        )
+                    )
+                elif given:
+                    frictions.append(
+                        SurfaceFriction(sliding=given[0], stated_by_the_world=False)
+                    )
+        return frictions
 
     @staticmethod
     def _state_sliding_friction(*, bodies: list[Body], sliding_friction: float) -> None:

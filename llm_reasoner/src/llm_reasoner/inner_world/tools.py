@@ -7,6 +7,7 @@ came of a trial.
 from __future__ import annotations
 
 import inspect
+import math
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -18,14 +19,20 @@ from coraplex.robot_plans.actions.base import Action
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
+from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
+from semantic_digital_twin.robots.robot_parts import Arm
+from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
 from semantic_digital_twin.world_description.world_entity import (
     KinematicStructureEntity,
 )
 from typing_extensions import Any
 
+from llm_reasoner.belief_state.exceptions import GripperWithoutTwoFingers
 from llm_reasoner.belief_state.tools import (
+    BeliefStateInputKey,
     BeliefStateResultKey,
     BeliefStateTool,
+    HandleInput,
     DescribeGraspStrategy,
     DescribeIndividual,
     ListGraspCandidates,
@@ -36,14 +43,21 @@ from llm_reasoner.belief_state.tools import (
     ProposeGrasp,
 )
 from llm_reasoner.belief_state.world import BeliefState
+from llm_reasoner.evidence.evidence_grade import EvidenceGrade
+from llm_reasoner.evidence.graded_values import GradedValue, ValueSetup
 from llm_reasoner.inner_world.action_kinds import ActionKind, ActionKinds
 from llm_reasoner.inner_world.liquid import LiquidFilling
 from llm_reasoner.inner_world.rejections import (
     ActionKindNotTriable,
     FillingNotAContainer,
+    NoSurfaceWithFriction,
     UnknownActionFields,
     UnknownActionKind,
     UnknownTrial,
+)
+from llm_reasoner.inner_world.physics_readiness import (
+    PhysicsReadiness,
+    SurfaceFriction,
 )
 from llm_reasoner.inner_world.run_observations import GraspOutcomeRecording
 from llm_reasoner.inner_world.trials import (
@@ -93,6 +107,13 @@ class InnerWorldToolFile(PathEnumeration):
     READ_TRIAL = Path(__file__).parent / "tool_definitions" / "read_trial.json"
     """
     Every event and liquid sample of a trial.
+    """
+
+    DESCRIBE_CONTACT_FRICTION = (
+        Path(__file__).parent / "tool_definitions" / "describe_contact_friction.json"
+    )
+    """
+    The friction a trial gives the contact between a thing and an arm's fingers.
     """
 
 
@@ -560,6 +581,175 @@ class ReadTrial(InnerWorldTool):
         )
 
 
+# %% the friction of a contact
+class ContactFrictionKey(StrEnum):
+    """
+    The keys of what is told of the friction of a contact.
+    """
+
+    THING = "thing"
+    """
+    The handle of the thing asked about.
+    """
+
+    ARM = "arm"
+    """
+    The handle of the arm asked about.
+    """
+
+    CONTACT_FRICTION = "contact_friction"
+    """
+    What a trial gives the contact between the thing and the arm's fingers.
+    """
+
+    THING_SURFACES = "thing_surfaces"
+    """
+    The frictions of the thing's surfaces.
+    """
+
+    FINGER_SURFACES = "finger_surfaces"
+    """
+    The frictions of the surfaces of the gripper's fingers.
+    """
+
+    SLIDING_FRICTION = "sliding_friction"
+    """
+    The sliding friction of a surface.
+    """
+
+    STATED_BY_THE_WORLD = "stated_by_the_world"
+    """
+    Whether the world states the friction, or a trial assumes it.
+    """
+
+    SLIDING_FRICTION_OF_CONTACT = "sliding_friction_of_contact"
+    """
+    The friction of a contact between a surface of the thing and one of a finger.
+    """
+
+    ANGLE_OFF_SQUARE_HELD = "angle_off_square_held"
+    """
+    How far off square a surface may be before a finger slides along it.
+    """
+
+    SMALLEST = "smallest"
+    """
+    The smallest a value is over the surfaces in contact.
+    """
+
+    LARGEST = "largest"
+    """
+    The largest a value is over the surfaces in contact.
+    """
+
+
+class ContactFrictionMethod(StrEnum):
+    """
+    How the friction of a contact is found, in the words a model is told.
+    """
+
+    AS_A_TRIAL_PREPARES_ITS_WORLD = (
+        "the friction each collision shape states in the believed world or is given "
+        "when a trial prepares its world for physics; a contact takes the larger of "
+        "the frictions of its two surfaces, and a surface is held while its angle off "
+        "square stays below the angle whose tangent is that friction"
+    )
+    """
+    Read from the believed world and from how a trial prepares its world.
+    """
+
+
+@dataclass(kw_only=True)
+class DescribeContactFriction(BeliefStateTool):
+    """
+    Answers the friction a trial gives the contact between a thing and the fingers of
+    an arm's gripper, and how far off square a surface is still held by it, graded
+    *Derived*.
+    """
+
+    @classproperty
+    def definition_file(cls) -> InnerWorldToolFile:
+        return InnerWorldToolFile.DESCRIBE_CONTACT_FRICTION
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, accepted_kinds=(IsGraspable,)),
+            HandleInput(key=BeliefStateInputKey.ARM_HANDLE, accepted_kinds=(Arm,)),
+        ]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        handles = self.belief_state.handles
+        thing_handle = arguments[BeliefStateInputKey.HANDLE]
+        arm_handle = arguments[BeliefStateInputKey.ARM_HANDLE]
+        gripper = handles.individual_of(handle=arm_handle).end_effector
+        if not isinstance(gripper, HasTwoFingers):
+            return ToolOutcome.from_exception(
+                error=GripperWithoutTwoFingers(arm_handle=arm_handle)
+            )
+        readiness = PhysicsReadiness(world=self.belief_state.world)
+        thing_surfaces = readiness.surface_frictions(
+            bodies=list(handles.individual_of(handle=thing_handle).bodies)
+        )
+        finger_surfaces = readiness.surface_frictions(
+            bodies=[body for finger in gripper.fingers for body in finger.bodies]
+        )
+        for handle, surfaces in (
+            (thing_handle, thing_surfaces),
+            (arm_handle, finger_surfaces),
+        ):
+            if not surfaces:
+                return ToolOutcome.from_rejection(
+                    rejection=NoSurfaceWithFriction(handle=handle)
+                )
+        thing_frictions = [surface.sliding for surface in thing_surfaces]
+        finger_frictions = [surface.sliding for surface in finger_surfaces]
+        smallest = max(min(thing_frictions), min(finger_frictions))
+        largest = max(max(thing_frictions), max(finger_frictions))
+        return ToolOutcome(
+            content={
+                ContactFrictionKey.THING: thing_handle,
+                ContactFrictionKey.ARM: arm_handle,
+                ContactFrictionKey.CONTACT_FRICTION: GradedValue(
+                    value={
+                        ContactFrictionKey.THING_SURFACES: self._told_surfaces(
+                            surfaces=thing_surfaces
+                        ),
+                        ContactFrictionKey.FINGER_SURFACES: self._told_surfaces(
+                            surfaces=finger_surfaces
+                        ),
+                        ContactFrictionKey.SLIDING_FRICTION_OF_CONTACT: {
+                            ContactFrictionKey.SMALLEST: smallest,
+                            ContactFrictionKey.LARGEST: largest,
+                        },
+                        ContactFrictionKey.ANGLE_OFF_SQUARE_HELD: {
+                            ContactFrictionKey.SMALLEST: math.atan(smallest),
+                            ContactFrictionKey.LARGEST: math.atan(largest),
+                        },
+                    },
+                    grade=EvidenceGrade.DERIVED,
+                    setup=ValueSetup(
+                        method=ContactFrictionMethod.AS_A_TRIAL_PREPARES_ITS_WORLD
+                    ),
+                ).to_statement(),
+            }
+        )
+
+    @staticmethod
+    def _told_surfaces(*, surfaces: list[SurfaceFriction]) -> list[dict[str, Any]]:
+        """
+        :param surfaces: The frictions of the collision shapes of a thing or of fingers.
+        :return: Each different friction among them once, as a model is told it.
+        """
+        return [
+            {
+                ContactFrictionKey.SLIDING_FRICTION: surface.sliding,
+                ContactFrictionKey.STATED_BY_THE_WORLD: surface.stated_by_the_world,
+            }
+            for surface in dict.fromkeys(surfaces)
+        ]
+
+
 # %% the catalogue
 @dataclass(kw_only=True)
 class InnerWorldToolCatalogue:
@@ -611,6 +801,7 @@ class InnerWorldToolCatalogue:
             ListFieldCandidates(kinds=kinds, belief_state=self.belief_state),
             TryActions(kinds=kinds, runner=self.runner, reading=reading),
             ReadTrial(runner=self.runner, reading=reading),
+            DescribeContactFriction(belief_state=self.belief_state),
             *(
                 tool_type(belief_state=self.belief_state)
                 for tool_type in self.belief_state_tool_types

@@ -1,0 +1,24 @@
+{
+  "name": "describe_contact_friction",
+  "description": {
+    "purpose": "Tells the friction a trial gives the contact between a thing and the fingers of an arm's gripper.",
+    "returns": "The \"thing\" and the \"arm\" asked about and, under \"contact_friction\", a \"value\" with its \"grade\" and the \"method\" that gave it: under \"thing_surfaces\" and \"finger_surfaces\" the \"sliding_friction\" of their surfaces, each saying whether it is \"stated_by_the_world\" or assumed by the trial; under \"sliding_friction_of_contact\" the friction of a contact between the two, its \"smallest\" and \"largest\" where their surfaces differ; and under \"angle_off_square_held\" how far, in radians, a surface a finger meets may be off square to the closing direction before the finger slides along it. A surface further off square than that is not held by friction. A thing may still turn in the gripper until the fingers sit square on it at a smaller angle; that is not friction and is not told here.",
+    "use_when": "A grasp was measured and you need to judge whether the surfaces its fingers meet can be held at all.",
+    "avoid": "Do not take an angle within the limit as proof that a grasp holds the thing as aimed; only a trial shows that."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of the graspable thing."
+      },
+      "arm_handle": {
+        "type": "string",
+        "description": "The handle of the arm whose gripper takes hold of it."
+      }
+    },
+    "required": ["handle", "arm_handle"],
+    "additionalProperties": false
+  }
+}

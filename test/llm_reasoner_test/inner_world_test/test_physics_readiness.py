@@ -28,7 +28,10 @@ from semantic_digital_twin.world_description.inertial_properties import Inertial
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 
-from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
+from llm_reasoner.inner_world.physics_readiness import (
+    PhysicsReadiness,
+    SurfaceFriction,
+)
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithBowlAndCup,
     ApartmentWithTableware,
@@ -589,6 +592,26 @@ def test_the_fingers_of_a_gripper_state_the_readiness_finger_friction(ready):
         stated_sliding_frictions(body=ready.get_body_by_name(name))
         for name in (RobotBodyName.RIGHT_FINGER, RobotBodyName.RIGHT_FINGER_TIP)
     ] == [[friction], [friction]]
+
+
+def test_the_friction_a_ready_world_states_is_read_from_one_not_made_ready(
+    believed_world, ready
+):
+    readiness = PhysicsReadiness(world=believed_world)
+    finger = believed_world.get_body_by_name(RobotBodyName.RIGHT_FINGER_TIP)
+
+    assert readiness.surface_frictions(bodies=[finger]) == [
+        SurfaceFriction(sliding=friction, stated_by_the_world=False)
+        for friction in stated_sliding_frictions(
+            body=ready.get_body_by_name(RobotBodyName.RIGHT_FINGER_TIP)
+        )
+    ]
+
+
+def test_a_body_given_no_friction_has_no_surface_friction_read(believed_world):
+    palm = believed_world.get_body_by_name(RobotBodyName.RIGHT_PALM)
+
+    assert PhysicsReadiness(world=believed_world).surface_frictions(bodies=[palm]) == []
 
 
 def test_the_palm_of_a_gripper_states_no_friction(ready):
