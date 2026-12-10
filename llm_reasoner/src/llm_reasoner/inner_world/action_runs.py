@@ -20,17 +20,20 @@ from semantic_digital_twin.collision_checking.collision_rules import (
     AllowCollisionBetweenGroups,
     AllowSelfCollisions,
 )
+from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
 from segmind.event_segmentation import Segmind
 from typing_extensions import TYPE_CHECKING
 
+from llm_reasoner.belief_state.grasp_outcomes import GraspOutcome
 from llm_reasoner.inner_world.failure_details import FailureDetail
 from llm_reasoner.inner_world.liquid import LiquidFlow
 from llm_reasoner.inner_world.physics_readiness import PhysicsReadiness
 from llm_reasoner.inner_world.run_observations import (
     DetectedEvent,
     EventRecording,
+    GraspOutcomeRecording,
     LiquidRecording,
     RunObservation,
     TrajectoryRecording,
@@ -90,6 +93,12 @@ class ActionRun:
     holds none.
     """
 
+    grasp_outcome: GraspOutcome | None = None
+    """
+    What the action did to the thing it picked up with a gripper of two fingers;
+    ``None`` if it picked nothing up so.
+    """
+
 
 # %% running actions
 @dataclass(kw_only=True)
@@ -141,6 +150,9 @@ class ActionRunner:
         observations: list[RunObservation] = [trajectory_recording, event_recording]
         if liquid_recording is not None:
             observations.append(liquid_recording)
+        grasp_recording = self._grasp_recording(action=action_in_the_hypothetical_world)
+        if grasp_recording is not None:
+            observations.append(grasp_recording)
         executor = PhysicallySimulatedPlanExecutor(
             context=StatechartContext.with_extensions(
                 world=world,
@@ -175,7 +187,26 @@ class ActionRunner:
             liquid_flow=(
                 None if liquid_recording is None else liquid_recording.recorded_flow()
             ),
+            grasp_outcome=(
+                None
+                if grasp_recording is None
+                else grasp_recording.recorded_outcome(
+                    motion_completed=outcome.failure is None
+                )
+            ),
         )
+
+    @staticmethod
+    def _grasp_recording(*, action: Action) -> GraspOutcomeRecording | None:
+        """
+        :param action: The action to run, of the hypothetical world.
+        :return: The recording of what the pick-up the action holds does to its thing;
+            ``None`` if it holds none or its gripper has not two fingers.
+        """
+        pick_up = GraspOutcomeRecording.pick_up_within(action=action)
+        if pick_up is None or not isinstance(pick_up.arm.end_effector, HasTwoFingers):
+            return None
+        return GraspOutcomeRecording(pick_up=pick_up)
 
     def _allowed_contacts(self, *, robot: AbstractRobot) -> list[CollisionRule]:
         """

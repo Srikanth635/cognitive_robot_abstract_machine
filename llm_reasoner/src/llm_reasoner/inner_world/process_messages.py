@@ -12,6 +12,7 @@ from coraplex.robot_plans.actions.base import Action
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from typing_extensions import TYPE_CHECKING, Self
 
+from llm_reasoner.belief_state.grasp_outcomes import GraspOutcome
 from llm_reasoner.inner_world.entity_referencing_pickle import EntityReferencingPickle
 from llm_reasoner.inner_world.failure_details import FailureDetail
 from llm_reasoner.inner_world.liquid import LiquidFilling, LiquidFlow
@@ -130,6 +131,12 @@ class ActionRunReport:
     holds none.
     """
 
+    grasp_outcome: GraspOutcome | None = None
+    """
+    What the action did to the thing it picked up with a gripper of two fingers;
+    ``None`` if it picked nothing up so.
+    """
+
     @classmethod
     def from_run(cls, *, run: ActionRun) -> Self:
         """
@@ -142,6 +149,7 @@ class ActionRunReport:
             trajectory=run.trajectory,
             detected_events=run.detected_events,
             liquid_flow=run.liquid_flow,
+            grasp_outcome=run.grasp_outcome,
         )
 
     @property

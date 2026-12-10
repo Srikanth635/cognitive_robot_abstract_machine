@@ -400,6 +400,11 @@ class TrialResultKey(StrEnum):
     The share of the liquid no container held when an action ended.
     """
 
+    GRASP_OUTCOME = "grasp_outcome"
+    """
+    What an action did to the thing it picked up.
+    """
+
     SAMPLES = "samples"
     """
     Where the liquid was, at every sample of an action's run.
@@ -505,6 +510,8 @@ class TrialReading:
                 TrialResultKey.SPILLED_SHARE_AT_END: last.spilled_particles
                 / flow.particle_count,
             }
+        if report.grasp_outcome is not None:
+            summary[TrialResultKey.GRASP_OUTCOME] = report.grasp_outcome.to_statement()
         return summary
 
     def _failure(self, *, failure: FailureDetail) -> dict[str, Any]:

@@ -42,7 +42,9 @@ from llm_reasoner.inner_world.rejections import (
     UnknownActionKind,
     UnknownTrial,
 )
+from llm_reasoner.inner_world.run_observations import GraspOutcomeRecording
 from llm_reasoner.inner_world.trials import (
+    Trial,
     TrialReading,
     TrialRequest,
     TrialResultKey,
@@ -430,6 +432,8 @@ class TryActions(InnerWorldTool):
                 return ToolOutcome.from_rejection(rejection=request)
             requests.append(request)
         trials = self.runner.run_trials(requests=requests)
+        for trial in trials:
+            self._keep_grasp_outcomes(trial=trial)
         return ToolOutcome(
             content={
                 TrialResultKey.TRIALS: [
@@ -437,6 +441,21 @@ class TryActions(InnerWorldTool):
                 ]
             }
         )
+
+    def _keep_grasp_outcomes(self, *, trial: Trial) -> None:
+        """
+        Keeps what every pick-up of the trial did to its thing with the grasp it was
+        tried by, in the belief state the actions were built over.
+
+        :param trial: A trial that was run.
+        """
+        for tried, report in zip(trial.tried_actions, trial.reports):
+            pick_up = GraspOutcomeRecording.pick_up_within(action=tried.action)
+            if pick_up is None or report.grasp_outcome is None:
+                continue
+            self.kinds.belief_state.grasps.keep_outcome(
+                grasp=pick_up.grasp_candidate, outcome=report.grasp_outcome
+            )
 
     def _stated_trial(self, *, stated: Mapping[str, Any]) -> TrialRequest | Rejection:
         """

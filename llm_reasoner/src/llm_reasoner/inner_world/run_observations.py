@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 import numpy as np
+from coraplex.robot_plans.actions.base import Action
+from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from cramph.executor import Executor, StatechartExecutor, TickingExecutorExtension
 from segmind.datastructures.events import EventWithTrackedObjects, InsertionEvent
 from segmind.event_segmentation import Segmind
@@ -17,6 +19,7 @@ from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import TYPE_CHECKING, Self
 
+from llm_reasoner.belief_state.grasp_outcomes import GraspOutcome
 from llm_reasoner.inner_world.liquid import LiquidFlow, LiquidSample
 
 from llm_reasoner.inner_world.trajectories import Trajectory
@@ -166,6 +169,88 @@ class TrajectoryRecording(RunObservation):
             times=np.array(self._times),
             degree_of_freedom_ids=list(self.world.state.ids),
             positions=np.array(self._positions),
+        )
+
+
+# %% what a pick-up did to the thing
+@dataclass(kw_only=True)
+class GraspOutcomeRecording(RunObservation):
+    """
+    Records what a pick-up does to the thing it grasps: where the thing is as the run
+    starts and ends, and how the gripper holds it at the end.
+
+    .. note:: The gripper is read from the world the action runs in, which holds the
+        positions its joints were commanded to for joints driven by a servo.
+    """
+
+    pick_up: PickUpAction
+    """
+    The pick-up, of the world the action is run in; its gripper has two fingers.
+    """
+
+    _world_T_thing_at_start: np.ndarray = field(init=False)
+    """
+    Where the thing was as the run started.
+    """
+
+    _world_T_thing_at_end: np.ndarray = field(init=False)
+    """
+    Where the thing was as the run ended.
+    """
+
+    _held_grasp_at_end: np.ndarray = field(init=False)
+    """
+    The grasp frame of the gripper as the run ended, in the thing's frame.
+    """
+
+    @classmethod
+    def pick_up_within(cls, *, action: Action) -> PickUpAction | None:
+        """
+        :param action: An action.
+        :return: The pick-up the action is or was given as a parameter, itself or one
+            of its parameters in turn; ``None`` if it holds none.
+        """
+        if isinstance(action, PickUpAction):
+            return action
+        for parameter in action.designator_parameter.values():
+            if not isinstance(parameter, Action):
+                continue
+            held = cls.pick_up_within(action=parameter)
+            if held is not None:
+                return held
+        return None
+
+    def observe_start(self) -> None:
+        self._world_T_thing_at_start = self._world_T_thing()
+
+    def observe(self, *, time: float) -> None:
+        return None
+
+    def observe_end(self, *, time: float) -> None:
+        gripper = self.pick_up.arm.end_effector
+        self._world_T_thing_at_end = self._world_T_thing()
+        self._held_grasp_at_end = gripper.body_T_grasp(
+            body=self.pick_up.grasp_candidate.graspable.root,
+            tool_P_grasp=gripper.tool_P_grasp_when_closed,
+        ).to_np()
+
+    def _world_T_thing(self) -> np.ndarray:
+        """
+        :return: Where the thing the pick-up grasps is now, in the world.
+        """
+        return self.pick_up.grasp_candidate.graspable.root.global_transform.to_np()
+
+    def recorded_outcome(self, *, motion_completed: bool) -> GraspOutcome:
+        """
+        :param motion_completed: Whether the robot went through every step of the run.
+        :return: What the pick-up did to the thing, once the run ended.
+        """
+        return GraspOutcome.from_grasp_held(
+            motion_completed=motion_completed,
+            aimed_grasp=self.pick_up.grasp_candidate.grasp_pose.to_np(),
+            held_grasp=self._held_grasp_at_end,
+            world_T_thing_before=self._world_T_thing_at_start,
+            world_T_thing_after=self._world_T_thing_at_end,
         )
 
 

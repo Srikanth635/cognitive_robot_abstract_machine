@@ -31,6 +31,7 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import Plat
 
 from llm_reasoner.belief_state.exceptions import GraspNotKept
 from llm_reasoner.belief_state.grasp_kinds import GraspKind, GraspKinds, GraspParameter
+from llm_reasoner.belief_state.grasp_outcomes import GraspOutcome
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 
 
@@ -373,6 +374,13 @@ class OfferedGrasps:
     How each grasp kept came to be.
     """
 
+    outcomes_by_grasp: dict[GraspCandidate, list[GraspOutcome]] = field(
+        default_factory=dict, init=False
+    )
+    """
+    What the pick-ups tried by a grasp did to the thing, in the order they were tried.
+    """
+
     def grasp_source(self, *, graspable: IsGraspable) -> GraspSource:
         """
         :param graspable: A graspable thing of the believed world.
@@ -444,6 +452,23 @@ class OfferedGrasps:
         """
         self.grasps_of(graspable=graspable).append(grasp)
         self.origin_by_grasp[grasp] = origin
+
+    def keep_outcome(self, *, grasp: GraspCandidate, outcome: GraspOutcome) -> None:
+        """
+        Keeps what a pick-up tried by a grasp did, after what was kept for it before.
+
+        :param grasp: A grasp of a thing of the believed world.
+        :param outcome: What a pick-up tried by the grasp did to the thing.
+        """
+        self.outcomes_by_grasp.setdefault(grasp, []).append(outcome)
+
+    def outcomes_tried(self, *, grasp: GraspCandidate) -> list[GraspOutcome]:
+        """
+        :param grasp: A grasp of a thing of the believed world.
+        :return: What the pick-ups tried by the grasp did, in the order they were
+            tried; none for a grasp never tried.
+        """
+        return list(self.outcomes_by_grasp.get(grasp, []))
 
     def grasp_origin(self, *, grasp: GraspCandidate) -> GraspOrigin:
         """

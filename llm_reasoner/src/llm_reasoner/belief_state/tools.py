@@ -34,6 +34,7 @@ from llm_reasoner.belief_state.grasp_measures import (
     GraspMeasureMethod,
 )
 from llm_reasoner.belief_state.grasp_kinds import GraspParameter
+from llm_reasoner.belief_state.grasp_outcomes import GraspOutcomeMethod
 from llm_reasoner.belief_state.grasps import (
     GraspMethod,
     GraspStrategyMethod,
@@ -349,6 +350,11 @@ class BeliefStateResultKey(StrEnum):
     """
     The parameters a grasp was placed by whose value lies outside the range the thing's
     strategy allows.
+    """
+
+    OUTCOMES_TRIED = "outcomes_tried"
+    """
+    What the pick-ups tried by a grasp did to the thing, in the order they were tried.
     """
 
     PARAMETER_RANGES = "parameter_ranges"
@@ -877,8 +883,9 @@ class GraspTool(BeliefStateTool, ABC):
         """
         :param candidate: A grasp kept by the belief state.
         :return: The grasp as a model is told it, graded as it came to be; the
-            parameters it was placed by, and those of them outside the ranges of the
-            thing's strategy, are told only where there are any.
+            parameters it was placed by, those of them outside the ranges of the
+            thing's strategy, and what pick-ups tried by it did are told only where
+            there are any.
         """
         grasps = self.belief_state.grasps
         origin = grasps.grasp_origin(grasp=candidate)
@@ -903,6 +910,13 @@ class GraspTool(BeliefStateTool, ABC):
         outside_ranges = grasps.parameters_outside_ranges(grasp=candidate)
         if outside_ranges:
             told[BeliefStateResultKey.PARAMETERS_OUTSIDE_RANGES] = outside_ranges
+        outcomes = grasps.outcomes_tried(grasp=candidate)
+        if outcomes:
+            told[BeliefStateResultKey.OUTCOMES_TRIED] = GradedValue(
+                value=[outcome.to_statement() for outcome in outcomes],
+                grade=EvidenceGrade.MEASURED,
+                setup=ValueSetup(method=GraspOutcomeMethod.PICK_UP_TRIED_IN_SIMULATION),
+            ).to_statement()
         return told
 
 
