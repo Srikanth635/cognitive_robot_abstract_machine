@@ -108,3 +108,45 @@ class BodyWithoutCollisionShape(LLMReasonerError):
 
     def suggest_correction(self) -> str:
         return "ask about the position of a body that has a collision shape"
+
+
+# %% grasps
+@dataclass(kw_only=True)
+class GraspOfUnknownKind(LLMReasonerError):
+    """
+    A grasp placed on a thing by parameters is of no kind whose parameters are known.
+    """
+
+    grasp_type_name: str
+    """
+    The name of the type of the grasp.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"a grasp of the type {self.grasp_type_name} is of no known kind of grasp"
+        )
+
+    def suggest_correction(self) -> str:
+        return "add the kind of grasp, with its parameters, to the kinds of grasp"
+
+
+@dataclass(kw_only=True)
+class GraspStrategyOfUnknownKind(LLMReasonerError):
+    """
+    A grasp strategy allows grasps of no kind whose parameters are known.
+    """
+
+    strategy_type_name: str
+    """
+    The name of the type of the strategy.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"a grasp strategy of the type {self.strategy_type_name} allows grasps of "
+            "no known kind of grasp"
+        )
+
+    def suggest_correction(self) -> str:
+        return "add the kind of grasp the strategy allows to the kinds of grasp"

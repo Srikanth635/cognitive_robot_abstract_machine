@@ -1,0 +1,22 @@
+{
+  "name": "describe_grasp_strategy",
+  "description": {
+    "purpose": "Tells where a graspable thing may be grasped: the kind of grasp and the range each parameter of such a grasp may take on the thing.",
+    "returns": "Under \"graspable\" the handle of the thing the grasps take hold of, which may be a part of the thing asked about such as its handle. Under \"grasp_strategy\" the name of the strategy its grasps are taken by, and under \"grasp_kind\" the kind of grasp that strategy allows. Under \"parameter_ranges\", as \"value\", each parameter of that kind with the \"lower\" and \"upper\" end of its range, with its \"grade\" Conventional and the \"method\" that gave it. A SurfaceGrasp lies on the thing's surface: \"yaw\" is the side of the thing it lies on, as an angle in radians about the thing's vertical axis from its x axis; \"height\" is how high up the thing it lies, as a fraction from the thing's bottom, 0, to its top, 1; \"depth\" is how far behind the surface the fingers close, in metres; \"pitch\" is how far the gripper's approach is tilted from straight down towards the thing's middle, in radians, 0 being straight down; \"roll\" is how far the closing direction is turned about the approach, in radians. An AxialGrasp closes across the long axis of an elongated thing: \"position\" is where along the axis, as a fraction from its lower end, 0, to its upper end, 1; \"angle\" is how far the approach is turned about the axis, in radians, 0 being from above a thing that lies down. The ranges are a fixed rule for the kind of thing: they say where grasps of it are usually placed, not where a grasp can hold.",
+    "use_when": "The parameters of a thing's grasps are to be understood or compared, such as when a grasp failed and another one is looked for.",
+    "avoid": "Do not read a range as a limit of what the gripper can do; it does not consider the gripper or what stands around the thing."
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "handle": {
+        "type": "string",
+        "description": "The handle of a graspable thing, exactly as a tool gave it out, such as Plate#1."
+      }
+    },
+    "required": [
+      "handle"
+    ],
+    "additionalProperties": false
+  }
+}

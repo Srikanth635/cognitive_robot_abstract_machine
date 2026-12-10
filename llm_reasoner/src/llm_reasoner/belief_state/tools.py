@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
@@ -15,6 +15,7 @@ from pathlib import Path
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 from krrood_spatial_math.spatial_types import Pose, Pose2D
+from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm, EndEffector
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
 from semantic_digital_twin.world_description.world_entity import Body
@@ -22,7 +23,11 @@ from typing_extensions import Any
 
 from llm_reasoner.belief_state.exceptions import HandleNamesOtherKind, UnknownKind
 from llm_reasoner.belief_state.facts import BodyFacts
-from llm_reasoner.belief_state.grasps import GraspMethod
+from llm_reasoner.belief_state.grasps import (
+    GraspMethod,
+    GraspSource,
+    GraspStrategyMethod,
+)
 from llm_reasoner.belief_state.resting_spots import RestingSpotMethod
 from llm_reasoner.belief_state.standing_poses import StandingPoseMethod
 from llm_reasoner.belief_state.world import BeliefState
@@ -113,6 +118,14 @@ class BeliefStateToolFile(PathEnumeration):
     )
     """
     Answers the grasps a graspable thing offers.
+    """
+
+    DESCRIBE_GRASP_STRATEGY = (
+        Path(__file__).parent / "tool_definitions" / "describe_grasp_strategy.json"
+    )
+    """
+    Answers where a graspable thing may be grasped: the kind of grasp and the range of
+    each of its parameters.
     """
 
     LIST_STANDING_POSES = (
@@ -288,6 +301,26 @@ class BeliefStateResultKey(StrEnum):
     GRASP_POSE = "grasp_pose"
     """
     Where the gripper takes hold, in the frame of the thing it takes hold of.
+    """
+
+    PARAMETERS = "parameters"
+    """
+    The value of each parameter a grasp was placed by.
+    """
+
+    GRASP_STRATEGY = "grasp_strategy"
+    """
+    The name of the strategy saying where a thing may be grasped.
+    """
+
+    GRASP_KIND = "grasp_kind"
+    """
+    The name of the kind of grasp a strategy allows.
+    """
+
+    PARAMETER_RANGES = "parameter_ranges"
+    """
+    The range a strategy allows each parameter of a grasp on a thing.
     """
 
     STANDING_POSES = "standing_poses"
@@ -747,25 +780,82 @@ class ListGraspCandidates(BeliefStateTool):
         return ToolOutcome(
             content={
                 BeliefStateResultKey.GRASPS: [
-                    {
-                        BeliefStateResultKey.HANDLE: self.belief_state.handles.handle_of(
-                            individual=candidate
-                        ),
-                        BeliefStateResultKey.GRASPABLE: self.belief_state.handles.handle_of(
-                            individual=candidate.graspable
-                        ),
-                        BeliefStateResultKey.GRASP_POSE: GradedValue(
-                            value=self.belief_state.statement_form.state_value(
-                                value=candidate.grasp_pose
-                            ),
-                            grade=source.grade,
-                            setup=ValueSetup(method=source.method),
-                        ).to_statement(),
-                    }
+                    self._told_grasp(candidate=candidate, source=source)
                     for candidate in self.belief_state.grasps.grasps_of(
                         graspable=graspable
                     )
                 ]
+            }
+        )
+
+    def _told_grasp(
+        self, *, candidate: GraspCandidate, source: GraspSource
+    ) -> dict[str, Any]:
+        """
+        :param candidate: A grasp kept by the belief state.
+        :param source: How the grasp was taken.
+        :return: The grasp as a model is told it; the parameters it was placed by are
+            told only where parameters placed it.
+        """
+        told = {
+            BeliefStateResultKey.HANDLE: self.belief_state.handles.handle_of(
+                individual=candidate
+            ),
+            BeliefStateResultKey.GRASPABLE: self.belief_state.handles.handle_of(
+                individual=candidate.graspable
+            ),
+            BeliefStateResultKey.GRASP_POSE: GradedValue(
+                value=self.belief_state.statement_form.state_value(
+                    value=candidate.grasp_pose
+                ),
+                grade=source.grade,
+                setup=ValueSetup(method=source.method),
+            ).to_statement(),
+        }
+        parameter_values = self.belief_state.grasps.parameter_values(grasp=candidate)
+        if parameter_values:
+            told[BeliefStateResultKey.PARAMETERS] = parameter_values
+        return told
+
+
+@dataclass(kw_only=True)
+class DescribeGraspStrategy(BeliefStateTool):
+    """
+    Answers where a graspable thing may be grasped: the strategy its grasps are taken
+    by, the kind of grasp that strategy allows, and the range of each parameter of such
+    a grasp on the thing, graded *Conventional*.
+    """
+
+    @classproperty
+    def definition_file(cls) -> BeliefStateToolFile:
+        return BeliefStateToolFile.DESCRIBE_GRASP_STRATEGY
+
+    @classproperty
+    def handle_inputs(cls) -> list[HandleInput]:
+        return [
+            HandleInput(key=BeliefStateInputKey.HANDLE, accepted_kinds=(IsGraspable,))
+        ]
+
+    def answer_checked_call(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        graspable = self.belief_state.handles.individual_of(
+            handle=arguments[BeliefStateInputKey.HANDLE]
+        )
+        applied = self.belief_state.grasps.applied_strategy(graspable=graspable)
+        return ToolOutcome(
+            content={
+                BeliefStateResultKey.GRASPABLE: self.belief_state.handles.handle_of(
+                    individual=applied.grasped_part
+                ),
+                BeliefStateResultKey.GRASP_STRATEGY: type(applied.strategy).__name__,
+                BeliefStateResultKey.GRASP_KIND: applied.grasp_kind.grasp_type.__name__,
+                BeliefStateResultKey.PARAMETER_RANGES: GradedValue(
+                    value={
+                        parameter: asdict(bounds)
+                        for parameter, bounds in applied.parameter_ranges.items()
+                    },
+                    grade=EvidenceGrade.CONVENTIONAL,
+                    setup=ValueSetup(method=GraspStrategyMethod.RANGES_ON_THE_SHAPE),
+                ).to_statement(),
             }
         )
 
@@ -1114,6 +1204,7 @@ class BeliefStateToolCatalogue:
             ListThingsHeldByGripper,
             ListPourDestinations,
             ListGraspCandidates,
+            DescribeGraspStrategy,
             ListStandingPoses,
             ListRestingSpots,
             DeriveContainerCapacity,

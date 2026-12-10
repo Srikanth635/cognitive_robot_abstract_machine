@@ -14,11 +14,22 @@ from coraplex.querying.grasp_closeness import GraspCloseness
 from krrood.bounds import Bounds
 from krrood_spatial_math.spatial_types import Pose2D
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.grasping.grasp_strategies import PinchTheTopOfAWall
+from semantic_digital_twin.grasping.grasp_strategies import (
+    GraspStrategy,
+    PinchTheTopOfAWall,
+)
+from semantic_digital_twin.grasping.object_relative_grasp import (
+    ObjectRelativeGrasp,
+    draw_grasps,
+)
 from semantic_digital_twin.grasping.surface_grasp import SurfaceGrasp
-from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
+from semantic_digital_twin.semantic_annotations.mixins import (
+    HasDrawnGraspsByDefault,
+    IsGraspable,
+)
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Plate
 
+from llm_reasoner.belief_state.grasp_kinds import GraspKind, GraspKinds, GraspParameter
 from llm_reasoner.evidence.evidence_grade import EvidenceGrade
 
 
@@ -45,6 +56,64 @@ class GraspMethod(StrEnum):
     """
     Pinches of the top of the thing's wall, measured on its shape.
     """
+
+    DRAWN_WHERE_THE_KIND_ALLOWS = (
+        "grasps drawn at random from the ranges the grasp strategy of the object's "
+        "kind allows, each placed on the object's shape"
+    )
+    """
+    Grasps drawn from the ranges of the strategy of the thing's kind.
+    """
+
+
+class GraspStrategyMethod(StrEnum):
+    """
+    How what a grasp strategy allows on a thing is taken, in the words a model is told.
+    """
+
+    RANGES_ON_THE_SHAPE = (
+        "the ranges of the grasp strategy the object's grasps are taken by, a fixed "
+        "rule for the kind of object; heights and depths are scaled to the object's "
+        "shape"
+    )
+    """
+    The ranges of the strategy, those of height and depth scaled to the thing's shape.
+    """
+
+
+# %% grasps placed by parameters
+@dataclass(eq=False, kw_only=True)
+class PlacedGraspCandidate(GraspCandidate):
+    """
+    A grasp whose pose was computed from parameters relative to the thing it takes hold
+    of.
+    """
+
+    object_relative_grasp: ObjectRelativeGrasp
+    """
+    The parameters the pose was computed from, on the shape of the thing.
+    """
+
+
+@dataclass(eq=False, kw_only=True)
+class WallPinch(PlacedGraspCandidate):
+    """
+    A grasp pinching a wall of an object: the fingers close across the wall, not
+    around the object.
+    """
+
+    wall_thickness: float
+    """
+    How thick the wall is where it is pinched, in metres.
+    """
+
+    @property
+    def width_along_closing_axis(self) -> float:
+        """
+        Unlike :attr:`GraspCandidate.width_along_closing_axis`, the thickness of the
+        wall pinched, which is all that stands between the fingers.
+        """
+        return self.wall_thickness
 
 
 @dataclass(kw_only=True)
@@ -74,6 +143,14 @@ class GraspSource(ABC):
         :return: The grasps it offers, taken this way.
         """
 
+    def grasp_strategy(self, *, graspable: IsGraspable) -> GraspStrategy:
+        """
+        :param graspable: A graspable thing.
+        :return: Where the thing may be grasped, as this way of taking grasps has it:
+            the strategy of the kind of the part it is grasped at.
+        """
+        return graspable.grasped_part().grasp_strategy
+
 
 @dataclass(kw_only=True)
 class GraspsOfferedByTheKind(GraspSource):
@@ -94,10 +171,42 @@ class GraspsOfferedByTheKind(GraspSource):
 
 
 @dataclass(kw_only=True)
+class GraspsDrawnWhereTheKindAllows(GraspSource):
+    """
+    Grasps drawn from where the strategy of a thing's kind allows the part it is grasped
+    at to be grasped, each keeping the parameters it was drawn with.
+    """
+
+    @property
+    def method(self) -> GraspMethod:
+        return GraspMethod.DRAWN_WHERE_THE_KIND_ALLOWS
+
+    @property
+    def grade(self) -> EvidenceGrade:
+        return EvidenceGrade.DERIVED
+
+    def grasps_of(self, *, graspable: IsGraspable) -> list[GraspCandidate]:
+        part = graspable.grasped_part()
+        drawn = draw_grasps(
+            part.grasp_strategy.statement(part), part.grasp_candidate_count
+        )
+        return [
+            PlacedGraspCandidate(
+                part,
+                grasp.grasp_candidate(graspable=part).grasp_pose,
+                object_relative_grasp=grasp,
+            )
+            for grasp in drawn
+            if grasp.reaches_surface_of(graspable=part)
+        ]
+
+
+@dataclass(kw_only=True)
 class PinchesAroundTheWallTop(GraspSource):
     """
     Pinches of the top of a thing's wall from straight above, evenly spaced around the
-    thing, each in the middle of what :attr:`strategy` allows.
+    thing, each in the middle of what :attr:`strategy` allows and as wide as the wall is
+    thick.
     """
 
     strategy: PinchTheTopOfAWall = field(default_factory=PinchTheTopOfAWall)
@@ -132,10 +241,22 @@ class PinchesAroundTheWallTop(GraspSource):
             )
         ]
         return [
-            pinch.grasp_candidate(graspable=graspable)
+            WallPinch(
+                graspable,
+                pinch.grasp_candidate(graspable=graspable).grasp_pose,
+                object_relative_grasp=pinch,
+                wall_thickness=wall_thickness,
+            )
             for pinch in pinches
             if pinch.reaches_surface_of(graspable=graspable)
         ]
+
+    def grasp_strategy(self, *, graspable: IsGraspable) -> GraspStrategy:
+        """
+        Differs from :meth:`GraspSource.grasp_strategy` in answering :attr:`strategy`,
+        whatever the kind of the thing.
+        """
+        return self.strategy
 
     @staticmethod
     def _middle(*, bounds: Bounds[float]) -> float:
@@ -143,6 +264,35 @@ class PinchesAroundTheWallTop(GraspSource):
         :return: The value halfway between the two bounds.
         """
         return (bounds.lower + bounds.upper) / 2
+
+
+# %% a strategy applied to a thing
+@dataclass(kw_only=True)
+class AppliedGraspStrategy:
+    """
+    A grasp strategy applied to one thing: where that thing may be grasped.
+    """
+
+    grasped_part: IsGraspable
+    """
+    The thing the grasps take hold of: the thing itself, or the part it is grasped at.
+    """
+
+    strategy: GraspStrategy
+    """
+    The strategy.
+    """
+
+    grasp_kind: GraspKind
+    """
+    The kind of the grasps the strategy allows.
+    """
+
+    parameter_ranges: dict[GraspParameter, Bounds[float]]
+    """
+    The range the strategy allows each parameter of a grasp on :attr:`grasped_part`, in
+    the unit a grasp has its value in.
+    """
 
 
 # %% the grasps kept
@@ -157,16 +307,25 @@ class OfferedGrasps:
     """
 
     sources_by_kind: dict[type[IsGraspable], GraspSource] = field(
-        default_factory=lambda: {Plate: PinchesAroundTheWallTop()}
+        default_factory=lambda: {
+            Plate: PinchesAroundTheWallTop(),
+            HasDrawnGraspsByDefault: GraspsDrawnWhereTheKindAllows(),
+        }
     )
     """
-    How the grasps of the things of a kind are taken, for the kinds whose own grasps
-    cannot take them; the first kind a thing is of decides.
+    How the grasps of the things grasped at a part of a kind are taken, for the kinds
+    whose grasps are not taken as the kind offers them; the first kind the part is of
+    decides.
     """
 
     source_of_other_kinds: GraspSource = field(default_factory=GraspsOfferedByTheKind)
     """
     How the grasps of a thing of any other kind are taken.
+    """
+
+    grasp_kinds: GraspKinds = field(default_factory=GraspKinds)
+    """
+    The kinds of grasp whose parameters are told.
     """
 
     grasps_by_graspable: dict[IsGraspable, list[GraspCandidate]] = field(
@@ -181,14 +340,47 @@ class OfferedGrasps:
         :param graspable: A graspable thing of the believed world.
         :return: How its grasps are taken.
         """
+        grasped_part = graspable.grasped_part()
         return next(
             (
                 source
                 for kind, source in self.sources_by_kind.items()
-                if isinstance(graspable, kind)
+                if isinstance(grasped_part, kind)
             ),
             self.source_of_other_kinds,
         )
+
+    def applied_strategy(self, *, graspable: IsGraspable) -> AppliedGraspStrategy:
+        """
+        :param graspable: A graspable thing of the believed world.
+        :return: The strategy its grasps are taken by, applied to the part it is
+            grasped at.
+        :raises NoGraspGeometry: If that part has no shape the ranges are measured on.
+        """
+        grasped_part = graspable.grasped_part()
+        strategy = self.grasp_source(graspable=graspable).grasp_strategy(
+            graspable=graspable
+        )
+        grasp_kind = self.grasp_kinds.strategy_kind(strategy=strategy)
+        return AppliedGraspStrategy(
+            grasped_part=grasped_part,
+            strategy=strategy,
+            grasp_kind=grasp_kind,
+            parameter_ranges=grasp_kind.allowed_ranges(
+                strategy=strategy, graspable=grasped_part
+            ),
+        )
+
+    def parameter_values(self, *, grasp: GraspCandidate) -> dict[GraspParameter, float]:
+        """
+        :param grasp: A grasp of a thing of the believed world.
+        :return: The value of each parameter the grasp was placed by; none for a grasp
+            that no parameters placed.
+        """
+        if not isinstance(grasp, PlacedGraspCandidate):
+            return {}
+        placed = grasp.object_relative_grasp
+        return self.grasp_kinds.grasp_kind(grasp=placed).parameter_values(grasp=placed)
 
     def grasps_of(self, *, graspable: IsGraspable) -> list[GraspCandidate]:
         """
