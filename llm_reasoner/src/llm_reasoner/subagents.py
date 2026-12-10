@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
@@ -183,6 +183,13 @@ class SubAgent(Agent, Tool, ABC):
     of its own, which the orchestrator's model calls as a tool taking a question in
     words. Sub-agents differ in how they reason, so that no question about the same
     thing is answered by two of them.
+    """
+
+    handles_request_fixes: list[str] | None = field(default=None, init=False)
+    """
+    The handles of the individuals the request being resolved gives or names in its
+    conditions; ``None`` while the sub-agent is asked outside the resolving of a
+    request.
     """
 
     @classproperty

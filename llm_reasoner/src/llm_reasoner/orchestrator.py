@@ -482,6 +482,14 @@ class Orchestrator(KeepsTrialPolicy):
         :raises OpenSlotsUnresolved: When the sub-agents give no value for a slot.
         """
         self.slots = slots
+        request_fixes = self._handles_held(
+            individuals=[
+                *(slot.bound_value for slot in slots if slot.is_given),
+                *individuals_named_in_conditions,
+            ]
+        )
+        for subagent in self.subagents:
+            subagent.handles_request_fixes = request_fixes
         for agent in (self, *self.subagents):
             agent.start_conversation()
         answer = self.ask(

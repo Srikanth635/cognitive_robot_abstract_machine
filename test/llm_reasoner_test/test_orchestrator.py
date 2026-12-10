@@ -347,6 +347,23 @@ class TestWhatTheModelIsTold:
             handle_of(orchestrator, jug)
         ]
 
+    def test_its_subagents_are_told_the_handles_the_request_fixes(self, jug, pot):
+        orchestrator = orchestrator_over(jug, pot)
+        (subagent,) = orchestrator.subagents
+        reflector = SlotReflector(stated_types=orchestrator.stated_types)
+        orchestrator.client.turns.append(giving(unknown=(angle_path(),)))
+        query = the(ActionWithBodyAndValueSlots)(source=jug, angle=...)
+        with pytest.raises(OpenSlotsUnresolved):
+            orchestrator.slot_assignments(
+                request="Resolve the action.",
+                slots=reflector.reflect(expression=query),
+                individuals_named_in_conditions=[pot],
+            )
+        assert subagent.handles_request_fixes == [
+            handle_of(orchestrator, jug),
+            handle_of(orchestrator, pot),
+        ]
+
     def test_a_query_naming_no_individual_has_no_block_of_named_ones(self, jug):
         orchestrator = orchestrator_over(jug)
         with pytest.raises(OpenSlotsUnresolved):

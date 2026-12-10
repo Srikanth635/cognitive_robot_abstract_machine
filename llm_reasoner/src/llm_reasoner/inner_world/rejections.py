@@ -141,3 +141,21 @@ class TrialsBeyondWorth(Rejection):
     """
     How many trials are asked for now.
     """
+
+
+# %% a question stated wrongly
+@dataclass(frozen=True, kw_only=True)
+class FixedBeyondTheRequest(Rejection):
+    """
+    A question fixes individuals the request being resolved does not fix itself.
+    """
+
+    handles: list[str]
+    """
+    The handles the question fixes that the request neither gives nor names.
+    """
+
+    request_fixes: list[str]
+    """
+    The handles of the individuals the request gives or names in its conditions.
+    """

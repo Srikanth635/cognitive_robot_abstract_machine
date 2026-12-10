@@ -22,7 +22,11 @@ from llm_reasoner.inner_world.failure_details import (
     StalledTasks,
 )
 from llm_reasoner.inner_world.process_messages import ActionRunReport
-from llm_reasoner.inner_world.rejections import TrialRestsOnNoCall, TrialsBeyondWorth
+from llm_reasoner.inner_world.rejections import (
+    FixedBeyondTheRequest,
+    TrialRestsOnNoCall,
+    TrialsBeyondWorth,
+)
 from llm_reasoner.inner_world.subagent import (
     InnerWorldQuestionKey,
     InnerWorldQuestionSection,
@@ -324,6 +328,33 @@ def test_the_values_a_trial_tried_can_be_cited(
     answer = subagent.ask(question="Does a drive to x 2.6, y 2.0 work?")
 
     assert [cited.value for cited in answer.findings] == [goal, threshold]
+
+
+def test_a_question_fixing_what_the_request_does_not_fix_is_refused_unasked(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(believed_world, failed_drive)
+    root_handle = subagent.handles.handle_of(individual=believed_world.root)
+    subagent.handles_request_fixes = []
+
+    outcome = asked_as_a_tool(subagent, fixed=[root_handle])
+
+    assert outcome == ToolOutcome.from_rejection(
+        rejection=FixedBeyondTheRequest(handles=[root_handle], request_fixes=[])
+    )
+    assert subagent.conversation.messages == []
+
+
+def test_a_question_fixing_what_the_request_fixes_is_asked(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(believed_world, failed_drive, answering())
+    root_handle = subagent.handles.handle_of(individual=believed_world.root)
+    subagent.handles_request_fixes = [root_handle]
+
+    outcome = asked_as_a_tool(subagent, fixed=[root_handle])
+
+    assert not outcome.is_error
 
 
 # %% trials checked against the policy before they run

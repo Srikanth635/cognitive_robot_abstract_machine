@@ -17,7 +17,11 @@ from typing_extensions import Any
 
 from llm_reasoner.belief_state.description_checks import GraspFrameCheck
 from llm_reasoner.belief_state.world import BeliefState
-from llm_reasoner.inner_world.rejections import TrialRestsOnNoCall, TrialsBeyondWorth
+from llm_reasoner.inner_world.rejections import (
+    FixedBeyondTheRequest,
+    TrialRestsOnNoCall,
+    TrialsBeyondWorth,
+)
 from llm_reasoner.inner_world.tools import (
     InnerWorldInputKey,
     InnerWorldToolCatalogue,
@@ -196,12 +200,26 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
         """
         Differs from :meth:`~llm_reasoner.subagents.SubAgent.run` in telling the model,
         beside the question, what the asker fixes, wants and holds it worth, and in
-        refusing a question that fixes a handle naming no individual.
+        refusing a question that fixes a handle naming no individual or one the
+        request being resolved does not fix.
         """
         for handle in arguments[InnerWorldQuestionKey.FIXED]:
             naming_error = self.handles.naming_error(handle=handle)
             if naming_error is not None:
                 return ToolOutcome.from_exception(error=naming_error)
+        if self.handles_request_fixes is not None:
+            beyond_request = [
+                handle
+                for handle in arguments[InnerWorldQuestionKey.FIXED]
+                if handle not in self.handles_request_fixes
+            ]
+            if beyond_request:
+                return ToolOutcome.from_rejection(
+                    rejection=FixedBeyondTheRequest(
+                        handles=beyond_request,
+                        request_fixes=self.handles_request_fixes,
+                    )
+                )
         self._trials_worth = arguments[InnerWorldQuestionKey.TRIALS_WORTH]
         self._trials_run_before_question = len(self.runner.trials)
         asked = Prompt(

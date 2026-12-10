@@ -18,7 +18,7 @@
         "items": {
           "type": "string"
         },
-        "description": "The handles of the individuals the request or what you found fixes, exactly as a tool gave them out; empty when nothing is fixed. The inner world asks about and tries only these and what it has to choose among."
+        "description": "The handles of the individuals the request itself fixes, by a value it gives or a condition it states, exactly as you were told them; empty when it fixes none. A handle the request does not fix is refused: what you found is said in the question, not here."
       },
       "answers_wanted": {
         "type": "integer",
