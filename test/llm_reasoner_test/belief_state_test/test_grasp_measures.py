@@ -365,6 +365,12 @@ def test_a_grasp_is_told_with_its_measures_and_those_of_the_arms_gripper(
                 BeliefStateResultKey.MATERIAL_BETWEEN_FINGERS: (
                     measures.material_between_fingers
                 ),
+                BeliefStateResultKey.MATERIAL_SEARCHED: (
+                    belief_state.grasp_geometry.material_searched
+                ),
+                BeliefStateResultKey.ROOM_SEARCHED: (
+                    belief_state.grasp_geometry.room_searched
+                ),
                 BeliefStateResultKey.FINGER_SURFACES: [
                     {
                         BeliefStateResultKey.SIDE: surface.side,
@@ -397,6 +403,7 @@ def test_a_grasp_is_told_with_its_measures_and_those_of_the_arms_gripper(
                 BeliefStateResultKey.FINGERTIP_END_THICKNESS: (
                     fingertips.thickness_near_end
                 ),
+                BeliefStateResultKey.FINGERTIP_END_DEPTH: fingertips.end_depth,
                 BeliefStateResultKey.FINGERTIP_REACH: (
                     fingertips.reach_beyond_meeting_point
                 ),
@@ -420,3 +427,13 @@ def test_the_fingertips_of_the_robot_are_thinner_than_its_gripper_opens(
         < gripper.separation_when_open
     )
     assert fingertips.reach_beyond_meeting_point > 0.0
+
+
+def test_how_far_the_measures_look_is_named_in_the_description_without_a_number(
+    belief_state: BeliefState,
+) -> None:
+    returns = MeasureGrasp(belief_state=belief_state).definition.description.returns
+    assert BeliefStateResultKey.MATERIAL_SEARCHED in returns
+    assert BeliefStateResultKey.ROOM_SEARCHED in returns
+    assert BeliefStateResultKey.FINGERTIP_END_DEPTH in returns
+    assert not any(character.isdigit() for character in returns)

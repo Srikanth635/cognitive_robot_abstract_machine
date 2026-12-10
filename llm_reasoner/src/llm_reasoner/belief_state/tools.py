@@ -349,6 +349,16 @@ class BeliefStateResultKey(StrEnum):
     How much material of the thing lies between the fingers of a grasp.
     """
 
+    MATERIAL_SEARCHED = "material_searched"
+    """
+    How far to either side of a grasp point material of the thing was looked for.
+    """
+
+    ROOM_SEARCHED = "room_searched"
+    """
+    How far behind a surface a finger meets something else was looked for.
+    """
+
     FINGER_SURFACES = "finger_surfaces"
     """
     The surface each finger of a grasp meets.
@@ -403,6 +413,11 @@ class BeliefStateResultKey(StrEnum):
     FINGERTIP_END_THICKNESS = "fingertip_end_thickness"
     """
     How thick the fingertips of a gripper are near their end.
+    """
+
+    FINGERTIP_END_DEPTH = "fingertip_end_depth"
+    """
+    How much of a fingertip, from its foremost point back, counts as its end.
     """
 
     FINGERTIP_REACH = "fingertip_reach"
@@ -977,7 +992,8 @@ class MeasureGrasp(BeliefStateTool):
             return ToolOutcome.from_exception(
                 error=GripperWithoutTwoFingers(arm_handle=arm_handle)
             )
-        measures = self.belief_state.grasp_geometry.measure_grasp(
+        grasp_geometry = self.belief_state.grasp_geometry
+        measures = grasp_geometry.measure_grasp(
             grasp=handles.individual_of(handle=grasp_handle)
         )
         fingertips = FingertipShape.from_gripper(gripper=gripper)
@@ -988,6 +1004,12 @@ class MeasureGrasp(BeliefStateTool):
                     value={
                         BeliefStateResultKey.MATERIAL_BETWEEN_FINGERS: (
                             measures.material_between_fingers
+                        ),
+                        BeliefStateResultKey.MATERIAL_SEARCHED: (
+                            grasp_geometry.material_searched
+                        ),
+                        BeliefStateResultKey.ROOM_SEARCHED: (
+                            grasp_geometry.room_searched
                         ),
                         BeliefStateResultKey.FINGER_SURFACES: [
                             self._told_finger_surface(surface=surface)
@@ -1006,6 +1028,7 @@ class MeasureGrasp(BeliefStateTool):
                         BeliefStateResultKey.FINGERTIP_END_THICKNESS: (
                             fingertips.thickness_near_end
                         ),
+                        BeliefStateResultKey.FINGERTIP_END_DEPTH: fingertips.end_depth,
                         BeliefStateResultKey.FINGERTIP_REACH: (
                             fingertips.reach_beyond_meeting_point
                         ),
