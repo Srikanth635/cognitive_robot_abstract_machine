@@ -23,6 +23,8 @@ from llm_reasoner.inner_world.failure_details import (
 )
 from llm_reasoner.inner_world.process_messages import ActionRunReport
 from llm_reasoner.inner_world.subagent import (
+    InnerWorldQuestionKey,
+    InnerWorldQuestionSection,
     InnerWorldRuleName,
     InnerWorldSubAgent,
     InnerWorldSubAgentFile,
@@ -30,7 +32,7 @@ from llm_reasoner.inner_world.subagent import (
 from llm_reasoner.inner_world.tools import InnerWorldInputKey, InnerWorldToolFile
 from llm_reasoner.inner_world.trajectories import Trajectory
 from llm_reasoner.subagents import SubAgentInputKey, SubAgentName
-from llm_reasoner.tools import ToolRequest
+from llm_reasoner.tools import ToolOutcome, ToolRequest
 from llm_reasoner.trial_policy import TrialPolicySection
 from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
 
@@ -169,8 +171,56 @@ def test_the_subagent_speaks_for_the_inner_world_and_takes_a_question(
     ) == (
         SubAgentName.INNER_WORLD,
         InnerWorldSubAgentFile.DEFINITION.stem,
-        [SubAgentInputKey.QUESTION],
+        [SubAgentInputKey.QUESTION, *InnerWorldQuestionKey],
     )
+
+
+def asked_as_a_tool(subagent: InnerWorldSubAgent, *, fixed: list[str]) -> ToolOutcome:
+    """
+    :return: What the sub-agent answers when an orchestrator asks it with those
+        individuals fixed, for one answer that works and as worth three trials.
+    """
+    return subagent.run(
+        arguments={
+            SubAgentInputKey.QUESTION: "Can the robot drive to the counter?",
+            InnerWorldQuestionKey.FIXED: fixed,
+            InnerWorldQuestionKey.ANSWERS_WANTED: 1,
+            InnerWorldQuestionKey.TRIALS_WORTH: 3,
+        }
+    )
+
+
+def test_its_model_is_told_what_a_question_fixes_wants_and_is_worth(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(believed_world, failed_drive, answering())
+    root_handle = subagent.handles.handle_of(individual=believed_world.root)
+
+    asked_as_a_tool(subagent, fixed=[root_handle])
+
+    (asked, *_) = subagent.conversation.messages
+    told = RenderedPrompt(text=asked.text)
+    assert told.bodies(section=InnerWorldQuestionSection.QUESTION) == [
+        "Can the robot drive to the counter?"
+    ]
+    assert told.data(section=InnerWorldQuestionSection.ASKED_FOR) == {
+        InnerWorldQuestionKey.FIXED: [root_handle],
+        InnerWorldQuestionKey.ANSWERS_WANTED: 1,
+        InnerWorldQuestionKey.TRIALS_WORTH: 3,
+    }
+
+
+def test_a_question_fixing_a_handle_that_names_nothing_is_refused_unasked(
+    believed_world: World, failed_drive: ActionRunReport
+) -> None:
+    subagent = subagent_whose_model_takes(believed_world, failed_drive)
+
+    outcome = asked_as_a_tool(subagent, fixed=["Nothing#1"])
+
+    assert outcome == ToolOutcome.from_exception(
+        error=subagent.handles.naming_error(handle="Nothing#1")
+    )
+    assert subagent.conversation.messages == []
 
 
 def test_it_names_individuals_as_its_belief_state_does(

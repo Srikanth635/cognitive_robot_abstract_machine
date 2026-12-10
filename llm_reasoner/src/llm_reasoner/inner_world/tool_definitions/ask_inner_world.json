@@ -12,9 +12,31 @@
       "question": {
         "type": "string",
         "description": "The question, in plain words, with the handles of the individuals and the values to try."
+      },
+      "fixed": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The handles of the individuals the request or what you found fixes, exactly as a tool gave them out; empty when nothing is fixed. The inner world asks about and tries only these and what it has to choose among."
+      },
+      "answers_wanted": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many answers that work you need: one, unless the request or the task needs a choice among several."
+      },
+      "trials_worth": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "How many trials the question is worth to you; a trial takes minutes."
       }
     },
-    "required": ["question"],
+    "required": [
+      "question",
+      "fixed",
+      "answers_wanted",
+      "trials_worth"
+    ],
     "additionalProperties": false
   }
 }

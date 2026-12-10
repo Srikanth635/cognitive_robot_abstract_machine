@@ -5,6 +5,8 @@ what would happen if the robot acted, and that answers by trials in hypothetical
 
 from __future__ import annotations
 
+import json
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -17,15 +19,16 @@ from llm_reasoner.belief_state.description_checks import GraspFrameCheck
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.tools import InnerWorldToolCatalogue
 from llm_reasoner.inner_world.trials import TrialRunner
-from llm_reasoner.prompt_structure import PromptRule
+from llm_reasoner.prompt_structure import Prompt, PromptBlock, PromptRule
 from llm_reasoner.trial_policy import KeepsTrialPolicy
 from llm_reasoner.subagents import (
+    SubAgentInputKey,
     DescriptionCheck,
     StatementForm,
     SubAgent,
     SubAgentName,
 )
-from llm_reasoner.tools import Tool
+from llm_reasoner.tools import Tool, ToolOutcome
 from llm_reasoner.world.naming import HandleRegistry
 
 
@@ -44,6 +47,43 @@ class InnerWorldSubAgentFile(PathEnumeration):
     DEFINITION = Path(__file__).parent / "tool_definitions" / "ask_inner_world.json"
     """
     The tool the sub-agent is asked by: what it finds out and what it does not.
+    """
+
+
+class InnerWorldQuestionKey(StrEnum):
+    """
+    What an orchestrator states beside the words of a question to the inner world.
+    """
+
+    FIXED = "fixed"
+    """
+    The handles of the individuals the question fixes.
+    """
+
+    ANSWERS_WANTED = "answers_wanted"
+    """
+    How many answers that work the asker needs.
+    """
+
+    TRIALS_WORTH = "trials_worth"
+    """
+    How many trials the question is worth to the asker.
+    """
+
+
+class InnerWorldQuestionSection(StrEnum):
+    """
+    The sections a question to the inner world is told to its model in.
+    """
+
+    QUESTION = "question"
+    """
+    The question, in words.
+    """
+
+    ASKED_FOR = "asked_for"
+    """
+    What the asker fixes, wants and holds the question worth.
     """
 
 
@@ -134,6 +174,32 @@ class InnerWorldSubAgent(KeepsTrialPolicy, SubAgent):
         checking the frame of a grasp against the thing it takes hold of.
         """
         return GraspFrameCheck()
+
+    def run(self, *, arguments: Mapping[str, Any]) -> ToolOutcome:
+        """
+        Differs from :meth:`~llm_reasoner.subagents.SubAgent.run` in telling the model,
+        beside the question, what the asker fixes, wants and holds it worth, and in
+        refusing a question that fixes a handle naming no individual.
+        """
+        for handle in arguments[InnerWorldQuestionKey.FIXED]:
+            naming_error = self.handles.naming_error(handle=handle)
+            if naming_error is not None:
+                return ToolOutcome.from_exception(error=naming_error)
+        asked = Prompt(
+            blocks=[
+                PromptBlock(
+                    section=InnerWorldQuestionSection.QUESTION,
+                    body=arguments[SubAgentInputKey.QUESTION],
+                ),
+                PromptBlock(
+                    section=InnerWorldQuestionSection.ASKED_FOR,
+                    body=json.dumps(
+                        {key: arguments[key] for key in InnerWorldQuestionKey}
+                    ),
+                ),
+            ]
+        )
+        return ToolOutcome(content=self.ask(question=asked.render()).to_statement())
 
     def answers_about(self, *, individual: Any) -> bool:
         return any(
