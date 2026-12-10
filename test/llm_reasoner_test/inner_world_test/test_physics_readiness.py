@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 from semantic_digital_twin.adapters.multi_sim import ContactCategories, MujocoGeom
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connection_properties import (
     JointDynamics,
@@ -612,6 +613,23 @@ def test_a_body_given_no_friction_has_no_surface_friction_read(believed_world):
     palm = believed_world.get_body_by_name(RobotBodyName.RIGHT_PALM)
 
     assert PhysicsReadiness(world=believed_world).surface_frictions(bodies=[palm]) == []
+
+
+def test_every_floor_has_its_surface_once_the_world_is_ready(ready):
+    floors = ready.get_semantic_annotations_by_type(Floor)
+
+    assert floors != []
+    assert all(floor.supporting_surface is not None for floor in floors)
+
+
+def test_driving_in_a_ready_world_leaves_its_structure_as_it_is(ready):
+    (floor,) = ready.get_semantic_annotations_by_type(Floor)
+    (robot,) = ready.get_semantic_annotations_by_type(AbstractRobot)
+    version = ready.get_world_model_manager().version
+
+    floor.navigable_space(robot=robot, margin=0.0)
+
+    assert ready.get_world_model_manager().version == version
 
 
 def test_the_palm_of_a_gripper_states_no_friction(ready):

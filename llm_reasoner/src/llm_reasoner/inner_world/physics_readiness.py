@@ -12,7 +12,10 @@ from semantic_digital_twin.adapters.multi_sim import ContactCategories, MujocoGe
 from semantic_digital_twin.pipeline.mesh_decomposition.base import MeshDecomposer
 from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Container
+from semantic_digital_twin.semantic_annotations.semantic_annotations import (
+    Container,
+    Floor,
+)
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connection_properties import (
     JointDynamics,
@@ -151,10 +154,10 @@ class PhysicsReadiness:
 
     def make_ready(self) -> None:
         """
-        Fix loose structures, split what holds free objects, attach free objects to the
-        root, drive robot bases, hold unservoed robot joints, split containers, weigh
-        free objects, state friction, keep the parts of structures from colliding with
-        one another and have structure joints resist motion.
+        Fix loose structures, split what holds free objects, attach them to the root,
+        drive robot bases, hold unservoed robot joints, split containers, weigh free
+        objects, state friction, give floors their surfaces, keep structures from
+        colliding with themselves and have their joints resist motion.
         """
         self.fix_loose_structures()
         self.split_moved_holders_of_free_objects()
@@ -164,6 +167,7 @@ class PhysicsReadiness:
         self.split_containers()
         self.weigh_free_objects()
         self.state_surface_friction()
+        self.give_floors_their_surfaces()
         self.keep_structures_from_colliding_with_themselves()
         self.resist_motion_of_structure_joints()
 
@@ -391,6 +395,21 @@ class PhysicsReadiness:
                         sliding_friction=sliding_friction
                     )
                 )
+
+    def give_floors_their_surfaces(self) -> None:
+        """
+        Give every floor that has no supporting surface the one its mesh offers, so that
+        driving on it, which plans through the free space above that surface, leaves the
+        world's structure as it is once physics moves the world.
+        """
+        floors = [
+            floor
+            for floor in self.world.get_semantic_annotations_by_type(Floor)
+            if floor.supporting_surface is None
+        ]
+        with self.world.modify_world():
+            for floor in floors:
+                floor.calculate_supporting_surface()
 
     def moving_with_robots_or_free_objects(self) -> set[KinematicStructureEntity]:
         """
