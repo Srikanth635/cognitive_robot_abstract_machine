@@ -219,17 +219,32 @@ class ActionKind:
     """
 
     @cached_property
-    def fields(self) -> list[ActionField]:
+    def _written_types(self) -> dict[str, Any]:
         """
-        The fields a model may state, those whose name begins with an underscore left
-        out.
+        The type each field a model may state is written with, by the field's name;
+        fields whose name begins with an underscore are left out.
         """
-        written_types = {
+        return {
             declared.name: declared.type
             for declared in dataclasses.fields(self.kind)
             if declared.init and not declared.name.startswith("_")
         }
-        query = the(self.kind)(**{name: ... for name in written_types})
+
+    @cached_property
+    def _reflected_slots(self) -> list[Slot]:
+        """
+        The fields a model may state as the resolver reflects them, without candidates.
+        """
+        query = the(self.kind)(**{name: ... for name in self._written_types})
+        return SlotReflector().reflect(expression=query)
+
+    @property
+    def fields(self) -> list[ActionField]:
+        """
+        The fields a model may state, each field that takes an individual with the
+        referents the believed world holds of its type now, so that one that came to be
+        since the fields were last read can be stated too.
+        """
         referents = self.belief_state.referents()
         return [
             ActionField(
@@ -243,10 +258,12 @@ class ActionKind:
                 )
                 if slot.kind is SlotKind.REFERENT
                 else slot,
-                is_list=str(written_types[slot.attribute_name]).startswith("list["),
+                is_list=str(self._written_types[slot.attribute_name]).startswith(
+                    "list["
+                ),
                 belief_state=self.belief_state,
             )
-            for slot in SlotReflector().reflect(expression=query)
+            for slot in self._reflected_slots
         ]
 
     @property

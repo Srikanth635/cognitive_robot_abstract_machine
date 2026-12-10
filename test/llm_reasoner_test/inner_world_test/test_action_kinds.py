@@ -6,6 +6,7 @@ apartment as the robot believes it, without Isaac Sim.
 from __future__ import annotations
 
 import dataclasses
+import math
 
 import pytest
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
@@ -17,6 +18,7 @@ from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk
 from semantic_digital_twin.world_description.world_entity import Body
 
+from llm_reasoner.belief_state.grasp_kinds import GraspParameter
 from llm_reasoner.belief_state.poses import PoseProblem
 from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.inner_world.action_kinds import (
@@ -204,6 +206,38 @@ def test_a_grasp_is_given_by_its_handle(
     )
 
     assert picking_up.grasp_candidate is grasp
+
+
+def test_a_grasp_proposed_after_the_kinds_were_read_is_given_by_its_handle(
+    apartment: ApartmentWithBowlAndCup,
+) -> None:
+    belief_state = BeliefState(
+        world=Pr2InApartmentWithBowlAndCup(apartment=apartment).create_world()
+    )
+    pick_up_kind = ActionKinds(belief_state=belief_state).by_name[PickUpAction.__name__]
+    (arm, *_) = belief_state.world.get_semantic_annotations_by_type(Arm)
+    (milk,) = belief_state.world.get_semantic_annotations_by_type(Milk)
+    fields_read_before = len(pick_up_kind.fields)
+
+    proposed = belief_state.proposals.propose_grasp(
+        graspable=milk,
+        parameter_values={
+            GraspParameter.YAW: 0.0,
+            GraspParameter.HEIGHT: 0.5,
+            GraspParameter.DEPTH: 0.01,
+            GraspParameter.PITCH: math.pi / 2,
+            GraspParameter.ROLL: 0.0,
+        },
+    )
+    picking_up = pick_up_kind.action_from_values(
+        stated={
+            "grasp_candidate": belief_state.handles.handle_of(individual=proposed),
+            "arm": belief_state.handles.handle_of(individual=arm),
+        }
+    )
+
+    assert len(pick_up_kind.fields) == fields_read_before
+    assert picking_up.grasp_candidate is proposed
 
 
 # %% refusing an action
