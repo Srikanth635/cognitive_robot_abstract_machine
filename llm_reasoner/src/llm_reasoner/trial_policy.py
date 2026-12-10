@@ -51,6 +51,11 @@ class TrialPolicyRuleName(StrEnum):
     What a request or a question fixes stays fixed, and is named by handle.
     """
 
+    WHAT_A_QUESTION_PASSES_ON = "what_a_question_passes_on"
+    """
+    A question passes findings on with how they were found, and orders no trials.
+    """
+
     CHEAPEST_ANSWER_FIRST = "cheapest_answer_first"
     """
     What is believed and what can be measured is asked before a trial is spent.

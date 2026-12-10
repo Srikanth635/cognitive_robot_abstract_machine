@@ -1,5 +1,6 @@
 {
   "what_is_fixed": "what the request or a question fixes is named by its handle whenever it is passed on, and an answer stays within it: ask about and try only the individuals named, never others of their kind.",
+  "what_a_question_passes_on": "a question passes on what was found as findings, each with how it was found, a lookup, a measure or a trial, and states no order of trials: which trials to run, and which of them first, is for whoever runs them to settle from what it measures.",
   "cheapest_answer_first": "ask what is believed and what can be measured before a trial is asked for or run; a trial is for what only carrying an action out can tell, never for what a lookup or a measure already rules out.",
   "reason_of_a_trial": "every trial rests on an earlier answer that makes it worth running, a lookup, a measure or the outcome of an earlier trial, and on something it is expected to show; a trial with neither is not run.",
   "change_between_trials": "a trial differs from an earlier one only in the values an outcome or a measure pointed to; a value nothing pointed to keeps what it had.",
