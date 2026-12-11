@@ -32,12 +32,9 @@ from llm_reasoner.evidence.graded_values import GradedValueKey
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.ontology.files import OntologyRegistry
 from llm_reasoner.planner.activity import ActivityStereotype
-from llm_reasoner.planner.goal_check import (
-    GoalChecker,
-    SlotCheck,
-    SlotState,
-    SlotToFill,
-)
+from llm_reasoner.planner.frame_checks import SlotCheck
+from llm_reasoner.planner.frame_laying import SlotToFill
+from llm_reasoner.planner.goal_check import GoalChecker
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithTableware,
     WorldBodyName,

@@ -10,7 +10,8 @@ from dataclasses import dataclass, field
 from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations import (
     RelationDefinition,
 )
-from llm_reasoner.planner.goal_check import ConditionOutcome, HomeToCheck
+from llm_reasoner.planner.home_to_check import ConditionOutcome, HomeToCheck
+from llm_reasoner.planner.home_kinds import HomeKinds
 
 
 # %% a home of stated facts
@@ -36,6 +37,13 @@ class HomeOfStatedFacts(HomeToCheck):
     """
     The relations the home cannot judge.
     """
+
+    def kinds(self) -> HomeKinds:
+        return HomeKinds(
+            count_by_kind={
+                kind: len(things) for kind, things in self.things_by_kind.items()
+            }
+        )
 
     def things_of_kind(self, *, kind: str) -> list[str]:
         return list(self.things_by_kind.get(kind, []))

@@ -33,13 +33,14 @@ from llm_reasoner.tools import ToolDefinition, ToolRequest
 from ..scripted_client import ScriptedToolClient
 from .stated_home import HomeOfStatedFacts
 from .table_for_two import (
+    account_statement,
     HeldKind,
     NeededThing,
     instructions,
     step_name,
     steps_statement,
 )
-from .written_activity import table_for_two_in_home, writer_stating
+from .written_activity import steps_view, table_for_two_in_home, writer_stating
 
 
 # %% fixtures
@@ -59,10 +60,13 @@ def with_steps() -> ActivityStereotype:
             HeldKind.TABLE: ["table"],
         }
     )
-    writer_stating(statement=steps_statement(), profiles=profiles).write_steps(
+    writer_stating(statement=steps_statement(), profiles=profiles).write(
         stereotype=in_home,
         instructions=instructions(),
-        goal_check=GoalChecker(home=home).check(stereotype=in_home),
+        view=steps_view(
+            stereotype=in_home,
+            goal_check=GoalChecker(home=home).check(stereotype=in_home),
+        ),
     )
     return in_home
 
@@ -73,25 +77,7 @@ def stated() -> dict[str, Any]:
     :return: An account as a model states it: the plates and the forks are brought by
         their steps, and the spoons are dropped.
     """
-    return {
-        AccountKey.CARRIED_OUT: [
-            {
-                AccountKey.INSTRUCTION: 1,
-                AccountKey.STEPS: [step_name(key=NeededThing.PLATE)],
-            },
-            {
-                AccountKey.INSTRUCTION: 2,
-                AccountKey.STEPS: [step_name(key=NeededThing.FORK)],
-            },
-        ],
-        AccountKey.DROPPED: [
-            {
-                AccountKey.INSTRUCTION: 3,
-                AccountKey.REASON: "The home leaves the spoon out.",
-            }
-        ],
-        AccountKey.ADDED: [],
-    }
+    return account_statement()
 
 
 def stating(*, arguments: dict[str, Any]) -> ModelTurn:

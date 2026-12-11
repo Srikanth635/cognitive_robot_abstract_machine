@@ -8,12 +8,10 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import dataclass
 from enum import StrEnum
 from functools import partial
 from pathlib import Path
-from uuid import uuid4
 
 from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
@@ -24,7 +22,7 @@ from llm_reasoner.clients.conversation import (
     ToolCallingClient,
     UserMessage,
 )
-from llm_reasoner.evidence.evidence_grade import EvidenceGrade
+from llm_reasoner.evidence.generated_record import GeneratedRecord
 from llm_reasoner.general_knowledge.statement_dialogue import StatementDialogue
 from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.instructions import WrittenInstructions
@@ -284,7 +282,7 @@ class StatedAccount:
 
 
 @dataclass(frozen=True, kw_only=True)
-class StepAccount(StatedAccount):
+class StepAccount(StatedAccount, GeneratedRecord):
     """
     An accepted account, with where it comes from.
     """
@@ -292,33 +290,6 @@ class StepAccount(StatedAccount):
     task: str
     """
     The task the instructions were written for.
-    """
-
-    client_identity: str
-    """
-    The model that stated the account.
-    """
-
-    repairs: int
-    """
-    How many refused statements were sent back before this one was accepted.
-    """
-
-    grade: EvidenceGrade = EvidenceGrade.GENERATED
-    """
-    How the account is backed.
-    """
-
-    record_id: str = field(default_factory=lambda: uuid4().hex)
-    """
-    The identifier the account is kept and found by.
-    """
-
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
-    """
-    When the account was accepted, as an ISO 8601 timestamp.
     """
 
     @classmethod

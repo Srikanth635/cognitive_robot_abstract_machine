@@ -32,7 +32,7 @@ from llm_reasoner.planner.activity_views import (
     ActivityViews,
     ActivityViewWriter,
 )
-from llm_reasoner.planner.home_kinds import HomeKinds
+from llm_reasoner.planner.home_kinds import HomeKindCheck, HomeKinds
 from llm_reasoner.tools import ToolRequest
 
 from ..scripted_client import ScriptedToolClient
@@ -163,7 +163,11 @@ def in_home(
     writer_asking(
         client=ScriptedToolClient(turns=[stating(arguments=home_statement())]),
         profiles=profiles,
-    ).write_for_home(stereotype=copy, instructions=instructions(), kinds=kinds)
+    ).write(
+        stereotype=copy,
+        instructions=instructions(),
+        view=ActivityViews.home(kinds=kinds),
+    )
     return copy
 
 
@@ -226,6 +230,14 @@ def test_the_view_tells_what_the_home_holds_after_its_brief(kinds: HomeKinds) ->
     assert view.brief.endswith(kinds.worded())
 
 
+def test_the_view_checks_that_only_kinds_the_home_holds_are_named(
+    kinds: HomeKinds,
+) -> None:
+    assert ActivityViews.home(kinds=kinds).further_checks == (
+        HomeKindCheck(kinds=kinds),
+    )
+
+
 def test_what_a_home_holds_is_worded_one_kind_to_a_line_with_its_count() -> None:
     held = HomeKinds(count_by_kind={HeldKind.PLATE: 3, HeldKind.FORK: 2})
 
@@ -247,8 +259,10 @@ def repaired_after(
     client = ScriptedToolClient(
         turns=[stating(arguments=refused), stating(arguments=home_statement())]
     )
-    written = writer_asking(client=client, profiles=profiles).write_for_home(
-        stereotype=general.duplicate(), instructions=instructions(), kinds=kinds
+    written = writer_asking(client=client, profiles=profiles).write(
+        stereotype=general.duplicate(),
+        instructions=instructions(),
+        view=ActivityViews.home(kinds=kinds),
     )
     (told,) = [
         message

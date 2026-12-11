@@ -7,11 +7,9 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from uuid import uuid4
 
 from krrood.patterns.path_enumeration import PathEnumeration
 from typing_extensions import Any
@@ -22,7 +20,7 @@ from llm_reasoner.clients.conversation import (
     ToolCallingClient,
     UserMessage,
 )
-from llm_reasoner.evidence.evidence_grade import EvidenceGrade
+from llm_reasoner.evidence.generated_record import GeneratedRecord
 from llm_reasoner.general_knowledge.statement_dialogue import StatementDialogue
 from llm_reasoner.prompt_structure import Prompt, PromptBlock, PromptRule
 
@@ -190,7 +188,7 @@ class InstructionStep:
 
 
 @dataclass(frozen=True, kw_only=True)
-class WrittenInstructions:
+class WrittenInstructions(GeneratedRecord):
     """
     How a task is carried out, step by step, as a model wrote it, with where it comes
     from.
@@ -217,33 +215,6 @@ class WrittenInstructions:
     result: str
     """
     What is true once every step is done, as someone looking at it would check.
-    """
-
-    client_identity: str
-    """
-    The model that wrote the instructions.
-    """
-
-    repairs: int
-    """
-    How many refused statements were sent back before this one was accepted.
-    """
-
-    grade: EvidenceGrade = EvidenceGrade.GENERATED
-    """
-    How the instructions are backed.
-    """
-
-    record_id: str = field(default_factory=lambda: uuid4().hex)
-    """
-    The identifier the instructions are kept and found by.
-    """
-
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
-    """
-    When the instructions were accepted, as an ISO 8601 timestamp.
     """
 
     @classmethod

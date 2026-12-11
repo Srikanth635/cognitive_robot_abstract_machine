@@ -8,7 +8,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from typing_extensions import TYPE_CHECKING
+
 from llm_reasoner.ontology.vocabulary.terms import DescriptionEntity
+
+if TYPE_CHECKING:
+    from llm_reasoner.general_knowledge.description.slice_judge import FragmentCheck
 
 
 # %% slices
@@ -90,4 +95,10 @@ class DescriptionSlice:
     """
     Whether a statement may leave out the classes the parts require, as a slice stating
     only what changes does where nothing changes.
+    """
+
+    further_checks: tuple[FragmentCheck, ...] = ()
+    """
+    What the fragments a model states for the slice have to pass beyond the ontologies'
+    rules.
     """

@@ -27,14 +27,10 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
 )
 from llm_reasoner.planner.activity import ActivityStereotype
 from llm_reasoner.planner.exceptions import SlotKeyNotInFrame
-from llm_reasoner.planner.goal_check import (
-    ConditionOutcome,
-    GoalCheck,
-    GoalChecker,
-    OpenReason,
-    SlotState,
-    SlotToFill,
-)
+from llm_reasoner.planner.frame_checks import GoalCheck, OpenReason, SlotState
+from llm_reasoner.planner.frame_laying import SlotToFill
+from llm_reasoner.planner.goal_check import GoalChecker
+from llm_reasoner.planner.home_to_check import ConditionOutcome
 
 from .stated_home import HomeOfStatedFacts
 from .table_for_two import (

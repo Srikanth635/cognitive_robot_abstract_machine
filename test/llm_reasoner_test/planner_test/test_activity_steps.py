@@ -23,8 +23,10 @@ from llm_reasoner.planner.activity_views import (
     ActivityViewName,
     ActivityViews,
 )
-from llm_reasoner.planner.draft_plan import DraftPlan, SlotStandings
-from llm_reasoner.planner.goal_check import GoalCheck, GoalChecker
+from llm_reasoner.planner.draft_plan import DraftPlan
+from llm_reasoner.planner.steps_view import SlotStandings, StepsCheck
+from llm_reasoner.planner.frame_checks import GoalCheck
+from llm_reasoner.planner.goal_check import GoalChecker
 
 from .stated_home import HomeOfStatedFacts
 from .table_for_two import (
@@ -35,7 +37,12 @@ from .table_for_two import (
     step_name,
     steps_statement,
 )
-from .written_activity import stating, table_for_two_in_home, writer_stating
+from .written_activity import (
+    stating,
+    steps_view,
+    table_for_two_in_home,
+    writer_stating,
+)
 from ..scripted_client import ScriptedToolClient
 from llm_reasoner.general_knowledge.description.assessment import StereotypeSuite
 from llm_reasoner.general_knowledge.description.slice_writer import SliceWriter
@@ -95,10 +102,12 @@ def with_steps(
     """
     writer_stating(
         statement=steps_statement(bringing=bringing), profiles=profiles
-    ).write_steps(
+    ).write(
         stereotype=in_home,
         instructions=instructions(),
-        goal_check=checked(home=home, in_home=in_home),
+        view=steps_view(
+            stereotype=in_home, goal_check=checked(home=home, in_home=in_home)
+        ),
     )
     return in_home
 
@@ -128,10 +137,12 @@ def repairs_after(
             ),
         )
     )
-    return writer.write_steps(
+    return writer.write(
         stereotype=in_home,
         instructions=instructions(),
-        goal_check=checked(home=home, in_home=in_home),
+        view=steps_view(
+            stereotype=in_home, goal_check=checked(home=home, in_home=in_home)
+        ),
     ).repairs
 
 
@@ -255,6 +266,18 @@ def test_the_view_tells_how_every_slot_stands_after_its_brief(
     assert view.name is ActivityViewName.STEPS
     assert view.brief.startswith(ActivityViewFile.STEPS.read_text().strip())
     assert view.brief.endswith(standings.worded())
+
+
+def test_the_view_checks_the_steps_against_how_every_slot_stands(
+    in_home: ActivityStereotype, home: HomeOfStatedFacts
+) -> None:
+    standings = SlotStandings.from_goal_check(
+        stereotype=in_home, goal_check=checked(home=home, in_home=in_home)
+    )
+
+    assert ActivityViews.steps(standings=standings).further_checks == (
+        StepsCheck(standings=standings),
+    )
 
 
 def test_a_standing_names_the_role_specification_a_step_refers_to(

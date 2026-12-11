@@ -40,6 +40,7 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
     ThemeRole,
 )
 from llm_reasoner.planner.instructions import InstructionStep, WrittenInstructions
+from llm_reasoner.planner.step_account import AccountKey
 
 
 # %% names
@@ -544,4 +545,31 @@ def steps_statement(
             step(key=key, before=following)
             for key, following in zip(things, [*things[1:], None])
         ]
+    }
+
+
+# %% how the steps relate to the instructions
+def account_statement() -> dict[str, Any]:
+    """
+    :return: An account as a model states it: the plates and the forks are brought by
+        their steps, and the spoons are dropped.
+    """
+    return {
+        AccountKey.CARRIED_OUT: [
+            {
+                AccountKey.INSTRUCTION: 1,
+                AccountKey.STEPS: [step_name(key=NeededThing.PLATE)],
+            },
+            {
+                AccountKey.INSTRUCTION: 2,
+                AccountKey.STEPS: [step_name(key=NeededThing.FORK)],
+            },
+        ],
+        AccountKey.DROPPED: [
+            {
+                AccountKey.INSTRUCTION: 3,
+                AccountKey.REASON: "The home leaves the spoon out.",
+            }
+        ],
+        AccountKey.ADDED: [],
     }

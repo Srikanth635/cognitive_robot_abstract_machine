@@ -7,7 +7,6 @@ states the view's fragments through one tool.
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -35,7 +34,6 @@ from llm_reasoner.general_knowledge.description.fragment_encoder import (
     FragmentEncoder,
 )
 from llm_reasoner.general_knowledge.description.slice_judge import (
-    FragmentCheck,
     SliceJudge,
 )
 from llm_reasoner.general_knowledge.description.slices import DescriptionSlice
@@ -328,14 +326,11 @@ class SliceWriter:
         stereotype: Stereotype,
         description_slice: DescriptionSlice,
         subject: DescribedSubject,
-        further_checks: Sequence[FragmentCheck] = (),
     ) -> WrittenSlice:
         """
         :param stereotype: A stereotype, which the slice is added to.
         :param description_slice: The slice to write.
         :param subject: What the model is told of what the stereotype describes.
-        :param further_checks: What the stated fragments have to pass beyond the
-            ontologies' rules.
         :return: The slice as the model wrote it; the stereotype now holds its
             fragments.
         :raises AnswerRepairsExhausted: When the model's statement is refused after
@@ -353,7 +348,6 @@ class SliceWriter:
                 linked_terms=self.linked_terms,
             ),
             suite=self.suite,
-            further_checks=further_checks,
         )
         conversation = Conversation(
             system_prompt=self._prompt_of_role(role=subject.role).render()

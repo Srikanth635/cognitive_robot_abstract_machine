@@ -6,7 +6,6 @@ model state one of them from the instructions written for the activity.
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -14,7 +13,6 @@ from pathlib import Path
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.path_enumeration import PathEnumeration
 
-from llm_reasoner.general_knowledge.description.slice_judge import FragmentCheck
 from llm_reasoner.general_knowledge.description.slice_writer import (
     DescribedSubject,
     SliceWriter,
@@ -58,9 +56,8 @@ from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations
     ThemeRole,
 )
 from llm_reasoner.planner.activity import ActivityStereotype
-from llm_reasoner.planner.draft_plan import SlotStandings, StepsCheck
+from llm_reasoner.planner.steps_view import SlotStandings, StepsCheck
 from llm_reasoner.planner.exceptions import InstructionsOfAnotherActivity
-from llm_reasoner.planner.goal_check import GoalCheck
 from llm_reasoner.planner.home_kinds import HomeKindCheck, HomeKinds
 from llm_reasoner.planner.instructions import WrittenInstructions
 from llm_reasoner.prompt_structure import PromptBlock
@@ -272,7 +269,8 @@ class ActivityViews:
         """
         :param kinds: What one home holds.
         :return: The view of the activity in that home: for every frame stated before,
-            a frame specialising it that says what of the home fills each slot.
+            a frame specialising it that says what of the home fills each slot, naming
+            only kinds the home holds.
         """
         shown_here = (
             FieldOutsideView.PARENT_FRAME,
@@ -294,6 +292,7 @@ class ActivityViews:
             left_out_fields=tuple(
                 left_out for left_out in FieldOutsideView if left_out not in shown_here
             ),
+            further_checks=(HomeKindCheck(kinds=kinds),),
         )
 
     @classmethod
@@ -301,7 +300,8 @@ class ActivityViews:
         """
         :param standings: How every slot of the activity stands in one home.
         :return: The view of the steps that bring the things still to bring to their
-            places in that home.
+            places in that home, every needed thing still to bring having a step that
+            comes after the things it is located by.
         """
         return DescriptionSlice(
             name=ActivityViewName.STEPS,
@@ -316,6 +316,7 @@ class ActivityViews:
             ),
             stated_classes=(ActivityStep,),
             left_out_fields=(*FieldOutsideView, *StepFieldOutsideView),
+            further_checks=(StepsCheck(standings=standings),),
         )
 
 
@@ -341,14 +342,11 @@ class ActivityViewWriter:
         stereotype: ActivityStereotype,
         instructions: WrittenInstructions,
         view: DescriptionSlice,
-        further_checks: Sequence[FragmentCheck] = (),
     ) -> WrittenSlice:
         """
         :param stereotype: The stereotype of an activity, which the view is added to.
         :param instructions: The instructions written for that activity.
         :param view: The view to write.
-        :param further_checks: What the stated fragments have to pass beyond the
-            ontologies' rules.
         :return: The view as the model wrote it; the stereotype now holds its
             fragments.
         :raises InstructionsOfAnotherActivity: When the instructions were written for
@@ -375,60 +373,4 @@ class ActivityViewWriter:
                     ),
                 ),
             ),
-            further_checks=further_checks,
-        )
-
-    def write_for_home(
-        self,
-        *,
-        stereotype: ActivityStereotype,
-        instructions: WrittenInstructions,
-        kinds: HomeKinds,
-    ) -> WrittenSlice:
-        """
-        :param stereotype: A copy of the stereotype of an activity kept for one home,
-            which the view of the home is added to.
-        :param instructions: The instructions written for that activity.
-        :param kinds: What the home holds.
-        :return: The view of the home as the model wrote it, every kind it names being
-            one the home holds.
-        :raises InstructionsOfAnotherActivity: When the instructions were written for
-            another task than the activity.
-        :raises AnswerRepairsExhausted: When the model's statement is refused after
-            the repairs allowed, in which case the stereotype is as it was.
-        """
-        return self.write(
-            stereotype=stereotype,
-            instructions=instructions,
-            view=ActivityViews.home(kinds=kinds),
-            further_checks=[HomeKindCheck(kinds=kinds)],
-        )
-
-    def write_steps(
-        self,
-        *,
-        stereotype: ActivityStereotype,
-        instructions: WrittenInstructions,
-        goal_check: GoalCheck,
-    ) -> WrittenSlice:
-        """
-        :param stereotype: The stereotype of an activity as written for one home,
-            which the steps are added to.
-        :param instructions: The instructions written for that activity.
-        :param goal_check: How far the activity is done in the home.
-        :return: The steps as the model wrote them, every needed thing still to bring
-            having a step that comes after the things it is located by.
-        :raises InstructionsOfAnotherActivity: When the instructions were written for
-            another task than the activity.
-        :raises AnswerRepairsExhausted: When the model's statement is refused after
-            the repairs allowed, in which case the stereotype is as it was.
-        """
-        standings = SlotStandings.from_goal_check(
-            stereotype=stereotype, goal_check=goal_check
-        )
-        return self.write(
-            stereotype=stereotype,
-            instructions=instructions,
-            view=ActivityViews.steps(standings=standings),
-            further_checks=[StepsCheck(standings=standings)],
         )

@@ -22,7 +22,8 @@ from llm_reasoner.belief_state.world import BeliefState
 from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations import (
     RelationDefinition,
 )
-from llm_reasoner.planner.goal_check import ConditionOutcome, HomeToCheck
+from llm_reasoner.planner.home_to_check import ConditionOutcome, HomeToCheck
+from llm_reasoner.planner.home_kinds import HomeKinds
 
 
 # %% the home
@@ -67,6 +68,9 @@ class BelievedHome(HomeToCheck):
     One thing supposed to rest elsewhere than it does, if any; the world is left as it
     is.
     """
+
+    def kinds(self) -> HomeKinds:
+        return HomeKinds(count_by_kind=self.belief_state.kinds_of_things())
 
     def things_of_kind(self, *, kind: str) -> list[str]:
         return [

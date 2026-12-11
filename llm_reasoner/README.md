@@ -1104,6 +1104,44 @@ sub-agent: the designator never gives one. Each resolved query is recorded in
 open slots, the orchestrator's explanation, and what its sub-agents carried along, which
 for the general knowledge is the designators it gave.
 
+## Planning an activity
+
+The planner sits above the orchestrator. It turns a task in words, such as setting the
+table for two, into the steps a robot carries out in one home, each step an action the
+orchestrator then resolves. Like the views of an action, every part of the plan is written
+by a language model and checked before the next part is asked for; what the models state
+stays a hypothesis, and the home is only read.
+
+```python
+from llm_reasoner.belief_state.believed_home import BelievedHome
+from llm_reasoner.planner.activity_planner import ActivityPlanner
+
+planned = ActivityPlanner(
+    vocabulary=vocabulary,
+    instruction_writer=instruction_writer,
+    instruction_store=instruction_store,
+    view_writer=view_writer,
+    account_writer=account_writer,
+).plan(task="set the table for two", home=BelievedHome(belief_state=belief_state))
+```
+
+`ActivityPlanner.plan` gives a `PlannedActivity`, built in this order:
+
+| Part | Module | What is written or computed |
+|---|---|---|
+| Instructions | `planner/instructions.py`, `planner/instruction_store.py` | Steps a person would follow in any home, kept on disk |
+| The activity in general | `planner/activity.py`, `planner/activity_views.py` | What the activity needs (a frame per set of things) and how its things are arranged |
+| The activity in the home | `planner/home_kinds.py` | A copy of the general description with what the home changes, naming only kinds the home holds |
+| How far it is done | `planner/goal_check.py`, `planner/home_frames.py`, `planner/frame_laying.py`, `planner/frame_checks.py` | Which slots a thing of the home fills so that the stated conditions hold |
+| The steps | `planner/steps_view.py` | One step per needed thing still to bring, in an order that respects what locates what |
+| The account | `planner/step_account.py` | Which step carries out which instruction, and why an instruction is dropped |
+
+The planner asks the home only through `HomeToCheck` (`planner/home_to_check.py`): the
+kinds it holds, its things of a kind, and whether a relation holds of given things.
+`BelievedHome` answers it from the belief state. `DraftPlan` (`planner/draft_plan.py`)
+orders the steps of the home's copy that still have a slot to fill. Carrying the steps out
+is not connected yet.
+
 ## Parts not connected yet
 
 The package also holds the parts that resolved a query in one model call: the prompt

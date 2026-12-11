@@ -76,11 +76,6 @@ class SliceJudge:
     The rules the extended stereotype has to pass.
     """
 
-    further_checks: Sequence[FragmentCheck] = ()
-    """
-    What the stated fragments have to pass beyond the ontologies' rules.
-    """
-
     def judge(self, *, stated: Mapping[str, Any]) -> StatedFragments | FragmentsRefused:
         """
         :param stated: A statement of fragments, of the shape its tool gives it.
@@ -97,7 +92,7 @@ class SliceJudge:
             *self._unreferred_fragments(decoded=decoded),
             *(
                 problem
-                for check in self.further_checks
+                for check in self.description_slice.further_checks
                 for problem in check.problems(decoded=decoded)
             ),
         ]

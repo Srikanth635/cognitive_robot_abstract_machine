@@ -21,12 +21,9 @@ from llm_reasoner.ontology.files import OntologyRegistry
 from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations import (
     RelationDefinition,
 )
-from llm_reasoner.planner.goal_check import (
-    ConditionOutcome,
-    GoalChecker,
-    OpenReason,
-    SlotState,
-)
+from llm_reasoner.planner.frame_checks import OpenReason, SlotState
+from llm_reasoner.planner.goal_check import GoalChecker
+from llm_reasoner.planner.home_to_check import ConditionOutcome
 from llm_reasoner.world_source.pr2_apartment import (
     ApartmentWithTableware,
     WorldBodyName,
@@ -108,6 +105,12 @@ def test_the_things_of_a_kind_are_named_by_their_handles(
     assert [
         type(home.belief_state.handles.individual_of(handle=plate)) for plate in plates
     ] == [Plate] * len(source.plates)
+
+
+def test_the_home_holds_as_many_things_of_a_kind_as_it_names(
+    home: BelievedHome, source: ApartmentWithTableware
+) -> None:
+    assert home.kinds().count_by_kind[Plate.__name__] == len(source.plates)
 
 
 def test_a_kind_the_home_does_not_hold_has_no_things(home: BelievedHome) -> None:

@@ -16,7 +16,7 @@ from semantic_digital_twin.world_description.world_entity import Body
 from llm_reasoner.belief_state.believed_home import BelievedHome, SupposedPlace
 from llm_reasoner.belief_state.facts import BodyFacts
 from llm_reasoner.belief_state.world import BeliefState
-from llm_reasoner.planner.goal_check import SlotToFill
+from llm_reasoner.planner.frame_laying import SlotToFill
 
 
 # %% what is found
