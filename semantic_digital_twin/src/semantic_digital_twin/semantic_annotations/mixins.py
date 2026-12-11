@@ -8,7 +8,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 import dataclasses
 from dataclasses import dataclass, field
-from typing_extensions import TYPE_CHECKING, Callable, Generic, Self, TypeVar
+from typing_extensions import TYPE_CHECKING, Callable, Generic, Iterable, Self, TypeVar
 
 import numpy as np
 import trimesh
@@ -1097,6 +1097,7 @@ class HasSupportingSurface(IsStorageSpace, Mixin):
         bloat_walls: float = 0.0,
         semantic_wall_annotation: Wall | None = None,
         obstacle_height_clearance: float = 0.01,
+        excluded_bodies: Iterable[Body] = (),
     ) -> PlanarGraphOfBoundingBoxes:
         """
         Build a graph of the free space above this supporting surface, from the
@@ -1122,6 +1123,8 @@ class HasSupportingSurface(IsStorageSpace, Mixin):
             search space starts comfortably above that many times over above the
             surface's own top, so the surface's own body never registers as an
             obstacle to the free space built over it.
+        :param excluded_bodies: Bodies that are no obstacles, such as an object the
+            robot carries.
         :raises NoSupportingSurfaceError: If no surface is attached and none can be
             derived from this annotation's geometry.
         :return: The graph of the free space above this surface.
@@ -1176,6 +1179,7 @@ class HasSupportingSurface(IsStorageSpace, Mixin):
             bloat_obstacles=bloat_obstacles,
             bloat_walls=bloat_walls,
             obstacle_height_clearance=obstacle_height_clearance,
+            excluded_bodies=excluded_bodies,
         )
 
 

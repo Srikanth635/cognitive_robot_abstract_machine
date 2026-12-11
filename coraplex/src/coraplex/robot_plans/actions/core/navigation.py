@@ -38,6 +38,7 @@ from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianPosition
 from giskardpy.motion_statechart.tasks.pointing import Pointing
 from semantic_digital_twin.exceptions import MissingMovableJointError
 from semantic_digital_twin.reasoning.predicates import InsideOf
+from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Level,
     Elevator,
@@ -177,6 +178,12 @@ class PathPlanningNavigateAction(
     those added during navigation.
     """
 
+    carried_objects: list[IsGraspable] = field(default_factory=list)
+    """
+    The objects the robot carries while it drives, which the path never counts as
+    obstacles whether or not the world model has them hang off the robot.
+    """
+
     def create_steps(self) -> list[StatechartNode]:
         return [
             self.base_goal_type.moving_base_of(
@@ -266,7 +273,15 @@ class PathPlanningNavigateAction(
             target's.
         """
         base_pose = self.robot.root.global_pose
-        free_space = self._floor.navigable_space(robot=self.robot, margin=0.0)
+        free_space = self._floor.navigable_space(
+            robot=self.robot,
+            margin=0.0,
+            excluded_bodies=[
+                body
+                for carried_object in self.carried_objects
+                for body in carried_object.bodies
+            ],
+        )
         return free_space.path_from_to(
             Point2.from_pose(base_pose), self.planar_goal_pose.position
         )

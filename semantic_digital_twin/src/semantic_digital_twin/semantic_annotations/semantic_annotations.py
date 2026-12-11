@@ -724,11 +724,17 @@ class Floor(HasSupportingSurface):
     """
 
     def navigable_space(
-        self, *, robot: AbstractRobot, margin: float
+        self,
+        *,
+        robot: AbstractRobot,
+        margin: float,
+        excluded_bodies: Iterable[Body] = (),
     ) -> PlanarGraphOfBoundingBoxes:
         """
         :param robot: A robot with a mobile base, standing on this floor.
         :param margin: How far, beyond its radius, the base is to keep from obstacles.
+        :param excluded_bodies: Bodies that are no obstacles, such as an object the
+            robot carries.
         :return: The free space above this floor that the robot's base can stand in,
             kept clear of every obstacle up to the robot's height by the base's radius
             and ``margin``.
@@ -741,6 +747,7 @@ class Floor(HasSupportingSurface):
             .bounding_box()
             .scale.z,
             bloat_obstacles=robot.mobile_base.base_radius + margin,
+            excluded_bodies=excluded_bodies,
         )
 
     @classmethod
