@@ -10,9 +10,19 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from coraplex.robot_plans.actions.core.navigation import NavigateAction
+from coraplex.robot_plans.actions.composite.facing import FaceAndLookAtAction
+from coraplex.robot_plans.actions.composite.transporting import MoveAndPickUpAction
+from coraplex.robot_plans.actions.core.navigation import (
+    FaceAtAction,
+    LookAtAction,
+    NavigateAction,
+)
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix, Pose2D
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix,
+    Pose,
+    Pose2D,
+)
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk
 from semantic_digital_twin.world import World
@@ -35,7 +45,6 @@ from llm_reasoner.inner_world.run_observations import (
 from llm_reasoner.inner_world.tools import InnerWorldInputKey, TryActions
 from llm_reasoner.inner_world.trajectories import Trajectory
 from llm_reasoner.inner_world.trials import TrialReading, TrialResultKey
-from llm_reasoner.plans.stage_actions import StandAndPickUpAction
 from llm_reasoner.tools import ToolOutcome
 from llm_reasoner.world_source.pr2_apartment import Pr2InApartmentWithBowlAndCup
 
@@ -181,11 +190,16 @@ def test_a_pick_up_is_the_pick_up_it_holds(pick_up: PickUpAction) -> None:
 def test_an_action_made_of_a_drive_and_a_pick_up_holds_that_pick_up(
     pick_up: PickUpAction, believed_world: World
 ) -> None:
-    fetch = StandAndPickUpAction(
+    thing_pose = Pose(reference_frame=pick_up.grasp_candidate.graspable.root)
+    fetch = MoveAndPickUpAction(
         navigate=NavigateAction(
             planar_goal_pose=Pose2D.from_xy_yaw(
                 x=1.0, y=2.0, yaw=0.0, reference_frame=believed_world.root
             )
+        ),
+        face_and_look_at=FaceAndLookAtAction(
+            face_at=FaceAtAction(look_target=thing_pose),
+            look_at=LookAtAction(look_target=thing_pose),
         ),
         pick_up=pick_up,
     )

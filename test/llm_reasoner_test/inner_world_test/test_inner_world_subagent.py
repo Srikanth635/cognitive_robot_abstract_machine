@@ -172,7 +172,6 @@ def test_its_tools_are_its_own_then_the_belief_states_it_reads_by(
         BeliefStateToolFile.DESCRIBE_GRASP_STRATEGY,
         BeliefStateToolFile.PROPOSE_GRASP,
         BeliefStateToolFile.MEASURE_GRASP,
-        BeliefStateToolFile.DESCRIBE_SUPPORT_EDGE,
     ]
 
 

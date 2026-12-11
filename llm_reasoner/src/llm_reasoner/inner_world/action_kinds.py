@@ -13,7 +13,6 @@ from enum import StrEnum
 from functools import cached_property
 
 import coraplex.robot_plans.actions
-import llm_reasoner.plans
 from coraplex.robot_plans.actions.base import Action
 from krrood.class_diagrams.utils import classes_of_package
 from krrood.entity_query_language.factories import the
@@ -319,8 +318,7 @@ class ActionKind:
 @dataclass(kw_only=True)
 class ActionKinds:
     """
-    Every concrete kind of action of coraplex and of the reasoner's plans, by the name
-    of its class.
+    Every concrete kind of action of coraplex, by the name of its class.
     """
 
     belief_state: BeliefState
@@ -335,8 +333,7 @@ class ActionKinds:
         """
         kinds = [
             kind
-            for package in (coraplex.robot_plans.actions, llm_reasoner.plans)
-            for kind in classes_of_package(package)
+            for kind in classes_of_package(coraplex.robot_plans.actions)
             if issubclass(kind, Action) and not inspect.isabstract(kind)
         ]
         return {

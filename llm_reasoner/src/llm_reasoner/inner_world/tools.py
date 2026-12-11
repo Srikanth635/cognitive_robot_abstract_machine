@@ -35,7 +35,6 @@ from llm_reasoner.belief_state.tools import (
     HandleInput,
     DescribeGraspStrategy,
     DescribeIndividual,
-    DescribeSupportEdge,
     ListGraspCandidates,
     ListIndividuals,
     ListKinds,
@@ -808,10 +807,9 @@ class InnerWorldToolCatalogue:
     @classproperty
     def belief_state_tool_types(cls) -> list[type[BeliefStateTool]]:
         """
-        The belief state's tools the inner world reads by, and proposes grasps and
-        slides to try by: what exists, where it stands, which gripper holds what, which
-        grasps a thing offers, where it may be grasped, what a grasp meets and where
-        the edge of what a thing rests on lies.
+        The belief state's tools the inner world reads by, and proposes grasps to try
+        by: what exists, where it stands, which gripper holds what, which grasps a
+        thing offers, where it may be grasped and what a grasp meets.
         """
         return [
             ListKinds,
@@ -822,7 +820,6 @@ class InnerWorldToolCatalogue:
             DescribeGraspStrategy,
             ProposeGrasp,
             MeasureGrasp,
-            DescribeSupportEdge,
         ]
 
     def tools(self) -> list[Tool]:
