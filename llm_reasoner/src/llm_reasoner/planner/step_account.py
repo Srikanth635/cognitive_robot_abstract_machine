@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import StrEnum
 from functools import partial
@@ -174,6 +174,17 @@ class CarriedOutInstruction:
     The names of the steps carrying it out.
     """
 
+    @classmethod
+    def from_statement(cls, *, stated: Mapping[str, Any]) -> CarriedOutInstruction:
+        """
+        :param stated: The entry as a model states it.
+        :return: The instruction with its steps.
+        """
+        return cls(
+            instruction_number=stated[AccountKey.INSTRUCTION],
+            step_names=list(stated[AccountKey.STEPS]),
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class DroppedInstruction:
@@ -190,6 +201,17 @@ class DroppedInstruction:
     """
     Why no step carries it out.
     """
+
+    @classmethod
+    def from_statement(cls, *, stated: Mapping[str, Any]) -> DroppedInstruction:
+        """
+        :param stated: The entry as a model states it.
+        :return: The dropped instruction with why.
+        """
+        return cls(
+            instruction_number=stated[AccountKey.INSTRUCTION],
+            reason=stated[AccountKey.REASON],
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -208,17 +230,20 @@ class AddedStep:
     Why the step is there.
     """
 
+    @classmethod
+    def from_statement(cls, *, stated: Mapping[str, Any]) -> AddedStep:
+        """
+        :param stated: The entry as a model states it.
+        :return: The added step with why.
+        """
+        return cls(step_name=stated[AccountKey.STEP], reason=stated[AccountKey.REASON])
+
 
 @dataclass(frozen=True, kw_only=True)
-class StepAccount:
+class StatedAccount:
     """
     How the steps of an activity relate to the instructions written for it, as a model
-    stated it, with where it comes from.
-    """
-
-    task: str
-    """
-    The task the instructions were written for.
+    stated it.
     """
 
     carried_out: list[CarriedOutInstruction]
@@ -234,6 +259,39 @@ class StepAccount:
     added: list[AddedStep]
     """
     The steps that carry no instruction out, each with why.
+    """
+
+    @classmethod
+    def from_statement(cls, *, stated: Mapping[str, Any]) -> StatedAccount:
+        """
+        :param stated: An account as a model states it, of the shape of its tool.
+        :return: The account.
+        """
+        return cls(
+            carried_out=[
+                CarriedOutInstruction.from_statement(stated=entry)
+                for entry in stated[AccountKey.CARRIED_OUT]
+            ],
+            dropped=[
+                DroppedInstruction.from_statement(stated=entry)
+                for entry in stated[AccountKey.DROPPED]
+            ],
+            added=[
+                AddedStep.from_statement(stated=entry)
+                for entry in stated[AccountKey.ADDED]
+            ],
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class StepAccount(StatedAccount):
+    """
+    An accepted account, with where it comes from.
+    """
+
+    task: str
+    """
+    The task the instructions were written for.
     """
 
     client_identity: str
@@ -262,6 +320,26 @@ class StepAccount:
     """
     When the account was accepted, as an ISO 8601 timestamp.
     """
+
+    @classmethod
+    def from_stated(
+        cls, *, stated: StatedAccount, task: str, client_identity: str, repairs: int
+    ) -> StepAccount:
+        """
+        :param stated: The account as the model stated it.
+        :param task: The task the instructions were written for.
+        :param client_identity: The model that stated it.
+        :param repairs: How many refused statements came before it.
+        :return: The account with where it comes from.
+        """
+        return cls(
+            carried_out=stated.carried_out,
+            dropped=stated.dropped,
+            added=stated.added,
+            task=task,
+            client_identity=client_identity,
+            repairs=repairs,
+        )
 
 
 # %% refused accounts
@@ -326,54 +404,32 @@ class StepAccountWriter:
         ).accepted_statement(
             conversation=conversation,
             judge=partial(
-                self._account_read,
-                task=instructions.task,
+                self._account_judged,
                 instruction_count=len(instructions.steps),
                 step_names=step_names,
             ),
         )
-        return replace(accepted.value, repairs=accepted.repairs)
+        return StepAccount.from_stated(
+            stated=accepted.value,
+            task=instructions.task,
+            client_identity=self.client.identity,
+            repairs=accepted.repairs,
+        )
 
-    def _account_read(
+    def _account_judged(
         self,
         *,
-        task: str,
         instruction_count: int,
         step_names: list[str],
         stated: Mapping[str, Any],
-    ) -> StepAccount | AccountDoesNotCover:
+    ) -> StatedAccount | AccountDoesNotCover:
         """
-        :param task: The task the instructions were written for.
         :param instruction_count: How many instructions there are.
         :param step_names: The names of the steps of the activity.
         :param stated: An account as the model gave it, of the shape of the tool.
         :return: The account, or what it does not cover.
         """
-        account = StepAccount(
-            task=task,
-            carried_out=[
-                CarriedOutInstruction(
-                    instruction_number=entry[AccountKey.INSTRUCTION],
-                    step_names=list(entry[AccountKey.STEPS]),
-                )
-                for entry in stated[AccountKey.CARRIED_OUT]
-            ],
-            dropped=[
-                DroppedInstruction(
-                    instruction_number=entry[AccountKey.INSTRUCTION],
-                    reason=entry[AccountKey.REASON],
-                )
-                for entry in stated[AccountKey.DROPPED]
-            ],
-            added=[
-                AddedStep(
-                    step_name=entry[AccountKey.STEP], reason=entry[AccountKey.REASON]
-                )
-                for entry in stated[AccountKey.ADDED]
-            ],
-            client_identity=self.client.identity,
-            repairs=0,
-        )
+        account = StatedAccount.from_statement(stated=stated)
         problems = self._problems(
             account=account, instruction_count=instruction_count, step_names=step_names
         )
@@ -383,7 +439,7 @@ class StepAccountWriter:
 
     @staticmethod
     def _problems(
-        *, account: StepAccount, instruction_count: int, step_names: list[str]
+        *, account: StatedAccount, instruction_count: int, step_names: list[str]
     ) -> list[str]:
         """
         :return: Every instruction placed not exactly once, every step named that does

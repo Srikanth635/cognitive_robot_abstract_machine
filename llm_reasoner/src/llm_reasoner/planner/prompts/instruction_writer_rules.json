@@ -1,0 +1,10 @@
+{
+  "statement": "give the instructions by calling the tool you are offered, once; never write them as plain text.",
+  "steps": "list under \"{STEPS}\" one thing done per step, in the order the steps are carried out; what is done once for every person or every item is one step that says what it is repeated for.",
+  "wording": "\"{INSTRUCTION}\" is one sentence telling the reader what to do to what; \"{DETAIL}\" says how to do it well or where exactly a thing goes, and is empty when nothing needs adding.",
+  "things": "name every thing by the common word for its kind, such as a dinner plate; never a particular one, a brand, or a place in some particular home.",
+  "scope": "write what the task commonly needs to count as done, from fetching what is needed to the last thing put in place; leave out what is only decoration and what comes after the task, such as clearing up.",
+  "assumptions": "list under \"{ASSUMPTIONS}\" everything you took for granted that the task did not say, such as the kind of occasion; one per entry.",
+  "result": "say under \"{RESULT}\" what is true once every step is done, as someone looking at it would check.",
+  "repair": "a refusal says what was wrong; correct that and state the instructions again, whole."
+}

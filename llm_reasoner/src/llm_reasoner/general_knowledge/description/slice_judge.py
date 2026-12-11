@@ -1,25 +1,24 @@
 """
 Judging what a language model states for one slice of a description: the fragments are
-read, made part of the stereotype, and kept only when the description then holds what
-the slice requires and breaks no rule.
+read, tried on a copy of the stereotype, and made part of the stereotype only when the
+description then holds what the slice requires and breaks no rule.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from operator import attrgetter
 
 from typing_extensions import Any
 
 from llm_reasoner.general_knowledge.description.answer_format import FieldKind
-from llm_reasoner.general_knowledge.description.assessment import (
-    StereotypeAssessment,
-    StereotypeSuite,
-)
+from llm_reasoner.general_knowledge.description.assessment import StereotypeSuite
 from llm_reasoner.general_knowledge.description.fragment_decoder import (
     FragmentDecoder,
+    FragmentExtension,
     FragmentsRefused,
     StatedFragments,
 )
@@ -86,8 +85,8 @@ class SliceJudge:
         """
         :param stated: A statement of fragments, of the shape its tool gives it.
         :return: The fragments stated, now part of the stereotype, or everything
-            wrong with the statement, in which case the stereotype is as it was. A
-            fault the stereotype had before is not held against the statement.
+            wrong with the statement, in which case the stereotype is left unchanged.
+            A fault the stereotype had before is not held against the statement.
         """
         decoded = self.decoder.decode(stated=stated)
         if isinstance(decoded, FragmentsRefused):
@@ -104,27 +103,14 @@ class SliceJudge:
         ]
         if problems:
             return FragmentsRefused(problems=problems)
-        held_before = self._held_before(decoded=decoded)
-        self._attach(decoded=decoded)
-        extended = replace(
-            self.stereotype,
-            fragments=[*self.stereotype.fragments, *decoded.fragments],
-            identifiers={**self.stereotype.identifiers, **decoded.identifiers},
-        )
-        assessment = self.suite.assess(stereotype=extended)
-        problems = self._rule_problems(
-            assessment=assessment,
-            faults_before=(
-                self._faults_without(decoded=decoded, held_before=held_before)
-                if assessment.faults
-                else []
-            ),
-            decoded=decoded,
-            extended=extended,
-        )
+        problems = self._rule_problems(decoded=decoded)
         if problems:
-            self._restore(held_before=held_before)
             return FragmentsRefused(problems=problems)
+        self._attach(
+            description=self.stereotype.description,
+            fragments=decoded.fragments,
+            extensions=decoded.extensions,
+        )
         self.stereotype.add_fragments(
             fragments=decoded.fragments, identifiers=decoded.identifiers
         )
@@ -157,7 +143,7 @@ class SliceJudge:
         vocabulary = self.decoder.answer_format.vocabulary
         problems = []
         for part in self.description_slice.parts:
-            stated = self._fragments_of_part(part=part, decoded=decoded)
+            stated = self._fragments_of_part(part=part, fragments=decoded.fragments)
             term = PropertyTerm.of_field(
                 clazz=type(description), field_name=part.description_field
             )
@@ -182,7 +168,9 @@ class SliceJudge:
         referred = {
             id(fragment)
             for part in self.description_slice.parts
-            for fragment in self._fragments_of_part(part=part, decoded=decoded)
+            for fragment in self._fragments_of_part(
+                part=part, fragments=decoded.fragments
+            )
         }
         held_values = [
             *(extension.value for extension in decoded.extensions),
@@ -208,83 +196,35 @@ class SliceJudge:
 
     @staticmethod
     def _fragments_of_part(
-        *, part: SlicePart, decoded: StatedFragments
+        *, part: SlicePart, fragments: Sequence[DescriptionEntity]
     ) -> list[DescriptionEntity]:
         """
-        :return: The stated fragments that go into the part's field of the
-            description: those of a class the part requires.
+        :param fragments: Stated fragments.
+        :return: Those of them that go into the part's field of the description:
+            those of a class the part requires.
         """
         return [
             fragment
-            for fragment in decoded.fragments
+            for fragment in fragments
             if isinstance(fragment, part.required_classes)
         ]
 
-    # %% making the fragments part of the description
-    def _held_before(
-        self, *, decoded: StatedFragments
-    ) -> list[tuple[DescriptionEntity, str, Any]]:
-        """
-        :return: What every field the statement is about to change holds now: each
-            field of the description the slice fills and each field of a given
-            fragment the statement extends, with the fragment and the field's name.
-        """
-        description = self.stereotype.description
-        return [
-            *(
-                (
-                    description,
-                    part.description_field,
-                    attrgetter(part.description_field)(description),
-                )
-                for part in self.description_slice.parts
-            ),
-            *(
-                (
-                    extension.fragment,
-                    extension.field_name,
-                    attrgetter(extension.field_name)(extension.fragment),
-                )
-                for extension in decoded.extensions
-            ),
-        ]
-
-    @staticmethod
-    def _restore(*, held_before: list[tuple[DescriptionEntity, str, Any]]) -> None:
-        """
-        Gives every field a statement changed what it held before.
-
-        :param held_before: The fields with what they held, as :meth:`_held_before`
-            gives them.
-        """
-        for holder, name, held in held_before:
-            setattr(holder, name, held)
-
-    def _faults_without(
+    # %% making the fragments part of a description
+    def _attach(
         self,
         *,
-        decoded: StatedFragments,
-        held_before: list[tuple[DescriptionEntity, str, Any]],
-    ) -> list[Violation]:
-        """
-        :return: The faults the stereotype has without the statement, found by taking
-            the attached statement out, assessing, and attaching it again.
-        """
-        self._restore(held_before=held_before)
-        faults = self.suite.assess(stereotype=self.stereotype).faults
-        self._attach(decoded=decoded)
-        return faults
-
-    def _attach(self, *, decoded: StatedFragments) -> None:
+        description: DescriptionEntity,
+        fragments: Sequence[DescriptionEntity],
+        extensions: Sequence[FragmentExtension],
+    ) -> None:
         """
         Puts the stated fragments of the classes each part requires into the part's
         field of the description: beside what a field holding several values holds, in
         place of what a field holding one value holds. Then gives the given fragments
         what the statement states of them.
         """
-        description = self.stereotype.description
         for part in self.description_slice.parts:
-            stated = self._fragments_of_part(part=part, decoded=decoded)
+            stated = self._fragments_of_part(part=part, fragments=fragments)
             if not stated:
                 continue
             term = PropertyTerm.of_field(
@@ -295,25 +235,39 @@ class SliceJudge:
                 continue
             held = attrgetter(part.description_field)(description)
             setattr(description, part.description_field, [*held, *stated])
-        for extension in decoded.extensions:
+        for extension in extensions:
             setattr(extension.fragment, extension.field_name, extension.value)
 
     # %% what the rules say of the extended stereotype
-    def _rule_problems(
-        self,
-        *,
-        assessment: StereotypeAssessment,
-        faults_before: list[Violation],
-        decoded: StatedFragments,
-        extended: Stereotype,
-    ) -> list[str]:
+    def _rule_problems(self, *, decoded: StatedFragments) -> list[str]:
         """
-        :param assessment: What the rules found of the extended stereotype.
-        :param faults_before: The faults the stereotype had before it was extended.
+        :param decoded: The fragments a statement holds, as they were read.
         :return: Every fault the statement brings, and every part a stated fragment
-            still leaves open, as the model is told them.
+            still leaves open, as the model is told them; found on a copy of the
+            stereotype extended by the statement, so the stereotype is left as it is.
         """
-        stated = {id(fragment) for fragment in decoded.fragments}
+        copy_by_original: dict[int, Any] = {}
+        extended = replace(
+            self.stereotype,
+            fragments=[*self.stereotype.fragments, *decoded.fragments],
+            identifiers={**self.stereotype.identifiers, **decoded.identifiers},
+        ).duplicate(copy_by_original=copy_by_original)
+        stated = [copy_by_original[id(fragment)] for fragment in decoded.fragments]
+        self._attach(
+            description=extended.description,
+            fragments=stated,
+            extensions=deepcopy(decoded.extensions, copy_by_original),
+        )
+        assessment = self.suite.assess(stereotype=extended)
+        faults_before = (
+            [
+                self._fault_on_copy(fault=fault, copy_by_original=copy_by_original)
+                for fault in self.suite.assess(stereotype=self.stereotype).faults
+            ]
+            if assessment.faults
+            else []
+        )
+        stated_identities = {id(fragment) for fragment in stated}
         return [
             *(
                 self._described(violation=fault, extended=extended)
@@ -324,9 +278,29 @@ class SliceJudge:
                 f"fragment '{extended.identifier(fragment=part.fragment)}' is "
                 f"incomplete: {part.requirement}"
                 for part in assessment.open_parts
-                if id(part.fragment) in stated
+                if id(part.fragment) in stated_identities
             ),
         ]
+
+    @staticmethod
+    def _fault_on_copy(
+        *, fault: Violation, copy_by_original: Mapping[int, Any]
+    ) -> Violation:
+        """
+        :param fault: A fault of the stereotype.
+        :param copy_by_original: The copies of the stereotype's objects, keyed by the
+            identity of the object each copies.
+        :return: The same fault, of the copies of the fragments it names; a fragment
+            named by its IRI stays as it is.
+        """
+        return replace(
+            fault,
+            fragment=copy_by_original.get(id(fault.fragment), fault.fragment),
+            involved=tuple(
+                copy_by_original.get(id(involved), involved)
+                for involved in fault.involved
+            ),
+        )
 
     def _described(self, *, violation: Violation, extended: Stereotype) -> str:
         """

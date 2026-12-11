@@ -4,6 +4,8 @@ The writer of step-by-step instructions for a task, asked with a scripted model.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 from typing_extensions import Any
 
@@ -17,6 +19,7 @@ from llm_reasoner.planner.instructions import (
     InstructionStep,
     InstructionWriter,
     InstructionWriterFile,
+    WrittenInstructions,
 )
 from llm_reasoner.prompt_structure import PromptBlock
 from llm_reasoner.tools import ToolDefinition, ToolRequest
@@ -133,6 +136,22 @@ def test_written_instructions_are_told_to_a_model_as_they_were_stated(
     assert writer.write(task=task).to_statement() == stated
 
 
+def test_instructions_are_read_from_what_a_model_states(
+    task: str, stated: dict[str, Any]
+) -> None:
+    client = ScriptedToolClient()
+
+    read = WrittenInstructions.from_statement(
+        task=task, stated=stated, client_identity=client.identity, repairs=1
+    )
+
+    assert (read.to_statement(), read.client_identity, read.repairs) == (
+        stated,
+        client.identity,
+        1,
+    )
+
+
 # %% what the model is told
 def test_the_model_is_told_the_task_and_nothing_else(
     task: str, stated: dict[str, Any]
@@ -172,6 +191,18 @@ def test_every_rule_is_stated_once_in_the_order_of_its_names() -> None:
     assert [rule.name for rule in InstructionWriter.rules()] == list(
         InstructionRuleName
     )
+
+
+def test_the_rules_file_holds_a_text_for_every_rule_and_nothing_else() -> None:
+    assert set(json.loads(InstructionWriterFile.RULES.read_text())) == set(
+        InstructionRuleName
+    )
+
+
+def test_the_rules_name_every_key_the_model_states() -> None:
+    rules = "\n".join(rule.text for rule in InstructionWriter.rules())
+
+    assert [key for key in InstructionKey if f'"{key}"' not in rules] == []
 
 
 # %% refused statements

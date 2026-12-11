@@ -29,7 +29,8 @@ class HomeKinds:
     How many things the home holds of a kind, by the name the home gives the kind.
     """
 
-    def concept(self, *, kind: str) -> ConceptReference:
+    @staticmethod
+    def concept(*, kind: str) -> ConceptReference:
         """
         :param kind: The name the home gives a kind.
         :return: The kind as a concept, as a statement about the home names it.
@@ -49,9 +50,9 @@ class HomeKinds:
         :param concept: A concept a statement names.
         :return: Whether the concept is a kind the home holds a thing of.
         """
-        return any(
-            concept == self.concept(kind=kind) and count > 0
-            for kind, count in self.count_by_kind.items()
+        kind = self.kind_name(concept=concept)
+        return (
+            concept == self.concept(kind=kind) and self.count_by_kind.get(kind, 0) > 0
         )
 
     def worded(self) -> str:

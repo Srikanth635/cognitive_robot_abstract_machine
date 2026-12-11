@@ -22,6 +22,8 @@ from llm_reasoner.planner.step_account import (
     AddedStep,
     CarriedOutInstruction,
     DroppedInstruction,
+    StatedAccount,
+    StepAccount,
     StepAccountFile,
     StepAccountWriter,
 )
@@ -133,6 +135,31 @@ def test_the_account_says_which_steps_carry_an_instruction_out_and_which_is_drop
         instructions().task,
         client.identity,
         0,
+    )
+
+
+def test_an_accepted_account_keeps_what_was_stated_with_where_it_comes_from(
+    stated: dict[str, Any],
+) -> None:
+    client = ScriptedToolClient()
+    read = StatedAccount.from_statement(stated=stated)
+
+    account = StepAccount.from_stated(
+        stated=read,
+        task=instructions().task,
+        client_identity=client.identity,
+        repairs=1,
+    )
+
+    assert (account.carried_out, account.dropped, account.added) == (
+        read.carried_out,
+        read.dropped,
+        read.added,
+    )
+    assert (account.task, account.client_identity, account.repairs) == (
+        instructions().task,
+        client.identity,
+        1,
     )
 
 

@@ -187,11 +187,6 @@ class SlotCheck:
     The slot.
     """
 
-    slot_key: str
-    """
-    The key of the slot.
-    """
-
     kinds: tuple[str, ...]
     """
     The kinds of thing of the home that fill the slot.
@@ -222,6 +217,13 @@ class SlotCheck:
     """
     Why an open slot is open.
     """
+
+    @property
+    def slot_key(self) -> str:
+        """
+        The key of the slot.
+        """
+        return self.slot.slot_key
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -440,8 +442,18 @@ class LaidFrame:
             thing.
         :return: What a thing has to meet to fill the slot, the other things laid as
             they are.
+        :raises SlotKeyNotInFrame: When no slot of the frame that stands for a kind of
+            thing has that key.
         """
-        (slot,) = [slot for slot in self.laying.slots if slot.slot.slot_key == slot_key]
+        slot = next(
+            (slot for slot in self.laying.slots if slot.slot.slot_key == slot_key), None
+        )
+        if slot is None:
+            raise SlotKeyNotInFrame(
+                slot_key=slot_key,
+                frame_label=self.check.frame_label,
+                slot_keys=[slot.slot.slot_key for slot in self.laying.slots],
+            )
         others_laid = {
             entity: thing
             for entity, thing in self.things_by_entity.items()
@@ -658,23 +670,28 @@ class FrameLaying:
         :param laid: The things laid so far, by the identity of what names them.
         :param taken: The names of the things laid so far.
         :return: The things laid when the remaining slots are filled as far as they
-            can be.
+            can be; the first choice that fills them all, without trying the others.
         """
         if not remaining:
             return laid
         slot, later = remaining[0], remaining[1:]
-        choices = [
-            self._most_laid(
+        every_slot_laid = len(laid) + len(remaining)
+        most: dict[int, str] | None = None
+        for thing in self._free_things(slot=slot, taken=taken):
+            if not self.lies_as_stated(slot=slot, thing=thing, laid=laid):
+                continue
+            choice = self._most_laid(
                 remaining=later,
                 laid={**laid, id(slot.entity): thing},
                 taken=taken | {thing},
             )
-            for thing in self._free_things(slot=slot, taken=taken)
-            if self.lies_as_stated(slot=slot, thing=thing, laid=laid)
-        ]
-        if not choices:
+            if len(choice) == every_slot_laid:
+                return choice
+            if most is None or len(choice) > len(most):
+                most = choice
+        if most is None:
             return self._most_laid(remaining=later, laid=laid, taken=taken)
-        return max(choices, key=len)
+        return most
 
     def _free_things(self, *, slot: SlotInHome, taken: frozenset[str]) -> list[str]:
         """
@@ -853,7 +870,6 @@ class FrameLaying:
         locating = {id(entity) for entity in self.entities_locating(slot=slot)}
         return SlotCheck(
             slot=slot.slot,
-            slot_key=slot.slot.slot_key,
             kinds=slot.kinds,
             located_by=tuple(
                 other.slot.slot_key

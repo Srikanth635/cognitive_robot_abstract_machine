@@ -5,11 +5,11 @@ knows of the task and of no home in particular.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import StrEnum
-from functools import partial
 from pathlib import Path
 from uuid import uuid4
 
@@ -36,6 +36,12 @@ class InstructionWriterFile(PathEnumeration):
     ROLE = Path(__file__).parent / "prompts" / "instruction_writer_role.md"
     """
     What the model is, what it is given and what becomes of what it writes.
+    """
+
+    RULES = Path(__file__).parent / "prompts" / "instruction_writer_rules.json"
+    """
+    The text of every rule the model writes by, under the rule's name; a key of the
+    statement appears as its :class:`InstructionKey` member's name in braces.
     """
 
     GIVE_INSTRUCTIONS = (
@@ -162,6 +168,26 @@ class InstructionStep:
     says it all.
     """
 
+    @classmethod
+    def from_statement(cls, *, stated: Mapping[str, Any]) -> InstructionStep:
+        """
+        :param stated: One step as a model states it.
+        :return: The step.
+        """
+        return cls(
+            instruction=stated[InstructionKey.INSTRUCTION],
+            detail=stated[InstructionKey.DETAIL],
+        )
+
+    def to_statement(self) -> dict[str, str]:
+        """
+        :return: The step as a model states it and is told it.
+        """
+        return {
+            InstructionKey.INSTRUCTION: self.instruction,
+            InstructionKey.DETAIL: self.detail,
+        }
+
 
 @dataclass(frozen=True, kw_only=True)
 class WrittenInstructions:
@@ -220,19 +246,41 @@ class WrittenInstructions:
     When the instructions were accepted, as an ISO 8601 timestamp.
     """
 
+    @classmethod
+    def from_statement(
+        cls,
+        *,
+        task: str,
+        stated: Mapping[str, Any],
+        client_identity: str,
+        repairs: int,
+    ) -> WrittenInstructions:
+        """
+        :param task: The task the instructions are for.
+        :param stated: The instructions as the model stated them.
+        :param client_identity: The model that stated them.
+        :param repairs: How many refused statements came before this one.
+        :return: The instructions.
+        """
+        return cls(
+            task=task,
+            steps=[
+                InstructionStep.from_statement(stated=step)
+                for step in stated[InstructionKey.STEPS]
+            ],
+            assumptions=list(stated[InstructionKey.ASSUMPTIONS]),
+            result=stated[InstructionKey.RESULT],
+            client_identity=client_identity,
+            repairs=repairs,
+        )
+
     def to_statement(self) -> dict[str, Any]:
         """
         :return: The instructions as a model states them and is told them, as JSON
             data: the steps, what was taken for granted and the result.
         """
         return {
-            InstructionKey.STEPS: [
-                {
-                    InstructionKey.INSTRUCTION: step.instruction,
-                    InstructionKey.DETAIL: step.detail,
-                }
-                for step in self.steps
-            ],
+            InstructionKey.STEPS: [step.to_statement() for step in self.steps],
             InstructionKey.ASSUMPTIONS: list(self.assumptions),
             InstructionKey.RESULT: self.result,
         }
@@ -271,38 +319,19 @@ class InstructionWriter:
                 ).render()
             )
         )
+        # The tool's schema is all a statement is judged by.
         accepted = StatementDialogue(
             client=self.client,
             statement_tool=GiveAnswer(
                 definition_file=InstructionWriterFile.GIVE_INSTRUCTIONS
             ),
             max_repairs=self.max_repairs,
-        ).accepted_statement(
-            conversation=conversation, judge=partial(self._instructions_read, task=task)
-        )
-        return replace(accepted.value, repairs=accepted.repairs)
-
-    def _instructions_read(
-        self, *, task: str, stated: Mapping[str, Any]
-    ) -> WrittenInstructions:
-        """
-        :param task: The task the instructions are for.
-        :param stated: Instructions as the model gave them, of the shape of the tool.
-        :return: The instructions, as written without a refusal before them.
-        """
-        return WrittenInstructions(
+        ).accepted_statement(conversation=conversation, judge=lambda *, stated: stated)
+        return WrittenInstructions.from_statement(
             task=task,
-            steps=[
-                InstructionStep(
-                    instruction=step[InstructionKey.INSTRUCTION],
-                    detail=step[InstructionKey.DETAIL],
-                )
-                for step in stated[InstructionKey.STEPS]
-            ],
-            assumptions=list(stated[InstructionKey.ASSUMPTIONS]),
-            result=stated[InstructionKey.RESULT],
+            stated=accepted.value,
             client_identity=self.client.identity,
-            repairs=0,
+            repairs=accepted.repairs,
         )
 
     # %% what the model is told
@@ -327,55 +356,12 @@ class InstructionWriter:
     @staticmethod
     def rules() -> list[PromptRule]:
         """
-        :return: The rules the model writes instructions by, in the order they are
-            stated.
+        :return: The rules the model writes instructions by, in the order of their
+            names, each naming the keys of the statement as the model states them.
         """
+        stored = json.loads(InstructionWriterFile.RULES.read_text())
+        keys = {key.name: key.value for key in InstructionKey}
         return [
-            PromptRule(
-                name=InstructionRuleName.STATEMENT,
-                text="give the instructions by calling the tool you are offered, once; "
-                "never write them as plain text.",
-            ),
-            PromptRule(
-                name=InstructionRuleName.STEPS,
-                text=f'list under "{InstructionKey.STEPS}" one thing done per step, in '
-                "the order the steps are carried out; what is done once for every "
-                "person or every item is one step that says what it is repeated for.",
-            ),
-            PromptRule(
-                name=InstructionRuleName.WORDING,
-                text=f'"{InstructionKey.INSTRUCTION}" is one sentence telling the '
-                f'reader what to do to what; "{InstructionKey.DETAIL}" says how to do '
-                "it well or where exactly a thing goes, and is empty when nothing "
-                "needs adding.",
-            ),
-            PromptRule(
-                name=InstructionRuleName.THINGS,
-                text="name every thing by the common word for its kind, such as a "
-                "dinner plate; never a particular one, a brand, or a place in some "
-                "particular home.",
-            ),
-            PromptRule(
-                name=InstructionRuleName.SCOPE,
-                text="write what the task commonly needs to count as done, from "
-                "fetching what is needed to the last thing put in place; leave out "
-                "what is only decoration and what comes after the task, such as "
-                "clearing up.",
-            ),
-            PromptRule(
-                name=InstructionRuleName.ASSUMPTIONS,
-                text=f'list under "{InstructionKey.ASSUMPTIONS}" everything you took '
-                "for granted that the task did not say, such as the kind of occasion; "
-                "one per entry.",
-            ),
-            PromptRule(
-                name=InstructionRuleName.RESULT,
-                text=f'say under "{InstructionKey.RESULT}" what is true once every '
-                "step is done, as someone looking at it would check.",
-            ),
-            PromptRule(
-                name=InstructionRuleName.REPAIR,
-                text="a refusal says what was wrong; correct that and state the "
-                "instructions again, whole.",
-            ),
+            PromptRule(name=name, text=stored[name].format_map(keys))
+            for name in InstructionRuleName
         ]

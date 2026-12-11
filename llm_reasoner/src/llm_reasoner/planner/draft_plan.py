@@ -6,7 +6,7 @@ the activity and for each of its sets.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from llm_reasoner.general_knowledge.description.fragment_decoder import StatedFragments
 from llm_reasoner.general_knowledge.description.slice_judge import FragmentCheck
@@ -138,30 +138,24 @@ class SlotStandings:
         :param goal_check: How far the activity is done in that home.
         :return: How every slot stands, the sets of one frame taken together.
         """
-        by_slot: dict[int, list[tuple[FrameCheck, SlotCheck, bool]]] = {}
-        frames = [
-            (goal_check.activity, False),
-            *((each, True) for each in goal_check.sets),
-        ]
-        for frame_check, is_of_a_set in frames:
+        by_slot: dict[int, SlotStanding] = {}
+        for frame_check in (goal_check.activity, *goal_check.sets):
             for check in frame_check.slots:
-                by_slot.setdefault(id(check.slot), []).append(
-                    (frame_check, check, is_of_a_set)
+                held = by_slot.get(id(check.slot))
+                by_slot[id(check.slot)] = (
+                    replace(held, checks=(*held.checks, check))
+                    if held is not None
+                    else SlotStanding(
+                        role_specification=check.slot.stands_for_role,
+                        role_specification_name=stereotype.identifier(
+                            fragment=check.slot.stands_for_role
+                        ),
+                        frame_label=frame_check.frame_label,
+                        checks=(check,),
+                        is_of_a_set=frame_check is not goal_check.activity,
+                    )
                 )
-        return cls(
-            standings=[
-                SlotStanding(
-                    role_specification=found[0][1].slot.stands_for_role,
-                    role_specification_name=stereotype.identifier(
-                        fragment=found[0][1].slot.stands_for_role
-                    ),
-                    frame_label=found[0][0].frame_label,
-                    checks=tuple(check for _, check, _ in found),
-                    is_of_a_set=found[0][2],
-                )
-                for found in by_slot.values()
-            ]
-        )
+        return cls(standings=list(by_slot.values()))
 
     def standing_of(
         self, *, role_specification: RoleSpecification

@@ -405,13 +405,6 @@ class SliceWriter:
         )
 
     # %% what the model is told
-    def system_prompt(self) -> Prompt:
-        """
-        :return: The writer's system prompt for an action: the model's role and the
-            rules it states fragments by.
-        """
-        return self._prompt_of_role(role=SliceWriterFile.ROLE.read_text().strip())
-
     def _prompt_of_role(self, *, role: str) -> Prompt:
         """
         :param role: What the model is, what it is given and what a description is.

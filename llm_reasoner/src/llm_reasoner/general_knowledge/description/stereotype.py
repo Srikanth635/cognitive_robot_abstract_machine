@@ -24,7 +24,7 @@ from llm_reasoner.ontology.vocabulary.generated.core.action_description_core imp
     RoleSpecification,
 )
 from llm_reasoner.ontology.vocabulary.terms import DescriptionEntity
-from typing_extensions import Self
+from typing_extensions import Any, Self
 
 
 # %% names
@@ -104,12 +104,15 @@ class Stereotype:
         self.fragments.extend(fragments)
         self.identifiers.update(identifiers)
 
-    def duplicate(self) -> Self:
+    def duplicate(self, *, copy_by_original: dict[int, Any] | None = None) -> Self:
         """
+        :param copy_by_original: Receives every copy made, keyed by the identity of
+            the object it copies.
         :return: A stereotype of the same kind holding copies of the fragments under
             the same names, so that what is written into one never reaches the other.
         """
-        copy_by_original: dict[int, DescriptionEntity] = {}
+        if copy_by_original is None:
+            copy_by_original = {}
         fragments = deepcopy(self.fragments, copy_by_original)
         return replace(
             self,

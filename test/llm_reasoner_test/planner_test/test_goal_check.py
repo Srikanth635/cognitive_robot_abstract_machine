@@ -5,17 +5,28 @@ the things and the facts a test states.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
+from dataclasses import dataclass
 
 import pytest
 
 from llm_reasoner.general_knowledge.description.answer_format import FragmentKey
 from llm_reasoner.general_knowledge.profiles import ActionProfiles
 from llm_reasoner.ontology.files import OntologyRegistry
+from llm_reasoner.ontology.vocabulary.generated.structure.conditions_outcomes import (
+    AtomicCondition,
+    BooleanExpression,
+    Conjunction,
+    Disjunction,
+    Negation,
+)
 from llm_reasoner.ontology.vocabulary.generated.structure.participants_relations import (
+    ArgumentDefinition,
     RelationDefinition,
 )
 from llm_reasoner.planner.activity import ActivityStereotype
+from llm_reasoner.planner.exceptions import SlotKeyNotInFrame
 from llm_reasoner.planner.goal_check import (
     ConditionOutcome,
     GoalCheck,
@@ -27,9 +38,11 @@ from llm_reasoner.planner.goal_check import (
 
 from .stated_home import HomeOfStatedFacts
 from .table_for_two import (
+    ArrangementName,
     HeldKind,
     HomeFrame,
     NeededThing,
+    entity_name,
     home_statement,
     override_name,
 )
@@ -326,6 +339,15 @@ def test_a_slot_to_fill_names_the_kinds_that_fill_it(
     assert plate_slot.kinds == (HeldKind.PLATE,)
 
 
+def test_a_slot_to_fill_is_asked_only_of_a_key_the_frame_has(
+    home: HomeOfStatedFacts, in_home: ActivityStereotype
+) -> None:
+    laid = GoalChecker(home=home).laid_frames(stereotype=in_home)
+
+    with pytest.raises(SlotKeyNotInFrame):
+        laid.laid_frame(set_number=0).slot_to_fill(slot_key=NeededThing.TABLE)
+
+
 def test_the_things_laid_for_the_activity_are_those_filling_any_of_its_slots(
     home: HomeOfStatedFacts, in_home: ActivityStereotype
 ) -> None:
@@ -374,6 +396,236 @@ def test_a_slot_the_home_says_nothing_of_is_open_for_want_of_a_kind(
     slots = slots_of(check=checked(home=home, in_home=in_home), place_setting=0)
 
     assert slots[NeededThing.FORK] == (SlotState.OPEN, None, OpenReason.NO_KIND_STATED)
+
+
+# %% conditions combining relations
+def atom_copy(*, atom: AtomicCondition) -> AtomicCondition:
+    """
+    :return: A copy of the atom whose bindings still bind the entities the atom's do.
+    """
+    return deepcopy(
+        atom,
+        {
+            id(binding.binds_entity): binding.binds_entity
+            for binding in atom.has_pattern.has_argument_binding
+        },
+    )
+
+
+def right_of(*, left_of: AtomicCondition) -> AtomicCondition:
+    """
+    :return: The same things related the other way: the first to the right of the
+        second, seen from the third.
+    """
+    turned = atom_copy(atom=left_of)
+    turned.has_pattern.uses_relation = RelationDefinition.RIGHT_OF
+    for binding in turned.has_pattern.has_argument_binding:
+        binding.binds_argument = {
+            ArgumentDefinition.LEFT_OF_ARGUMENT1: ArgumentDefinition.RIGHT_OF_ARGUMENT1,
+            ArgumentDefinition.LEFT_OF_ARGUMENT2: ArgumentDefinition.RIGHT_OF_ARGUMENT2,
+            ArgumentDefinition.LEFT_OF_ARGUMENT3: ArgumentDefinition.RIGHT_OF_ARGUMENT3,
+        }[binding.binds_argument]
+    return turned
+
+
+def left_of_the_spoon(
+    *, left_of: AtomicCondition, in_home: ActivityStereotype
+) -> AtomicCondition:
+    """
+    :return: The fork to the left of the spoon instead of the plate, seen from the seat.
+    """
+    of_the_spoon = atom_copy(atom=left_of)
+    (reference,) = [
+        binding
+        for binding in of_the_spoon.has_pattern.has_argument_binding
+        if binding.binds_argument is ArgumentDefinition.LEFT_OF_ARGUMENT2
+    ]
+    reference.binds_entity = in_home.fragments_by_identifier()[
+        entity_name(key=NeededThing.SPOON)
+    ]
+    return of_the_spoon
+
+
+def fork_located_by(
+    *,
+    in_home: ActivityStereotype,
+    expression: Callable[[AtomicCondition, ActivityStereotype], BooleanExpression],
+) -> ActivityStereotype:
+    """
+    :param expression: Makes, from the condition of the fork lying left of the plate
+        and the stereotype it belongs to, the expression the fork is located by.
+    :return: A copy of the stereotype whose fork is located by that expression.
+    """
+    changed = in_home.duplicate()
+    condition = changed.fragments_by_identifier()[ArrangementName.FORK_LEFT_OF_PLATE]
+    (left_of,) = condition.has_expression
+    condition.has_expression = [expression(left_of, changed)]
+    return changed
+
+
+def fork_slot(*, home: HomeOfStatedFacts, in_home: ActivityStereotype) -> tuple:
+    """
+    :return: How the fork of the first place setting stands, with the plate in front of
+        the first seat.
+    """
+    home.facts.add((RelationDefinition.IN_FRONT_OF, ("plate_a", "seat_a")))
+    return slots_of(check=checked(home=home, in_home=in_home), place_setting=0)[
+        NeededThing.FORK
+    ]
+
+
+@pytest.mark.parametrize(
+    ("relation", "state"),
+    [
+        pytest.param(RelationDefinition.LEFT_OF, SlotState.LAID, id="left"),
+        pytest.param(RelationDefinition.RIGHT_OF, SlotState.LAID, id="right"),
+        pytest.param(None, SlotState.OPEN, id="neither"),
+    ],
+)
+def test_a_thing_lies_as_stated_when_one_of_several_places_holds(
+    home: HomeOfStatedFacts,
+    in_home: ActivityStereotype,
+    relation: RelationDefinition | None,
+    state: SlotState,
+) -> None:
+    either_side = fork_located_by(
+        in_home=in_home,
+        expression=lambda left_of, _: Disjunction(
+            has_operand=[left_of, right_of(left_of=left_of)]
+        ),
+    )
+    if relation is not None:
+        home.facts.add((relation, ("fork_a", "plate_a", "seat_a")))
+
+    assert fork_slot(home=home, in_home=either_side)[0] is state
+
+
+@pytest.mark.parametrize(
+    ("left", "state"),
+    [
+        pytest.param(False, SlotState.LAID, id="not left"),
+        pytest.param(True, SlotState.OPEN, id="left"),
+    ],
+)
+def test_a_thing_lies_as_stated_when_a_negated_place_does_not_hold(
+    home: HomeOfStatedFacts, in_home: ActivityStereotype, left: bool, state: SlotState
+) -> None:
+    not_left = fork_located_by(
+        in_home=in_home, expression=lambda left_of, _: Negation(has_operand=[left_of])
+    )
+    home.things_by_kind[HeldKind.FORK] = ["fork_a"]
+    if left:
+        home.facts.add((RelationDefinition.LEFT_OF, ("fork_a", "plate_a", "seat_a")))
+
+    assert fork_slot(home=home, in_home=not_left)[0] is state
+
+
+@pytest.mark.parametrize(
+    ("relations", "state"),
+    [
+        pytest.param(
+            {RelationDefinition.LEFT_OF, RelationDefinition.RIGHT_OF},
+            SlotState.LAID,
+            id="both",
+        ),
+        pytest.param({RelationDefinition.LEFT_OF}, SlotState.OPEN, id="one"),
+    ],
+)
+def test_a_thing_lies_as_stated_only_when_every_joined_place_holds(
+    home: HomeOfStatedFacts,
+    in_home: ActivityStereotype,
+    relations: set[RelationDefinition],
+    state: SlotState,
+) -> None:
+    both_sides = fork_located_by(
+        in_home=in_home,
+        expression=lambda left_of, _: Conjunction(
+            has_operand=[left_of, right_of(left_of=left_of)]
+        ),
+    )
+    home.facts |= {
+        (relation, ("fork_a", "plate_a", "seat_a")) for relation in relations
+    }
+
+    assert fork_slot(home=home, in_home=both_sides)[0] is state
+
+
+def test_what_a_condition_says_of_a_slot_left_out_is_not_asked(
+    home: HomeOfStatedFacts, in_home: ActivityStereotype
+) -> None:
+    beside_the_spoon_too = fork_located_by(
+        in_home=in_home,
+        expression=lambda left_of, changed: Conjunction(
+            has_operand=[
+                left_of,
+                left_of_the_spoon(left_of=left_of, in_home=changed),
+            ]
+        ),
+    )
+    home.facts.add((RelationDefinition.LEFT_OF, ("fork_a", "plate_a", "seat_a")))
+
+    assert fork_slot(home=home, in_home=beside_the_spoon_too)[0] is SlotState.LAID
+
+
+# %% the search for things
+@dataclass(kw_only=True)
+class HomeCountingQuestions(HomeOfStatedFacts):
+    """
+    A home of stated facts that counts the relations it is asked about.
+    """
+
+    questions: int = 0
+    """
+    How many relations it was asked about.
+    """
+
+    def relation_outcome(
+        self, *, relation: RelationDefinition, things: list[str]
+    ) -> ConditionOutcome:
+        self.questions += 1
+        return super().relation_outcome(relation=relation, things=things)
+
+
+def questions_asked_laying(
+    *, things_of_each_kind: int, in_home: ActivityStereotype
+) -> int:
+    """
+    :param things_of_each_kind: How many plates and how many forks the home holds,
+        every plate in front of every seat and every fork left of every plate.
+    :return: How many relations checking the activity asks the home about.
+    """
+    plates = [f"plate_{number}" for number in range(things_of_each_kind)]
+    forks = [f"fork_{number}" for number in range(things_of_each_kind)]
+    seats = ["seat_a", "seat_b"]
+    home = HomeCountingQuestions(
+        things_by_kind={
+            HeldKind.PLATE: plates,
+            HeldKind.FORK: forks,
+            HeldKind.SEAT: seats,
+            HeldKind.TABLE: ["table"],
+        },
+        facts={
+            (RelationDefinition.IN_FRONT_OF, (plate, seat))
+            for plate in plates
+            for seat in seats
+        }
+        | {
+            (RelationDefinition.LEFT_OF, (fork, plate, seat))
+            for fork in forks
+            for plate in plates
+            for seat in seats
+        },
+    )
+    assert checked(home=home, in_home=in_home).is_done
+    return home.questions
+
+
+def test_the_search_stops_once_every_slot_is_laid(
+    in_home: ActivityStereotype,
+) -> None:
+    assert questions_asked_laying(
+        things_of_each_kind=6, in_home=in_home
+    ) == questions_asked_laying(things_of_each_kind=2, in_home=in_home)
 
 
 # %% the outcomes of conditions

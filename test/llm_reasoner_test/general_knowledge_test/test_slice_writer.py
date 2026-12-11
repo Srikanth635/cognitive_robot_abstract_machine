@@ -407,6 +407,27 @@ class TestSliceWriter:
         assert pouring.fragments == fragments_before
         assert pouring.description.has_perspective == []
 
+    def test_the_stereotype_is_not_changed_while_a_statement_is_judged(
+        self, profiles, suite, pouring, image_schemas, fillers, monkeypatch
+    ):
+        perspectives_while_assessed = []
+        assess = suite.assess
+
+        def assess_watching_pouring(*, stereotype):
+            perspectives_while_assessed.append(
+                list(pouring.description.has_perspective)
+            )
+            return assess(stereotype=stereotype)
+
+        monkeypatch.setattr(suite, "assess", assess_watching_pouring)
+        writer = writer_asking(
+            profiles, suite, [statement_turn(image_schema_statement(fillers))]
+        )
+
+        writer.write(stereotype=pouring, description_slice=image_schemas)
+
+        assert perspectives_while_assessed == [[]]
+
     def test_a_name_that_cannot_name_a_stored_fragment_is_not_read(
         self, profiles, suite, pouring, image_schemas, fillers
     ):

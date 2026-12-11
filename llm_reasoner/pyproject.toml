@@ -56,6 +56,7 @@ llm_reasoner = [
     "world_source/objects/**/*",
     "planner/tool_definitions/*.json",
     "planner/prompts/*.md",
+    "planner/prompts/*.json",
 ]
 
 [tool.setuptools.dynamic]
