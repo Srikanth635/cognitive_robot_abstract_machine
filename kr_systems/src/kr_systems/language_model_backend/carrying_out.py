@@ -8,9 +8,9 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass, field
 
-from kr_systems.coordinator_sdt.closing import CloseToWidthAsFastAsDecided
-from kr_systems.coordinator_sdt.pressing import PressesAsDecided
-from kr_systems.coordinator_sdt.why_it_failed import WatchedTry
+from kr_systems.coordinator.cram.closing import CloseToWidthAsFastAsDecided
+from kr_systems.coordinator.cram.pressing import PressesAsDecided
+from kr_systems.coordinator.cram.why_it_failed import WatchedTry
 from coraplex.plans.executors import PhysicallySimulatedPlanExecutor, PlanExecutor
 from coraplex.plans.plan_transformation import (
     ConfigurationTransformation,
@@ -20,7 +20,7 @@ from coraplex.plans.plan_transformation import (
 from cramph.data_types import LifeCycleValue
 from cramph.executor import Executor, TickingExecutorExtension
 from cramph.node import StatechartNode
-from kr_systems.knowledge_core import Happening
+from kr_systems import Happening
 from semantic_digital_twin.adapters.multi_sim import MujocoSim
 from typing_extensions import TYPE_CHECKING, ClassVar, Self
 

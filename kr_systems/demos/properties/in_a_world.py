@@ -10,7 +10,7 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import Appl
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import Color, Scale
 
-from kr_systems.properties_sdt import ColourOf, IsFragile, Properties, WeightOf
+from kr_systems.knowledge_systems.properties.digital_twin import ColourOf, IsFragile, Properties, WeightOf
 
 world = World.create_with_root_body(root_body_name="root")
 for kind, name, y, z, size in (

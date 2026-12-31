@@ -25,7 +25,7 @@ warnings.filterwarnings("ignore")
 
 from judge import INTO_FURNITURE, INTO_LOOSE, TOO_HARD, Judge  # noqa: E402
 from krrood.entity_query_language.factories import a  # noqa: E402
-from kr_systems.minsky_sdt import Frames  # noqa: E402
+from kr_systems.knowledge_systems.frames.digital_twin import Frames  # noqa: E402
 from semantic_digital_twin.robots.pr2 import PR2  # noqa: E402
 from set_table_with_pr2 import (  # noqa: E402
     Kitchen,
@@ -36,13 +36,13 @@ from set_table_with_pr2 import (  # noqa: E402
     draw,
 )
 from watching import Watcher  # noqa: E402
-from kr_systems.world_agent import HasWholeFootOn  # noqa: E402
+from kr_systems.world.world_agent import HasWholeFootOn  # noqa: E402
 
-from kr_systems.planner_sdt.carrying_out import TableSetter  # noqa: E402
-from kr_systems.planner_sdt.comparison import Comparison  # noqa: E402
-from kr_systems.planner_sdt.goals import BreakfastTable, SetTable  # noqa: E402
-from kr_systems.planner_sdt.possible_tables import PossibleTables  # noqa: E402
-from kr_systems.planner_sdt.settings import SettingsFromFrames  # noqa: E402
+from kr_systems.planner.carrying_out import TableSetter  # noqa: E402
+from kr_systems.planner.comparison import Comparison  # noqa: E402
+from kr_systems.planner.goals import BreakfastTable, SetTable  # noqa: E402
+from kr_systems.planner.possible_tables import PossibleTables  # noqa: E402
+from kr_systems.planner.settings import SettingsFromFrames  # noqa: E402
 
 GOALS = {"dinner": SetTable, "breakfast": BreakfastTable}
 

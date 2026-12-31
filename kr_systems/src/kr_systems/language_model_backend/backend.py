@@ -18,15 +18,15 @@ from dataclasses import dataclass, field
 from enum import Enum
 from inspect import isclass
 
-from kr_systems.coordinator_oo import Cause, Coordinator, FailedValue, Source
-from kr_systems.coordinator_sdt import Helpers
+from kr_systems.coordinator import Cause, Coordinator, FailedValue, Source
+from kr_systems.coordinator.cram import Helpers
 from coraplex.plans.context_extensions import StatementGrounding
 from coraplex.plans.executors import PlanExecutor
 from coraplex.robot_plans.actions.base import Action
 from cramph.composites import StatementNode
 from cramph.data_types import LifeCycleValue
 from cramph.node import StatechartNode
-from kr_systems.knowledge_core import Model
+from kr_systems import Model
 from krrood.class_diagrams.factory_parameter import FactoryParameter
 from krrood.entity_query_language.backends import (
     EntityQueryLanguageGenerativeBackend,
@@ -40,7 +40,7 @@ from krrood.patterns.classproperty import classproperty
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.world import World
 from typing_extensions import Any, Iterable, Iterator, Sequence
-from kr_systems.world_agent import WorldAgent
+from kr_systems.world.world_agent import WorldAgent
 
 from kr_systems.language_model_backend import carrying_out
 from kr_systems.language_model_backend.damage import WorldBeforeTheAttempt

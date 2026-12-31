@@ -7,10 +7,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import StrEnum
 
-from kr_systems.coordinator_oo import By, Decision
-from kr_systems.coordinator_oo.parts import Reading
+from kr_systems.coordinator import By, Decision
+from kr_systems.coordinator.parts import Reading
 from coraplex.robot_plans.actions.base import Action
-from kr_systems.knowledge_core import Standing, Statement
+from kr_systems import Standing, Statement
 from typing_extensions import Any, Self
 
 

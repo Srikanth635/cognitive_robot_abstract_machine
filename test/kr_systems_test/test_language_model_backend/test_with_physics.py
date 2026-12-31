@@ -7,10 +7,10 @@ import copy
 import json
 import shutil
 
-from kr_systems import coordinator_sdt
+from kr_systems.coordinator import cram
 import pytest
-from kr_systems.coordinator_oo import Coordinator, IfSystemBreaks
-from kr_systems.coordinator_sdt import (
+from kr_systems.coordinator import Coordinator, IfSystemBreaks
+from kr_systems.coordinator.cram import (
     CausesExpert,
     PhysicsGuard,
     PhysicsTopic,
@@ -21,17 +21,17 @@ from kr_systems.coordinator_sdt import (
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from coraplex.robot_plans.actions.core.placing import PlaceAction
 from cramph.composites import Sequence
-from kr_systems.knowledge_core import Learned, Prepared
+from kr_systems import Learned, Prepared
 from krrood.entity_query_language.factories import a, variable
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from kr_systems.language_model_backend import Basis, LanguageModelBackend, StopReason
 from kr_systems.language_model_backend.filling import Filling
-from kr_systems.physics_oo.system import KeptSort, KnowledgeFile
-from kr_systems.physics_oo.things import TraitName
+from kr_systems.knowledge_systems.physics.system import KeptSort, KnowledgeFile
+from kr_systems.knowledge_systems.physics.things import TraitName
 
 from .. import trial_kitchen
-from ..test_coordinator_oo import small_scene
-from ..test_coordinator_oo.test_with_the_kitchen import RECORDED
+from ..test_coordinator import small_scene
+from ..test_coordinator.test_with_the_kitchen import RECORDED
 
 
 @pytest.fixture(scope="module")
@@ -63,7 +63,7 @@ def lowering(kitchen, guard, tmp_path):
 
     def offered():
         coordinator = Coordinator(
-            experts=coordinator_sdt.all_five(kitchen.world, "kitchen", keep=tmp_path),
+            experts=cram.all_five(kitchen.world, "kitchen", keep=tmp_path),
             guards=[guard],
             memory=tmp_path / "coordinator.json",
         )

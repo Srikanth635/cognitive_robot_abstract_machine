@@ -8,11 +8,11 @@ from dataclasses import dataclass
 
 import math
 
-from kr_systems.properties_sdt import reading
+from kr_systems.knowledge_systems.properties.digital_twin import reading
 import semantic_digital_twin.semantic_annotations.semantic_annotations as S
-from kr_systems.knowledge_core import NOT_KNOWN
+from kr_systems import NOT_KNOWN
 from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel
-from kr_systems.world_agent import FillLevelOf, RoomInside
+from kr_systems.world.world_agent import FillLevelOf, RoomInside
 
 
 @dataclass(eq=False, kw_only=True)

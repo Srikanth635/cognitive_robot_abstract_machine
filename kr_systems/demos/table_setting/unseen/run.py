@@ -31,7 +31,7 @@ warnings.filterwarnings("ignore")
 from semantic_digital_twin.datastructures.definitions import TorsoState  # noqa: E402
 from krrood.entity_query_language.factories import and_, literal, not_  # noqa: E402
 from krrood_spatial_math.spatial_types import Pose3Dimensional  # noqa: E402
-from kr_systems.minsky_sdt import Frames  # noqa: E402
+from kr_systems.knowledge_systems.frames.digital_twin import Frames  # noqa: E402
 from semantic_digital_twin.reasoning.predicates import SupportedBy  # noqa: E402
 from set_table_with_pr2 import (  # noqa: E402
     Physics,
@@ -40,10 +40,10 @@ from set_table_with_pr2 import (  # noqa: E402
     describe_handling,
 )
 from watching import Watcher  # noqa: E402
-from kr_systems.world_agent import IsOpen, OpeningOf  # noqa: E402
+from kr_systems.world.world_agent import IsOpen, OpeningOf  # noqa: E402
 
-from kr_systems.planner_sdt.carrying_out import Reacher  # noqa: E402
-from kr_systems.planner_sdt.needs import IsNoted  # noqa: E402
+from kr_systems.planner.carrying_out import Reacher  # noqa: E402
+from kr_systems.planner.needs import IsNoted  # noqa: E402
 
 
 MINUTES = 25
@@ -149,7 +149,7 @@ def written_by_hand(*, task: dict, start: dict, room: Room, things: dict, watche
         MoveTorsoAction,
         ParkArmsAction,
     )
-    from kr_systems.planner_sdt import carrying_out as ours
+    from kr_systems.planner import carrying_out as ours
 
     robot = room.robot
     said = []

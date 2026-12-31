@@ -17,8 +17,8 @@ from cramph.context import StatechartContext
 from cramph.statechart import Statechart
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug
-from kr_systems.sensorimotor_oo import SensorimotorSystem
-from kr_systems.sensorimotor_sdt import EventWatcher
+from kr_systems.knowledge_systems.sensorimotor import SensorimotorSystem
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import EventWatcher
 
 file, weighs = sys.argv[1], float(sys.argv[2])
 world, robot, made = build([Thing(Mug, "mug", 2.37, 2.0)])

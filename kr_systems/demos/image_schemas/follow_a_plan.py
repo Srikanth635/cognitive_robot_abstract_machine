@@ -32,9 +32,9 @@ from semantic_digital_twin.specifications.robots import RobotSpecification  # no
 from semantic_digital_twin.specifications.semantic_annotations import SemanticAnnotationWithRootSpecification  # noqa: E402
 from semantic_digital_twin.specifications.worlds import WorldSpecification  # noqa: E402
 
-from kr_systems.image_schemas_oo import ImageSchema, ImageSchemas  # noqa: E402
-from kr_systems.image_schemas_sdt import HoldsNow  # noqa: E402
-from kr_systems.image_schemas_sdt.watching import SceneWatcher  # noqa: E402
+from kr_systems.knowledge_systems.image_schemas import ImageSchema, ImageSchemas  # noqa: E402
+from kr_systems.knowledge_systems.image_schemas.digital_twin import HoldsNow  # noqa: E402
+from kr_systems.knowledge_systems.image_schemas.digital_twin.watching import SceneWatcher  # noqa: E402
 
 ISLAND_TOP, TABLE_TOP, MUG = 0.9465, 0.722, 0.10
 """Heights in m."""

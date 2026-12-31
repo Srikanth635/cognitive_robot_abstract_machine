@@ -17,8 +17,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from kr_systems.knowledge_core.contracts import Call, Model, Question, Usage
-from kr_systems.knowledge_core.errors import NoAnswer, NobodyThere
+from kr_systems.contracts import Call, Model, Question, Usage
+from kr_systems.errors import NoAnswer, NobodyThere
 
 
 @dataclass(kw_only=True)

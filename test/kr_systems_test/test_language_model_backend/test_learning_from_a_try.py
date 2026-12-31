@@ -4,17 +4,17 @@ come.
 """
 
 import pytest
-from kr_systems.coordinator_oo import By, Cause, Coordinator, Rather, Trouble
-from kr_systems.coordinator_oo.structure import WentWrong
-from kr_systems.coordinator_sdt import PropertiesExpert
-from kr_systems.coordinator_sdt.why_it_failed import simulation_with_forces
+from kr_systems.coordinator import By, Cause, Coordinator, Rather, Trouble
+from kr_systems.coordinator.structure import WentWrong
+from kr_systems.coordinator.cram import PropertiesExpert
+from kr_systems.coordinator.cram.why_it_failed import simulation_with_forces
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from krrood.entity_query_language.factories import a
 from kr_systems.language_model_backend import LanguageModelBackend
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug
 
-from ..test_coordinator_oo.test_holding import ABOVE, SIDE, Prefers, room, vessel
+from ..test_coordinator.test_holding import ABOVE, SIDE, Prefers, room, vessel
 
 SPEED = "lift_cruise_linear_velocity"
 

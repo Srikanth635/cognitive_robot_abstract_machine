@@ -8,12 +8,12 @@ import inspect
 from dataclasses import dataclass
 from pathlib import Path
 
-from kr_systems import coordinator_sdt
+from kr_systems.coordinator import cram
 from kr_systems import language_model_backend
 import pytest
 from .. import trial_kitchen
-from kr_systems.coordinator_oo import Coordinator
-from kr_systems.coordinator_sdt import PropertiesExpert, WayName
+from kr_systems.coordinator import Coordinator
+from kr_systems.coordinator.cram import PropertiesExpert, WayName
 from coraplex.robot_plans.actions.base import Action, SequentialAction
 from coraplex.robot_plans.actions.composite.facing import FaceAndLookAtAction
 from coraplex.robot_plans.actions.composite.tool_based import WipingAction
@@ -25,14 +25,14 @@ from coraplex.robot_plans.actions.core.navigation import (
 )
 from coraplex.robot_plans.actions.core.placing import PlaceAction
 from coraplex.robot_plans.mixins import HasArmParameter, HasToolParameter
-from kr_systems.knowledge_core import Happening
+from kr_systems import Happening
 from krrood.entity_query_language.factories import a
 from kr_systems.language_model_backend import LanguageModelBackend
 from kr_systems.language_model_backend.filling import Filling
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.world_description.world_entity import Body
-from ..test_coordinator_oo import small_scene
-from kr_systems.coraplex_care.what_happens import BOOK, HappeningsBook, fields_with_things, steps_in
+from ..test_coordinator import small_scene
+from kr_systems.careful_execution.what_happens import BOOK, HappeningsBook, fields_with_things, steps_in
 
 
 @pytest.fixture(scope="module")
@@ -209,7 +209,7 @@ SIMPLE = {
     [
         *Path(language_model_backend.__file__).parent.glob("*.py"),
         *(
-            Path(coordinator_sdt.__file__).with_name(name)
+            Path(cram.__file__).with_name(name)
             for name in ("physics.py", "keeping_away.py", "given.py", "experts.py")
         ),
     ],

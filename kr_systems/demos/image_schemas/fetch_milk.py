@@ -7,7 +7,7 @@ The example of Hedblom, Pomarlan, Porzel, Malaka and Beetz (2021): milk is taken
 from krrood.entity_query_language.factories import and_, entity, set_of, variable  # noqa: E402
 from krrood.entity_query_language.verbalization.pipeline import verbalize_expression  # noqa: E402
 
-from kr_systems.image_schemas_oo import (  # noqa: E402
+from kr_systems.knowledge_systems.image_schemas import (  # noqa: E402
     BeginsIn,
     Containment,
     Event,

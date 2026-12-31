@@ -14,8 +14,8 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import Salt
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import Color, Scale
 
-from kr_systems.properties_oo import Claude, Thing
-from kr_systems.properties_sdt import Properties
+from kr_systems.knowledge_systems.properties import Claude, Thing
+from kr_systems.knowledge_systems.properties.digital_twin import Properties
 
 world = World.create_with_root_body(root_body_name="root")
 for kind, name, size in ((SaltContainer, "salt", (0.08, 0.08, 0.12)), (Whisk, "whisk", (0.28, 0.06, 0.06))):

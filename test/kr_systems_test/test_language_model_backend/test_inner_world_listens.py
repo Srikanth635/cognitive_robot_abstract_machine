@@ -6,15 +6,15 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-from kr_systems.coordinator_oo import Coordinator
-from kr_systems.coordinator_sdt import PropertiesExpert
-from kr_systems.coordinator_sdt.listening import InnerWorldListener, PutDownNote
-from kr_systems.inner_world import ActionTrialWithForces, InnerWorld
+from kr_systems.coordinator import Coordinator
+from kr_systems.coordinator.cram import PropertiesExpert
+from kr_systems.coordinator.cram.listening import InnerWorldListener, PutDownNote
+from kr_systems.world.inner_world import ActionTrialWithForces, InnerWorld
 from krrood.entity_query_language.factories import entity, variable
 from kr_systems.language_model_backend import LanguageModelBackend
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug, Table
 
-from ..test_coordinator_oo.test_holding import ABOVE, SIDE, on_a_floor, room, vessel
+from ..test_coordinator.test_holding import ABOVE, SIDE, on_a_floor, room, vessel
 from .test_carried_out import PrefersPlaces, carry_out, pick_up, put_down
 
 

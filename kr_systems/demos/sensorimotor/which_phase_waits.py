@@ -4,7 +4,7 @@ Which phase cannot start yet, and why: a mug is let go before it stands on the t
 Usage: python which_phase_waits.py
 """
 
-from kr_systems.sensorimotor_oo import HasBegun, Holds, Observation, Phase, SensorimotorSystem, advice, compare
+from kr_systems.knowledge_systems.sensorimotor import HasBegun, Holds, Observation, Phase, SensorimotorSystem, advice, compare
 
 from krrood.entity_query_language.factories import not_, set_of, variable, variable_from
 

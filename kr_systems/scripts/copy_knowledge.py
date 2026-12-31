@@ -14,10 +14,10 @@ from krrood.ormatic.utils import create_engine
 from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 
-from kr_systems.minsky_oo import KnowledgeBase, household
-from kr_systems.minsky_sdt import AnnotationDescriber
-from kr_systems.minsky_sdt.orm.ormatic_interface import StoreDAO
-from kr_systems.minsky_sdt.orm.saving import create_tables, load_knowledge, save_knowledge
+from kr_systems.knowledge_systems.frames import KnowledgeBase, household
+from kr_systems.knowledge_systems.frames.digital_twin import AnnotationDescriber
+from kr_systems.knowledge_systems.frames.digital_twin.orm.ormatic_interface import StoreDAO
+from kr_systems.knowledge_systems.frames.digital_twin.orm.saving import create_tables, load_knowledge, save_knowledge
 
 
 def copy_knowledge(source: str, target: str) -> None:

@@ -23,15 +23,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import trimesh
 from asked_once import AskedOnce
-from kr_systems.coordinator_oo import Bound, Coordinator
-from kr_systems.coordinator_sdt import PhysicsGuard, PhysicsTopic, all_five
-from kr_systems.knowledge_core import Claude
+from kr_systems.coordinator import Bound, Coordinator
+from kr_systems.coordinator.cram import PhysicsGuard, PhysicsTopic, all_five
+from kr_systems import Claude
 from krrood.entity_query_language.factories import a
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
 from kr_systems.language_model_backend import LanguageModelBackend
-from kr_systems.minsky_sdt import BreadBasket, Frames, Glass, JamJar, Jug
+from kr_systems.knowledge_systems.frames.digital_twin import BreadBasket, Frames, Glass, JamJar, Jug
 from scipy.spatial import ConvexHull
 from semantic_digital_twin.reasoning.world_reasoner import WorldReasoner
 from semantic_digital_twin.robots.pr2 import PR2
@@ -60,18 +60,18 @@ from semantic_digital_twin.specifications.worlds import WorldSpecification
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import Scale
 from watching import Handling, Watcher
-from kr_systems.world_agent import OpeningOf
+from kr_systems.world.world_agent import OpeningOf
 
-from kr_systems.planner_sdt.advised_carrying import AdvisedCarrier, AdvisedErrand
-from kr_systems.planner_sdt.backend_carrying import BackendCarrier, DoneErrand
-from kr_systems.planner_sdt.carrying_out import CoraplexCarrier, Report, TableSetter
-from kr_systems.planner_sdt.comparison import Comparison
-from kr_systems.planner_sdt.frame_actions import FrameAction
-from kr_systems.planner_sdt.goals import BreakfastTable, SetTable
-from kr_systems.planner_sdt.planning import Planner
-from kr_systems.planner_sdt.possible_tables import PossibleTables
-from kr_systems.planner_sdt.settings import SettingsFromFrames
-from kr_systems.planner_sdt.skills import SkillBook
+from kr_systems.planner.advised_carrying import AdvisedCarrier, AdvisedErrand
+from kr_systems.planner.backend_carrying import BackendCarrier, DoneErrand
+from kr_systems.planner.carrying_out import CoraplexCarrier, Report, TableSetter
+from kr_systems.planner.comparison import Comparison
+from kr_systems.planner.frame_actions import FrameAction
+from kr_systems.planner.goals import BreakfastTable, SetTable
+from kr_systems.planner.planning import Planner
+from kr_systems.planner.possible_tables import PossibleTables
+from kr_systems.planner.settings import SettingsFromFrames
+from kr_systems.planner.skills import SkillBook
 
 FRIDGE = """
 <robot name="fridge">

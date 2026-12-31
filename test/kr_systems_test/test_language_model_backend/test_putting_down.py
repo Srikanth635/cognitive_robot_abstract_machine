@@ -6,17 +6,17 @@ and offers it as the other backends of KRROOD do.
 import itertools
 import shutil
 
-from kr_systems import coordinator_sdt
+from kr_systems.coordinator import cram
 import pytest
-from kr_systems.coordinator_oo import Coordinator
+from kr_systems.coordinator import Coordinator
 from coraplex.robot_plans.actions.core.placing import PlaceAction
-from kr_systems.knowledge_core import Prepared
+from kr_systems import Prepared
 from krrood.entity_query_language.factories import a, variable
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from kr_systems.language_model_backend import Basis, LanguageModelBackend, StopReason
 
-from ..test_coordinator_oo import small_scene
-from ..test_coordinator_oo.test_with_the_kitchen import RECORDED
+from ..test_coordinator import small_scene
+from ..test_coordinator.test_with_the_kitchen import RECORDED
 
 FRIDGE = "Fridge cabinet3"
 
@@ -30,7 +30,7 @@ def kitchen():
 def coordinator(kitchen, tmp_path):
     shutil.copytree(RECORDED, tmp_path, dirs_exist_ok=True)
     return Coordinator(
-        experts=coordinator_sdt.all_five(kitchen.world, "kitchen", keep=tmp_path),
+        experts=cram.all_five(kitchen.world, "kitchen", keep=tmp_path),
         memory=tmp_path / "coordinator.json",
     )
 
@@ -47,7 +47,7 @@ def first(backend, statement, amount=3):
 
 
 def test_it_decides_as_the_coordinator_does(kitchen, coordinator, backend):
-    alone = coordinator_sdt.PuttingAway(
+    alone = cram.PuttingAway(
         coordinator=coordinator,
         context=kitchen.context,
         graspable=kitchen.milk,

@@ -1,0 +1,166 @@
+"""What is remembered of a thing, and how it changes the next prediction."""
+
+import pytest
+from krrood.entity_query_language.factories import entity, variable
+
+from kr_systems.knowledge_systems.sensorimotor import (
+    FLANAGAN_2006,
+    OURS,
+    HappenedAsPredicted,
+    LiftOff,
+    Observation,
+    Outcome,
+    PredictedValue,
+    Remembered,
+    SensorimotorError,
+    SensorimotorEvent,
+    SensorimotorSystem,
+    Source,
+    advice,
+    compare,
+)
+
+HAND, TABLE = "gripper", "table"
+
+
+@pytest.fixture
+def system():
+    return SensorimotorSystem()
+
+
+def lift(system, thing="mug", weighs=None, friction=None, kind="Mug", **how):
+    """One lift, with what is felt at it.  It gives back the action and what is new."""
+    cues, expected_between, at = how.get("cues"), how.get("expected_between"), how.get("at", 2.0)
+    action = system.expect("PickingUp", object=thing, support=TABLE, hand=HAND, kind=kind, cues=cues)
+    seen = [
+        Observation(makes_contact=True, tracked_object=thing, with_object=HAND, at=1.0, measured=friction and {"friction": friction}),
+        Observation(makes_contact=False, tracked_object=thing, with_object=TABLE, at=at, measured=weighs and {"weight": weighs}),
+    ]
+    compare(action, seen if at else seen[:1], is_over=True, expected_between=expected_between)
+    return action, system.learn_from(action)
+
+
+def weight(system, thing="mug", **how):
+    return system.expect("PickingUp", object=thing, **how).event_ending("Lift").beliefs["weight"]
+
+
+def test_nothing_is_known_of_a_thing_never_touched(system):
+    assert (weight(system).value, weight(system).source) == (None, Source.NOTHING)
+
+
+def test_one_lift_is_enough(system):
+    lift(system, weighs=0.3)
+    assert (weight(system).value, weight(system).source) == (0.3, Source.THIS_THING)
+    heavier, [new] = lift(system, weighs=0.45)
+    assert heavier.event_ending("Lift").outcome is Outcome.TOO_LATE and "heavier" in advice(heavier)[0]
+    assert (new.value, new.said_by) == (0.45, FLANAGAN_2006) and weight(system).value == 0.45
+    again, new = lift(system, weighs=0.45)
+    assert new == [] and advice(again) == [] and again.problems == []
+
+
+def test_lighter_than_remembered(system):
+    lift(system, weighs=0.45)
+    action, _ = lift(system, weighs=0.3)
+    assert action.event_ending("Lift").outcome is Outcome.TOO_EARLY and "lighter" in advice(action)[0]
+
+
+def test_a_small_difference_is_no_surprise(system):
+    lift(system, weighs=0.3)
+    assert lift(system, weighs=0.31)[1] == [] and weight(system).value == 0.3
+
+
+def test_a_cue_counts_until_it_was_lifted(system):
+    assert (weight(system, cues={"weight": 0.2}).value, weight(system, cues={"weight": 0.2}).source) == (0.2, Source.CUE)
+    lift(system, weighs=0.5, cues={"weight": 0.2})
+    assert weight(system, cues={"weight": 0.2}).value == 0.5
+
+
+def test_a_cue_that_was_right_is_remembered_too(system):
+    [new] = lift(system, weighs=0.2, cues={"weight": 0.2})[1]
+    assert new.value == 0.2 and weight(system).source is Source.THIS_THING
+
+
+def test_others_of_its_kind(system):
+    lift(system, "red mug", weighs=0.3)
+    lift(system, "blue mug", weighs=0.5)
+    belief = weight(system, "new mug", kind="Mug")
+    assert (belief.value, belief.source) == (pytest.approx(0.4), Source.ITS_KIND)
+    assert weight(system, "red mug", kind="Mug").value == 0.3 and weight(system, "plate", kind="Plate").value is None
+
+
+def test_without_a_sensor_only_the_side_is_known(system):
+    late = {"expected_between": {"Lift": (1.5, 2.5)}, "cues": {"weight": 0.3}}
+    _, [new] = lift(system, at=3.5, **late)
+    assert (new.value, new.more_than, new.said_by) == (None, 0.3, OURS)
+    assert weight(system, cues={"weight": 0.3}).value is None  # the cue was wrong
+    assert weight(system, cues={"weight": 0.6}).value == 0.6
+    _, [new] = lift(system, at=1.2, expected_between=late["expected_between"], cues={"weight": 0.6})
+    assert (new.more_than, new.less_than) == (0.3, 0.6)
+
+
+def test_too_heavy_to_lift(system):
+    _, [new] = lift(system, at=None, cues={"weight": 0.3})
+    assert new.more_than == 0.3
+
+
+def test_friction_is_learned_at_the_first_touch(system):
+    lift(system, friction=0.8)
+    action, [new] = lift(system, friction=0.4)
+    assert new.property == "friction" and "grip more firmly" in advice(action)[0]
+    assert action.event_ending("Reach").outcome is Outcome.AS_PREDICTED  # it came in time, and felt different
+    event = variable(SensorimotorEvent, action.events)
+    assert "Reach" not in [each.phase for each in entity(event).where(HappenedAsPredicted(event=event)).tolist()]
+
+
+def test_slipping_means_less_friction(system):
+    lift(system, friction=0.8)
+    action = system.expect("PickingUp", object="mug", support=TABLE, hand=HAND)
+    seen = [(True, HAND), (False, TABLE), (False, HAND)]
+    compare(action, [Observation(makes_contact=m, tracked_object="mug", with_object=o, at=i) for i, (m, o) in enumerate(seen)], is_over=True)
+    [new] = system.learn_from(action)
+    assert (new.property, new.less_than) == ("friction", 0.8)
+
+
+def pour(system, measured=None):
+    action = system.expect("Pouring", object="carton", goal="mug", contents="milk", hand=HAND)
+    ends = Observation(makes_contact=False, tracked_object="milk", with_object="carton", at=2.0, measured=measured)
+    compare(action, [Observation(makes_contact=True, tracked_object="milk", with_object="mug", at=1.0), ends], is_over=True)
+    return action, system.learn_from(action)
+
+
+def test_after_pouring_the_weights_are_not_what_they_were(system):
+    lift(system, "carton", weighs=1.0, kind="Carton")
+    lift(system, "mug", weighs=0.3)
+    pour(system)
+    assert (weight(system, "carton").value, weight(system, "carton").less_than) == (None, 1.0)
+    assert (weight(system, "mug").value, weight(system, "mug").more_than) == (None, 0.3)
+    lift(system, "mug", weighs=0.5)
+    assert weight(system, "mug").value == 0.5
+
+
+def test_what_is_left_can_be_felt_while_pouring(system):
+    lift(system, "carton", weighs=1.0, kind="Carton")
+    action, _ = pour(system, {"weight": 0.7})
+    assert weight(system, "carton").value == 0.7 and advice(action) == []
+
+
+def test_it_is_kept_in_a_file(tmp_path):
+    path = tmp_path / "remembered.json"
+    lift(SensorimotorSystem(remembered=path), weighs=0.3)
+    later = SensorimotorSystem(remembered=path)
+    assert weight(later).value == 0.3 and later.memory.forget("mug") == 1
+    assert weight(SensorimotorSystem(remembered=path)).value is None
+    path.write_text("{")
+    with pytest.raises(SensorimotorError, match="damaged"):
+        SensorimotorSystem(remembered=path)
+
+
+def test_queries(system):
+    """What is not known is None, which has no order, so a query leaves it out first."""
+    lift(system, "mug", weighs=0.3)
+    lift(system, "pan", weighs=1.2, kind="Pan")
+    known = variable(Remembered, system.memory.entries)
+    assert [each.thing for each in entity(known).where(known.property == "weight", known.value != None, known.value > 1).tolist()] == ["pan"]  # noqa: E711
+    event = variable(LiftOff, system.expect("PickingUp", object="pan").events)
+    predicted = PredictedValue(event=event, of="weight")
+    assert [each.phase for each in entity(event).where(predicted != None, predicted > 1).tolist()] == ["Lift"]  # noqa: E711

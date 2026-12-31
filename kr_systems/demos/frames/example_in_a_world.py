@@ -16,7 +16,7 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import Appl
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import Scale
 
-from kr_systems.minsky_sdt import (
+from kr_systems.knowledge_systems.frames.digital_twin import (
     BelongsIn,
     CouldBeUsedIn,
     HouseholdState,
@@ -27,7 +27,7 @@ from kr_systems.minsky_sdt import (
 )
 
 try:
-    from kr_systems.properties_sdt import IsFragile, MaterialOf
+    from kr_systems.knowledge_systems.properties.digital_twin import IsFragile, MaterialOf
 except ImportError:
     IsFragile = MaterialOf = None
 

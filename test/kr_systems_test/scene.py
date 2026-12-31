@@ -10,7 +10,7 @@ from semantic_digital_twin.specifications.worlds import WorldSpecification
 from semantic_digital_twin.specifications.kinematic_structure_entities import BodySpecification
 from semantic_digital_twin.specifications.semantic_annotations import SemanticAnnotationWithRootSpecification
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix3Dimensional as T
-from kr_systems.properties_sdt import SeenProperties
+from kr_systems.knowledge_systems.properties.digital_twin import SeenProperties
 
 ISLAND_TOP = 0.9465
 TABLE_TOP = 0.722

@@ -17,11 +17,11 @@ from krrood.ormatic.eql_interface import eql_to_sql
 from krrood.ormatic.utils import create_engine
 from sqlalchemy.orm import Session
 
-from kr_systems.minsky_oo import KnowledgeBase, household
-from kr_systems.minsky_oo.frames.generated import ActionDescription
-from kr_systems.minsky_oo.knowledge.descriptions import Description
-from kr_systems.minsky_oo.knowledge.evidence import Evidence
-from kr_systems.minsky_sdt import (
+from kr_systems.knowledge_systems.frames import KnowledgeBase, household
+from kr_systems.knowledge_systems.frames.frame_classes.generated import ActionDescription
+from kr_systems.knowledge_systems.frames.knowledge.descriptions import Description
+from kr_systems.knowledge_systems.frames.knowledge.evidence import Evidence
+from kr_systems.knowledge_systems.frames.digital_twin import (
     AnnotationDescriber,
     KnownFrame,
     KnownSlot,
@@ -29,8 +29,8 @@ from kr_systems.minsky_sdt import (
     known_slots,
     learn_library,
 )
-from kr_systems.minsky_sdt.orm.model import EvidenceMapping
-from kr_systems.minsky_sdt.orm.saving import create_tables, save_knowledge
+from kr_systems.knowledge_systems.frames.digital_twin.orm.model import EvidenceMapping
+from kr_systems.knowledge_systems.frames.digital_twin.orm.saving import create_tables, save_knowledge
 
 DESCRIBER = AnnotationDescriber(other=household())
 

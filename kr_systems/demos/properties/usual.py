@@ -3,7 +3,7 @@
 from krrood.entity_query_language.factories import entity, set_of, variable
 from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
 
-from kr_systems.properties_oo import Action, CanHarm, IsFragile, Matches, Mug, Pouring, Properties, Thing, Vessel
+from kr_systems.knowledge_systems.properties import Action, CanHarm, IsFragile, Matches, Mug, Pouring, Properties, Thing, Vessel
 
 properties = Properties()
 vessel, thing = variable(Vessel, properties.stored), variable(Thing, properties.stored)

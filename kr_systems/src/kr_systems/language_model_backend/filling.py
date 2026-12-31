@@ -15,19 +15,19 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
-from kr_systems.coordinator_oo import Decision
-from kr_systems.coordinator_sdt import OneAction
-from kr_systems.coordinator_sdt.describing import field_type
-from kr_systems.coordinator_sdt.hand_on_its_way import HandOnItsWay
-from kr_systems.coordinator_sdt.holding import (
+from kr_systems.coordinator import Decision
+from kr_systems.coordinator.cram import OneAction
+from kr_systems.coordinator.cram.describing import field_type
+from kr_systems.coordinator.cram.hand_on_its_way import HandOnItsWay
+from kr_systems.coordinator.cram.holding import (
     ArmsWithRoom,
     ClosestGrasps,
     StandingToGrasp,
     TurnsFor,
     WayOfHolding,
 )
-from kr_systems.coordinator_sdt.keeping_clear import driving
-from kr_systems.coordinator_sdt.left_to_coraplex import (
+from kr_systems.coordinator.cram.keeping_clear import driving
+from kr_systems.coordinator.cram.left_to_coraplex import (
     SampledStanding,
     StandingToPutDown,
     StandingToReach,
@@ -36,7 +36,7 @@ from kr_systems.coordinator_sdt.left_to_coraplex import (
     arms_that_hold,
     facing,
 )
-from kr_systems.coordinator_sdt.lifting_out import HighEnough, WallsAround
+from kr_systems.coordinator.cram.lifting_out import HighEnough, WallsAround
 from coraplex.datastructures.enums import ReachFraction
 from coraplex.plans.context_extensions import RobotAccess, StatementGrounding
 from coraplex.robot_plans.actions.base import Action
@@ -44,7 +44,7 @@ from coraplex.robot_plans.actions.composite.carrying import CarryAction
 from coraplex.robot_plans.actions.composite.facing import FaceAndLookAtAction
 from coraplex.robot_plans.mixins import HasPlanarGoalPoseParameter
 from cramph.context import StatechartContext
-from kr_systems.knowledge_core import Happening
+from kr_systems import Happening
 from krrood.entity_query_language.factories import a, entity, variable, variable_from
 from krrood.entity_query_language.query.match import Match
 from krrood_spatial_math.spatial_types import Pose3Dimensional
@@ -59,7 +59,7 @@ from semantic_digital_twin.semantic_annotations.mixins import (
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Handle
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Any, Self, Sequence
-from kr_systems.coraplex_care.what_happens import BOOK, fields_with_things, steps_in
+from kr_systems.careful_execution.what_happens import BOOK, fields_with_things, steps_in
 
 from kr_systems.language_model_backend.exceptions import SeveralActionsInOne
 from kr_systems.language_model_backend.listed_poses import ListedPlace, MostDirectPose

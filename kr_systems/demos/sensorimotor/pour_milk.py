@@ -24,7 +24,7 @@ from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel
 from semantic_digital_twin.semantic_annotations.semantic_annotations import MilkCarton, Mug
-from kr_systems.sensorimotor_sdt import EventWatcher
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import EventWatcher
 
 
 @dataclass(eq=False, kw_only=True)

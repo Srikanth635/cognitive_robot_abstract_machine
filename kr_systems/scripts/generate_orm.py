@@ -1,5 +1,5 @@
 """
-Writes ``minsky_sdt/orm/ormatic_interface.py``: the tables that KRROOD's ORMatic makes of what is saved.  Run it again after a
+Writes ``orm/ormatic_interface.py`` of the frames: the tables that KRROOD's ORMatic makes of what is saved.  Run it again after a
 saved class has changed; a test says when that is needed.
 """
 
@@ -14,9 +14,9 @@ from krrood.ormatic.helper import OrmaticInterfaceInformation
 from krrood.ormatic.ormatic import ORMatic
 from krrood.utils import recursive_subclasses
 
-import kr_systems.minsky_sdt.orm.model as model
-from kr_systems.minsky_oo.knowledge.conflicts import CONFLICTS
-from kr_systems.minsky_oo.knowledge.store import Store
+import kr_systems.knowledge_systems.frames.digital_twin.orm.model as model
+from kr_systems.knowledge_systems.frames.knowledge.conflicts import CONFLICTS
+from kr_systems.knowledge_systems.frames.knowledge.store import Store
 
 TARGET = Path(model.__file__).with_name("ormatic_interface.py")
 

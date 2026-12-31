@@ -7,7 +7,7 @@ from __future__ import annotations
 import functools
 from dataclasses import dataclass, field
 
-from kr_systems.coordinator_oo import (
+from kr_systems.coordinator import (
     By,
     Cause,
     Coordinator,
@@ -17,9 +17,9 @@ from kr_systems.coordinator_oo import (
     Says,
     Source,
 )
-from kr_systems.coordinator_sdt import Helpers, ImageSchemasExpert, OneAction
-from kr_systems.coordinator_sdt.one_action import AsDecided
-from kr_systems.coordinator_sdt.ways import transformations
+from kr_systems.coordinator.cram import Helpers, ImageSchemasExpert, OneAction
+from kr_systems.coordinator.cram.one_action import AsDecided
+from kr_systems.coordinator.cram.ways import transformations
 from coraplex.plans.plan_transformation import PlanTransformation
 from coraplex.robot_plans.actions.base import Action
 from cramph.executor import TickingExecutorExtension
@@ -29,7 +29,7 @@ from kr_systems.language_model_backend.filling import Filling
 from kr_systems.language_model_backend.values import StopReason
 
 if TYPE_CHECKING:
-    from kr_systems.coordinator_sdt.why_it_failed import WatchedTry
+    from kr_systems.coordinator.cram.why_it_failed import WatchedTry
 
 
 @dataclass(kw_only=True, eq=False)

@@ -4,7 +4,7 @@ import sys
 from dataclasses import dataclass
 from types import SimpleNamespace
 
-from kr_systems import coordinator_sdt  # noqa: F401  it finds the systems
+from kr_systems.coordinator import cram  # noqa: F401  it finds the systems
 
 import numpy as np  # noqa: E402
 from . import scene as base  # noqa: E402  it has to come first, since it silences what loads after it
@@ -97,7 +97,7 @@ MAKE = {
 
 def no_room_in(world, robot, furniture, thing):
     """Puts bottles wherever the thing would still have room in it."""
-    from kr_systems.coraplex_care.free_places import FreePlaces
+    from kr_systems.careful_execution.free_places import FreePlaces
 
     robots, height, number = set(world.get_kinematic_structure_entities_of_branch(root=robot.root)), float(thing.root.collision.scale.z), 0
     while spots := list(FreePlaces(world=world, spacing=0.12).on(furniture, thing, near=np.zeros(3), ignored=robots, is_inside=True)):

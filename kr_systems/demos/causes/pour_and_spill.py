@@ -2,7 +2,7 @@
 
 from krrood.entity_query_language.factories import a, cause, entity, variable  # noqa: E402
 
-from kr_systems.causal_oo import *  # noqa: E402, F403
+from kr_systems.knowledge_systems.causal import *  # noqa: E402, F403
 
 system = CausalSystem()
 pouring = system.model_of("PouringAction", object="milk carton", goal="mug")
@@ -28,7 +28,7 @@ for each in entity(change).where(Prevents(change=change, effect=spilled)).tolist
     print("  ", each, "" if each.is_enough else f"(but then {', '.join(map(str, each.after.failures))})")
 
 try:
-    from kr_systems.causal_krrood import backend_for, class_for
+    from kr_systems.knowledge_systems.causal.circuits import backend_for, class_for
 except ImportError:  # krrood-probabilistic is not there
     sys.exit()
 print("\nCRAM's own causal query on picking up: what decides best whether the object comes away?")

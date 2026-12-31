@@ -4,8 +4,8 @@ carries it out in the simulation without forces.
 """
 
 import pytest
-from kr_systems.coordinator_oo import Coordinator
-from kr_systems.coordinator_sdt import PropertiesExpert
+from kr_systems.coordinator import Coordinator
+from kr_systems.coordinator.cram import PropertiesExpert
 from coraplex.plans.executors import KinematicallySimulatedPlanExecutor
 from coraplex.robot_plans.actions.composite.transporting import (
     MoveAndPickUpAction,
@@ -22,12 +22,12 @@ from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug, Table
 
-from kr_systems.coordinator_sdt.left_to_coraplex import CarryAndPour
-from kr_systems.coordinator_sdt.ways import FULL, WayName
+from kr_systems.coordinator.cram.left_to_coraplex import CarryAndPour
+from kr_systems.coordinator.cram.ways import FULL, WayName
 from coraplex.robot_plans.actions.composite.tool_based import PouringAction
-from ..test_coordinator_oo import small_scene
-from ..test_coordinator_oo.test_carried_out_by_coraplex import CartonWithLevel, MugWithLevel
-from ..test_coordinator_oo.test_holding import ABOVE, SIDE, Prefers, on_a_floor, room, vessel
+from ..test_coordinator import small_scene
+from ..test_coordinator.test_carried_out_by_coraplex import CartonWithLevel, MugWithLevel
+from ..test_coordinator.test_holding import ABOVE, SIDE, Prefers, on_a_floor, room, vessel
 
 TABLE = "Table table"
 

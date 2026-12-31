@@ -16,7 +16,7 @@ from krrood.entity_query_language.factories import (
 from krrood.entity_query_language.query.query import SetOf
 from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
 
-from kr_systems.minsky_oo import (
+from kr_systems.knowledge_systems.frames import (
     BelongsIn,
     CallsFor,
     Causes,
@@ -34,7 +34,7 @@ from kr_systems.minsky_oo import (
     Precedes,
     Requires,
 )
-from kr_systems.minsky_oo.frames.entities import Cutlery, Plate, Surface, Vessel
+from kr_systems.knowledge_systems.frames.frame_classes.entities import Cutlery, Plate, Surface, Vessel
 
 
 def queries(frames: Frames) -> dict:

@@ -6,10 +6,10 @@ if the plan is answered by the backend.
 from types import SimpleNamespace
 
 import pytest
-from kr_systems.coordinator_oo import By, Coordinator, Decision
-from kr_systems.coordinator_sdt import SettingName
-from kr_systems.coordinator_sdt import pressing as pressing_module
-from kr_systems.coordinator_sdt.closing import CloseToWidthAsFastAsDecided
+from kr_systems.coordinator import By, Coordinator, Decision
+from kr_systems.coordinator.cram import SettingName
+from kr_systems.coordinator.cram import pressing as pressing_module
+from kr_systems.coordinator.cram.closing import CloseToWidthAsFastAsDecided
 from coraplex.plans.executors import (
     KinematicallySimulatedPlanExecutor,
     PhysicallySimulatedPlanExecutor,
@@ -21,9 +21,9 @@ from coraplex.robot_plans.plan_transformations import CloseFingersToObjectWidth
 from cramph.data_types import LifeCycleValue
 from kr_systems.language_model_backend.carrying_out import PressesAsThought, join
 from semantic_digital_twin.world import World
-from kr_systems.coraplex_care.what_happens import BOOK
+from kr_systems.careful_execution.what_happens import BOOK
 
-from kr_systems.coordinator_sdt import Helpers
+from kr_systems.coordinator.cram import Helpers
 
 
 @pytest.fixture

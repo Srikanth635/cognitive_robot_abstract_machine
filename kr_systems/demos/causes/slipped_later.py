@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 
-from kr_systems.causal_oo import CausalSystem, compare  # noqa: E402
+from kr_systems.knowledge_systems.causal import CausalSystem, compare  # noqa: E402
 
 system = CausalSystem(learned=HERE / "pour-and-carry.json")
 both = system.sequence(("Pouring", {"object": "milk carton", "contents": "milk", "goal": "mug"}), ("Carrying", {"object": "mug"}))

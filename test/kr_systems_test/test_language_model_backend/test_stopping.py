@@ -5,8 +5,8 @@ When the backend offers nothing, or nothing more, and when it lets another one a
 import itertools
 
 import pytest
-from kr_systems.coordinator_oo import Coordinator
-from kr_systems.coordinator_sdt import PhysicsGuard, PhysicsTopic, PropertiesExpert
+from kr_systems.coordinator import Coordinator
+from kr_systems.coordinator.cram import PhysicsGuard, PhysicsTopic, PropertiesExpert
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
@@ -19,13 +19,13 @@ from kr_systems.language_model_backend import Basis, LanguageModelBackend, Stop,
 from kr_systems.language_model_backend import backend as module
 from kr_systems.language_model_backend.damage import WorldBeforeTheAttempt
 from kr_systems.language_model_backend.thinking import Thought
-from kr_systems.physics_oo.things import TraitName
+from kr_systems.knowledge_systems.physics.things import TraitName
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug
 from semantic_digital_twin.world_description.connections import FixedConnection
 
-from ..test_coordinator_oo.test_holding import ABOVE, SIDE, Prefers, room, vessel
+from ..test_coordinator.test_holding import ABOVE, SIDE, Prefers, room, vessel
 
 
 @pytest.fixture

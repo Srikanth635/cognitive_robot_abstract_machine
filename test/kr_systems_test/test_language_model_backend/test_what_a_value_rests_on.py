@@ -4,8 +4,8 @@ What a value is said to rest on, by the reasons of the decision.
 
 from types import SimpleNamespace as Some
 
-from kr_systems.coordinator_oo import By, Said, Says
-from kr_systems.coordinator_oo.parts import Reading
+from kr_systems.coordinator import By, Said, Says
+from kr_systems.coordinator.parts import Reading
 from kr_systems.language_model_backend import Basis
 
 

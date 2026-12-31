@@ -5,8 +5,8 @@ others of KRROOD holds for this one.
 
 import pytest
 import coraplex.orm.ormatic_interface  # noqa: F401  the probabilistic backend reads features with it
-from kr_systems.coordinator_oo import Coordinator
-from kr_systems.coordinator_sdt import PropertiesExpert
+from kr_systems.coordinator import Coordinator
+from kr_systems.coordinator.cram import PropertiesExpert
 from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction
 from cramph.composites import Parallel
 from krrood.entity_query_language.backends import EntityQueryLanguageGenerativeBackend
@@ -18,7 +18,7 @@ from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.robots.robot_parts import Arm
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug
 
-from ..test_coordinator_oo.test_holding import ABOVE, SIDE, on_a_floor, room, vessel
+from ..test_coordinator.test_holding import ABOVE, SIDE, on_a_floor, room, vessel
 from .test_carried_out import PrefersPlaces, carry_out, pick_up
 
 

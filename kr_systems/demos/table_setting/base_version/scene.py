@@ -20,7 +20,7 @@ sys.path[:0] = [str(Path(__file__).parents[1]), str(Path(__file__).parents[1] / 
 from krrood_spatial_math.spatial_types import (  # noqa: E402
     HomogeneousTransformationMatrix3Dimensional,
 )
-from kr_systems.minsky_sdt import BreadBasket, Glass, JamJar, Jug  # noqa: E402
+from kr_systems.knowledge_systems.frames.digital_twin import BreadBasket, Glass, JamJar, Jug  # noqa: E402
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody  # noqa: E402
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (  # noqa: E402
     Cup,

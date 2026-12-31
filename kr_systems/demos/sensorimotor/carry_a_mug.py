@@ -17,8 +17,8 @@ from cramph.statechart import Statechart
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug
-from kr_systems.sensorimotor_oo import SensorimotorSystem
-from kr_systems.sensorimotor_sdt import EventWatcher
+from kr_systems.knowledge_systems.sensorimotor import SensorimotorSystem
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import EventWatcher
 
 above = float(sys.argv[1]) if sys.argv[1:] else 0.0
 world, robot, made = build([Thing(Mug, "mug", 2.37, 2.0)])
