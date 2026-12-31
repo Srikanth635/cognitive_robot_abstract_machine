@@ -17,7 +17,6 @@ from kr_systems.knowledge_systems.physics.forecasts import Forecast
 from kr_systems.knowledge_systems.physics.questions import AnswerField, EstimateTraits, Found
 from kr_systems.knowledge_systems.physics.telling import claims_of, traits_told
 from kr_systems.knowledge_systems.physics.things import Origin, PhysicalThing, Trait, TraitName
-from semantic_digital_twin.semantic_annotations.qualities.quality import Quality
 
 AnyForecast = TypeVar("AnyForecast", bound=Forecast)
 
@@ -314,7 +313,7 @@ class PhysicsSystem(KnowledgeSystem, GoesByBasicFacts):
         empty, full = thing.empty_mass, thing.full_mass
         if not (isinstance(empty, Trait) and isinstance(full, Trait)):
             return thing
-        value = Quality.closed_range(
+        value = Trait.closed_range(
             lower=max(empty.value.lower, full.value.lower),
             upper=max(empty.value.upper, full.value.upper),
         )

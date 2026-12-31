@@ -16,7 +16,6 @@ from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import (
     HasRim,
 )
-from semantic_digital_twin.semantic_annotations.qualities.quality import Quality
 from semantic_digital_twin.world_description.inertial_properties import Inertial
 from typing_extensions import Any
 from kr_systems.world.world_agent import FillLevelOf, IsUpright, MassOf, NotedOf, agent_for
@@ -65,7 +64,7 @@ class MassByDensityOf(ValueOf):
         lightest = material.mass_when_filling(shapes=body.collision)
         volume = sum(shape.volume for shape in body.collision)
         filled_volume = max(volume, body.combined_mesh.convex_hull.volume)
-        return Quality.closed_range(
+        return Trait.closed_range(
             lower=lightest, upper=lightest * filled_volume / volume
         )
 

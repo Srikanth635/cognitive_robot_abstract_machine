@@ -23,9 +23,8 @@ from kr_systems import (
 )
 from krrood.patterns.classproperty import classproperty
 from krrood.random_events.interval import SimpleInterval
+from scipy.constants import g as standard_gravity
 from scipy.special import jnp_zeros
-from semantic_digital_twin.physics.equations.projectile_motion import ProjectileMotion
-from semantic_digital_twin.semantic_annotations.qualities.quality import Quality
 
 from kr_systems.knowledge_systems.physics.exceptions import NotPositive
 from kr_systems.knowledge_systems.physics.things import PhysicalThing, Trait, TraitName
@@ -151,7 +150,7 @@ class Forecast(Statement, ABC):
             return DOES_NOT_APPLY
         if any(isinstance(each, NotKnown) for each in self.used_traits):
             return NOT_KNOWN
-        return Quality.closed_range(
+        return Trait.closed_range(
             lower=self.margin_in_case(case=Case.WORST),
             upper=self.margin_in_case(case=Case.BEST),
         )
@@ -334,7 +333,7 @@ class GripForecast(Forecast):
     def margin_in_case(self, *, case: Case) -> float:
         friction = case.helping_value(trait=self.thing.friction_in_hand)
         mass = case.harming_value(trait=self.thing.mass)
-        weight = mass * (ProjectileMotion.standard_gravity + self.acceleration)
+        weight = mass * (standard_gravity + self.acceleration)
         load = math.hypot(weight, self.sideways_force)
         return self.pressing_fingers * friction * self.setting / load
 
@@ -425,9 +424,7 @@ class LandingForecast(Forecast):
         :param drop_height: How far the thing falls after that, in metres.
         :return: How fast it lands, in metres per second.
         """
-        gravity = ProjectileMotion.standard_gravity
-        height = drop_height + lowering_speed**2 / (2 * gravity)
-        return float(ProjectileMotion.speed_after_drop(height=height))
+        return math.sqrt(lowering_speed**2 + 2 * standard_gravity * drop_height)
 
 
 # %% liquid
@@ -481,11 +478,10 @@ class SpillForecast(Forecast):
         """
         :return: How far the liquid rises at the wall at most, in metres.
         """
-        gravity = ProjectileMotion.standard_gravity
         # The first zero of the derivative of the Bessel function of the first order
         # describes the slowest wave that goes from wall to wall.
         shape = float(jnp_zeros(1, 1)[0])
         frequency = math.sqrt(
-            shape * gravity / inner_radius * math.tanh(shape * depth / inner_radius)
+            shape * standard_gravity / inner_radius * math.tanh(shape * depth / inner_radius)
         )
-        return inner_radius * frequency * self.setting / gravity
+        return inner_radius * frequency * self.setting / standard_gravity

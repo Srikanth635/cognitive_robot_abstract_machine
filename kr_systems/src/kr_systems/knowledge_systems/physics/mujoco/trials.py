@@ -16,7 +16,7 @@ import mujoco
 import numpy as np
 from kr_systems import Evidence
 from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
-from semantic_digital_twin.physics.equations.projectile_motion import ProjectileMotion
+from scipy.constants import g as standard_gravity
 from typing_extensions import Generic, TypeVar
 
 from kr_systems.knowledge_systems.physics.forecasts import Case, Forecast, GripForecast, PushForecast
@@ -84,7 +84,7 @@ class Trial(Generic[AnyForecast], SubClassSafeGeneric, ABC):
         scene.option.timestep = self.timestep
         scene.option.cone = mujoco.mjtCone.mjCONE_ELLIPTIC
         scene.option.impratio = 10
-        scene.option.gravity = [0, 0, -ProjectileMotion.standard_gravity]
+        scene.option.gravity = [0, 0, -standard_gravity]
         return scene
 
     @staticmethod
@@ -251,7 +251,7 @@ class PushTrial(Trial[PushForecast]):
         model = scene.compile()
         data = mujoco.MjData(model)
         block = model.body(PartName.THING).id
-        weight = self.mass * ProjectileMotion.standard_gravity
+        weight = self.mass * standard_gravity
         force_in_any_case = 1.5 * weight * friction
         while data.time < 2 * self.rise_time:
             data.xfrc_applied[block, 0] = force_in_any_case * data.time / self.rise_time

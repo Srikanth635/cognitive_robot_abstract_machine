@@ -23,7 +23,7 @@ from kr_systems.knowledge_systems.physics.forecasts import (
     SpillForecast,
 )
 from kr_systems.knowledge_systems.physics.digital_twin import HasOpenTop, PhysicsInWorld
-from semantic_digital_twin.physics.equations.projectile_motion import ProjectileMotion
+from scipy.constants import g as standard_gravity
 from semantic_digital_twin.robots.robot_parts import Arm
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.world_description.inertial_properties import Inertial
@@ -213,7 +213,7 @@ class PhysicsGuard(Guard):
         speed = forecast.careful_setting(wanted_margin=self.landing_margin)
         if isinstance(speed, NotKnown):
             return
-        fall = speed**2 / (2 * ProjectileMotion.standard_gravity)
+        fall = speed**2 / (2 * standard_gravity)
         possible = required_exactness(step.given.action)
         if fall >= possible:
             return
@@ -442,7 +442,7 @@ class PhysicsGuard(Guard):
             )
             for finger in fingers
         ]
-        return max(masses, default=0.0) * ProjectileMotion.standard_gravity
+        return max(masses, default=0.0) * standard_gravity
 
     # %% what they share
 

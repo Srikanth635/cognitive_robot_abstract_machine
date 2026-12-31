@@ -20,7 +20,6 @@ from kr_systems import (
 )
 from kr_systems.forms import Schema
 from krrood.patterns.called_positionally import called_positionally
-from semantic_digital_twin.semantic_annotations.qualities.quality import Quality
 from typing_extensions import Any, Mapping, Sequence
 
 from kr_systems.knowledge_systems.physics.things import Origin, PhysicalThing, Trait, TraitName
@@ -240,7 +239,7 @@ class EstimateTraits(Contract[str, PhysicalThing]):
             lower, upper = sorted((span[AnswerField.LOW], span[AnswerField.HIGH]))
         return Trait(
             trait_name=estimated.trait_name,
-            value=Quality.closed_range(lower=lower, upper=upper),
+            value=Trait.closed_range(lower=lower, upper=upper),
             origin=Origin.ESTIMATED,
         )
 

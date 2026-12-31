@@ -15,7 +15,6 @@ from kr_systems.basic_facts import (
     SettledFact,
 )
 from krrood.patterns.called_positionally import called_positionally
-from semantic_digital_twin.semantic_annotations.qualities.quality import Quality
 from typing_extensions import Iterator, Mapping
 
 from kr_systems.knowledge_systems.physics.things import Origin, PhysicalThing, Trait, TraitName
@@ -73,7 +72,7 @@ def traits_told(told: Mapping[BasicFact, SettledFact]) -> dict[TraitName, Trait]
     return {
         name: Trait(
             trait_name=name,
-            value=Quality.closed_range(
+            value=Trait.closed_range(
                 lower=fact.value.low / factor, upper=fact.value.high / factor
             ),
             origin=Origin.ESTIMATED,

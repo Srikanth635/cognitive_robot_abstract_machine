@@ -12,8 +12,7 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 
 from kr_systems import NOT_KNOWN, Evidence, NotKnown, Statement
-from krrood.random_events.interval import SimpleInterval
-from semantic_digital_twin.semantic_annotations.qualities.quality import Quality
+from krrood.random_events.interval import Bound, SimpleInterval
 from typing_extensions import Self
 
 # %% one trait
@@ -105,8 +104,17 @@ class Trait(Statement):
         """
         return cls(
             trait_name=trait_name,
-            value=Quality.closed_range(lower=measured, upper=measured),
+            value=Trait.closed_range(lower=measured, upper=measured),
             origin=origin,
+        )
+
+    @staticmethod
+    def closed_range(*, lower: float, upper: float) -> SimpleInterval:
+        """
+        :return: The range between two values, both of which belong to it.
+        """
+        return SimpleInterval.from_data(
+            lower=lower, upper=upper, left=Bound.CLOSED, right=Bound.CLOSED
         )
 
     def confront(self, *, observed: float, source: str) -> Self:
@@ -124,7 +132,7 @@ class Trait(Statement):
             what=f"{self.trait_name} {observed:.3g}",
             source=source,
         )
-        widened = Quality.closed_range(
+        widened = Trait.closed_range(
             lower=min(self.value.lower, observed), upper=max(self.value.upper, observed)
         )
         return replace(self, value=widened, evidence=(*self.evidence, evidence))
@@ -238,7 +246,7 @@ class PhysicalThing:
             )
         return Trait(
             trait_name=TraitName.MASS,
-            value=Quality.closed_range(
+            value=Trait.closed_range(
                 lower=self._interpolate(
                     start=empty.value.lower, end=full.value.lower, share=least_full
                 ),

@@ -11,7 +11,7 @@ from enum import IntFlag, StrEnum
 import mujoco
 import numpy as np
 import trimesh
-from semantic_digital_twin.physics.equations.projectile_motion import ProjectileMotion
+from scipy.constants import g as standard_gravity
 from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Self
 
@@ -298,7 +298,7 @@ class Scene:
         spec.option.timestep = self.timestep
         spec.option.cone = mujoco.mjtCone.mjCONE_ELLIPTIC
         spec.option.impratio = 10
-        spec.option.gravity = [0, 0, -ProjectileMotion.standard_gravity]
+        spec.option.gravity = [0, 0, -standard_gravity]
         for body in self.bodies:
             if body.name not in setting.without:
                 self._add(spec=spec, body=body, setting=setting)
