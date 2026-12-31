@@ -1,0 +1,342 @@
+"""The actions that the system comes with, and comparing them with what happened.  None of it needs CRAM's world."""
+
+import pytest
+from krrood.entity_query_language.factories import entity, not_, set_of, variable, variable_from
+
+from kr_systems.sensorimotor_oo import (
+    FLANAGAN_2006,
+    JOHANSSON_2009,
+    OURS,
+    CorrectionFor,
+    DependsOn,
+    FlowBegins,
+    FlowEnds,
+    GoalStateReached,
+    GraspContact,
+    HasBegun,
+    Holds,
+    IsFelt,
+    IsHeard,
+    IsHeldDuring,
+    IsHypothesis,
+    IsMissing,
+    IsSeen,
+    LettingGo,
+    LiftOff,
+    MakesContact,
+    NoSuchAction,
+    Observation,
+    Outcome,
+    Phase,
+    Prepares,
+    Role,
+    SaidBy,
+    Sense,
+    SensorimotorEvent,
+    SensorimotorSystem,
+    Standing,
+    StandingOf,
+    SurfaceContact,
+    Way,
+    advice,
+    compare,
+    look_before,
+)
+
+HAND, MUG, TABLE = "gripper", "mug", "table"
+
+
+@pytest.fixture
+def system():
+    return SensorimotorSystem()
+
+
+@pytest.fixture
+def picking_up(system):
+    return system.expect("PickingUp", object=MUG, support=TABLE, hand=HAND)
+
+
+@pytest.fixture
+def placing(system):
+    return system.expect("Placing", object=MUG, support=TABLE, hand=HAND)
+
+
+def made(thing, other, at, senses=None):
+    return Observation(makes_contact=True, tracked_object=thing, with_object=other, at=at, senses=senses)
+
+
+def broken(thing, other, at):
+    return Observation(makes_contact=False, tracked_object=thing, with_object=other, at=at)
+
+
+def outcomes(action):
+    """Of the contact events.  Nobody reports goal states here."""
+    return [each.outcome for each in action.events if not isinstance(each, GoalStateReached)]
+
+
+def contacts(action):
+    return [each for each in action.events if not isinstance(each, GoalStateReached)]
+
+
+# What the model said, held against what the papers show.  The answers are those that the system comes with
+
+
+def test_the_contact_events_are_those_of_the_paper_in_their_order(picking_up, placing):
+    """Figure 1 of 2006.  Nobody told the model which events these are."""
+    assert [type(each) for each in contacts(picking_up) + contacts(placing)] == [GraspContact, LiftOff, SurfaceContact, LettingGo]
+    assert [each.phase for each in contacts(picking_up) + contacts(placing)] == ["Reach", "Lift", "Transport", "Release"]
+    assert {each.described_in for each in contacts(picking_up)} == {FLANAGAN_2006}
+
+
+def test_reaching_the_goal_height_is_a_subgoal_of_its_own(picking_up):
+    """Box 3 of 2009: object approaches goal height."""
+    last = picking_up.phases[-1]
+    assert isinstance(last.ends_with, GoalStateReached) and last.motion.way is Way.UP and last.ends_with.described_in == JOHANSSON_2009
+
+
+def test_the_senses_include_those_of_the_paper(picking_up, placing):
+    assert all(Sense.TOUCH in each.senses for each in contacts(picking_up) + contacts(placing))
+    assert placing.event_of(SurfaceContact).senses == {Sense.TOUCH, Sense.SIGHT, Sense.SOUND}
+
+
+def test_lifting_has_everything_that_a_phase_has(picking_up):
+    lift = next(each for each in picking_up.phases if isinstance(each.ends_with, LiftOff))
+    assert {"mug rests on table", "gripper holds mug"} <= {str(each) for each in lift.preconditions}
+    assert lift.motion.moves == MUG and lift.motion.way is Way.UP
+    assert {str(each) for each in lift.forces} == {"load rises", "grip follows the load"}
+    assert str(lift.subgoal) == "mug does not touch table" and str(lift.ends_with) == "mug leaves table"
+    assert lift.signals and "heavier" in lift.if_missing.means and lift.if_missing.updates == "weight"
+
+
+def test_everything_is_a_hypothesis_of_the_model(system, picking_up):
+    compare(picking_up, [made(MUG, HAND, 1.0), broken(MUG, TABLE, 2.0)], is_over=True)
+    assert all(each.is_hypothesis for each in picking_up.everything)  # also what came as predicted
+    assert {(each.said_by, each.source) for each in picking_up.everything} == {(picking_up.said_by, None), (None, JOHANSSON_2009)}  # slips are from the paper
+    lift = picking_up.event_of(LiftOff)
+    assert lift.standing is Standing.AGREED and lift.evidence[0].agrees and lift.forces[0].standing is Standing.OPEN
+
+
+def test_one_phase_begins_where_the_one_before_ended(picking_up):
+    first, *others = picking_up.phases
+    assert first.begins_with is None
+    assert all(each.begins_with is before.ends_with for before, each in zip(picking_up.phases, others, strict=False))
+
+
+def test_every_subgoal_prepares_a_later_phase(system):
+    for name in ("PickingUp", "Placing", "Pouring"):
+        phases = system.expect(name).phases
+        for number, phase in enumerate(phases[1:], 1):
+            assert any(each.brought_about_by in phases[:number] for each in phase.preconditions)
+
+
+def test_the_eyes_go_to_the_next_contact(picking_up, placing):
+    assert picking_up.phases[0].look_at is MUG and placing.phases[0].look_at is TABLE
+
+
+def test_a_role_that_nobody_fills_stays_a_role(system):
+    assert system.expect("PlaceAction", object=MUG).event_of(SurfaceContact).with_object is Role.SUPPORT
+
+
+@pytest.mark.parametrize("name", ["Navigating", "NavigateAction", "juggle"])
+def test_where_there_is_nothing_to_say_it_says_so(system, name):
+    with pytest.raises(NoSuchAction, match="There are no phases"):
+        system.expect(name)
+
+
+# Which phase can start
+
+
+def waiting(action):
+    """As one would ask in CRAM: which phase cannot start yet, and what is missing."""
+    phase = variable(Phase, action.phases)
+    needed = variable_from(phase.preconditions)
+    query = set_of(phase, needed).where(not_(HasBegun(phase=phase)), not_(Holds(condition=needed)))
+    return [(each[phase], each[needed]) for each in query.evaluate()]
+
+
+def test_which_phase_cannot_start_yet_and_why(placing):
+    later = {phase.name for phase, _ in waiting(placing)}
+    assert later == {each.name for each in placing.phases[1:]}
+    compare(placing, [broken(MUG, HAND, 1.0)], is_over=True)
+    phase, why = waiting(placing)[0]
+    assert phase is placing.phases[1] and str(why) == "mug touches table"
+    assert why.brought_about_by.name == "Transport" and "lower" in why.brought_about_by.if_missing.means
+    assert any("cannot start yet, since this is not so: mug touches table" in each for each in advice(placing))
+
+
+def test_nothing_waits_when_all_came_about(placing):
+    compare(placing, [made(MUG, TABLE, 1.0), broken(MUG, HAND, 2.0)], is_over=True)
+    assert waiting(placing) == [] and all(each.is_over for each in placing.phases)
+
+
+def test_what_is_needed_before_the_action(picking_up):
+    assert "mug rests on table" in {str(each) for each in picking_up.needed_before}
+    assert not picking_up.phases[0].missing_preconditions
+    look_before(picking_up, lambda one, other: False)
+    assert [str(each) for each in picking_up.phases[0].missing_preconditions] == ["mug rests on table"]
+    condition = picking_up.phases[0].missing_preconditions[0]
+    assert condition.standing is Standing.DISAGREED and condition.is_hypothesis
+
+
+def test_which_phase_prepares_which(picking_up):
+    phase, later = variable(Phase, picking_up.phases), variable(Phase, picking_up.phases)
+    names = [each.name for each in entity(phase).where(Prepares(phase=phase, later=later), later.name == "Lift").tolist()]
+    assert "Reach" in names and "Lift" not in names
+
+
+# Comparing
+
+
+def test_all_as_predicted(picking_up):
+    compare(picking_up, [made(MUG, HAND, 1.0), broken(MUG, TABLE, 2.0)], is_over=True)
+    assert outcomes(picking_up) == [Outcome.AS_PREDICTED] * 2 and advice(picking_up) == []
+
+
+def test_while_it_goes_on_nothing_is_missing(picking_up):
+    compare(picking_up, [made(MUG, HAND, 1.0)])
+    assert outcomes(picking_up) == [Outcome.AS_PREDICTED, Outcome.NOT_YET] and picking_up.event_of(LiftOff).outcome is Outcome.NOT_YET
+
+
+def test_heavier_than_predicted(picking_up):
+    compare(picking_up, [made(MUG, HAND, 1.0)], now=3.0, expected_between={"Lift": (1.5, 2.5)})
+    assert outcomes(picking_up)[1] is Outcome.MISSING
+    correction = picking_up.event_of(LiftOff).correction
+    assert "heavier" in correction.means and correction.updates == "weight"
+    compare(picking_up, [made(MUG, HAND, 1.0), broken(MUG, TABLE, 3.5)], expected_between={"Lift": (1.5, 2.5)})
+    assert outcomes(picking_up)[1] is Outcome.TOO_LATE and "heavier" in picking_up.event_of(LiftOff).correction.means
+
+
+def test_lighter_than_predicted(picking_up):
+    compare(picking_up, [made(MUG, HAND, 1.0), broken(MUG, TABLE, 1.2)], expected_between={"Lift": (1.5, 2.5)})
+    assert outcomes(picking_up)[1] is Outcome.TOO_EARLY and "lighter" in picking_up.event_of(LiftOff).correction.means
+
+
+def test_let_go_in_mid_air(placing):
+    compare(placing, [broken(MUG, HAND, 1.0)], is_over=True)
+    assert outcomes(placing) == [Outcome.MISSING, Outcome.BEFORE_ITS_TURN]
+
+
+def test_put_down_only_after_letting_go(placing):
+    compare(placing, [broken(MUG, HAND, 1.0), made(MUG, TABLE, 1.5)], is_over=True)
+    assert outcomes(placing) == [Outcome.AS_PREDICTED, Outcome.BEFORE_ITS_TURN]
+
+
+def test_put_down_on_something_else(placing):
+    compare(placing, [made(MUG, "chair", 1.0), broken(MUG, HAND, 2.0)], is_over=True)
+    assert outcomes(placing) == [Outcome.MISSING, Outcome.BEFORE_ITS_TURN]
+    assert [each.with_object for each in placing.unexpected] == ["chair"]
+
+
+def test_brushing_against_something_on_the_way(system):
+    """Nobody said where it is put down, so any contact would do, but the first one did not last."""
+    placing = system.expect("Placing", object=MUG, hand=HAND)
+    seen = [made(MUG, "door", 1.0), broken(MUG, "door", 1.5), made(MUG, "shelf", 2.0), broken(MUG, HAND, 3.0)]
+    compare(placing, seen, is_over=True)
+    assert outcomes(placing) == [Outcome.AS_PREDICTED] * 2 and placing.event_ending("Transport").observed.with_object == "shelf"
+    assert "door" in [each.with_object for each in placing.unexpected]
+    compare(placing, seen[:2])  # as long as nothing else was touched it counts
+    assert placing.event_ending("Transport").observed.with_object == "door"
+
+
+def test_slipping_while_it_is_carried(picking_up):
+    seen = [made(MUG, HAND, 1.0), broken(MUG, TABLE, 2.0), broken(MUG, HAND, 3.0)]
+    compare(picking_up, seen, is_over=True)
+    assert outcomes(picking_up) == [Outcome.AS_PREDICTED] * 2 and "it slipped" in advice(picking_up)[0]
+    [slip] = [each for each in picking_up.disturbances if each.observed]
+    assert slip.phase == picking_up.phases[-1].name and slip.standing is Standing.DISAGREED
+
+
+def test_what_was_sensed_is_compared_only_if_somebody_says_how(placing):
+    compare(placing, [made(MUG, TABLE, 1.0, senses=frozenset({Sense.SIGHT}))])
+    assert placing.events[0].missed_senses == {Sense.TOUCH, Sense.SOUND} and "sound and touch" in advice(placing)[0]
+    compare(placing, [made(MUG, TABLE, 1.0)])
+    assert not placing.events[0].missed_senses
+
+
+def test_comparing_again_starts_afresh(placing):
+    compare(placing, [broken(MUG, HAND, 1.0)], is_over=True)
+    compare(placing, [])
+    assert outcomes(placing) == [Outcome.NOT_YET] * 2 and placing.phase.name == "Transport"
+
+
+# Pouring, which is ours
+
+MILK, CARTON = "milk", "carton"
+
+
+@pytest.fixture
+def pouring(system):
+    return system.expect("PouringAction", object=CARTON, goal=MUG, contents=MILK, hand=HAND)
+
+
+def test_pouring_ends_when_nothing_runs_any_more(pouring):
+    assert [type(each) for each in contacts(pouring)] == [FlowBegins, FlowEnds] and isinstance(pouring.events[-1], FlowEnds)
+    assert all(each.senses >= {Sense.SIGHT, Sense.SOUND} and each.described_in == OURS for each in contacts(pouring))
+    tilt = next(each for each in pouring.phases if isinstance(each.ends_with, FlowBegins))
+    assert tilt.look_at is MUG and tilt.motion.way is Way.TILTS and all(each.holding == (CARTON,) for each in pouring.phases)
+
+
+def test_less_in_it_than_predicted(pouring):
+    compare(pouring, [], now=3.0, expected_between={"Tilt": (1.0, 2.0)})
+    assert outcomes(pouring) == [Outcome.MISSING, Outcome.NOT_YET]
+    assert "less" in pouring.event_of(FlowBegins).correction.means and pouring.event_of(FlowBegins).correction.updates == "fill level"
+
+
+def test_it_still_runs_at_the_end(pouring):
+    compare(pouring, [made(MILK, MUG, 1.0)], is_over=True)
+    assert outcomes(pouring) == [Outcome.AS_PREDICTED, Outcome.MISSING] and "back" in advice(pouring)[0]
+
+
+def test_nothing_runs_at_all(pouring):
+    compare(pouring, [], is_over=True)
+    assert outcomes(pouring) == [Outcome.MISSING, Outcome.NOT_YET] and len(pouring.problems) == 1
+
+
+def test_it_stops_in_between(pouring):
+    seen = [made(MILK, MUG, 1.0), broken(MILK, CARTON, 2.0), made(MILK, MUG, 3.0), broken(MILK, CARTON, 4.0)]
+    compare(pouring, seen, is_over=True)
+    assert outcomes(pouring) == [Outcome.AS_PREDICTED] * 2 and pouring.event_of(FlowEnds).observed.at == 4.0
+    assert ["stopped running in between" in each for each in advice(pouring)] == [True]
+
+
+def test_spilling(pouring):
+    compare(pouring, [made(MILK, TABLE, 1.0), broken(MILK, CARTON, 2.0)], is_over=True)
+    assert outcomes(pouring) == [Outcome.MISSING, Outcome.BEFORE_ITS_TURN] and any("runs beside" in each for each in advice(pouring))
+
+
+# In EQL
+
+
+def test_queries(system, picking_up):
+    event = variable(SensorimotorEvent, system.stored)
+    of_weight = entity(event).where(MakesContact(event=event) == False, IsFelt(event=event), DependsOn(event=event, on="weight")).tolist()
+    assert "Lift" in {each.phase for each in of_weight} and all(each.makes_contact is False for each in of_weight)
+    assert "Transport" in {each.phase for each in entity(event).where(IsHeard(event=event)).tolist()}
+    assert {"Reach", "Transport", "Tilt"} <= {each.phase for each in entity(event).where(MakesContact(event=event), IsSeen(event=event)).tolist()}
+    phase = variable(Phase, picking_up.phases)
+    assert "Lift" in [each.name for each in entity(phase).where(IsHeldDuring(thing=MUG, phase=phase)).tolist()]
+    assert "Reach" not in [each.name for each in entity(phase).where(IsHeldDuring(thing=MUG, phase=phase)).tolist()]
+
+
+def test_a_query_over_who_said_it_and_what_became_of_it(picking_up):
+    compare(picking_up, [made(MUG, HAND, 1.0)], is_over=True)
+    said = variable(Phase, picking_up.everything)
+    query = entity(said).where(IsHypothesis(statement=said), SaidBy(statement=said) == picking_up.said_by, StandingOf(statement=said) == Standing.DISAGREED)
+    assert [each.name for each in query.tolist()] == ["Lift"]
+
+
+def test_queries_for_what_went_wrong(picking_up):
+    compare(picking_up, [made(MUG, HAND, 1.0)], is_over=True)
+    event = variable(SensorimotorEvent, picking_up.events)
+    [lift] = entity(event).where(event.tracked_object == MUG, IsFelt(event=event), StandingOf(statement=event) == Standing.DISAGREED).tolist()
+    assert isinstance(lift, LiftOff)
+    [correction] = entity(CorrectionFor(event=event)).where(IsMissing(event=event)).tolist()
+    assert correction.updates == "weight"
+
+
+def test_a_query_reads_as_english(picking_up):
+    from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
+
+    event = variable(SensorimotorEvent, picking_up.events)
+    query = entity(event).where(IsFelt(event=event), DependsOn(event=event, on="weight"))
+    assert "felt" in verbalize_expression(query).lower()

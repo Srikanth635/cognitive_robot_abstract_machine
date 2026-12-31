@@ -14,6 +14,7 @@ PACKAGES = [
     "cramph",
     "experiments",
     "giskardpy",
+    "kr_systems",
     "krrood",
     "krrood.probabilistic_models",
     "krrood.random_events",

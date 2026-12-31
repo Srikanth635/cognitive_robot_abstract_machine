@@ -1,0 +1,119 @@
+"""Where everything is asked for."""
+
+from __future__ import annotations
+
+import typing
+from collections.abc import Mapping
+from pathlib import Path
+
+from kr_systems.knowledge_core import KnowledgeSystem, Learned, Statement
+
+from . import actions as known
+from .building import build
+from .checks import FOUND, problems_of, read
+from .memory import Remembered, SensorimotorMemory, pace_of
+from .phases import Action
+from .questions import AskedAction, PhasesOfAnAction
+from .words import Role, SensorimotorError
+
+
+class SensorimotorSystem(KnowledgeSystem):
+    """
+    Says which motion phases an action has, what each needs, and which event ends it::
+
+        system = SensorimotorSystem()
+        picking_up = system.expect("PickingUp", object=mug, support=table, hand=gripper)
+        phase = variable(Phase, picking_up.phases)
+        entity(phase).where(not_(IsReadyToStart(phase=phase)))
+
+    All of it is a hypothesis: a model said what is to be expected, and it is compared with what happened.  Whoever acts decides what to do about it.
+    """
+
+    def __init__(self, learned: Path | str | None = None, remembered: Path | str | None = None):
+        """
+        :param learned: a file for what models say.  Without one it is forgotten with this object.
+        :param remembered: the same for what was felt of things.
+        """
+        self.memory = SensorimotorMemory(remembered)
+        self._learned = Learned(learned, sorts=("actions",), needs=("found",), error=SensorimotorError)
+        self._library = Learned(known.LIBRARY, sorts=("actions",), needs=("found",), error=SensorimotorError)
+
+    def expect(
+        self, action: str | type[Action], *, kind: str | None = None, cues: Mapping[str, float] | None = None, **things: typing.Any
+    ) -> Action:
+        """
+        The phases of an action before it is done.
+
+        :param action: ``PickingUp``, ``Placing``, ``Pouring`` or ``Carrying``, also as CRAM calls them, or any other in plain words, such as "hang a towel on a hook", if it
+            was learned or can be asked about.
+        :param things: what plays each role: ``hand``, ``object``, ``support``, ``tool``, ``goal`` or ``contents``.  A role that is left out stands for anything.
+        :param kind: what kind of thing the object is, such as "Mug", so that what was felt of others of its kind can help.
+        :param cues: what somebody takes properties of the object to be without touching it, such as ``{"weight": 0.3}``, in SI units.
+        :raises NoSuchAction: if there are no phases for it.
+        """
+        expected = self._phases_of(action, things)
+        expected.kind = kind
+        thing = expected.things.get(Role.OBJECT)
+        for event in (*expected.events, *expected.disturbances):
+            for property in {*event.depends_on, *event.tells} if thing is not None else ():
+                event.beliefs[property] = self.memory.believe(thing, property, kind=kind, cue=(cues or {}).get(property))
+            if thing is not None:
+                event.beliefs["pace"] = self.memory.believe(thing, pace_of(event.phase), kind=kind)
+        return expected
+
+    def learn_from(self, action: Action) -> list[Remembered]:
+        """Corrects what is remembered by an action that is over and was compared, for the next time.  It gives back what is new."""
+        return self.memory.learn_from(action)
+
+    def _phases_of(self, action: str | type[Action], things: Mapping[str, typing.Any]) -> Action:
+        roles = {Role(role): thing for role, thing in things.items() if thing is not None}
+        kind = known.class_of(action)
+        name = action if isinstance(action, str) else action.__name__
+        if kind is None and (why := known.reason_for_none(name)):
+            known.no_action(name, why)
+        return self._made(kind.__name__ if kind is not None else " ".join(name.lower().split()), roles)
+
+    def _made(self, name: str, roles: dict[Role, typing.Any]) -> Action:
+        """What was learned counts more than what the system came with."""
+        kind = known.class_of(name)
+        entry = self._learned["actions"].get(name)
+        if entry is None and kind is not None:
+            entry = self._library["actions"].get(name)
+        if entry is None and self._asking is not None and self._ask(name, None if kind is None else kind.ASKED_AS):
+            entry = self._learned["actions"][name]
+        if entry is None:
+            known.no_action(name, self._asking.problems.get(name) if self._asking else None)
+        said = read(entry["answer"])
+        if said.found != FOUND[0]:
+            known.no_action(name, f"{entry['model']} says that this is {said.found!r}.")
+        if problems := problems_of(said):  # somebody changed the file
+            known.no_action(name, " ".join(problems))
+        return build((kind or Action)(name=name, things=roles, said_by=entry["model"]), said)
+
+    def _ask(self, name: str, described_as: str | None) -> bool:
+        answer = self._asking.put(PhasesOfAnAction(), AskedAction(name=name, described_as=described_as))
+        if answer is not None:
+            self._learned.note("actions", name, answer, self._asking.model.name)
+            self._asking.learned.append(name)
+        return answer is not None
+
+    def ask_again(self, action: str | type[Action]) -> bool:
+        """
+        Has the model describe an action anew, also one that the system came with, and says whether there is a new answer.  Only inside of :meth:`asking`.
+        """
+        if self._asking is None:
+            raise SensorimotorError("Nobody can be asked outside of `with system.asking(...)`.")
+        kind = known.class_of(action)
+        return self._ask(kind.__name__, kind.ASKED_AS) if kind is not None else self._ask(" ".join(action.lower().split()), None)
+
+    def forget(self, action: str) -> bool:
+        """Drops what was learned of an action, and says whether there was anything.  What the system came with then counts again."""
+        kind = known.class_of(action)
+        return self._learned.forget("actions", kind.__name__ if kind is not None else " ".join(action.lower().split()))
+
+    @property
+    def stored(self) -> list[Statement]:
+        """Everything that is said of any known action, as the domain of a variable.  Roles stand for the things."""
+        names = dict.fromkeys([*self._library["actions"], *self._learned["actions"]])
+        found = [name for name in names if (self._learned["actions"].get(name) or self._library["actions"][name])["answer"]["found"] == FOUND[0]]
+        return [each for name in found for each in self._made(name, {}).everything]

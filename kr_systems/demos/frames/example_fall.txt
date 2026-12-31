@@ -1,0 +1,117 @@
+event: 'the cup fell off the table', in flat 7
+
+scene
+  [Kitchen] Kitchen < Scene (handwritten)
+      worktop_1: Countertop (observed)
+      table_1: [DiningTable] (observed)
+      shelf_left: Shelf (observed)
+      shelf_right: Shelf (observed)
+      sink_1: Sink (observed)
+      Floor: [Floor] (observed)
+      carton_3: MilkCarton on worktop_1 (observed)
+      bowl_4: Bowl on shelf_left (observed)
+      bowl_5: Bowl on shelf_left (observed)
+      cup_17: [Cup] (stated)
+
+robots
+  [Robot] Robot < Entity (handwritten)
+      location: [DiningTable] (observed)
+      hand_empty: true (observed)
+      payload: 3 kg (default 1.00)
+
+surfaces
+  [DiningTable] DiningTable < Table < Furniture < Surface < Entity (handwritten)
+      is table_1 (the only one: there is no other DiningTable)
+      clear: true (observed)
+      hard: true (default 0.90), for Falling
+      clean: ?
+  [Floor] Floor < Fixture < Surface < Entity (handwritten)
+      is Floor (the only one: there is no other Floor)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+      clean: true (default 0.60)
+
+things
+  [Cup] Cup < Vessel < Item < Entity (handwritten)
+      is cup_17 (the only one: there is no other Cup)
+      location: [Floor] (stated)
+      present: true (observed)
+      held: false (observed)
+      width: 82 mm (observed)
+      height: 95 mm (observed)
+      has_handle: true (observed)
+      weight: 0.3 kg (default 0.50, usually 0.15 to 0.7)
+      material: ceramic (default 0.75, or plastic 0.10, or steel 0.05), background
+      washing_care: some (default 0.52, or little 0.11), background
+      capacity: 250 ml (default 0.50, usually 150 to 350)
+      broken: false (default 0.50)
+      empty: ?
+      shape: [form: cylinder (default 0.85, or cone 0.10), background; length: 115 mm (default 0.50, usually 95 to 140), background; open_at: top (default 0.98), background]
+      appearance: [colour: white (default 0.45, or blue 0.10), background; finish: shiny (default 0.70, or matt 0.25), background]
+      to find out: Is it empty? (before PickingUp or Placing)
+
+events
+  [Falling] Falling < Event (handwritten)
+      target: [Cup] (given)
+      origin: [DiningTable] (given)
+      destination: [Floor] (given)
+      expects what fell is back where it was, unless it broke: violated, which usually takes [Placing], going by the default of Cup.broken
+      expects nothing broken is lying about: satisfied, going by the default of Cup.broken
+      expects the place where it fell is clean: satisfied, going by the default of Floor.clean
+      before [BeforeFalling] target.location: DiningTable (observed); target.broken: false (default 0.50); destination.clean: true (default 0.50)
+      after [AfterFalling] target.location: Floor (inferred); target.broken: false (default 0.50); destination.clean: true (default 0.60)
+      then Cup.location: DiningTable becomes Floor
+
+actions
+  [Placing] Placing < Action (handwritten)
+      target: [Cup] (given)
+      destination: [DiningTable] (given)
+      expects there is room on the destination: satisfied
+      expects the target is in the hand: violated, which usually takes [PickingUp]
+      expects the robot is at the destination: satisfied
+      before [BeforePlacing] destination.clear: true (observed); robot.location: DiningTable (observed); robot.hand_empty: false (inferred); target.held: true (inferred); target.location: Floor (stated)
+      after [AfterPlacing] destination.clear: ?; robot.location: DiningTable (observed); robot.hand_empty: true (inferred); target.held: false (inferred); target.location: DiningTable (inferred)
+      then Robot.hand_empty: false becomes true
+      then Cup.location: Floor becomes DiningTable
+      then Cup.held: true becomes false
+  [PickingUp] PickingUp < Action (handwritten), for Placing
+      target: [Cup] (given)
+      expects the hand is empty: satisfied
+      expects the target is where it is believed to be: satisfied
+      expects the robot is where the target is: violated, which usually takes [Navigating]
+      expects the robot can lift the target: satisfied, going by the default of Cup.weight, Robot.payload
+      before [BeforePickingUp] robot.hand_empty: true (observed); robot.location: Floor (inferred); target.present: true (observed); target.held: false (observed)
+      after [AfterPickingUp] robot.hand_empty: false (inferred); robot.location: Floor (inferred); target.present: true (observed); target.held: true (inferred)
+      then Robot.hand_empty: true becomes false
+      then Cup.held: false becomes true
+  [Navigating] Navigating < Action (handwritten), for PickingUp
+      target: [Floor] (given)
+      before [BeforeNavigating] robot.location: DiningTable (observed)
+      after [AfterNavigating] robot.location: Floor (inferred)
+      then Robot.location: DiningTable becomes Floor
+
+stories
+  [Mishap] Mishap < Story (handwritten)
+      fall: [Falling] (seen)
+      broken: MishapHappened (default 0.95)
+      swept: SweptRoom (default 0.90)
+      thing: [Cup] (observed)
+
+the story
+  [Mishap] (1.00)
+  fall (Falling): seen
+  broken (MishapHappened): to come (0.95)
+  swept (SweptRoom): to come (0.90)
+
+goals
+  Placing
+
+may be so as well
+  cup_17 is broken: 50% likely after Falling
+  Floor is no longer clean: 40% likely after Falling
+
+new frames
+  LargeAppliance is a new kind of Surface (handwritten): A machine that stands in its place, which things are put into or on while it works.
+  StorageVessel is a new kind of Vessel (handwritten): A vessel that food or drink is kept in.
+  Carton is a new kind of StorageVessel (handwritten): A box of coated cardboard for drinks.
+

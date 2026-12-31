@@ -1,0 +1,1568 @@
+{
+  "things": {
+    "Refrigerator": "Fridge",
+    "Icebox": "Fridge",
+    "Counter": "Countertop",
+    "KitchenCounter": "Countertop",
+    "Worktop": "Countertop",
+    "WorkSurface": "Countertop",
+    "CounterTop": "Countertop",
+    "Bench": "Countertop",
+    "Stove": "Cooktop",
+    "Hob": "Cooktop",
+    "StoveTop": "Cooktop",
+    "Cooker": "Cooktop",
+    "Burner": "Cooktop",
+    "Trash": "TrashCan",
+    "Garbage": "TrashCan",
+    "GarbageCan": "TrashCan",
+    "GarbageBin": "TrashCan",
+    "Bin": "TrashCan",
+    "RubbishBin": "TrashCan",
+    "Rubbish": "TrashCan",
+    "DustBin": "TrashCan",
+    "WasteBin": "TrashCan",
+    "Waste": "TrashCan",
+    "KitchenCabinet": "Cabinet",
+    "KitchenCupboard": "Cupboard",
+    "KitchenDrawer": "Drawer",
+    "CutleryDrawer": "Drawer",
+    "DishWasher": "Dishwasher",
+    "Washer": "WashingMachine",
+    "LaundryMachine": "WashingMachine",
+    "Dryer": "TumbleDryer",
+    "ClothesDryer": "TumbleDryer",
+    "DinnerTable": "DiningTable",
+    "KitchenTable": "DiningTable",
+    "LivingRoomTable": "CoffeeTable",
+    "Couch": "Sofa",
+    "Settee": "Sofa",
+    "Bookcase": "Bookshelf",
+    "BedsideTable": "Nightstand",
+    "NightTable": "Nightstand",
+    "Windowsill": "WindowSill",
+    "WindowLedge": "WindowSill",
+    "Ground": "Floor",
+    "KitchenSink": "Sink",
+    "Basin": "Sink",
+    "WashBasin": "Sink",
+    "TeaCup": "Cup",
+    "CoffeeCup": "Cup",
+    "Teacup": "Cup",
+    "CoffeeMug": "Mug",
+    "DrinkingGlass": "Glass",
+    "WaterGlass": "Glass",
+    "Tumbler": "Glass",
+    "DinnerPlate": "Plate",
+    "Dish": "Plate",
+    "FryingPan": "Pan",
+    "Skillet": "Pan",
+    "SaucePan": "Pot",
+    "Saucepan": "Pot",
+    "CookingPot": "Pot",
+    "Pitcher": "Jug",
+    "WaterJug": "Jug",
+    "MilkJug": "Jug",
+    "SoupBowl": "Bowl",
+    "CerealBowl": "Bowl",
+    "Silverware": "Cutlery",
+    "Flatware": "Cutlery",
+    "TableKnife": "Knife",
+    "ButterKnife": "Knife",
+    "DinnerKnife": "Knife",
+    "KitchenKnife": "CuttingKnife",
+    "ChefsKnife": "CuttingKnife",
+    "ChefKnife": "CuttingKnife",
+    "BreadKnife": "CuttingKnife",
+    "CarvingKnife": "CuttingKnife",
+    "SoupSpoon": "Spoon",
+    "Tablespoon": "Spoon",
+    "Teaspoon": "Spoon",
+    "TeaSpoon": "Spoon",
+    "DinnerFork": "Fork",
+    "PotLid": "Lid",
+    "PanLid": "Lid",
+    "DishSponge": "Sponge",
+    "KitchenSponge": "Sponge",
+    "Rag": "Cloth",
+    "DishCloth": "Cloth",
+    "CleaningCloth": "Cloth",
+    "Dishcloth": "Cloth",
+    "Duster": "Cloth",
+    "Wipe": "Cloth",
+    "TeaTowel": "DishTowel",
+    "KitchenTowel": "DishTowel",
+    "Dishtowel": "DishTowel",
+    "HandTowel": "Towel",
+    "BathTowel": "Towel",
+    "KitchenRoll": "PaperTowel",
+    "PaperRoll": "PaperTowel",
+    "GarbageBag": "TrashBag",
+    "BinBag": "TrashBag",
+    "BinLiner": "TrashBag",
+    "Vacuum": "VacuumCleaner",
+    "Hoover": "VacuumCleaner",
+    "WaterKettle": "Kettle",
+    "ElectricKettle": "Kettle",
+    "TeaKettle": "Kettle",
+    "CoffeeMaker": "CoffeeMachine",
+    "EspressoMachine": "CoffeeMachine",
+    "Tin": "Can",
+    "SodaCan": "Can",
+    "SoupCan": "Can",
+    "FoodCan": "Can",
+    "MilkBox": "Carton",
+    "MilkPack": "MilkCarton",
+    "MilkPackage": "MilkCarton",
+    "JarOfJam": "JamJar",
+    "MarmaladeJar": "JamJar",
+    "SaltContainer": "SaltShaker",
+    "PepperShaker": "Shaker",
+    "SaltCellar": "SaltShaker",
+    "Tupperware": "FoodContainer",
+    "LunchBox": "FoodContainer",
+    "StorageBox": "FoodContainer",
+    "Container": "FoodContainer",
+    "Foil": "AluminiumFoil",
+    "AluminumFoil": "AluminiumFoil",
+    "TinFoil": "AluminiumFoil",
+    "ShoppingBag": "GroceryBag",
+    "Groceries": "GroceryBag",
+    "Grocery": "GroceryBag",
+    "Shopping": "GroceryBag",
+    "PaperBag": "Bag",
+    "Remote": "RemoteControl",
+    "MobilePhone": "Phone",
+    "CellPhone": "Phone",
+    "Smartphone": "Phone",
+    "Telephone": "Phone",
+    "Pants": "Trousers",
+    "Jeans": "Trousers",
+    "Clothes": "Clothing",
+    "Garment": "Clothing",
+    "DirtyClothes": "Laundry",
+    "DirtyLaundry": "Laundry",
+    "Washing": "Laundry",
+    "Duvet": "Blanket",
+    "Comforter": "Blanket",
+    "Cushion": "Pillow",
+    "PottedPlant": "Houseplant",
+    "HousePlant": "Houseplant",
+    "Light": "Lamp",
+    "DeskLamp": "Lamp",
+    "TableLamp": "Lamp",
+    "LightBulb": "Lamp",
+    "Pill": "Medicine",
+    "Tablet": "Medicine",
+    "Medication": "Medicine",
+    "Drug": "Medicine",
+    "Loaf": "Bread",
+    "Toast": "BreadSlice",
+    "Roll": "BreadRoll",
+    "Bun": "BreadRoll",
+    "OrangeJuice": "Juice",
+    "AppleJuice": "Juice",
+    "FruitJuice": "Juice",
+    "Coke": "Soda",
+    "Lemonade": "Soda",
+    "Cola": "Soda",
+    "SoftDrink": "Soda",
+    "SparklingDrink": "Soda",
+    "Yoghurt": "Yogurt",
+    "Marmalade": "Jam",
+    "OliveOil": "Oil",
+    "CookingOil": "Oil",
+    "SunflowerOil": "Oil",
+    "DishWashingLiquid": "DishSoap",
+    "WashingUpLiquid": "DishSoap",
+    "WashingPowder": "Detergent",
+    "LaundryDetergent": "Detergent",
+    "Espresso": "Coffee",
+    "GreenTea": "Tea",
+    "BlackTea": "Tea",
+    "Biscuit": "Cookie",
+    "Steak": "Meat",
+    "Chicken": "Meat",
+    "Beef": "Meat",
+    "Pork": "Meat",
+    "Me": "Person",
+    "Us": "Person",
+    "Him": "Person",
+    "Her": "Person",
+    "Somebody": "Person",
+    "Someone": "Person",
+    "Mom": "Person",
+    "Dad": "Person",
+    "Guest": "Person",
+    "Grandma": "Person",
+    "Grandpa": "Person",
+    "Child": "Person",
+    "TeddyBear": "Toy",
+    "Them": "Person",
+    "User": "Person",
+    "Human": "Person",
+    "Leftover": "Food",
+    "Meal": "Food",
+    "Dinner": "Food",
+    "Lunch": "Food",
+    "Tap": "Sink",
+    "Faucet": "Sink",
+    "WaterTap": "Sink",
+    "Coat": "Clothing",
+    "Jacket": "Clothing",
+    "Trouser": "Trousers",
+    "Scissor": "Scissors",
+    "BedSheet": "Blanket",
+    "Sheet": "Blanket",
+    "BabyBottle": "Bottle",
+    "Baby": "Person",
+    "Kid": "Person",
+    "Carpet": "Floor",
+    "Rug": "Floor",
+    "Casserole": "CasseroleDish",
+    "Wok": "Pan",
+    "Griddle": "Pan",
+    "StewPot": "Pot",
+    "Cauldron": "Pot",
+    "SoupPot": "Pot",
+    "PastaPot": "Pot",
+    "Highball": "Glass",
+    "Chalice": "WineGlass",
+    "Carafe": "Jug",
+    "Decanter": "Jug",
+    "Creamer": "Jug",
+    "Thermos": "Bottle",
+    "BeerCan": "Can",
+    "TinCan": "Can",
+    "Loveseat": "Sofa",
+    "Recliner": "Chair",
+    "DishRag": "Cloth",
+    "WashCloth": "Cloth",
+    "Bedspread": "Blanket",
+    "ButcherKnife": "CuttingKnife",
+    "ParingKnife": "CuttingKnife",
+    "Salsa": "Sauce",
+    "Mustard": "Sauce",
+    "Mayonnaise": "Sauce",
+    "Dressing": "Sauce",
+    "Bouillon": "Soup",
+    "Latte": "Coffee",
+    "Ham": "Meat",
+    "Bacon": "Meat",
+    "Tuna": "Fish",
+    "Sweater": "Clothing",
+    "TShirt": "Shirt",
+    "Dress": "Clothing",
+    "Cellphone": "Phone",
+    "Backpack": "Bag",
+    "Plushie": "Toy",
+    "Bouquet": "Flower",
+    "Cactus": "Houseplant",
+    "Pillowcase": "Laundry",
+    "Spaghetti": "Pasta",
+    "Noodle": "Pasta",
+    "Macaroni": "Pasta",
+    "Oatmeal": "Cereal",
+    "Cornflake": "Cereal",
+    "Muesli": "Cereal",
+    "SpringOnion": "Onion",
+    "Goblet": "WineGlass",
+    "Beaker": "Cup",
+    "Flask": "Bottle",
+    "Armchair": "Chair",
+    "Stool": "Chair",
+    "Quilt": "Blanket",
+    "Cleaver": "CuttingKnife",
+    "PotatoPeeler": "Peeler",
+    "ChoppingBoard": "CuttingBoard",
+    "Colander": "Strainer",
+    "Sieve": "Strainer",
+    "CookiePan": "BakingTray",
+    "BakingSheet": "BakingTray",
+    "Clothesline": "DryingRack",
+    "Hamper": "LaundryBasket",
+    "Larder": "Pantry",
+    "Closet": "Wardrobe",
+    "ChestOfDrawers": "Dresser",
+    "WritingDesk": "Desk",
+    "CerealBox": "Cereal",
+    "Ketchup": "Sauce",
+    "Gravy": "Sauce",
+    "Broth": "Soup",
+    "Stew": "Soup",
+    "Cappuccino": "Coffee",
+    "Margarine": "Butter",
+    "Baguette": "Bread",
+    "Spud": "Potato",
+    "Gherkin": "Cucumber",
+    "Salmon": "Fish",
+    "Blouse": "Shirt",
+    "Stocking": "Sock",
+    "Magazine": "Newspaper",
+    "Percolator": "CoffeeMachine",
+    "Mixer": "Blender",
+    "Pail": "Bucket",
+    "DishBrush": "ScrubBrush",
+    "PouringCup": "Cup",
+    "Avocado": "Fruit",
+    "Peach": "Fruit",
+    "Strawberry": "Fruit",
+    "Watermelon": "Fruit",
+    "Candy": "Food",
+    "Board": "CuttingBoard",
+    "Produce": "Food",
+    "Trolley": "SideTable",
+    "PlasticBag": "Bag",
+    "Handbag": "Bag",
+    "Rucksack": "Bag",
+    "Tv": "Television",
+    "TvSet": "Television",
+    "Telly": "Television",
+    "Laptop": "Computer",
+    "Pc": "Computer",
+    "Notebook": "Computer",
+    "Stereo": "Radio",
+    "Painting": "Picture",
+    "Photo": "Picture",
+    "Photograph": "Picture",
+    "PhotoFrame": "Picture",
+    "PictureFrame": "Picture",
+    "Poster": "Picture",
+    "Boot": "Shoe",
+    "Sneaker": "Shoe",
+    "Slipper": "Shoe",
+    "Sandal": "Shoe",
+    "Outerwear": "Clothing",
+    "Underwear": "Clothing",
+    "Outfit": "Clothing",
+    "Pajama": "Clothing",
+    "Glove": "Clothing",
+    "Scarf": "Clothing",
+    "Hat": "Clothing",
+    "Mail": "Letter",
+    "Envelope": "Letter",
+    "Bill": "Letter",
+    "Postcard": "Letter",
+    "Pencil": "Pen",
+    "Crayon": "Pen",
+    "Marker": "Pen",
+    "Lavatory": "Toilet",
+    "ShowerCabin": "Shower",
+    "Tub": "Bathtub",
+    "BathTub": "Bathtub",
+    "TvStand": "SideTable",
+    "Rack": "Shelf",
+    "ShelvingUnit": "Shelf",
+    "ShelfUnit": "Shelf",
+    "Blind": "Curtain",
+    "WindowBlind": "Curtain",
+    "Drape": "Curtain",
+    "Recipe": "Book",
+    "Cookbook": "Book",
+    "Stuff": "Item",
+    "Thing": "Item",
+    "Belonging": "Item",
+    "Hand": "BodyPart",
+    "Hair": "BodyPart",
+    "Face": "BodyPart",
+    "Foot": "BodyPart",
+    "Feet": "BodyPart",
+    "Head": "BodyPart",
+    "Teeth": "BodyPart",
+    "Tooth": "BodyPart",
+    "Entree": "Food",
+    "Snack": "Food",
+    "Breakfast": "Food",
+    "Supper": "Food",
+    "Brunch": "Food",
+    "TeaPot": "Teapot",
+    "News": "Newspaper"
+  },
+  "actions": {
+    "Grabbing": "PickingUp",
+    "Grasping": "PickingUp",
+    "Lifting": "PickingUp",
+    "Holding": "PickingUp",
+    "Taking": "PickingUp",
+    "Getting": "PickingUp",
+    "Fetching": "PickingUp",
+    "Collecting": "PickingUp",
+    "Picking": "PickingUp",
+    "Retrieving": "PickingUp",
+    "Gripping": "PickingUp",
+    "Putting": "Placing",
+    "Laying": "Placing",
+    "Setting": "Placing",
+    "Depositing": "Placing",
+    "Positioning": "Placing",
+    "Handing": "HandingOver",
+    "Giving": "HandingOver",
+    "Passing": "HandingOver",
+    "Offering": "HandingOver",
+    "Bringing": "HandingOver",
+    "Delivering": "HandingOver",
+    "Finding": "Searching",
+    "Locating": "Searching",
+    "Seeking": "Searching",
+    "Going": "Navigating",
+    "Driving": "Navigating",
+    "Walking": "Navigating",
+    "Throwing": "Discarding",
+    "Tossing": "Discarding",
+    "Binning": "Discarding",
+    "Trashing": "Discarding",
+    "Dumping": "Discarding",
+    "Disposing": "Discarding",
+    "Stowing": "Storing",
+    "Returning": "Storing",
+    "Shelving": "Storing",
+    "Shutting": "Closing",
+    "Activating": "SwitchingOn",
+    "Starting": "SwitchingOn",
+    "Deactivating": "SwitchingOff",
+    "Stopping": "SwitchingOff",
+    "Halving": "Cutting",
+    "Dividing": "Cutting",
+    "Carving": "Cutting",
+    "Trimming": "Cutting",
+    "Dicing": "Chopping",
+    "Mincing": "Chopping",
+    "Skinning": "Peeling",
+    "Blending": "Mixing",
+    "Combining": "Mixing",
+    "Whisking": "Mixing",
+    "Beating": "Mixing",
+    "Reheating": "Heating",
+    "Simmering": "Boiling",
+    "Roasting": "Baking",
+    "Sauteing": "Frying",
+    "Grilling": "Frying",
+    "Refilling": "Filling",
+    "Topping": "Filling",
+    "Draining": "Emptying",
+    "Cleaning": "Washing",
+    "Dusting": "Wiping",
+    "Polishing": "Wiping",
+    "Clearing": "Unloading",
+    "Brushing": "Sweeping",
+    "Swabbing": "Mopping",
+    "Hoovering": "Vacuuming",
+    "Mounting": "Hanging",
+    "Juicing": "Squeezing",
+    "Pressing": "Squeezing",
+    "Piling": "Stacking",
+    "Capping": "Covering",
+    "Agitating": "Shaking",
+    "Smearing": "Spreading",
+    "Buttering": "Spreading",
+    "Organising": "Sorting",
+    "Organizing": "Sorting",
+    "Arranging": "Placing",
+    "Ordering": "Sorting",
+    "Separating": "Sorting",
+    "Shoving": "Pushing",
+    "Sliding": "Pushing",
+    "Nudging": "Pushing",
+    "Dragging": "Pulling",
+    "Decanting": "Pouring",
+    "Dishing": "Serving",
+    "Percolating": "Brewing",
+    "Packaging": "Wrapping",
+    "Sprinkling": "Adding",
+    "Seasoning": "Adding",
+    "Preheating": "SwitchingOn",
+    "Defrosting": "Warming",
+    "Thawing": "Warming",
+    "Fluffing": "Shaking",
+    "Wringing": "Squeezing",
+    "Freezing": "Placing",
+    "Recycling": "Discarding",
+    "Drizzling": "Adding",
+    "Salting": "Adding",
+    "Transporting": "Placing",
+    "Carrying": "Placing",
+    "Relocating": "Placing",
+    "Inserting": "Placing",
+    "Leaving": "Placing",
+    "Unplugging": "SwitchingOff",
+    "Plugging": "SwitchingOn",
+    "Moving": "Placing",
+    "Scouring": "Scrubbing",
+    "Hurling": "Discarding",
+    "Whipping": "Mixing",
+    "Slotting": "Placing",
+    "Hoisting": "PickingUp",
+    "Unscrewing": "Opening",
+    "Uncorking": "Opening",
+    "Uncapping": "Opening",
+    "Unsealing": "Opening",
+    "Sealing": "Closing",
+    "Extinguishing": "SwitchingOff",
+    "Hunting": "Searching",
+    "Presenting": "HandingOver",
+    "Tugging": "Pulling",
+    "Heaping": "Stacking",
+    "Blotting": "Drying",
+    "Julienning": "Chopping",
+    "Sauteeing": "Frying",
+    "Steeping": "Brewing",
+    "Smothering": "Covering",
+    "Chucking": "Discarding",
+    "Ditching": "Discarding",
+    "Plating": "Serving",
+    "Stashing": "Storing",
+    "Stocking": "Storing",
+    "Decorking": "Opening",
+    "Cubing": "Chopping",
+    "Searing": "Frying",
+    "Browning": "Frying",
+    "Poaching": "Boiling",
+    "Stewing": "Boiling",
+    "Steaming": "Cooking",
+    "Microwaving": "Warming",
+    "Swishing": "Rinsing",
+    "Soaping": "Washing",
+    "Squashing": "Squeezing",
+    "Repairing": "Fixing",
+    "Mending": "Fixing",
+    "Building": "Assembling",
+    "Installing": "Assembling",
+    "Examining": "Inspecting",
+    "Viewing": "Inspecting",
+    "Checking": "Inspecting",
+    "Changing": "Replacing",
+    "Exchanging": "Replacing",
+    "Swapping": "Replacing",
+    "Creating": "Making",
+    "Crafting": "Making",
+    "Detaching": "Removing",
+    "Sticking": "Attaching",
+    "Taping": "Attaching",
+    "Consuming": "Eating",
+    "Dressing": "PuttingOn",
+    "Wearing": "PuttingOn",
+    "Donning": "PuttingOn",
+    "Undressing": "TakingOffClothes",
+    "Chilling": "Placing",
+    "Cooling": "Placing",
+    "Dropping": "Placing",
+    "Shampooing": "Washing",
+    "Shoveling": "Sweeping"
+  },
+  "particles": {
+    "turn on": "SwitchingOn",
+    "switch on": "SwitchingOn",
+    "turn off": "SwitchingOff",
+    "switch off": "SwitchingOff",
+    "put away": "Storing",
+    "put back": "Storing",
+    "tidy away": "Storing",
+    "clear away": "Storing",
+    "throw away": "Discarding",
+    "throw out": "Discarding",
+    "take out": "PickingUp",
+    "take off": "Removing",
+    "hang up": "Hanging",
+    "fold up": "Folding",
+    "wipe up": "Wiping",
+    "wipe off": "Wiping",
+    "wipe down": "Wiping",
+    "mop up": "Mopping",
+    "sweep up": "Sweeping",
+    "clean up": "Washing",
+    "wash up": "Washing",
+    "dry off": "Drying",
+    "cut up": "Cutting",
+    "chop up": "Chopping",
+    "warm up": "Warming",
+    "heat up": "Heating",
+    "fill up": "Filling",
+    "pour out": "Emptying",
+    "pour away": "Emptying",
+    "empty out": "Emptying",
+    "pick up": "PickingUp",
+    "put down": "Placing",
+    "set down": "Placing",
+    "hand over": "HandingOver",
+    "close up": "Closing",
+    "open up": "Opening",
+    "stack up": "Stacking",
+    "shut off": "SwitchingOff",
+    "roll up": "Folding",
+    "wrap up": "Wrapping",
+    "cover up": "Covering",
+    "lift up": "PickingUp",
+    "push aside": "Pushing",
+    "move aside": "Pushing",
+    "put aside": "Pushing",
+    "push away": "Pushing",
+    "bring in": "PickingUp",
+    "carry in": "PickingUp",
+    "put on": "PuttingOn",
+    "put together": "Assembling",
+    "set up": "Assembling",
+    "put up": "Hanging",
+    "put out": "Serving",
+    "get out": "PickingUp",
+    "bring out": "PickingUp",
+    "plug in": "SwitchingOn",
+    "shut down": "SwitchingOff",
+    "read through": "Reading",
+    "clean out": "Emptying",
+    "clear out": "Emptying",
+    "clear off": "Unloading",
+    "eat up": "Eating",
+    "get off": "Removing"
+  },
+  "by_target": {
+    "Pushing": [
+      [
+        "Furniture",
+        "MovingFurniture"
+      ]
+    ],
+    "Pulling": [
+      [
+        "Furniture",
+        "MovingFurniture"
+      ]
+    ],
+    "Opening": [
+      [
+        "Surface",
+        "OpeningFurniture"
+      ]
+    ],
+    "Closing": [
+      [
+        "Surface",
+        "ClosingFurniture"
+      ]
+    ],
+    "SwitchingOn": [
+      [
+        "Surface",
+        "SwitchingOnAppliance"
+      ]
+    ],
+    "SwitchingOff": [
+      [
+        "Surface",
+        "SwitchingOffAppliance"
+      ]
+    ],
+    "Washing": [
+      [
+        "Clothing",
+        "Laundering"
+      ],
+      [
+        "Laundry",
+        "Laundering"
+      ],
+      [
+        "Blanket",
+        "Laundering"
+      ],
+      [
+        "BodyPart",
+        "WashingBody"
+      ],
+      [
+        "ElectricDevice",
+        "WipingClean"
+      ],
+      [
+        "Surface",
+        "Wiping"
+      ],
+      [
+        "Liquid",
+        "Wiping"
+      ]
+    ],
+    "Drying": [
+      [
+        "BodyPart",
+        "DryingBody"
+      ],
+      [
+        "Surface",
+        "Wiping"
+      ]
+    ],
+    "Making": [
+      [
+        "Tea",
+        "BrewingTea"
+      ],
+      [
+        "Bed",
+        "MakingBed"
+      ],
+      [
+        "Coffee",
+        "Brewing"
+      ],
+      [
+        "Soup",
+        "Heating"
+      ],
+      [
+        "Food",
+        "Preparing"
+      ],
+      [
+        "Substance",
+        "Mixing"
+      ]
+    ],
+    "Preparing": [
+      [
+        "Tea",
+        "BrewingTea"
+      ],
+      [
+        "Coffee",
+        "Brewing"
+      ],
+      [
+        "Soup",
+        "Heating"
+      ],
+      [
+        "Liquid",
+        "Mixing"
+      ],
+      [
+        "Substance",
+        "Mixing"
+      ]
+    ],
+    "Cooking": [
+      [
+        "Liquid",
+        "Heating"
+      ],
+      [
+        "Substance",
+        "Boiling"
+      ]
+    ],
+    "Heating": [
+      [
+        "Item",
+        "Warming"
+      ]
+    ],
+    "Warming": [
+      [
+        "Substance",
+        "Heating"
+      ]
+    ],
+    "Boiling": [
+      [
+        "Item",
+        "Cooking"
+      ]
+    ],
+    "Emptying": [
+      [
+        "Surface",
+        "Unloading"
+      ]
+    ],
+    "Mixing": [
+      [
+        "Item",
+        "Preparing"
+      ]
+    ],
+    "Unloading": [
+      [
+        "Vessel",
+        "Emptying"
+      ]
+    ],
+    "Loading": [
+      [
+        "WashingMachine",
+        "LoadingLaundry"
+      ],
+      [
+        "TumbleDryer",
+        "LoadingLaundry"
+      ],
+      [
+        "Item",
+        "Placing"
+      ]
+    ],
+    "Wiping": [
+      [
+        "Item",
+        "WipingClean"
+      ]
+    ],
+    "Discarding": [
+      [
+        "Salad",
+        "Mixing"
+      ]
+    ],
+    "Brewing": [
+      [
+        "Tea",
+        "BrewingTea"
+      ]
+    ],
+    "Adding": [
+      [
+        "Item",
+        "Placing"
+      ]
+    ],
+    "Lighting": [
+      [
+        "ElectricDevice",
+        "SwitchingOn"
+      ],
+      [
+        "Item",
+        "Igniting"
+      ]
+    ],
+    "Shredding": [
+      [
+        "Food",
+        "Grating"
+      ]
+    ],
+    "Removing": [
+      [
+        "Clothing",
+        "TakingOffClothes"
+      ],
+      [
+        "Shoe",
+        "TakingOffClothes"
+      ]
+    ],
+    "PuttingOn": [
+      [
+        "ElectricDevice",
+        "SwitchingOn"
+      ],
+      [
+        "Kettle",
+        "SwitchingOn"
+      ]
+    ],
+    "Inspecting": [
+      [
+        "Surface",
+        "LookingInto"
+      ]
+    ]
+  },
+  "attributes": {
+    "red": [
+      "colour",
+      "red"
+    ],
+    "blue": [
+      "colour",
+      "blue"
+    ],
+    "green": [
+      "colour",
+      "green"
+    ],
+    "yellow": [
+      "colour",
+      "yellow"
+    ],
+    "white": [
+      "colour",
+      "white"
+    ],
+    "black": [
+      "colour",
+      "black"
+    ],
+    "brown": [
+      "colour",
+      "brown"
+    ],
+    "grey": [
+      "colour",
+      "grey"
+    ],
+    "gray": [
+      "colour",
+      "grey"
+    ],
+    "orange": [
+      "colour",
+      "orange"
+    ],
+    "pink": [
+      "colour",
+      "pink"
+    ],
+    "purple": [
+      "colour",
+      "purple"
+    ],
+    "silver": [
+      "colour",
+      "silver"
+    ],
+    "golden": [
+      "colour",
+      "gold"
+    ],
+    "transparent": [
+      "finish",
+      "transparent"
+    ],
+    "shiny": [
+      "finish",
+      "shiny"
+    ],
+    "glass": [
+      "material",
+      "glass"
+    ],
+    "plastic": [
+      "material",
+      "plastic"
+    ],
+    "wooden": [
+      "material",
+      "wood"
+    ],
+    "metal": [
+      "material",
+      "steel"
+    ],
+    "steel": [
+      "material",
+      "steel"
+    ],
+    "ceramic": [
+      "material",
+      "ceramic"
+    ],
+    "porcelain": [
+      "material",
+      "ceramic"
+    ],
+    "paper": [
+      "material",
+      "paper"
+    ],
+    "cardboard": [
+      "material",
+      "cardboard"
+    ],
+    "fabric": [
+      "material",
+      "fabric"
+    ],
+    "big": [
+      "size",
+      "large"
+    ],
+    "large": [
+      "size",
+      "large"
+    ],
+    "huge": [
+      "size",
+      "large"
+    ],
+    "small": [
+      "size",
+      "small"
+    ],
+    "little": [
+      "size",
+      "small"
+    ],
+    "tiny": [
+      "size",
+      "small"
+    ],
+    "tall": [
+      "size",
+      "tall"
+    ],
+    "long": [
+      "size",
+      "long"
+    ],
+    "short": [
+      "size",
+      "short"
+    ],
+    "clean": [
+      "clean",
+      true
+    ],
+    "dirty": [
+      "clean",
+      false
+    ],
+    "empty": [
+      "empty",
+      true
+    ],
+    "full": [
+      "empty",
+      false
+    ],
+    "open": [
+      "open",
+      true
+    ],
+    "closed": [
+      "open",
+      false
+    ],
+    "hot": [
+      "hot",
+      true
+    ],
+    "warm": [
+      "hot",
+      true
+    ],
+    "cold": [
+      "cold",
+      true
+    ],
+    "fresh": [
+      "fresh",
+      true
+    ],
+    "used": [
+      "used",
+      true
+    ],
+    "broken": [
+      "broken",
+      true
+    ],
+    "wet": [
+      "wet",
+      true
+    ],
+    "dry": [
+      "wet",
+      false
+    ],
+    "heavy": [
+      "heavy",
+      true
+    ],
+    "sharp": [
+      "sharp",
+      true
+    ],
+    "spilled": [
+      "spilled",
+      true
+    ],
+    "spilt": [
+      "spilled",
+      true
+    ],
+    "favourite": null,
+    "favorite": null,
+    "other": null,
+    "same": null,
+    "whole": null,
+    "new": null,
+    "old": null,
+    "nice": null,
+    "next": null,
+    "remaining": null,
+    "rest": null,
+    "top": null,
+    "bottom": null,
+    "upper": null,
+    "lower": null,
+    "middle": null,
+    "heated": [
+      "hot",
+      true
+    ],
+    "warmed": [
+      "hot",
+      true
+    ],
+    "microwaved": [
+      "hot",
+      true
+    ],
+    "chilled": [
+      "cold",
+      true
+    ],
+    "cooled": [
+      "cold",
+      true
+    ],
+    "cool": [
+      "cold",
+      true
+    ],
+    "cleaned": [
+      "clean",
+      true
+    ],
+    "washed": [
+      "clean",
+      true
+    ],
+    "rinsed": [
+      "clean",
+      true
+    ],
+    "unwashed": [
+      "clean",
+      false
+    ],
+    "cooked": [
+      "cooked",
+      true
+    ],
+    "sliced": [
+      "cut",
+      true
+    ],
+    "cut": [
+      "cut",
+      true
+    ],
+    "chopped": [
+      "cut",
+      true
+    ],
+    "peeled": [
+      "peeled",
+      true
+    ],
+    "folded": [
+      "folded",
+      true
+    ],
+    "round": null,
+    "square": null,
+    "left": null,
+    "right": null,
+    "front": null,
+    "back": null,
+    "opposite": null,
+    "single": null,
+    "spare": null,
+    "several": null,
+    "various": null,
+    "extra": null,
+    "another": null
+  },
+  "portions": [
+    "Piece",
+    "Slice",
+    "Bit",
+    "Pinch",
+    "Drop",
+    "Loaf",
+    "Bag",
+    "Pack",
+    "Packet",
+    "Pair",
+    "Bunch",
+    "Handful",
+    "Pile",
+    "Stack",
+    "Head",
+    "Set",
+    "Roll",
+    "Sheet",
+    "Clove",
+    "Stalk",
+    "Bar",
+    "Chunk",
+    "Half",
+    "Tube"
+  ],
+  "rooms": [
+    "Kitchen",
+    "LivingRoom",
+    "Bedroom",
+    "Bathroom",
+    "Hallway",
+    "DiningRoom",
+    "Room",
+    "House",
+    "Apartment",
+    "Flat",
+    "LaundryRoom",
+    "Corridor",
+    "Office",
+    "Home",
+    "Garage",
+    "Basement",
+    "Attic",
+    "Study"
+  ],
+  "has_door": [
+    "Furniture",
+    "LargeAppliance"
+  ],
+  "on_the_floor": {
+    "Sweeping": null,
+    "Mopping": null,
+    "Vacuuming": null,
+    "Wiping": "Substance"
+  },
+  "no_things": [
+    "it",
+    "up",
+    "out",
+    "away",
+    "off",
+    "back",
+    "down",
+    "after",
+    "before",
+    "as",
+    "while",
+    "during",
+    "ready",
+    "something",
+    "anything",
+    "everything",
+    "that",
+    "which",
+    "until",
+    "without",
+    "myself",
+    "yourself",
+    "him",
+    "another"
+  ],
+  "verbs": [
+    "Placing",
+    "Drinking",
+    "Painting",
+    "Decorating",
+    "Printing",
+    "Spraying",
+    "Picking",
+    "Playing",
+    "Using",
+    "Working",
+    "Studying",
+    "Sleeping",
+    "Sitting",
+    "Shaving",
+    "Buying",
+    "Calling",
+    "Browsing",
+    "Shopping",
+    "Entering",
+    "Coming",
+    "Sewing",
+    "Relaxing",
+    "Resting",
+    "Showering",
+    "Bathing",
+    "Exercising",
+    "Listening",
+    "Charging",
+    "Combing",
+    "Straightening",
+    "Disinfecting",
+    "Tying",
+    "Planting",
+    "Installing"
+  ],
+  "only_of": [
+    "PuttingOn",
+    "TakingOffClothes",
+    "Igniting"
+  ],
+  "no_slips": [
+    "Stock",
+    "Filing",
+    "Garage",
+    "News",
+    "Stool"
+  ],
+  "idioms": [
+    [
+      "(?:take|bring) (?:out )?the (?:trash|garbage|rubbish)(?: out)?",
+      "empty the trash can"
+    ],
+    [
+      "(?:take|bring|put) out (?:trash|garbage|rubbish)|put out the (?:trash|garbage|rubbish)",
+      "empty the trash can"
+    ],
+    [
+      "(?:do|clean up) (?:the )?(?:dishes|washing up)",
+      "wash the dishes"
+    ],
+    [
+      "(?:do|wash) (?:the )?(?:laundry|washing)",
+      "load the washing machine with laundry"
+    ],
+    [
+      "do (?:the )?ironing",
+      "iron the clothes"
+    ],
+    [
+      "do (?:the )?(?:vacuuming|hoovering)",
+      "vacuum the floor"
+    ],
+    [
+      "change (?:the )?(?:bed|bed sheets|sheets|bed linen)",
+      "make the bed"
+    ],
+    [
+      "(?:dispose of|get rid of) ({A_THING})",
+      "throw away \\1"
+    ],
+    [
+      "(?:clean|clear|tidy) up after (?:a |the )?(?:[a-z]+ )?(?:meal|breakfast|lunch|dinner|supper|party)",
+      "clear the table"
+    ],
+    [
+      "(?:clear|clear off|clear up)(?: {ARTICLE})? (?:[a-z]+ )?table",
+      "make the room cleared"
+    ],
+    [
+      "(?:throw away|throw out) (?:the )?(?:trash|garbage|rubbish)",
+      "empty the trash can"
+    ],
+    [
+      "(?:get|find|have|serve) something to drink",
+      "serve some water"
+    ],
+    [
+      "(?:get|find|have|serve) something to eat",
+      "serve some food"
+    ],
+    [
+      "get dressed",
+      "put on some clothes"
+    ],
+    [
+      "get undressed",
+      "take off the clothes"
+    ],
+    [
+      "(?:look|gaze|stare) (?:at|into|through|out|from|in) ({A_THING}.*)",
+      "inspect \\1"
+    ],
+    [
+      "(?:refrigerate|chill|cool) ({A_THING})",
+      "put \\1 in the fridge"
+    ],
+    [
+      "(?:hand|spring|deep) (?:washing|wash|cleaning|clean) ({A_THING})",
+      "wash \\1"
+    ],
+    [
+      "freeze ({A_THING})",
+      "put \\1 in the freezer"
+    ],
+    [
+      "recycle ({A_THING})",
+      "throw \\1 into the recycling bin"
+    ],
+    [
+      "(butter|oil) ({A_THING})",
+      "spread \\1 on \\2"
+    ],
+    [
+      "(salt|pepper|sugar|sweeten) ({A_THING})",
+      "add \\1 to \\2"
+    ],
+    [
+      "(?:wipe|clean|mop) (?:up )?({A_THING}) (?:off|from) ({A_THING})",
+      "wipe \\2"
+    ],
+    [
+      "(?:we|they|i|you) (?:are|am|have) (?:done|finished) (?:with )?(?:eating|breakfast|lunch|dinner)",
+      "clear the table"
+    ],
+    [
+      "(?:clean|clean up|wash|tidy|tidy up|organize|organise|rearrange|declutter)(?: {ARTICLE})? ({ROOM_NAME})",
+      "make the \\1 tidy"
+    ],
+    [
+      "the ({ROOM_NAME}) is (?:a mess|messy|untidy|dirty)",
+      "make the \\1 tidy"
+    ],
+    [
+      "(?:lift|remove|take off) the lid (?:of|from|off) ({A_THING})",
+      "uncover \\1"
+    ],
+    [
+      "(?:drop|put|toss|place) ({A_THING}) (?:in|into) the (?:trash|garbage|bin|trash can|garbage can)",
+      "throw \\1 into the trash can"
+    ],
+    [
+      "i am thirsty",
+      "serve some water"
+    ],
+    [
+      "(?:i am|we are) hungry",
+      "serve some food"
+    ]
+  ],
+  "vessels_of_drinks": [
+    "cup",
+    "mug",
+    "pot",
+    "glass",
+    "bowl",
+    "plate",
+    "bottle",
+    "kettle",
+    "jug"
+  ],
+  "places": {
+    "(?:in|by|under|using|with) the light (?:of|from)": "under",
+    "(?:in|by|under) (?:the )?lamp ?light": "under the lamp"
+  },
+  "events": {
+    "Dropping": "Falling",
+    "Putting": "Moving",
+    "Taking": "Vanishing",
+    "Losing": "Vanishing",
+    "Disappearing": "Vanishing",
+    "Shattering": "Breaking",
+    "Stealing": "Vanishing",
+    "Slipping": "Falling",
+    "Tumbling": "Falling",
+    "Smashing": "Breaking",
+    "Cracking": "Breaking",
+    "Dripping": "Leaking"
+  },
+  "event_particles": {
+    "Boiling over": "BoilingOver",
+    "Running over": "Overflowing",
+    "Flowing over": "Overflowing",
+    "Falling over": "Falling",
+    "Knocking over": "Falling",
+    "Tipping over": "Falling"
+  },
+  "products": {
+    "CheezeIt": "Box",
+    "GelatinBox": "Box",
+    "Pringles": "Vessel",
+    "TomatoSoup": "Can",
+    "TunaCan": "Can",
+    "MustardBottle": "Bottle",
+    "SaltPepperShaker": "Shaker"
+  },
+  "in_place_of": [
+    {
+      "action": "Wiping",
+      "is_unknown": true,
+      "becomes": "WipingClean"
+    },
+    {
+      "said": "Cleaning",
+      "is_unknown": true,
+      "becomes": "WipingClean"
+    },
+    {
+      "said": "Lighting",
+      "is_unknown": true,
+      "becomes": "Igniting"
+    },
+    {
+      "action": "Adding",
+      "words": [
+        "on",
+        "onto",
+        "in",
+        "into",
+        "to",
+        "at",
+        "over",
+        "under"
+      ],
+      "kind": "Surface",
+      "becomes": "Placing"
+    },
+    {
+      "action": "Placing",
+      "words": [
+        "beside",
+        "behind",
+        "before"
+      ],
+      "becomes": "PlacingBeside"
+    },
+    {
+      "said": "Returning",
+      "words": [
+        "on",
+        "onto",
+        "in",
+        "into",
+        "to",
+        "at",
+        "over",
+        "under"
+      ],
+      "becomes": "Placing"
+    },
+    {
+      "said": "Unloading",
+      "words": [
+        "from"
+      ],
+      "becomes": "TakingOut"
+    },
+    {
+      "action": "Inspecting",
+      "words": [
+        "under"
+      ],
+      "kind": "Item",
+      "becomes": "InspectingInLight"
+    }
+  ],
+  "placing": {
+    "without_a_place": "Storing",
+    "onto_a_thing": "PlacingOnto",
+    "behind_a_door": "PlacingInside",
+    "from_behind_a_door": "TakingOut",
+    "a_substance": "Pouring",
+    "beside_a_thing": "PlacingBeside",
+    "furniture": "MovingFurniture"
+  },
+  "needs_a_place": [
+    "Setting",
+    "Laying",
+    "Moving",
+    "Relocating",
+    "Placing"
+  ],
+  "only_holding": [
+    "Carrying",
+    "Transporting",
+    "Holding"
+  ],
+  "what_is_opened": [
+    "Door"
+  ]
+}

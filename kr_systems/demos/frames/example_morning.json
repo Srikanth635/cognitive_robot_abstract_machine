@@ -1,0 +1,23 @@
+{
+  "context": "flat 7",
+  "surfaces": {
+    "table_1": "DiningTable",
+    "worktop_1": "Countertop",
+    "shelf_1": "Shelf",
+    "sink_1": "Sink"
+  },
+  "robot_at": "table_1",
+  "people": [],
+  "visit": "monday morning",
+  "views": {
+    "table_1": {
+      "things": [
+        {"name": "plate_1", "category": "Plate", "features": {"width": 245, "height": 25, "has_handle": false}, "state": {"used": true}},
+        {"name": "plate_2", "category": "Plate", "features": {"width": 245, "height": 25, "has_handle": false}, "state": {"used": true}},
+        {"name": "cup_1", "category": "Cup", "features": {"width": 81, "height": 95, "has_handle": true}, "state": {"used": true}, "confidence": {"used": 0.7}},
+        {"name": "jam_1", "category": "JamJar", "features": {"width": 68, "height": 90, "has_handle": false}, "state": {"open": true}}
+      ],
+      "surface_state": {"clean": false}
+    }
+  }
+}

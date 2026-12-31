@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kr_systems"
+authors = [
+    { name="Srikanth" },
+]
+description = "Knowledge systems, a coordinator, a language model backend and a planner that let a robot act with care."
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+keywords=["robotics", "knowledge representation"]
+dynamic = ["version"]
+dependencies = [
+    "coraplex>=26.11.0",
+    "cramph>=26.11.0",
+    "giskardpy>=26.11.0",
+    "krrood>=26.12.1",
+    "krrood-core>=26.12.1",
+    "krrood-eql>=26.12.1",
+    "krrood-ontomatic>=26.12.1",
+    "krrood-ormatic>=26.12.1",
+    "krrood-planning>=26.12.1",
+    "krrood-probabilistic>=26.12.1",
+    "krrood-probabilistic-models>=26.12.1",
+    "krrood-random-events>=26.12.1",
+    "krrood-symbolic-math>=26.12.1",
+    "krrood_spatial_math[casadi]>=26.11.0",
+    "more-itertools",
+    "mujoco",
+    "numpy",
+    "physics_simulators>=26.11.0",
+    "scipy",
+    "segmind>=26.11.0",
+    "semantic_digital_twin>=26.11.0",
+    "SQLAlchemy",
+    "trimesh",
+    "typing_extensions",
+]
+license = "BSD-3-Clause"
+
+[project.optional-dependencies]
+claude = [
+    "anthropic>=2.25",
+]
+
+[project.urls]
+"Source" = 'https://github.com/cram2/cognitive_robot_abstract_machine'
+"Bug Tracker" = 'https://github.com/cram2/cognitive_robot_abstract_machine/issues'
+
+[tool.setuptools.packages.find]
+where = ["src"]  # list of folders that contain the packages (["."] by default)
+include = ["kr_systems*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.pyi"]
+
+[tool.setuptools.dynamic]
+version = {attr = "kr_systems._version.__version__"}
+
+[dependency-groups]
+workspace = [
+    "coraplex",
+    "cramph",
+    "giskardpy",
+    "krrood",
+    "krrood_spatial_math",
+    "krrood-probabilistic-models",
+    "krrood-random-events",
+    "physics_simulators",
+    "segmind",
+    "semantic_digital_twin",
+]
+
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "setup.py" },
+    { file = "setup.cfg" },
+    { file = "src/kr_systems/_version.py" },
+]

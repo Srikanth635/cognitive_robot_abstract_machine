@@ -1,0 +1,266 @@
+instruction: 'set the table for 2 for breakfast', in somewhere
+
+scene
+  [Kitchen] Kitchen < Scene (handwritten)
+      Countertop: Countertop (default 0.95)
+      Sink: Sink (default 0.95)
+      Shelf: Shelf (default 0.80)
+      DiningTable: DiningTable (default 0.70)
+      CutleryTray: CutleryTray (default 0.40)
+
+robots
+  [Robot] Robot < Entity (handwritten)
+      location: ?
+      hand_empty: true (default 0.90)
+      payload: 3 kg (default 1.00)
+
+surfaces
+  [DiningTable] DiningTable < Table < Furniture < Surface < Entity (handwritten)
+      is nothing (assumed: such a room usually has one)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+  [Shelf] Shelf < Furniture < Surface < Entity (handwritten)
+      is nothing (assumed: such a room usually has one)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+  [CutleryTray] CutleryTray < Surface < Entity (handwritten)
+      is nothing (assumed: such a room usually has one)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+  [Fridge] Fridge < LargeAppliance < Surface < Entity (handwritten)
+      is nothing (assumed: there is none on the map)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+      electric: true (default 0.95), background
+      inside_temperature: 5 °C (default 0.80, usually 2 to 8), background
+      open: false (default 0.95), background
+  [Countertop] Countertop < Fixture < Surface < Entity (handwritten)
+      is nothing (assumed: such a room usually has one)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+
+things
+  [Plate (seat 1, middle)] Plate < Item < Entity (handwritten)
+      is nothing (assumed: no Plate is known in this world)
+      location: [Shelf] (default 0.70)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 250 mm (default 0.60, usually 190 to 300)
+      height: 25 mm (default 0.70, usually 15 to 35)
+      has_handle: false (default 1.00)
+      weight: 0.5 kg (default 0.50, usually 0.3 to 0.8)
+      material: ceramic (default 0.85, or glass 0.05, or plastic 0.05), background
+      washing_care: some (default 0.59, or much 0.04, or little 0.03), background
+      shape: [form: disc (default 0.95), background; length: 250 mm (default 0.60, usually 190 to 300), background; open_at: top (default 1.00), background]
+      appearance: [colour: white (default 0.60), background; finish: shiny (default 0.75, or matt 0.20), background]
+  [Knife (seat 1, right)] Knife < Cutlery < Item < Entity (handwritten)
+      is nothing (assumed: no Knife is known in this world)
+      location: [CutleryTray] (default 0.80)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 15 mm (default 0.60, usually 10 to 22)
+      height: 4 mm (default 0.50, usually 2 to 8)
+      has_handle: false (default 0.80)
+      weight: 0.07 kg (default 0.60, usually 0.04 to 0.12)
+      material: steel (default 0.90, or plastic 0.05), background
+      washing_care: little (default 0.84), background
+      shape: [form: bar (default 0.90), background; length: 200 mm (default 0.60, usually 140 to 230), background; open_at: none (default 1.00), background]
+      appearance: [colour: silver (default 0.90), background; finish: shiny (default 0.80, or matt 0.20), background]
+  [Spoon (seat 1, far right)] Spoon < Cutlery < Item < Entity (handwritten)
+      is nothing (assumed: no Spoon is known in this world)
+      location: [CutleryTray] (default 0.80)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 15 mm (default 0.60, usually 10 to 19)
+      height: 8 mm (default 0.50, usually 5 to 12)
+      has_handle: false (default 0.80)
+      weight: 0.05 kg (default 0.60, usually 0.02 to 0.08)
+      material: steel (default 0.90, or plastic 0.05), background
+      washing_care: little (default 0.84), background
+      shape: [form: bar (default 0.90), background; length: 180 mm (default 0.60, usually 130 to 220), background; open_at: none (default 1.00), background]
+      appearance: [colour: silver (default 0.90), background; finish: shiny (default 0.80, or matt 0.20), background]
+  [Cup (seat 1, back right)] Cup < Vessel < Item < Entity (handwritten)
+      is nothing (assumed: no Cup is known in this world)
+      location: [Shelf] (default 0.60)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 80 mm (default 0.60, usually 65 to 100)
+      height: 95 mm (default 0.60, usually 75 to 120)
+      has_handle: true (default 0.90)
+      weight: 0.3 kg (default 0.50, usually 0.15 to 0.7)
+      material: ceramic (default 0.75, or plastic 0.10, or steel 0.05), background
+      washing_care: some (default 0.52, or little 0.11), background
+      capacity: 250 ml (default 0.50, usually 150 to 350)
+      shape: [form: cylinder (default 0.85, or cone 0.10), background; length: 115 mm (default 0.50, usually 95 to 140), background; open_at: top (default 0.98), background]
+      appearance: [colour: white (default 0.45, or blue 0.10), background; finish: shiny (default 0.70, or matt 0.25), background]
+      to find out: Is it empty? (before PickingUp or Placing)
+  [Plate (seat 2, middle)] Plate < Item < Entity (handwritten)
+      is nothing (assumed: no Plate is known in this world)
+      location: [Shelf] (default 0.70)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 250 mm (default 0.60, usually 190 to 300)
+      height: 25 mm (default 0.70, usually 15 to 35)
+      has_handle: false (default 1.00)
+      weight: 0.5 kg (default 0.50, usually 0.3 to 0.8)
+      material: ceramic (default 0.85, or glass 0.05, or plastic 0.05), background
+      washing_care: some (default 0.59, or much 0.04, or little 0.03), background
+      shape: [form: disc (default 0.95), background; length: 250 mm (default 0.60, usually 190 to 300), background; open_at: top (default 1.00), background]
+      appearance: [colour: white (default 0.60), background; finish: shiny (default 0.75, or matt 0.20), background]
+  [Knife (seat 2, right)] Knife < Cutlery < Item < Entity (handwritten)
+      is nothing (assumed: no Knife is known in this world)
+      location: [CutleryTray] (default 0.80)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 15 mm (default 0.60, usually 10 to 22)
+      height: 4 mm (default 0.50, usually 2 to 8)
+      has_handle: false (default 0.80)
+      weight: 0.07 kg (default 0.60, usually 0.04 to 0.12)
+      material: steel (default 0.90, or plastic 0.05), background
+      washing_care: little (default 0.84), background
+      shape: [form: bar (default 0.90), background; length: 200 mm (default 0.60, usually 140 to 230), background; open_at: none (default 1.00), background]
+      appearance: [colour: silver (default 0.90), background; finish: shiny (default 0.80, or matt 0.20), background]
+  [Spoon (seat 2, far right)] Spoon < Cutlery < Item < Entity (handwritten)
+      is nothing (assumed: no Spoon is known in this world)
+      location: [CutleryTray] (default 0.80)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 15 mm (default 0.60, usually 10 to 19)
+      height: 8 mm (default 0.50, usually 5 to 12)
+      has_handle: false (default 0.80)
+      weight: 0.05 kg (default 0.60, usually 0.02 to 0.08)
+      material: steel (default 0.90, or plastic 0.05), background
+      washing_care: little (default 0.84), background
+      shape: [form: bar (default 0.90), background; length: 180 mm (default 0.60, usually 130 to 220), background; open_at: none (default 1.00), background]
+      appearance: [colour: silver (default 0.90), background; finish: shiny (default 0.80, or matt 0.20), background]
+  [Cup (seat 2, back right)] Cup < Vessel < Item < Entity (handwritten)
+      is nothing (assumed: no Cup is known in this world)
+      location: [Shelf] (default 0.60)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 80 mm (default 0.60, usually 65 to 100)
+      height: 95 mm (default 0.60, usually 75 to 120)
+      has_handle: true (default 0.90)
+      weight: 0.3 kg (default 0.50, usually 0.15 to 0.7)
+      material: ceramic (default 0.75, or plastic 0.10, or steel 0.05), background
+      washing_care: some (default 0.52, or little 0.11), background
+      capacity: 250 ml (default 0.50, usually 150 to 350)
+      shape: [form: cylinder (default 0.85, or cone 0.10), background; length: 115 mm (default 0.50, usually 95 to 140), background; open_at: top (default 0.98), background]
+      appearance: [colour: white (default 0.45, or blue 0.10), background; finish: shiny (default 0.70, or matt 0.25), background]
+      to find out: Is it empty? (before PickingUp or Placing)
+  [MilkCarton (shared 1)] MilkCarton < Carton < StorageVessel < Vessel < Item < Entity (handwritten)
+      is nothing (assumed: no MilkCarton is known in this world)
+      location: [Fridge] (default 0.80)
+      present: false (default 0.50)
+      held: false (default 0.95)
+      width: 70 mm (default 0.70, usually 60 to 95)
+      height: 200 mm (default 0.70, usually 150 to 250)
+      has_handle: false (default 0.90)
+      weight: 0.7 kg (default 0.40, usually 0.1 to 1.1)
+      material: cardboard (default 0.85, or plastic 0.10), background
+      capacity: 1000 ml (default 0.70, usually 500 to 1500)
+      cap: [ScrewCap (of MilkCarton (shared 1))] (default 0.90)
+      single_use: true (default 0.95), background
+      perishable: true (default 0.95), background
+      keep_upright: true (default 0.90), background
+      lasts_once_open: 4 days (default 0.60, usually 3 to 7), background
+      shape: [form: box (default 0.90, or cylinder 0.08), background; length: 75 mm (default 0.60, usually 60 to 95), background; open_at: top (default 0.90), background]
+      appearance: [colour: white (default 0.50), background; finish: matt (default 0.60), background]
+      to find out: Is it empty? (before PickingUp or Placing)
+  [BreadBasket (shared 2)] BreadBasket < Basket < DryContainer < Item < Entity (handwritten)
+      is nothing (assumed: no BreadBasket is known in this world)
+      location: [Countertop] (default 0.40)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 200 mm (default 0.50, usually 150 to 300)
+      height: 150 mm (default 0.50, usually 80 to 180)
+      has_handle: true (default 0.70)
+      weight: 0.5 kg (default 0.40, usually 0.2 to 1.2)
+      material: wicker (default 0.60, or steel 0.15, or fabric 0.10), background
+      washing_care: much (default 0.36, or little 0.14, or some 0.05), background
+      shape: [form: bowl (default 0.70, or box 0.25), background; length: 260 mm (default 0.50, usually 200 to 380), background; open_at: top (default 0.90), background]
+      appearance: [colour: brown (default 0.70), background; finish: matt (default 0.90), background]
+  [JamJar (shared 3)] JamJar < Jar < StorageVessel < Vessel < Item < Entity (handwritten)
+      is nothing (assumed: no JamJar is known in this world)
+      location: [Countertop] (default 0.40)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 70 mm (default 0.60, usually 55 to 85)
+      height: 95 mm (default 0.60, usually 70 to 130)
+      has_handle: false (default 0.90)
+      weight: 0.4 kg (default 0.50, usually 0.15 to 0.7)
+      material: glass (default 0.90, or plastic 0.08), background
+      washing_care: much (default 0.77, or little 0.05), background
+      capacity: 350 ml (default 0.60, usually 200 to 450)
+      cap: [ScrewCap (of JamJar (shared 3))] (default 0.90)
+      shape: [form: cylinder (default 0.95), background; length: 70 mm (default 0.60, usually 55 to 85), background; open_at: top (default 0.90), background]
+      appearance: [colour: red (default 0.50), background; finish: transparent (default 0.90), background]
+      to find out: Is it empty? (before PickingUp or Placing)
+
+parts
+  [ScrewCap (of MilkCarton (shared 1))] ScrewCap < Closure < Part < Entity (handwritten)
+      open: ?
+  [ScrewCap (of JamJar (shared 3))] ScrewCap < Closure < Part < Entity (handwritten)
+      open: ?
+
+possible actions
+  [any Clearing] Clearing < Action (handwritten)
+      target: Surface (open)
+      then target.clear: False becomes True
+  [any EmptyingHand] EmptyingHand < Action (handwritten)
+      then robot.hand_empty: False becomes True
+  [any Searching] Searching < Action (handwritten)
+      target: Item (open)
+      then target.present: False becomes True
+  [any Navigating] Navigating < Action (handwritten)
+      target: Surface (open)
+      then robot.location: anything becomes target
+  [any PickingUp] PickingUp < Action (handwritten)
+      target: Item (open)
+      expects the hand is empty: open, which usually takes [any EmptyingHand]
+      expects the target is where it is believed to be: open, which usually takes [any Searching]
+      expects the robot is where the target is: open, which usually takes [any Navigating]
+      expects the robot can lift the target: open
+      then robot.hand_empty: True becomes False
+      then target.held: False becomes True
+  [any Placing] Placing < Action (handwritten)
+      target: Item (open)
+      destination: Surface (open)
+      expects there is room on the destination: open, which usually takes [any Clearing]
+      expects the target is in the hand: open, which usually takes [any PickingUp]
+      expects the robot is at the destination: open, which usually takes [any Navigating]
+      then robot.hand_empty: False becomes True
+      then target.held: True becomes False
+      then target.location: anything becomes destination
+
+end states
+  [BreakfastTable] BreakfastTable < SetTable < Scenario (handwritten)
+      people: 2 (stated)
+      table: [DiningTable] (stated)
+      seat 1, middle: [Plate (seat 1, middle)] (wanted)
+      seat 1, right: [Knife (seat 1, right)] (wanted)
+      seat 1, far right: [Spoon (seat 1, far right)] (wanted)
+      seat 1, back right: [Cup (seat 1, back right)] (wanted)
+      seat 2, middle: [Plate (seat 2, middle)] (wanted)
+      seat 2, right: [Knife (seat 2, right)] (wanted)
+      seat 2, far right: [Spoon (seat 2, far right)] (wanted)
+      seat 2, back right: [Cup (seat 2, back right)] (wanted)
+      middle of the table, 1: [MilkCarton (shared 1)] (wanted)
+      middle of the table, 2: [BreadBasket (shared 2)] (wanted)
+      middle of the table, 3: [JamJar (shared 3)] (wanted)
+      expects everything is where it belongs: violated, which usually takes [any Placing]
+
+goals
+  BreakfastTable
+
+how far that is
+  BreakfastTable is 0% there, for want of this: Plate at seat 1, middle; Knife at seat 1, right; Spoon at seat 1, far right; Cup at seat 1, back right; Plate at seat 2, middle; Knife at seat 2, right; Spoon at seat 2, far right; Cup at seat 2, back right; MilkCarton at middle of the table, 1; BreadBasket at middle of the table, 2; JamJar at middle of the table, 3
+
+new frames
+  LargeAppliance is a new kind of Surface (handwritten): A machine that stands in its place, which things are put into or on while it works.
+  StorageVessel is a new kind of Vessel (handwritten): A vessel that food or drink is kept in.
+  Carton is a new kind of StorageVessel (handwritten): A box of coated cardboard for drinks.
+  DryContainer is a new kind of Item (handwritten): A container for solid things.
+  Basket is a new kind of DryContainer (handwritten): An open container of wicker or plastic.
+  Jar is a new kind of StorageVessel (handwritten): A glass container with a screw lid, for food that keeps.
+

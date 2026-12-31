@@ -1,0 +1,1571 @@
+{
+  "format": 6,
+  "learned_kinds": {
+    "Drawer": {
+      "name": "Drawer",
+      "parent": "Furniture",
+      "summary": "A box that is pulled out of a cabinet, for small things.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [
+        "HasOpenState"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "open",
+          "value": false,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "people shut it after use"
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer13": {
+      "name": "Drawer13",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Countertop2": {
+      "name": "Countertop2",
+      "parent": "Countertop",
+      "summary": "One more Countertop.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer14": {
+      "name": "Drawer14",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Cabinet": {
+      "name": "Cabinet",
+      "parent": "Furniture",
+      "summary": "A closed cupboard with shelves.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [
+        "HasOpenState"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "open",
+          "value": false,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "people shut it after use"
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Cabinet3": {
+      "name": "Cabinet3",
+      "parent": "Cabinet",
+      "summary": "One more Cabinet.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer5": {
+      "name": "Drawer5",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer10": {
+      "name": "Drawer10",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Cabinet2": {
+      "name": "Cabinet2",
+      "parent": "Cabinet",
+      "summary": "One more Cabinet.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer18": {
+      "name": "Drawer18",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Shelf2": {
+      "name": "Shelf2",
+      "parent": "Shelf",
+      "summary": "One more Shelf.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer7": {
+      "name": "Drawer7",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer4": {
+      "name": "Drawer4",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer17": {
+      "name": "Drawer17",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer19": {
+      "name": "Drawer19",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer23": {
+      "name": "Drawer23",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer3": {
+      "name": "Drawer3",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer11": {
+      "name": "Drawer11",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer21": {
+      "name": "Drawer21",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer12": {
+      "name": "Drawer12",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer22": {
+      "name": "Drawer22",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer6": {
+      "name": "Drawer6",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer20": {
+      "name": "Drawer20",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer9": {
+      "name": "Drawer9",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer15": {
+      "name": "Drawer15",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer16": {
+      "name": "Drawer16",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer8": {
+      "name": "Drawer8",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer2": {
+      "name": "Drawer2",
+      "parent": "Drawer",
+      "summary": "One more Drawer.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Shelf3": {
+      "name": "Shelf3",
+      "parent": "Shelf",
+      "summary": "One more Shelf.",
+      "origin": "borrowed",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "LargeAppliance": {
+      "name": "LargeAppliance",
+      "parent": "Surface",
+      "summary": "A machine that stands in its place, which things are put into or on while it works.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [
+        "HasSwitchedOnState"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "electric",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Fridge": {
+      "name": "Fridge",
+      "parent": "LargeAppliance",
+      "summary": "A cold cupboard for food that goes off.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [
+        "HasOpenState"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "inside_temperature",
+          "value": 5.0,
+          "confidence": 0.8,
+          "unit": "\u00b0C",
+          "because": "",
+          "least": 2.0,
+          "most": 8.0
+        },
+        {
+          "name": "open",
+          "value": false,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "people shut it after use"
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "StorageVessel": {
+      "name": "StorageVessel",
+      "parent": "Vessel",
+      "summary": "A vessel that food or drink is kept in.",
+      "origin": "handwritten",
+      "defaults": {
+        "has_handle": {
+          "value": false,
+          "confidence": 0.9,
+          "because": "",
+          "others": []
+        },
+        "open_at": {
+          "value": "top",
+          "confidence": 0.9,
+          "because": "",
+          "others": []
+        }
+      },
+      "serves": [
+        "storing"
+      ],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Carton": {
+      "name": "Carton",
+      "parent": "StorageVessel",
+      "summary": "A box of coated cardboard for drinks.",
+      "origin": "handwritten",
+      "defaults": {
+        "width": {
+          "value": 70.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 52.0,
+          "most": 91.0
+        },
+        "height": {
+          "value": 200.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 140.0,
+          "most": 280.0
+        },
+        "length": {
+          "value": 75.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 56.0,
+          "most": 98.0
+        },
+        "weight": {
+          "value": 0.8,
+          "confidence": 0.5,
+          "because": "",
+          "others": [],
+          "least": 0.32,
+          "most": 1.6
+        },
+        "capacity": {
+          "value": 1000.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 600.0,
+          "most": 1600.0
+        },
+        "location": {
+          "value": "Fridge",
+          "confidence": 0.6,
+          "because": "",
+          "others": []
+        },
+        "material": {
+          "value": "cardboard",
+          "confidence": 0.75,
+          "because": "",
+          "others": []
+        },
+        "form": {
+          "value": "box",
+          "confidence": 0.8,
+          "because": "",
+          "others": []
+        },
+        "colour": {
+          "value": "white",
+          "confidence": 0.5,
+          "because": "",
+          "others": []
+        }
+      },
+      "serves": [],
+      "applicable_states": [
+        "HasOpenState",
+        "HasShakenState"
+      ],
+      "parts": [
+        {
+          "name": "cap",
+          "kind": "ScrewCap",
+          "confidence": 0.85
+        }
+      ],
+      "traits": [
+        {
+          "name": "single_use",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "MilkCarton": {
+      "name": "MilkCarton",
+      "parent": "Carton",
+      "summary": "A tall carton of milk.",
+      "origin": "handwritten",
+      "defaults": {
+        "location": {
+          "value": "Fridge",
+          "confidence": 0.8,
+          "because": "milk goes off",
+          "others": [
+            [
+              "Countertop",
+              0.2
+            ]
+          ]
+        },
+        "width": {
+          "value": 70.0,
+          "confidence": 0.7,
+          "because": "",
+          "others": [],
+          "least": 60.0,
+          "most": 95.0
+        },
+        "height": {
+          "value": 200.0,
+          "confidence": 0.7,
+          "because": "",
+          "others": [],
+          "least": 150.0,
+          "most": 250.0
+        },
+        "weight": {
+          "value": 0.7,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 0.1,
+          "most": 1.1
+        },
+        "material": {
+          "value": "cardboard",
+          "confidence": 0.85,
+          "because": "",
+          "others": [
+            [
+              "plastic",
+              0.1
+            ]
+          ]
+        },
+        "form": {
+          "value": "box",
+          "confidence": 0.9,
+          "because": "",
+          "others": [
+            [
+              "cylinder",
+              0.08
+            ]
+          ]
+        },
+        "length": {
+          "value": 75.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 60.0,
+          "most": 95.0
+        },
+        "finish": {
+          "value": "matt",
+          "confidence": 0.6,
+          "because": "",
+          "others": []
+        },
+        "capacity": {
+          "value": 1000.0,
+          "confidence": 0.7,
+          "because": "",
+          "others": [],
+          "least": 500.0,
+          "most": 1500.0
+        }
+      },
+      "serves": [],
+      "applicable_states": [],
+      "parts": [
+        {
+          "name": "cap",
+          "kind": "ScrewCap",
+          "confidence": 0.9
+        }
+      ],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "keep_upright",
+          "value": true,
+          "confidence": 0.9,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "lasts_once_open",
+          "value": 4.0,
+          "confidence": 0.6,
+          "unit": "days",
+          "because": "",
+          "least": 3.0,
+          "most": 7.0
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Cooktop": {
+      "name": "Cooktop",
+      "parent": "LargeAppliance",
+      "summary": "Plates or flames that pots and pans are heated on.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [
+        {
+          "name": "hot_when_used",
+          "value": true,
+          "confidence": 0.98,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "electric",
+          "value": true,
+          "confidence": 0.7,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "SideTable": {
+      "name": "SideTable",
+      "parent": "Table",
+      "summary": "A small table beside a sofa or a bed.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "CoffeeTable": {
+      "name": "CoffeeTable",
+      "parent": "Table",
+      "summary": "A low table in front of a sofa.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Sofa": {
+      "name": "Sofa",
+      "parent": "Furniture",
+      "summary": "A soft seat for several people.",
+      "origin": "handwritten",
+      "defaults": {
+        "hard": {
+          "value": false,
+          "confidence": 0.9,
+          "because": "",
+          "others": []
+        }
+      },
+      "serves": [
+        "sitting"
+      ],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Dishwasher": {
+      "name": "Dishwasher",
+      "parent": "LargeAppliance",
+      "summary": "A machine that dishes are put into to be washed.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [
+        "HasOpenState",
+        "HasLoadedState"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "open",
+          "value": false,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "people shut it after use"
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Oven": {
+      "name": "Oven",
+      "parent": "LargeAppliance",
+      "summary": "A closed box that food is baked in.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [
+        "HasOpenState"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "hot_when_used",
+          "value": true,
+          "confidence": 0.98,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "open",
+          "value": false,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "people shut it after use"
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Wardrobe": {
+      "name": "Wardrobe",
+      "parent": "Cabinet",
+      "summary": "A tall cabinet for clothes.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    }
+  },
+  "learned_actions": {},
+  "usual_fillers": [],
+  "learned_events": {},
+  "learned_scenarios": {},
+  "learned_states": {},
+  "learned_scenes": {},
+  "learned_situations": {},
+  "learned_stories": {},
+  "chronicle": [],
+  "similarities": [],
+  "odd_situations": [],
+  "learned_cues": {},
+  "learned_advice": [],
+  "learned_enquiries": [],
+  "learned_purposes": {},
+  "learned_applicable_states": {},
+  "learned_uses": [],
+  "told": {},
+  "learned_slots": {
+    "Drawer": [
+      {
+        "name": "open",
+        "typical": false,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ],
+    "Cabinet": [
+      {
+        "name": "open",
+        "typical": false,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ],
+    "LargeAppliance": [
+      {
+        "name": "electric",
+        "typical": true,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ],
+    "Fridge": [
+      {
+        "name": "inside_temperature",
+        "typical": 5.0,
+        "confidence": 0.8,
+        "unit": "\u00b0C",
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": false,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": [
+          2.0,
+          8.0
+        ]
+      },
+      {
+        "name": "open",
+        "typical": false,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ],
+    "Carton": [
+      {
+        "name": "single_use",
+        "typical": true,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ],
+    "MilkCarton": [
+      {
+        "name": "perishable",
+        "typical": true,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      },
+      {
+        "name": "keep_upright",
+        "typical": true,
+        "confidence": 0.9,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      },
+      {
+        "name": "lasts_once_open",
+        "typical": 4.0,
+        "confidence": 0.6,
+        "unit": "days",
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": false,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": [
+          3.0,
+          7.0
+        ]
+      }
+    ],
+    "Cooktop": [
+      {
+        "name": "hot_when_used",
+        "typical": true,
+        "confidence": 0.98,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      },
+      {
+        "name": "electric",
+        "typical": true,
+        "confidence": 0.7,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ],
+    "Dishwasher": [
+      {
+        "name": "open",
+        "typical": false,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ],
+    "Oven": [
+      {
+        "name": "hot_when_used",
+        "typical": true,
+        "confidence": 0.98,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      },
+      {
+        "name": "open",
+        "typical": false,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ]
+  },
+  "evidence": [],
+  "claims": {},
+  "authors": {},
+  "aliases": {},
+  "distinct": [],
+  "cases": [],
+  "history": [
+    {
+      "number": 1,
+      "frame": "Drawer",
+      "change": "new, a kind of Furniture (handwritten)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 2,
+      "frame": "Drawer",
+      "change": "background: open (handwritten)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 3,
+      "frame": "Drawer13",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 4,
+      "frame": "Countertop2",
+      "change": "new, a kind of Countertop (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 5,
+      "frame": "Drawer14",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 6,
+      "frame": "Cabinet",
+      "change": "new, a kind of Furniture (handwritten)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 7,
+      "frame": "Cabinet",
+      "change": "background: open (handwritten)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 8,
+      "frame": "Cabinet3",
+      "change": "new, a kind of Cabinet (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 9,
+      "frame": "Drawer5",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 10,
+      "frame": "Drawer10",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 11,
+      "frame": "Cabinet2",
+      "change": "new, a kind of Cabinet (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 12,
+      "frame": "Drawer18",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 13,
+      "frame": "Shelf2",
+      "change": "new, a kind of Shelf (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 14,
+      "frame": "Drawer7",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 15,
+      "frame": "Drawer4",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 16,
+      "frame": "Drawer17",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 17,
+      "frame": "Drawer19",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 18,
+      "frame": "Drawer23",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 19,
+      "frame": "Drawer3",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 20,
+      "frame": "Drawer11",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 21,
+      "frame": "Drawer21",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 22,
+      "frame": "Drawer12",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 23,
+      "frame": "Drawer22",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 24,
+      "frame": "Drawer6",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 25,
+      "frame": "Drawer20",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 26,
+      "frame": "Drawer9",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 27,
+      "frame": "Drawer15",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 28,
+      "frame": "Drawer16",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 29,
+      "frame": "Drawer8",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 30,
+      "frame": "Drawer2",
+      "change": "new, a kind of Drawer (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 31,
+      "frame": "Shelf3",
+      "change": "new, a kind of Shelf (borrowed)",
+      "because": "",
+      "before": null
+    },
+    {
+      "number": 32,
+      "frame": "LargeAppliance",
+      "change": "new, a kind of Surface (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 33,
+      "frame": "LargeAppliance",
+      "change": "background: electric (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 34,
+      "frame": "Fridge",
+      "change": "new, a kind of LargeAppliance (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 35,
+      "frame": "Fridge",
+      "change": "background: inside_temperature, open (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 36,
+      "frame": "StorageVessel",
+      "change": "new, a kind of Vessel (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 37,
+      "frame": "Carton",
+      "change": "new, a kind of StorageVessel (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 38,
+      "frame": "Carton",
+      "change": "background: single_use (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 39,
+      "frame": "MilkCarton",
+      "change": "new, a kind of Carton (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 40,
+      "frame": "MilkCarton",
+      "change": "background: perishable, keep_upright, lasts_once_open (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 41,
+      "frame": "Cooktop",
+      "change": "new, a kind of LargeAppliance (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 42,
+      "frame": "Cooktop",
+      "change": "background: hot_when_used, electric (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 43,
+      "frame": "SideTable",
+      "change": "new, a kind of Table (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 44,
+      "frame": "CoffeeTable",
+      "change": "new, a kind of Table (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 45,
+      "frame": "Sofa",
+      "change": "new, a kind of Furniture (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 46,
+      "frame": "Dishwasher",
+      "change": "new, a kind of LargeAppliance (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 47,
+      "frame": "Dishwasher",
+      "change": "background: open (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 48,
+      "frame": "Oven",
+      "change": "new, a kind of LargeAppliance (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 49,
+      "frame": "Oven",
+      "change": "background: hot_when_used, open (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 50,
+      "frame": "Wardrobe",
+      "change": "new, a kind of Cabinet (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    }
+  ],
+  "trials": {
+    "Drawer13": 0,
+    "Countertop2": 0,
+    "Drawer14": 0,
+    "Cabinet3": 0,
+    "Drawer5": 0,
+    "Drawer10": 0,
+    "Cabinet2": 0,
+    "Drawer18": 0,
+    "Shelf2": 0,
+    "Drawer7": 0,
+    "Drawer4": 0,
+    "Drawer17": 0,
+    "Drawer19": 0,
+    "Drawer23": 0,
+    "Drawer3": 0,
+    "Drawer11": 0,
+    "Drawer21": 0,
+    "Drawer12": 0,
+    "Drawer22": 0,
+    "Drawer6": 0,
+    "Drawer20": 0,
+    "Drawer9": 0,
+    "Drawer15": 0,
+    "Drawer16": 0,
+    "Drawer8": 0,
+    "Drawer2": 0,
+    "Shelf3": 0
+  },
+  "conflicts": []
+}

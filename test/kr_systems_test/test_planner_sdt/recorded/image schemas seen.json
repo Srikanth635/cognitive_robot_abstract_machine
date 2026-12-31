@@ -1,0 +1,257 @@
+{
+  "events": {
+    "PickingUp": {
+      "model": "semantic digital twin",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "said": {
+          "found": "event with things",
+          "participants": [
+            {
+              "name": "hand",
+              "kind": "hand"
+            },
+            {
+              "name": "object",
+              "kind": "thing"
+            },
+            {
+              "name": "support",
+              "kind": "place"
+            }
+          ],
+          "at_start": [
+            {
+              "schema": "Support",
+              "first": "object",
+              "second": "support"
+            }
+          ],
+          "scenes": [
+            {
+              "words": "the free hand reaches to the object",
+              "ends": [],
+              "begins": [],
+              "moves": [
+                {
+                  "mover": "hand",
+                  "start": "none",
+                  "goal": "object",
+                  "way": "along a path"
+                }
+              ]
+            },
+            {
+              "words": "the hand grips the object",
+              "ends": [],
+              "begins": [
+                {
+                  "schema": "Link",
+                  "first": "object",
+                  "second": "hand"
+                }
+              ],
+              "moves": []
+            },
+            {
+              "words": "the hand lifts the object off the support",
+              "ends": [
+                {
+                  "schema": "Support",
+                  "first": "object",
+                  "second": "support"
+                }
+              ],
+              "begins": [
+                {
+                  "schema": "Above",
+                  "first": "object",
+                  "second": "support"
+                }
+              ],
+              "moves": [
+                {
+                  "mover": "hand",
+                  "start": "support",
+                  "goal": "none",
+                  "way": "along a path"
+                }
+              ]
+            }
+          ]
+        },
+        "runs": [
+          {
+            "source": "semantic digital twin",
+            "seen": [
+              1,
+              2,
+              3
+            ],
+            "changes": [
+              "Link(object, hand) does not hold",
+              "Link(object, hand) holds"
+            ],
+            "surprises": [],
+            "at_the_end": [
+              "Link(object, hand)"
+            ],
+            "missing": []
+          },
+          {
+            "source": "semantic digital twin",
+            "seen": [
+              1,
+              2,
+              3
+            ],
+            "changes": [
+              "Link(object, hand) does not hold",
+              "Link(object, hand) holds"
+            ],
+            "surprises": [],
+            "at_the_end": [
+              "Link(object, hand)"
+            ],
+            "missing": []
+          }
+        ]
+      }
+    },
+    "Placing": {
+      "model": "semantic digital twin",
+      "when": "2026-12-30T21:27:47+00:00",
+      "answer": {
+        "said": {
+          "found": "event with things",
+          "participants": [
+            {
+              "name": "hand",
+              "kind": "hand"
+            },
+            {
+              "name": "object",
+              "kind": "thing"
+            },
+            {
+              "name": "support",
+              "kind": "place"
+            }
+          ],
+          "at_start": [
+            {
+              "schema": "Link",
+              "first": "object",
+              "second": "hand"
+            }
+          ],
+          "scenes": [
+            {
+              "words": "hand carries object toward the support",
+              "ends": [],
+              "begins": [],
+              "moves": [
+                {
+                  "mover": "hand",
+                  "start": "none",
+                  "goal": "support",
+                  "way": "along a path"
+                }
+              ]
+            },
+            {
+              "words": "object is over the support and is lowered",
+              "ends": [],
+              "begins": [
+                {
+                  "schema": "Above",
+                  "first": "object",
+                  "second": "support"
+                }
+              ],
+              "moves": [
+                {
+                  "mover": "hand",
+                  "start": "none",
+                  "goal": "support",
+                  "way": "along a path"
+                }
+              ]
+            },
+            {
+              "words": "object comes to rest on the support",
+              "ends": [
+                {
+                  "schema": "Above",
+                  "first": "object",
+                  "second": "support"
+                }
+              ],
+              "begins": [
+                {
+                  "schema": "Support",
+                  "first": "object",
+                  "second": "support"
+                }
+              ],
+              "moves": []
+            },
+            {
+              "words": "hand lets go and moves away",
+              "ends": [
+                {
+                  "schema": "Link",
+                  "first": "object",
+                  "second": "hand"
+                }
+              ],
+              "begins": [],
+              "moves": [
+                {
+                  "mover": "hand",
+                  "start": "object",
+                  "goal": "none",
+                  "way": "along a path"
+                }
+              ]
+            }
+          ]
+        },
+        "runs": [
+          {
+            "source": "semantic digital twin",
+            "seen": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "changes": [
+              "Link(object, hand) holds",
+              "Link(object, hand) does not hold"
+            ],
+            "surprises": [],
+            "at_the_end": [],
+            "missing": []
+          },
+          {
+            "source": "semantic digital twin",
+            "seen": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "changes": [
+              "Link(object, hand) holds",
+              "Link(object, hand) does not hold"
+            ],
+            "surprises": [],
+            "at_the_end": [],
+            "missing": []
+          }
+        ]
+      }
+    }
+  }
+}

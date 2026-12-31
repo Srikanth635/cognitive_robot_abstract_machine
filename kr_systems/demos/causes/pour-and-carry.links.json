@@ -1,0 +1,48 @@
+{
+  "sequences": {
+    "Pouring(object=milk carton, contents=milk, goal=mug), then Carrying(object=mug)": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:27:40+00:00",
+      "answer": {
+        "links": [
+          {
+            "effect": "carrying grip slippery",
+            "how": "Milk that runs over the rim or down the side during pouring wets the outside of the mug, so the gripper can slide on it.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "pouring goal overflows",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "pouring mouth position",
+                    "is": [
+                      "over edge"
+                    ]
+                  },
+                  {
+                    "variable": "pouring spilled amount",
+                    "is": [
+                      "some",
+                      "much"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          }
+        ]
+      }
+    }
+  }
+}

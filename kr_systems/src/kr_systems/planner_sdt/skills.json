@@ -1,0 +1,653 @@
+{
+  "Adding": [
+    {
+      "action": "PouringAction",
+      "roles": {
+        "target_container": "destination",
+        "source_container": "tool"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Pouring moves some of a substance from a held source container into a target container next to its rim. That adds the substance to the other, and seasoning becomes True. The tool is held in the hand, as the needs require.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Assembling": [],
+  "Attaching": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "base"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Attaching means making the target stay on the base. PlaceAction puts down the held graspable so it ends up at a goal pose on a surface, which makes it stay on another thing. No changes are listed, so nothing extra is required.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Baking": [],
+  "Boiling": [],
+  "Brewing": [],
+  "BrewingTea": [],
+  "Chopping": [
+    {
+      "action": "CuttingAction",
+      "roles": {
+        "object_to_cut": "target",
+        "tool": "tool"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Chopping cuts a food target into pieces using a tool already in hand, which is what CuttingAction does; the cut change is its effect on the object, and the tool is the held item.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Clearing": [],
+  "Closing": [
+    {
+      "action": "CloseAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "CloseAction shuts a container-like object by driving its mechanism closed, which matches changing open to False. Its required grasp_candidate field stands for the item being closed (the target). The cap role has no field of its own, so it does not need to be filled.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "ClosingFurniture": [
+    {
+      "action": "CloseAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "ClosingFurniture pushes a door or drawer shut, which changes its open state to False. CloseAction closes a container-like object by grasping it, and the robot finds the handle by itself, so the target surface maps to the grasp_candidate field.",
+      "worked": 3,
+      "failed": 1
+    }
+  ],
+  "Cooking": [],
+  "Covering": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "goal_pose": "target",
+        "graspable": "cover"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the held cover (graspable) at a goal_pose over the target, which ends the hold, empties the hand, and leaves the cover on the target.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Cracking": [],
+  "Cutting": [
+    {
+      "action": "CuttingAction",
+      "roles": {
+        "object_to_cut": "target",
+        "tool": "tool"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "The described action is dividing something with a blade, and its only change is that the item becomes cut. CuttingAction cuts a food object with a tool, so the tool fills the tool role and the object being cut fills the target role. No other action in the list cuts an object with a tool.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Discarding": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "destination"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Discarding releases the item held in the hand and leaves it at the destination surface, with the hand empty. PlaceAction puts down the held graspable so that it ends up at goal_pose, which covers the held-to-surface change. The robot being at the destination is a precondition, not a change, so it is not needed here.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Drying": [
+    {
+      "action": "WipingAction",
+      "roles": {
+        "tool": "tool",
+        "surface": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Drying removes water from the held target using a tool; WipingAction wipes a surface with a tool, which removes the water from the target held in hand.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "DryingBody": [
+    {
+      "action": "WipingAction",
+      "roles": {
+        "tool": "tool",
+        "surface": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Drying a body part means wiping the water off it with a held towel-like tool. WipingAction takes a tool in hand and wipes a surface, so the body part is the wiped surface and the tool is the held towel.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Eating": [],
+  "Emptying": [
+    {
+      "action": "PouringAction",
+      "roles": {
+        "source_container": "target",
+        "target_container": "destination"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PouringAction tilts the held vessel to pour out its contents, so the vessel ends up empty. The vessel is the held source container, and the surface is the destination the contents are poured onto.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Filling": [],
+  "Fixing": [],
+  "Folding": [],
+  "Frying": [],
+  "Grating": [],
+  "HandingOver": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "recipient"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the held item so it ends up at a goal pose, which releases the hand (held becomes False, hand_empty becomes True). The recipient has no field of its own, so the goal pose is taken to be a pose at the recipient's position, which the rules allow.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Hanging": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "destination"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the held graspable so that it ends up at goal_pose, which releases the hand and sets the item's location to the destination surface, matching the hanging changes.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Heating": [],
+  "Igniting": [],
+  "Inspecting": [
+    {
+      "action": "LookAtAction",
+      "roles": {
+        "look_target": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Inspecting means looking closely at a target with no change to the world, and LookAtAction makes the robot look at a position, with the target filling its look_target pose field.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "InspectingInLight": [
+    {
+      "action": "LookAtAction",
+      "roles": {
+        "look_target": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "LookAtAction makes the robot look at a target position and follow it. The change is only looking at the target, and the light role has no field, so it does not need to be filled.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Ironing": [
+    {
+      "action": "WipingAction",
+      "roles": {
+        "tool": "tool",
+        "surface": "place",
+        "target_pose": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Ironing moves a held tool over a fabric lying on a surface to change its state, which is a tool-driven surface treatment; WipingAction takes a tool, a surface, and a target pose on that surface, so the tool maps to tool, the surface to place, and the fabric's location to target_pose.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Laundering": [],
+  "Loading": [],
+  "LoadingLaundry": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "load",
+        "goal_pose": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the held laundry item (graspable, the load) at a goal pose on the machine surface (the target), which brings about the loaded change.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Locking": [],
+  "LookingInto": [
+    {
+      "action": "LookAtAction",
+      "roles": {
+        "look_target": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "LookingInto is looking at a place or at what is in it, with no changes. LookAtAction lets the robot look at a position, which covers looking into a surface, and its look_target field stands for the target surface.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Making": [],
+  "MakingBed": [],
+  "Mixing": [
+    {
+      "action": "MixingAction",
+      "roles": {
+        "tool": "tool",
+        "container": "container"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "MixingAction mixes the contents of a container with a tool, which matches putting substances together until they are one and making stirred True. Its tool field takes the held item and its container field takes the vessel. The target substance has no field, but the mixing itself brings about the change.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Mopping": [
+    {
+      "action": "WipingAction",
+      "roles": {
+        "tool": "tool",
+        "surface": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Mopping cleans a floor surface with a tool held in the hand, and WipingAction wipes a surface with a tool, filling the tool and surface roles.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "MovingFurniture": [],
+  "Navigating": [
+    {
+      "action": "NavigateAction",
+      "roles": {
+        "planar_goal_pose": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "The robot only needs to drive to a pose next to the surface, which is the change 'location becomes target'. NavigateAction brings this about by itself, with the surface given as the planar goal pose.",
+      "worked": 0,
+      "failed": 0
+    },
+    {
+      "action": "PathPlanningNavigateAction",
+      "roles": {
+        "planar_goal_pose": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PathPlanningNavigateAction also drives the robot to a pose next to the surface through free space, achieving the same location change without needing anything held.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Opening": [
+    {
+      "action": "OpenAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "The described action gives access to the inside of a container-like item by opening its closure, which matches OpenAction. OpenAction opens a container-like object by driving its mechanism to its upper limit, so the target item's grasp_candidate stands for the target. No field stands for the cap role, which does not matter because the change open becomes True still comes about.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "OpeningFurniture": [
+    {
+      "action": "OpenAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "OpeningFurniture pulls a door or drawer open (the surface becomes open) starting from an empty hand with the robot at the target. OpenAction opens a container-like object by its grasp candidate, driving the mechanism to its upper limit, and the robot finds the handle itself, so it brings about the same open change.",
+      "worked": 4,
+      "failed": 0
+    }
+  ],
+  "Packing": [],
+  "Peeling": [],
+  "PickingUp": [
+    {
+      "action": "PickUpAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PickingUp is grasping an item and lifting it, which matches PickUpAction (take hold of an object and lift it clear of its support). Its grasp_candidate field stands for the item being grasped, and it brings about hand_empty becoming False and held becoming True.",
+      "worked": 72,
+      "failed": 0
+    },
+    {
+      "action": "GraspingAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "GraspingAction takes hold of the object, which by itself makes the hand non-empty and the item held, so it also brings about every listed change, though it does not lift the item.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Placing": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "destination"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the graspable that the arm holds so that it ends up at goal_pose, which releases the item (hand empty, not held) and places it at the destination surface.",
+      "worked": 38,
+      "failed": 0
+    }
+  ],
+  "PlacingBeside": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "neighbour"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the held graspable so that it ends up at goal_pose. Its graspable field takes the target, which is in the hand, and its goal_pose field takes the neighbour's location, where the target ends up next to it. It releases the item and leaves the hand empty, as the changes require.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "PlacingInside": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "destination"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the graspable that the arm holds so that it ends up at goal_pose, which releases the item, leaves the hand empty and puts the item at the destination, matching the changes of PlacingInside.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "PlacingOnto": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "base"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the held graspable so that it ends up at goal_pose, which releases the hand and leaves the item at the base's location. The graspable fills the target role and goal_pose, the place where it ends up, fills the base role.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Pouring": [
+    {
+      "action": "PouringAction",
+      "roles": {
+        "source_container": "source",
+        "target_container": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PouringAction tilts a held source container next to the target's rim so the liquid flows into the target, which matches the pouring transfer and the empty-to-False change. The substance has no field of its own, so it is not listed.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Preparing": [],
+  "Pulling": [
+    {
+      "action": "OpenAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Pulling draws the target toward the robot and its only listed change is moved becoming True. OpenAction grasps the target by its handle, which the robot finds itself, and drives the mechanism toward the robot, so the target moves. It also changes the open state, which is an extra effect the rules allow.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Pushing": [],
+  "PuttingOn": [],
+  "Reading": [
+    {
+      "action": "LookAtAction",
+      "roles": {
+        "look_target": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Reading means looking at what is written on the item, and LookAtAction makes the robot look at a position, which here is the item itself. The item is already in the hand, and the action does not take hold of it. Nothing changes in the world.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Removing": [
+    {
+      "action": "PickUpAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Removing means taking an item away from where it does not belong or is fixed, and PickUpAction takes hold of the item and lifts it clear of its support, with the grasp_candidate field standing for the target item.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Replacing": [],
+  "Rinsing": [],
+  "Scooping": [],
+  "Scrubbing": [
+    {
+      "action": "WipingAction",
+      "roles": {
+        "tool": "tool",
+        "surface": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Scrubbing dirt off an item with a held tool is a wiping motion over the item's surface. WipingAction takes a tool and a surface, so the target item is the surface and the held tool is the tool.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Searching": [],
+  "Serving": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "destination"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the held graspable so it ends up at goal_pose, which matches the held-to-false, hand-empty-true, and location-becomes-destination changes. The robot is already at the destination, as the needs require.",
+      "worked": 37,
+      "failed": 0
+    }
+  ],
+  "Shaking": [],
+  "Slicing": [
+    {
+      "action": "CuttingAction",
+      "roles": {
+        "tool": "tool",
+        "object_to_cut": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Slicing cuts a food target with a held tool and changes cut to True; CuttingAction cuts a food object with a tool, mapping the tool role to the tool field and the target role to object_to_cut.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Sorting": [],
+  "Spreading": [],
+  "Squeezing": [],
+  "Stacking": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "base"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Stacking needs the target held in the hand and the robot at the base, and ends with the target released onto the base. PlaceAction puts down the held graspable so it ends up at a goal pose, which here is on top of the base. The goal pose stands for the base, and the graspable is the target.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Stirring": [
+    {
+      "action": "MixingAction",
+      "roles": {
+        "tool": "tool",
+        "container": "container"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Stirring moves the substance around inside its vessel using a held tool, which is what MixingAction does: it mixes the contents of a container with a tool.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Storing": [
+    {
+      "action": "PlaceAction",
+      "roles": {
+        "graspable": "target",
+        "goal_pose": "destination"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PlaceAction puts down the graspable that the arm holds so that it ends up at goal_pose, which releases the item from the hand and sets its location to the destination, matching the storing changes.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Sweeping": [
+    {
+      "action": "WipingAction",
+      "roles": {
+        "tool": "tool",
+        "surface": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Sweeping removes loose dirt from a surface with a tool held in the hand, which is what WipingAction does: it cleans a surface with a tool. The broom is the tool and the floor is the surface, so the clean change follows.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "SwitchingOff": [],
+  "SwitchingOffAppliance": [],
+  "SwitchingOn": [],
+  "SwitchingOnAppliance": [],
+  "TakingOffClothes": [],
+  "TakingOut": [
+    {
+      "action": "GraspingAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "GraspingAction takes hold of the item (the grasped object is the target) and only brings about held becoming True and hand_empty becoming False. The origin surface is not a field of this action, which is allowed because it is only where the item was taken from.",
+      "worked": 0,
+      "failed": 1
+    },
+    {
+      "action": "PickUpAction",
+      "roles": {
+        "grasp_candidate": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "PickUpAction also takes hold of the item and so makes held True and hand_empty False, but it additionally lifts the item clear of its support, which is more than the listed changes need, so it is the less plain choice.",
+      "worked": 3,
+      "failed": 0
+    }
+  ],
+  "Toasting": [],
+  "Uncovering": [],
+  "Unloading": [],
+  "Unlocking": [],
+  "Vacuuming": [
+    {
+      "action": "WipingAction",
+      "roles": {
+        "tool": "tool",
+        "surface": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Vacuuming cleans a floor surface with a held tool while the robot is at the surface. WipingAction cleans a surface with a held tool, so it is the closest match.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Warming": [],
+  "Washing": [],
+  "WashingBody": [],
+  "Watching": [
+    {
+      "action": "LookAtAction",
+      "roles": {
+        "look_target": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Watching means looking at a target for a while, and LookAtAction lets the robot look at a position and keep following it while the look runs. The target fills its look_target field and nothing else changes.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Watering": [
+    {
+      "action": "PouringAction",
+      "roles": {
+        "target_container": "target",
+        "source_container": "tool"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "Watering means pouring water from a held container (the tool) onto the plant (the target), which makes watered True. PouringAction tilts a held source container next to the target's rim, so the held tool becomes source_container and the target becomes target_container.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Wiping": [
+    {
+      "action": "WipingAction",
+      "roles": {
+        "tool": "tool",
+        "surface": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "WipingAction cleans a surface by wiping it with a held tool, which matches the target surface and the tool in the hand, and brings about the cleaning change.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "WipingClean": [
+    {
+      "action": "WipingAction",
+      "roles": {
+        "tool": "tool",
+        "surface": "target"
+      },
+      "proposed_by": "claude-haiku-5-5",
+      "because": "WipingClean is wiping a target with a held cloth tool until it is clean, which matches WipingAction's wiping of a surface with a tool. The target is the surface being wiped, and the tool is the held cloth.",
+      "worked": 0,
+      "failed": 0
+    }
+  ],
+  "Wrapping": [],
+  "Writing": []
+}

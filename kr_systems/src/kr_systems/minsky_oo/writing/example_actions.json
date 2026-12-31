@@ -1,0 +1,726 @@
+{
+  "actions": [
+    {
+      "name": "Wiping",
+      "summary": "Cleaning a surface by rubbing it with something.",
+      "roles": [
+        {
+          "name": "target",
+          "kind": "Surface",
+          "prepositions": [
+            "",
+            "over"
+          ],
+          "typical": null,
+          "confidence": 0.0,
+          "fits": [
+            "Furniture",
+            "Fixture",
+            "LargeAppliance"
+          ]
+        },
+        {
+          "name": "tool",
+          "kind": "Item",
+          "prepositions": [
+            "with",
+            "using"
+          ],
+          "typical": "Sponge",
+          "confidence": 0.7,
+          "fits": [
+            "Sponge",
+            "Cloth",
+            "PaperTowel",
+            "Towel"
+          ]
+        }
+      ],
+      "parameters": [],
+      "new_slots": [
+        {
+          "kind": "Surface",
+          "name": "clean",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": false
+        }
+      ],
+      "expectations": [
+        {
+          "condition": "tool.held == True",
+          "sentence": "the tool is in the hand",
+          "otherwise": {
+            "action": "PickingUp",
+            "target": "tool"
+          }
+        },
+        {
+          "condition": "robot.location == target",
+          "sentence": "the robot is at the surface",
+          "otherwise": {
+            "action": "Navigating",
+            "target": "target"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "action": "Rubbing",
+          "roles": [
+            {
+              "name": "target",
+              "value": "tool"
+            },
+            {
+              "name": "along",
+              "value": "target"
+            }
+          ],
+          "until": "target.clean == True",
+          "repeats": false,
+          "words": "rub the tool over the target until it is clean"
+        }
+      ],
+      "before": [
+        {
+          "slot": "target.clean",
+          "holds": "False"
+        }
+      ],
+      "after": [
+        {
+          "slot": "target.clean",
+          "holds": "True"
+        }
+      ],
+      "origin": "handwritten",
+      "traits": [
+        {
+          "name": "leaves_surface_wet",
+          "value": true,
+          "confidence": 0.6
+        }
+      ]
+    },
+    {
+      "name": "Transferring",
+      "parent": null,
+      "summary": "Getting some of a substance from one vessel into another.",
+      "roles": [
+        {
+          "name": "substance",
+          "kind": "Substance",
+          "prepositions": [
+            ""
+          ],
+          "typical": null,
+          "confidence": 0.0
+        },
+        {
+          "name": "source",
+          "kind": "Vessel",
+          "prepositions": [
+            "from"
+          ],
+          "typical": null,
+          "confidence": 0.0
+        },
+        {
+          "name": "target",
+          "kind": "Vessel",
+          "prepositions": [
+            "into",
+            "in",
+            "to"
+          ],
+          "typical": null,
+          "confidence": 0.0
+        }
+      ],
+      "parameters": [
+        {
+          "name": "amount",
+          "typical": 200,
+          "confidence": 0.6,
+          "unit": "ml",
+          "least": 50.0,
+          "most": 400.0
+        }
+      ],
+      "new_slots": [
+        {
+          "kind": "Vessel",
+          "name": "empty",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": true
+        }
+      ],
+      "expectations": [
+        {
+          "condition": "target.present == True",
+          "sentence": "the target is where it is believed to be",
+          "otherwise": {
+            "action": "Searching",
+            "target": "target"
+          }
+        },
+        {
+          "condition": "robot.location == target.location",
+          "sentence": "the robot is where the target is",
+          "otherwise": {
+            "action": "Navigating",
+            "target": "target.location"
+          }
+        },
+        {
+          "condition": "source.empty == False",
+          "sentence": "there is something in the source",
+          "otherwise": null
+        },
+        {
+          "condition": "amount <= target.capacity",
+          "sentence": "the target is large enough for it",
+          "otherwise": null
+        }
+      ],
+      "steps": [],
+      "before": [
+        {
+          "slot": "source.empty",
+          "holds": "False"
+        },
+        {
+          "slot": "target.empty",
+          "holds": null
+        }
+      ],
+      "after": [
+        {
+          "slot": "source.empty",
+          "holds": null
+        },
+        {
+          "slot": "target.empty",
+          "holds": "False"
+        }
+      ],
+      "origin": "handwritten"
+    },
+    {
+      "name": "Pouring",
+      "parent": "Transferring",
+      "summary": "Letting a liquid flow from one vessel into another.",
+      "roles": [],
+      "parameters": [],
+      "new_slots": [],
+      "expectations": [
+        {
+          "condition": "source.held == True",
+          "sentence": "the source is in the hand",
+          "otherwise": {
+            "action": "PickingUp",
+            "target": "source"
+          }
+        },
+        {
+          "condition": "target.present == True",
+          "sentence": "the target is where it is believed to be",
+          "otherwise": {
+            "action": "Searching",
+            "target": "target"
+          }
+        },
+        {
+          "condition": "robot.location == target.location",
+          "sentence": "the robot is where the target is",
+          "otherwise": {
+            "action": "Navigating",
+            "target": "target.location"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "action": "Holding",
+          "roles": [
+            {
+              "name": "target",
+              "value": "source"
+            },
+            {
+              "name": "over",
+              "value": "target"
+            }
+          ],
+          "until": null,
+          "repeats": false,
+          "words": "hold the source over the target"
+        },
+        {
+          "action": "Tilting",
+          "roles": [
+            {
+              "name": "target",
+              "value": "source"
+            },
+            {
+              "name": "over",
+              "value": "target"
+            }
+          ],
+          "until": null,
+          "repeats": false,
+          "words": "tilt it slowly until enough has flowed"
+        },
+        {
+          "action": "SettingUpright",
+          "roles": [
+            {
+              "name": "target",
+              "value": "source"
+            }
+          ],
+          "until": null,
+          "repeats": false,
+          "words": "set it upright again"
+        }
+      ],
+      "before": [],
+      "after": [],
+      "origin": "handwritten",
+      "traits": [
+        {
+          "name": "duration",
+          "value": 8.0,
+          "confidence": 0.4,
+          "unit": "s",
+          "least": 4.0,
+          "most": 20.0
+        },
+        {
+          "name": "spills_if_hurried",
+          "value": true,
+          "confidence": 0.8
+        }
+      ]
+    },
+    {
+      "name": "Scooping",
+      "parent": "Transferring",
+      "summary": "Taking something thick out of a vessel with a tool.",
+      "roles": [
+        {
+          "name": "tool",
+          "kind": "Item",
+          "prepositions": [
+            "with",
+            "using"
+          ],
+          "typical": "Spoon",
+          "confidence": 0.8,
+          "fits": [
+            "Spoon",
+            "Ladle",
+            "MeasuringCup"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "amount",
+          "typical": 30,
+          "confidence": 0.4,
+          "unit": "ml",
+          "least": 10.0,
+          "most": 60.0
+        }
+      ],
+      "new_slots": [],
+      "expectations": [
+        {
+          "condition": "target.present == True",
+          "sentence": "the target is where it is believed to be",
+          "otherwise": {
+            "action": "Searching",
+            "target": "target"
+          }
+        },
+        {
+          "condition": "source.present == True",
+          "sentence": "the source is where it is believed to be",
+          "otherwise": {
+            "action": "Searching",
+            "target": "source"
+          }
+        },
+        {
+          "condition": "source.location == target.location",
+          "sentence": "the source stands beside the target",
+          "otherwise": {
+            "action": "Placing",
+            "target": "source",
+            "others": [
+              {
+                "name": "destination",
+                "value": "target.location"
+              }
+            ]
+          }
+        },
+        {
+          "condition": "tool.held == True",
+          "sentence": "the tool is in the hand",
+          "otherwise": {
+            "action": "PickingUp",
+            "target": "tool"
+          }
+        },
+        {
+          "condition": "robot.location == target.location",
+          "sentence": "the robot is where the target is",
+          "otherwise": {
+            "action": "Navigating",
+            "target": "target.location"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "action": "Dipping",
+          "roles": [
+            {
+              "name": "target",
+              "value": "tool"
+            },
+            {
+              "name": "into",
+              "value": "source"
+            }
+          ],
+          "until": null,
+          "repeats": false,
+          "words": "dip the tool into the source"
+        },
+        {
+          "action": "Lifting",
+          "roles": [
+            {
+              "name": "target",
+              "value": "substance"
+            },
+            {
+              "name": "tool",
+              "value": "tool"
+            },
+            {
+              "name": "out_of",
+              "value": "source"
+            }
+          ],
+          "until": null,
+          "repeats": false,
+          "words": "lift out some of the substance"
+        },
+        {
+          "action": "LettingFall",
+          "roles": [
+            {
+              "name": "target",
+              "value": "substance"
+            },
+            {
+              "name": "tool",
+              "value": "tool"
+            },
+            {
+              "name": "into",
+              "value": "target"
+            }
+          ],
+          "until": null,
+          "repeats": false,
+          "words": "let it slide into the target"
+        }
+      ],
+      "before": [],
+      "after": [],
+      "origin": "handwritten"
+    },
+    {
+      "name": "Opening",
+      "summary": "Giving access to the inside of something with a cap or lid.",
+      "roles": [
+        {
+          "name": "target",
+          "kind": "Item",
+          "prepositions": [
+            ""
+          ],
+          "typical": null,
+          "confidence": 0.0
+        },
+        {
+          "name": "cap",
+          "kind": "Closure",
+          "prepositions": [],
+          "part_of": "target"
+        }
+      ],
+      "parameters": [],
+      "new_slots": [
+        {
+          "kind": "Item",
+          "name": "open",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": false
+        }
+      ],
+      "expectations": [
+        {
+          "condition": "robot.hand_empty == True",
+          "sentence": "the hand is empty",
+          "otherwise": {
+            "action": "EmptyingHand",
+            "target": "robot"
+          }
+        },
+        {
+          "condition": "target.present == True",
+          "sentence": "the target is where it is believed to be",
+          "otherwise": {
+            "action": "Searching",
+            "target": "target"
+          }
+        },
+        {
+          "condition": "robot.location == target.location",
+          "sentence": "the robot is where the target is",
+          "otherwise": {
+            "action": "Navigating",
+            "target": "target.location"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "action": "Holding",
+          "roles": [
+            {
+              "name": "target",
+              "value": "target"
+            }
+          ],
+          "until": null,
+          "repeats": false,
+          "words": "hold the target"
+        },
+        {
+          "action": "Turning",
+          "roles": [
+            {
+              "name": "target",
+              "value": "cap"
+            }
+          ],
+          "until": "target.open == True",
+          "repeats": false,
+          "words": "turn or lift the cap until it comes off"
+        }
+      ],
+      "before": [
+        {
+          "slot": "target.open",
+          "holds": "False"
+        }
+      ],
+      "after": [
+        {
+          "slot": "target.open",
+          "holds": "True"
+        }
+      ],
+      "origin": "handwritten"
+    },
+    {
+      "name": "Serving",
+      "summary": "Putting food or drink where people eat.",
+      "roles": [
+        {
+          "name": "target",
+          "kind": "Item",
+          "prepositions": [
+            ""
+          ],
+          "typical": null,
+          "confidence": 0.0,
+          "fits": [
+            "Food",
+            "Plate",
+            "Vessel",
+            "Tray"
+          ]
+        },
+        {
+          "name": "destination",
+          "kind": "Surface",
+          "prepositions": [
+            "at",
+            "on",
+            "to"
+          ],
+          "typical": "DiningTable",
+          "confidence": 0.8,
+          "fits": [
+            "Table",
+            "Countertop"
+          ]
+        }
+      ],
+      "parameters": [],
+      "new_slots": [],
+      "expectations": [
+        {
+          "condition": "target.held == True",
+          "sentence": "the target is in the hand",
+          "otherwise": {
+            "action": "PickingUp",
+            "target": "target"
+          }
+        },
+        {
+          "condition": "robot.location == destination",
+          "sentence": "the robot is at the destination",
+          "otherwise": {
+            "action": "Navigating",
+            "target": "destination"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "action": "SettingDown",
+          "roles": [
+            {
+              "name": "target",
+              "value": "target"
+            },
+            {
+              "name": "onto",
+              "value": "destination"
+            }
+          ],
+          "until": null,
+          "repeats": false,
+          "words": "put the target down on the destination, within reach of whoever eats"
+        }
+      ],
+      "before": [
+        {
+          "slot": "target.held",
+          "holds": "True"
+        },
+        {
+          "slot": "target.location",
+          "holds": null
+        },
+        {
+          "slot": "robot.hand_empty",
+          "holds": "False"
+        }
+      ],
+      "after": [
+        {
+          "slot": "target.held",
+          "holds": "False"
+        },
+        {
+          "slot": "target.location",
+          "holds": "destination"
+        },
+        {
+          "slot": "robot.hand_empty",
+          "holds": "True"
+        }
+      ],
+      "origin": "handwritten"
+    }
+  ],
+  "fillers": [
+    {
+      "action": "Pouring",
+      "role": "source",
+      "word": "milk",
+      "filler": "MilkCarton"
+    },
+    {
+      "action": "Scooping",
+      "role": "source",
+      "word": "jam",
+      "filler": "JamJar"
+    }
+  ],
+  "events": [
+    {
+      "name": "Leaking",
+      "summary": "What is in a vessel slowly runs out of it.",
+      "roles": [
+        {
+          "name": "target",
+          "kind": "Vessel",
+          "prepositions": [
+            ""
+          ],
+          "typical": null,
+          "confidence": 0.0
+        },
+        {
+          "name": "destination",
+          "kind": "Surface",
+          "prepositions": [
+            "on",
+            "onto",
+            "over"
+          ],
+          "typical": null,
+          "confidence": 0.0
+        }
+      ],
+      "new_slots": [
+        {
+          "kind": "Surface",
+          "name": "clean",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": false
+        }
+      ],
+      "before": [
+        {
+          "slot": "destination.clean",
+          "holds": "True"
+        }
+      ],
+      "after": [
+        {
+          "slot": "destination.clean",
+          "holds": "False"
+        }
+      ],
+      "expectations": [
+        {
+          "condition": "destination.clean == True",
+          "sentence": "the surface is clean again",
+          "otherwise": {
+            "action": "Wiping",
+            "target": "destination",
+            "others": []
+          }
+        }
+      ],
+      "origin": "handwritten"
+    }
+  ]
+}

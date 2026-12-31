@@ -1,0 +1,897 @@
+{
+  "kinds": [
+    {
+      "name": "StorageVessel",
+      "parent": "Vessel",
+      "summary": "A vessel that food or drink is kept in.",
+      "origin": "handwritten",
+      "serves": [
+        "storing"
+      ],
+      "defaults": {
+        "has_handle": {
+          "value": false,
+          "confidence": 0.9
+        },
+        "open_at": {
+          "value": "top",
+          "confidence": 0.9
+        }
+      }
+    },
+    {
+      "name": "DryContainer",
+      "parent": "Item",
+      "summary": "A container for solid things.",
+      "origin": "handwritten",
+      "defaults": {
+        "open_at": {
+          "value": "top",
+          "confidence": 0.9
+        }
+      }
+    },
+    {
+      "name": "CleaningTool",
+      "parent": "Item",
+      "summary": "A thing that people clean with by hand.",
+      "origin": "handwritten",
+      "defaults": {
+        "location": {
+          "value": "Cabinet",
+          "confidence": 0.6
+        },
+        "material": {
+          "value": "plastic",
+          "confidence": 0.75
+        }
+      }
+    },
+    {
+      "name": "Carton",
+      "parent": "StorageVessel",
+      "summary": "A box of coated cardboard for drinks.",
+      "origin": "handwritten",
+      "applicable_states": [
+        "HasOpenState",
+        "HasShakenState"
+      ],
+      "defaults": {
+        "width": {
+          "value": 70.0,
+          "confidence": 0.6,
+          "least": 52.0,
+          "most": 91.0
+        },
+        "height": {
+          "value": 200.0,
+          "confidence": 0.6,
+          "least": 140.0,
+          "most": 280.0
+        },
+        "length": {
+          "value": 75.0,
+          "confidence": 0.6,
+          "least": 56.0,
+          "most": 98.0
+        },
+        "weight": {
+          "value": 0.8,
+          "confidence": 0.5,
+          "least": 0.32,
+          "most": 1.6
+        },
+        "capacity": {
+          "value": 1000.0,
+          "confidence": 0.6,
+          "least": 600.0,
+          "most": 1600.0
+        },
+        "location": {
+          "value": "Fridge",
+          "confidence": 0.6
+        },
+        "material": {
+          "value": "cardboard",
+          "confidence": 0.75
+        },
+        "form": {
+          "value": "box",
+          "confidence": 0.8
+        },
+        "colour": {
+          "value": "white",
+          "confidence": 0.5
+        }
+      },
+      "parts": [
+        {
+          "name": "cap",
+          "kind": "ScrewCap",
+          "confidence": 0.85
+        }
+      ],
+      "traits": [
+        {
+          "name": "single_use",
+          "value": true,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "name": "Basket",
+      "parent": "DryContainer",
+      "summary": "An open container of wicker or plastic.",
+      "origin": "handwritten",
+      "applicable_states": [
+        "HasWashedState",
+        "HasStackedState"
+      ],
+      "serves": [
+        "carrying"
+      ],
+      "defaults": {
+        "width": {
+          "value": 250.0,
+          "confidence": 0.6,
+          "least": 190.0,
+          "most": 320.0
+        },
+        "height": {
+          "value": 180.0,
+          "confidence": 0.6,
+          "least": 130.0,
+          "most": 250.0
+        },
+        "length": {
+          "value": 350.0,
+          "confidence": 0.6,
+          "least": 260.0,
+          "most": 460.0
+        },
+        "weight": {
+          "value": 0.5,
+          "confidence": 0.5,
+          "least": 0.2,
+          "most": 1.0
+        },
+        "location": {
+          "value": "Shelf",
+          "confidence": 0.6
+        },
+        "material": {
+          "value": "wicker",
+          "confidence": 0.75
+        },
+        "form": {
+          "value": "box",
+          "confidence": 0.8
+        },
+        "colour": {
+          "value": "brown",
+          "confidence": 0.5
+        },
+        "has_handle": {
+          "value": true,
+          "confidence": 0.9
+        }
+      }
+    },
+    {
+      "name": "MilkCarton",
+      "parent": "Carton",
+      "summary": "A tall carton of milk.",
+      "origin": "handwritten",
+      "defaults": {
+        "width": {
+          "value": 70.0,
+          "confidence": 0.7,
+          "least": 60.0,
+          "most": 95.0
+        },
+        "height": {
+          "value": 200.0,
+          "confidence": 0.7,
+          "least": 150.0,
+          "most": 250.0
+        },
+        "weight": {
+          "value": 0.7,
+          "confidence": 0.4,
+          "least": 0.1,
+          "most": 1.1
+        },
+        "location": {
+          "value": "Countertop",
+          "confidence": 0.4
+        },
+        "material": {
+          "value": "cardboard",
+          "confidence": 0.85,
+          "others": [
+            [
+              "plastic",
+              0.1
+            ]
+          ]
+        },
+        "form": {
+          "value": "box",
+          "confidence": 0.9,
+          "others": [
+            [
+              "cylinder",
+              0.08
+            ]
+          ]
+        },
+        "length": {
+          "value": 75.0,
+          "confidence": 0.6,
+          "least": 60.0,
+          "most": 95.0
+        },
+        "finish": {
+          "value": "matt",
+          "confidence": 0.6
+        },
+        "capacity": {
+          "value": 1000.0,
+          "confidence": 0.7,
+          "least": 500.0,
+          "most": 1500.0
+        }
+      },
+      "parts": [
+        {
+          "name": "cap",
+          "kind": "ScrewCap",
+          "confidence": 0.9
+        }
+      ],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95
+        },
+        {
+          "name": "keep_upright",
+          "value": true,
+          "confidence": 0.9
+        },
+        {
+          "name": "lasts_once_open",
+          "value": 4.0,
+          "confidence": 0.6,
+          "unit": "days",
+          "least": 3.0,
+          "most": 7.0
+        }
+      ]
+    },
+    {
+      "name": "Drink",
+      "parent": "Liquid",
+      "summary": "A liquid made or served to be drunk.",
+      "origin": "handwritten",
+      "serves": [
+        "drinking"
+      ],
+      "defaults": {
+        "texture": {
+          "value": "thin",
+          "confidence": 0.9
+        }
+      },
+      "traits": [
+        {
+          "name": "drinkable",
+          "value": true,
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "name": "Milk",
+      "parent": "Drink",
+      "summary": "The white drink that comes from cows.",
+      "origin": "handwritten",
+      "defaults": {
+        "kept_in": {
+          "value": "carton",
+          "confidence": 0.8,
+          "others": [
+            [
+              "bottle",
+              0.18
+            ]
+          ]
+        },
+        "temperature": {
+          "value": 6.0,
+          "confidence": 0.7,
+          "least": 4.0,
+          "most": 8.0
+        },
+        "colour": {
+          "value": "white",
+          "confidence": 0.98
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95
+        },
+        {
+          "name": "lasts_once_open",
+          "value": 4.0,
+          "confidence": 0.6,
+          "unit": "days",
+          "least": 3.0,
+          "most": 7.0
+        },
+        {
+          "name": "allergen",
+          "value": true,
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "name": "Jar",
+      "parent": "StorageVessel",
+      "summary": "A glass container with a screw lid, for food that keeps.",
+      "origin": "handwritten",
+      "applicable_states": [
+        "HasOpenState",
+        "HasShakenState"
+      ],
+      "defaults": {
+        "location": {
+          "value": "Countertop",
+          "confidence": 0.4
+        },
+        "material": {
+          "value": "glass",
+          "confidence": 0.9,
+          "others": [
+            [
+              "plastic",
+              0.08
+            ]
+          ]
+        },
+        "form": {
+          "value": "cylinder",
+          "confidence": 0.95
+        },
+        "colour": {
+          "value": "clear",
+          "confidence": 0.85
+        },
+        "finish": {
+          "value": "transparent",
+          "confidence": 0.9
+        }
+      },
+      "parts": [
+        {
+          "name": "cap",
+          "kind": "ScrewCap",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "name": "JamJar",
+      "parent": "Jar",
+      "summary": "A glass jar with jam in it.",
+      "origin": "handwritten",
+      "defaults": {
+        "width": {
+          "value": 70.0,
+          "confidence": 0.6,
+          "least": 55.0,
+          "most": 85.0
+        },
+        "height": {
+          "value": 95.0,
+          "confidence": 0.6,
+          "least": 70.0,
+          "most": 130.0
+        },
+        "weight": {
+          "value": 0.4,
+          "confidence": 0.5,
+          "least": 0.15,
+          "most": 0.7
+        },
+        "length": {
+          "value": 70.0,
+          "confidence": 0.6,
+          "least": 55.0,
+          "most": 85.0
+        },
+        "colour": {
+          "value": "red",
+          "confidence": 0.5
+        },
+        "capacity": {
+          "value": 350.0,
+          "confidence": 0.6,
+          "least": 200.0,
+          "most": 450.0
+        }
+      }
+    },
+    {
+      "name": "BreadBasket",
+      "parent": "Basket",
+      "summary": "A small basket of bread with a handle.",
+      "origin": "handwritten",
+      "defaults": {
+        "width": {
+          "value": 200.0,
+          "confidence": 0.5,
+          "least": 150.0,
+          "most": 300.0
+        },
+        "height": {
+          "value": 150.0,
+          "confidence": 0.5,
+          "least": 80.0,
+          "most": 180.0
+        },
+        "has_handle": {
+          "value": true,
+          "confidence": 0.7
+        },
+        "weight": {
+          "value": 0.5,
+          "confidence": 0.4,
+          "least": 0.2,
+          "most": 1.2
+        },
+        "location": {
+          "value": "Countertop",
+          "confidence": 0.4
+        },
+        "material": {
+          "value": "wicker",
+          "confidence": 0.6,
+          "others": [
+            [
+              "steel",
+              0.15
+            ],
+            [
+              "fabric",
+              0.1
+            ]
+          ]
+        },
+        "form": {
+          "value": "bowl",
+          "confidence": 0.7,
+          "others": [
+            [
+              "box",
+              0.25
+            ]
+          ]
+        },
+        "length": {
+          "value": 260.0,
+          "confidence": 0.5,
+          "least": 200.0,
+          "most": 380.0
+        },
+        "colour": {
+          "value": "brown",
+          "confidence": 0.7
+        },
+        "finish": {
+          "value": "matt",
+          "confidence": 0.9
+        }
+      }
+    },
+    {
+      "name": "Fork",
+      "parent": "Cutlery",
+      "summary": "A table fork.",
+      "origin": "handwritten",
+      "serves": [
+        "picking up food"
+      ],
+      "defaults": {
+        "width": {
+          "value": 23.0,
+          "confidence": 0.6,
+          "least": 18.0,
+          "most": 28.0
+        },
+        "height": {
+          "value": 12.0,
+          "confidence": 0.5,
+          "least": 6.0,
+          "most": 20.0
+        },
+        "has_handle": {
+          "value": false,
+          "confidence": 0.8
+        },
+        "weight": {
+          "value": 0.06,
+          "confidence": 0.6,
+          "least": 0.03,
+          "most": 0.09
+        },
+        "length": {
+          "value": 200.0,
+          "confidence": 0.7,
+          "least": 150.0,
+          "most": 220.0
+        }
+      }
+    },
+    {
+      "name": "Sponge",
+      "parent": "CleaningTool",
+      "summary": "A soft pad that takes up water, for washing and wiping.",
+      "origin": "handwritten",
+      "applicable_states": [
+        "HasSqueezedState",
+        "HasWashedState"
+      ],
+      "serves": [
+        "cleaning"
+      ],
+      "defaults": {
+        "width": {
+          "value": 70.0,
+          "confidence": 0.6,
+          "least": 55.0,
+          "most": 90.0
+        },
+        "height": {
+          "value": 30.0,
+          "confidence": 0.6,
+          "least": 20.0,
+          "most": 45.0
+        },
+        "has_handle": {
+          "value": false,
+          "confidence": 0.95
+        },
+        "weight": {
+          "value": 0.02,
+          "confidence": 0.5,
+          "least": 0.01,
+          "most": 0.15
+        },
+        "location": {
+          "value": "Sink",
+          "confidence": 0.7
+        },
+        "material": {
+          "value": "foam",
+          "confidence": 0.9
+        },
+        "form": {
+          "value": "box",
+          "confidence": 0.8
+        },
+        "length": {
+          "value": 110.0,
+          "confidence": 0.5,
+          "least": 80.0,
+          "most": 140.0
+        },
+        "colour": {
+          "value": "yellow",
+          "confidence": 0.5,
+          "others": [
+            [
+              "blue",
+              0.15
+            ],
+            [
+              "green",
+              0.15
+            ]
+          ]
+        },
+        "finish": {
+          "value": "matt",
+          "confidence": 0.95
+        }
+      },
+      "parts": []
+    }
+  ],
+  "scenarios": [
+    {
+      "occasion": "dinner",
+      "summary": "A table laid for a warm evening meal.",
+      "setting": [
+        {
+          "where": "middle",
+          "kind": "Plate"
+        },
+        {
+          "where": "left",
+          "kind": "Fork"
+        },
+        {
+          "where": "right",
+          "kind": "Knife"
+        },
+        {
+          "where": "back right",
+          "kind": "Glass"
+        }
+      ],
+      "shared": [
+        "Jug",
+        "BreadBasket"
+      ],
+      "origin": "handwritten"
+    }
+  ],
+  "states": [
+    {
+      "word": "cooking",
+      "summary": "There is a clean place to work, and the tools are where one looks for them.",
+      "phrases": [
+        "somebody wants to cook"
+      ],
+      "new_slots": [
+        {
+          "kind": "Surface",
+          "name": "clean",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": false
+        }
+      ],
+      "rules": [
+        {
+          "kind": "Cutlery",
+          "given": null,
+          "expectation": {
+            "condition": "target.held == False and target.location == home",
+            "sentence": "it is where such things are kept",
+            "otherwise": {
+              "action": "Placing",
+              "target": "target",
+              "others": [
+                {
+                  "name": "destination",
+                  "value": "home"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "Countertop",
+          "given": null,
+          "expectation": {
+            "condition": "target.clean == True",
+            "sentence": "it is clean",
+            "otherwise": {
+              "action": "Wiping",
+              "target": "target",
+              "others": []
+            }
+          }
+        }
+      ],
+      "origin": "handwritten"
+    },
+    {
+      "word": "safe",
+      "summary": "No sharp things are lying about where a child could get at them.",
+      "phrases": [],
+      "new_slots": [],
+      "rules": [
+        {
+          "kind": "Knife",
+          "given": null,
+          "expectation": {
+            "condition": "target.held == False and target.location == home",
+            "sentence": "it is where such things are kept",
+            "otherwise": {
+              "action": "Placing",
+              "target": "target",
+              "others": [
+                {
+                  "name": "destination",
+                  "value": "home"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "origin": "handwritten"
+    },
+    {
+      "word": "sorted",
+      "summary": "Nothing clean stands among used things.",
+      "phrases": [],
+      "new_slots": [
+        {
+          "kind": "Item",
+          "name": "used",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": true
+        }
+      ],
+      "rules": [
+        {
+          "kind": "Item",
+          "partner": "Item",
+          "given": "target.used == False and partner.used == True",
+          "if_unknown": false,
+          "expectation": {
+            "condition": "target.location != partner.location",
+            "sentence": "it is not among used things",
+            "otherwise": {
+              "action": "Placing",
+              "target": "target",
+              "others": [
+                {
+                  "name": "destination",
+                  "value": "home"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "origin": "handwritten"
+    }
+  ],
+  "same": [
+    [
+      "Mug",
+      "Cup"
+    ],
+    [
+      "Tumbler",
+      "Glass"
+    ]
+  ],
+  "different": [
+    [
+      "PaperCup",
+      "Glass"
+    ]
+  ],
+  "situations": [
+    {
+      "name": "GroceriesArrived",
+      "parent": null,
+      "summary": "Somebody has been shopping, and nobody has put it away.",
+      "new_slots": [],
+      "terminals": [
+        {
+          "name": "bags",
+          "kind": "GroceryBag",
+          "place": null,
+          "given": null,
+          "expected": true,
+          "confidence": 0.95,
+          "if_filled": "there is a grocery bag",
+          "if_empty": "there is no grocery bag"
+        },
+        {
+          "name": "food_about",
+          "kind": "Item",
+          "place": "Countertop",
+          "given": null,
+          "expected": true,
+          "confidence": 0.6,
+          "if_filled": "there are things on the countertop",
+          "if_empty": "there is nothing on the countertop"
+        }
+      ],
+      "next": null,
+      "aims": [
+        "tidy"
+      ],
+      "origin": "handwritten"
+    }
+  ],
+  "rooms": [
+    {
+      "name": "LaundryRoom",
+      "summary": "A room in which clothes are washed, dried and ironed.",
+      "surfaces": [
+        {
+          "kind": "WashingMachine",
+          "confidence": 0.95
+        },
+        {
+          "kind": "IroningBoard",
+          "confidence": 0.7
+        },
+        {
+          "kind": "Shelf",
+          "confidence": 0.7
+        }
+      ],
+      "storage": [],
+      "traits": [
+        {
+          "name": "damp",
+          "value": true,
+          "confidence": 0.7
+        },
+        {
+          "name": "water_nearby",
+          "value": true,
+          "confidence": 0.8
+        }
+      ],
+      "origin": "handwritten"
+    }
+  ],
+  "slots": [
+    {
+      "kind": "Item",
+      "name": "burning",
+      "yes_or_no": true,
+      "unit": null,
+      "transient": true,
+      "is_sign": true
+    }
+  ],
+  "background": {
+    "PickingUp": [
+      {
+        "name": "duration",
+        "value": 5.0,
+        "confidence": 0.4,
+        "unit": "s"
+      },
+      {
+        "name": "may_slip",
+        "value": true,
+        "confidence": 0.3
+      }
+    ],
+    "Kitchen": [
+      {
+        "name": "water_nearby",
+        "value": true,
+        "confidence": 0.95
+      },
+      {
+        "name": "hot_things_around",
+        "value": true,
+        "confidence": 0.6
+      }
+    ],
+    "Fruit": [
+      {
+        "name": "perishable",
+        "value": true,
+        "confidence": 0.9
+      },
+      {
+        "name": "edible_raw",
+        "value": true,
+        "confidence": 0.9
+      }
+    ]
+  }
+}

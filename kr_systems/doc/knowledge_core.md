@@ -1,0 +1,102 @@
+# The common core of the knowledge systems
+
+What the frames, the properties and the Flanagan system have in common, and nothing that any of them knows. Each system keeps its own role and its own
+knowledge, and needs none of the others. The core makes sure that they are all built, asked and queried in the same way. It only needs KRROOD's entity
+query language (EQL), and changes nothing in CRAM.
+
+```
+                              knowledge_core
+     KnowledgeSystem   Contract   Statement   YesOrNo, ValueOf   Learned   Model
+            |              |           |              |
+   +--------+--------+-----+-----------+---------+----+-----------------+
+   |                 |                           |                      |
+ Frames          Properties             SensorimotorSystem       image schemas, causes
+ minsky-frames-kb  property-system      sensorimotor-system      (later)
+```
+
+## What it gives
+
+| Class | What it is for | What a system adds |
+|---|---|---|
+| `KnowledgeSystem` | `stored` as the domain of a variable, `asking(model)` as the only place where a model is asked, `hypotheses` | its objects |
+| `Contract` | one sort of question: what goes in, the form of the answer, what cannot be right | the wording and the checks |
+| `Statement` | where something is from, and what observations say to it | what is stated |
+| `YesOrNo`, `ValueOf` | predicates with the form and the behaviour of CRAM's own | what is looked up |
+| `Learned` | answers in a file, so that nobody is asked twice | the sorts of answers |
+| `Model` | who is asked: `Claude`, `Prepared`, `Recorded`, `Journal` | nothing |
+| `NOT_KNOWN`, `DOES_NOT_APPLY` | what nobody has said, the same object in all systems | nothing |
+
+## Strict in form, open in content
+
+A contract lays down how a model is asked and what an answer looks like. It does not lay down what the answer says.
+
+1. The prompt always has the same build: the task and the rules, then what the model has to know in named sections, then the request.
+2. The answer has to fit a JSON schema. The API enforces that, and it is checked here again.
+3. `check` says in sentences what cannot be right, such as a width that is more than the length. Then the model is asked once more, with these sentences.
+4. What is still wrong is left out, so it stays "not known".
+
+Two answers to the same question can therefore differ, but neither can have another form or break a check.
+
+## What a model said stays a hypothesis
+
+Whatever rests on the word of a model has its name in `said_by`, also if it only follows from it. `is_hypothesis` is then `True` for good. What the
+Flanagan system expects to happen counts as a hypothesis too, whoever it is from. An observation
+is added as `Evidence`, and `standing` follows from that: `open`, `agreed`, `disagreed` or `mixed`. Nobody can set it. All systems can be asked in one query:
+
+```python
+from kr_systems.knowledge_core import SaidBy, StandingOf, Statement
+
+said = variable(Statement, [*frames.hypotheses, *properties.hypotheses])
+entity(said).where(SaidBy(statement=said) == "claude-haiku-5-5", StandingOf(statement=said) == "disagreed")
+```
+
+How each system gets its observations:
+
+* The frames compare what they know with what was seen of several things, and `advisor.check` holds what they expected of one action against the world.
+* The properties take in what is given to `properties.observe(thing, "fill_level", 0.5, source="simulation")`.
+* The Flanagan system compares each event with its prediction while the action runs.
+
+## Queries
+
+A predicate is a class with named arguments that KRROOD evaluates inside of a query and can say in English, as CRAM's `SupportedBy(supported=..., supporting=...)`:
+
+* `YesOrNo`: `IsFragile(thing=mug)`. It holds only if it is known to be so. `not_` turns that around. `== False` finds what is known not to be so, and
+  `== None` what is not known.
+* `ValueOf`: `WeightOf(thing=mug) < 0.5`.
+* What is asked about two things at once is a `Triple` of KRROOD, as it is.
+
+`made(...)` makes such a class from a name, for systems whose predicates follow from what their objects have. `InUse` is what the predicates of a system go by.
+
+## A new system
+
+`examples/a_new_system.py` is a whole one in one file. In short:
+
+1. Write its objects as dataclasses. What a model can say is a `Statement` with a field `said_by`.
+2. Write a `Contract` for each sort of question: `subject`, `background`, `request`, `schema`, `read` and `check`.
+3. Derive the system from `KnowledgeSystem`, with `stored`. Where something is missing and `self._asking` is set, call `self._asking.put(contract, about)`.
+4. Write its predicates from `YesOrNo` and `ValueOf`.
+5. Add it to `SYSTEMS` in `test/test_the_systems.py`, which checks that it keeps to all this.
+
+What belongs to one system only stays there: its checks, its rules, what it reads from the world, its units and word lists. The frames also keep their vote between several
+answers, since it depends on how their answers are built. If a second system needs it, it can move here.
+
+## Run it
+
+```bash
+source /opt/cram-env.sh
+pip install -e .
+python examples/a_new_system.py       # needs no key
+python -m pytest                      # needs anthropic, but no key
+```
+
+Each system names the core as something that it depends on, so it has to be installed. `cram-env/install_systems.sh` installs all of them at once.
+
+## Facts about the world
+
+`world_facts.py` has the one place where a system asks for facts about the world, without knowing any world. In a program that is the agent in [world-agent](../world-agent/README.md). In a test it is `GivenFacts`, which only knows what the test gives it, and raises an error for anything else:
+
+```python
+world = GivenFacts()
+world.give(question=IsWarm(thing=cup), holds=True, source=FactSource.NOTED)
+world.ask(IsWarm(thing=cup), asked_by="properties").holds     # True
+```

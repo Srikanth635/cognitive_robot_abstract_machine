@@ -1,0 +1,229 @@
+{
+  "actions": {
+    "CloseAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "grasp_candidate": {
+          "because": "The hand closes on the grasp candidate, moves it with the hand while driving the container's mechanism toward the closed position, then opens and backs off, so the handle is taken, held for part of the action, and let go; like a door moved by its handle, it is neither lifted nor set down.",
+          "happens": [
+            "taken",
+            "held",
+            "let go"
+          ]
+        }
+      }
+    },
+    "CuttingAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "tool": {
+          "because": "The action uses the tool to cut, so the tool is moved along the cutting path while the arm holds it in the hand for the whole action.",
+          "happens": [
+            "held"
+          ]
+        },
+        "object_to_cut": {
+          "because": "The tool's blade goes through the food object to cut it, so the object is pressed by something other than the hand that holds the tool.",
+          "happens": [
+            "pressed"
+          ]
+        }
+      }
+    },
+    "ElevatorNavigation": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "elevator": {
+          "because": "The robot only drives into the elevator cabin and waits there while the elevator moves. No hand closes on it, lifts it, presses it, or fills or empties it, so none of the listed happenings apply.",
+          "happens": []
+        }
+      }
+    },
+    "GraspingAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "grasp_candidate": {
+          "because": "The robot reaches onto the grasp and closes its fingers on it during the action, and the hand did not hold it before. The action does not lift it or let it go.",
+          "happens": [
+            "taken"
+          ]
+        }
+      }
+    },
+    "MixingAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "tool": {
+          "because": "The tool is already in the hand when the action begins, so it is held and not taken. It moves around with the hand for the whole stir, and the documentation does not say it is set down or let go.",
+          "happens": [
+            "held"
+          ]
+        },
+        "container": {
+          "because": "The action only stirs what is inside the container. The container itself is not grasped, moved, filled, emptied, or pressed by anything, so nothing happens to it.",
+          "happens": []
+        }
+      }
+    },
+    "OpenAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "grasp_candidate": {
+          "because": "The grasp_candidate is the object's own handle or grip that the hand closes on during the action (taken), which then moves with the hand while the mechanism is driven to its upper limit (held), and the hand opens again at the end (let go). It is not lifted or set down, since the handle stays attached to the container.",
+          "happens": [
+            "taken",
+            "held",
+            "let go"
+          ]
+        }
+      }
+    },
+    "PickUpAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "grasp_candidate": {
+          "because": "PickUpAction closes the fingers onto the object at the chosen grasp candidate, so the hand takes hold of it that did not hold it before, then lifts it clear of its support so the hand carries its weight and moves it along while it stays in the hand.",
+          "happens": [
+            "taken",
+            "lifted",
+            "held"
+          ]
+        }
+      }
+    },
+    "PlaceAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "graspable": {
+          "because": "The object is already in the arm's grasp when the place starts, so it is held, not taken. The arm carries it to goal_pose, where it is set down, and then the gripper opens to release it.",
+          "happens": [
+            "held",
+            "set down",
+            "let go"
+          ]
+        }
+      }
+    },
+    "PouringAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "target_container": {
+          "because": "The target is not held or moved by the action. It stays in place while the poured contents get into it and remain there.",
+          "happens": [
+            "filled"
+          ]
+        },
+        "source_container": {
+          "because": "The source is already held by the arm when the action begins and stays in the hand while it is tilted. Some of its contents are let out on purpose, so it is emptied.",
+          "happens": [
+            "held",
+            "emptied"
+          ]
+        }
+      }
+    },
+    "ReachAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "grasp_candidate": {
+          "because": "ReachAction only moves the arm to a specific pose. The grasp_candidate sets the pose the hand goes to, and the documentation says nothing about the fingers closing on the object, so nothing happens to it.",
+          "happens": []
+        }
+      }
+    },
+    "ScrewByHandAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "grasp_candidate": {
+          "because": "The action closes the hand on the object's own grasp_candidate, which it did not hold before. It then turns the threaded body by its joint while the hand keeps hold, and afterwards the gripper backs off along the grasp approach axis by release_clearance, so the hand releases it.",
+          "happens": [
+            "taken",
+            "held",
+            "let go"
+          ]
+        }
+      }
+    },
+    "ScrewJointAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "screw_body": {
+          "because": "The action drives the threaded body's own joint through ArticulateGraspedMechanism, so the hand closes on the body during the action and keeps it in the hand while it turns it. The documentation does not say the body is lifted, set down, or released at the end.",
+          "happens": [
+            "taken",
+            "held"
+          ]
+        }
+      }
+    },
+    "ScrewWithToolAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "grasp_candidate": {
+          "because": "The arm closes its hand on the screw at its grasp_candidate, which it did not hold before. The screw is then moved with the hand while it is engaged, and the hand backs off and opens after screwing, so it lets go.",
+          "happens": [
+            "taken",
+            "held",
+            "let go"
+          ]
+        },
+        "tool_grasp": {
+          "because": "The arm already holds the driving tool through tool_grasp when the action begins, so the tool is held and not taken. The action does not say the hand opens on the tool, so nothing else happens to it.",
+          "happens": [
+            "held"
+          ]
+        }
+      }
+    },
+    "WipingAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:03+00:00",
+      "answer": {
+        "tool": {
+          "because": "The arm uses the tool to sweep across the patch, so the tool is in the hand and moves with it for the whole action, but the action does not close the hand on it, so it is not taken.",
+          "happens": [
+            "held"
+          ]
+        },
+        "surface": {
+          "because": "The tool is moved over the surface while touching it during the wiping sweep, so the surface is rubbed and nothing else happens to it.",
+          "happens": [
+            "rubbed"
+          ]
+        }
+      }
+    },
+    "InsertScrewAction": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T20:58:47+00:00",
+      "answer": {
+        "graspable": {
+          "because": "The screw is already in the hand when the action begins, so it is held, not taken. It moves with the hand through the goal pose and any turning, and the hand opens at the end to release it.",
+          "happens": [
+            "held",
+            "let go"
+          ]
+        },
+        "counterpart": {
+          "because": "The counterpart is the body the screw is threaded into, and the screw goes into it. It is not grasped by the hand, so nothing else happens to it.",
+          "happens": [
+            "pressed"
+          ]
+        }
+      }
+    }
+  }
+}

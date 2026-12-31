@@ -1,0 +1,83 @@
+instruction: 'wipe the table', in somewhere
+
+scene
+  [Kitchen] Kitchen < Scene (handwritten)
+      Countertop: Countertop (default 0.95)
+      Sink: Sink (default 0.95)
+      Shelf: Shelf (default 0.80)
+      DiningTable: DiningTable (default 0.70)
+      CutleryTray: CutleryTray (default 0.40)
+
+robots
+  [Robot] Robot < Entity (handwritten)
+      location: ?
+      hand_empty: true (default 0.90)
+      payload: 3 kg (default 1.00)
+
+surfaces
+  [DiningTable] DiningTable < Table < Furniture < Surface < Entity (handwritten)
+      is nothing (assumed: such a room usually has one)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+      clean: ?
+  [Sink] Sink < Fixture < Surface < Entity (handwritten)
+      is nothing (assumed: such a room usually has one)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+      clean: ?
+
+things
+  [Sponge] Sponge < CleaningTool < Item < Entity (handwritten)
+      is nothing (assumed: no Sponge is known in this world)
+      location: [Sink] (default 0.70)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 70 mm (default 0.60, usually 55 to 90)
+      height: 30 mm (default 0.60, usually 20 to 45)
+      has_handle: false (default 0.95)
+      weight: 0.02 kg (default 0.50, usually 0.01 to 0.15)
+      material: foam (default 0.90), background
+      washing_care: little (default 0.54), background
+      shape: [form: box (default 0.80), background; length: 110 mm (default 0.50, usually 80 to 140), background; open_at: ?, background]
+      appearance: [colour: yellow (default 0.50, or blue 0.15, or green 0.15), background; finish: matt (default 0.95), background]
+
+actions
+  [Wiping] Wiping < GeneratedAction < Action (handwritten, provisional)
+      target: [DiningTable] (given)
+      tool: [Sponge] (default 0.70)
+      leaves_surface_wet: true (default 0.60), background
+      usually done like this
+        1. Rubbing(target=[Sponge], along=[DiningTable]) until target.clean == True  # rub the tool over the target until it is clean
+      expects the tool is in the hand: violated, which usually takes [PickingUp], going by the default of Sponge.held
+      expects the robot is at the surface: violated, which usually takes [Navigating #2], going by the default of Robot.location
+      before [BeforeWiping] target.clean: false (inferred); tool.held: true (inferred); robot.location: DiningTable (inferred)
+      after [AfterWiping] target.clean: true (inferred); tool.held: true (inferred); robot.location: DiningTable (inferred)
+      then DiningTable.clean: false becomes true
+  [PickingUp] PickingUp < Action (handwritten), for Wiping
+      target: [Sponge] (given)
+      expects the hand is empty: satisfied, going by the default of Robot.hand_empty
+      expects the target is where it is believed to be: satisfied, going by the default of Sponge.present
+      expects the robot is where the target is: violated, which usually takes [Navigating], going by the default of Robot.location, Sponge.location
+      expects the robot can lift the target: satisfied, going by the default of Sponge.weight, Robot.payload
+      before [BeforePickingUp] robot.hand_empty: true (default 0.90); robot.location: Sink (inferred); target.present: true (default 0.90); target.held: false (default 0.95)
+      after [AfterPickingUp] robot.hand_empty: false (inferred); robot.location: Sink (inferred); target.present: true (default 0.90); target.held: true (inferred)
+      then Robot.hand_empty: true becomes false
+      then Sponge.held: false becomes true
+  [Navigating] Navigating < Action (handwritten), for PickingUp
+      target: [Sink] (given)
+      before [BeforeNavigating] robot.location: Surface (default 0.00)
+      after [AfterNavigating] robot.location: Sink (inferred)
+      then Robot.location: Surface becomes Sink
+  [Navigating #2] Navigating < Action (handwritten), for Wiping
+      target: [DiningTable] (given)
+      before [BeforeNavigating] robot.location: Surface (default 0.00)
+      after [AfterNavigating] robot.location: DiningTable (inferred)
+      then Robot.location: Surface becomes DiningTable
+
+goals
+  Wiping
+
+new frames
+  CleaningTool is a new kind of Item (handwritten): A thing that people clean with by hand.
+  Wiping is a new action (handwritten): Cleaning a surface by rubbing it with something.
+

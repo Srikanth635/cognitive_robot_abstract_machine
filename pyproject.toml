@@ -23,6 +23,7 @@ dependencies = [
   "physics_simulators>=26.11.0",
   "experiments>=26.11.0",
   "segmind>=26.11.0",
+  "kr_systems>=26.11.0",
   "krrood_spatial_math>=26.11.0",
   "krrood_compute_resources>=26.11.0",
   "krrood_synchronization>=26.11.0",
@@ -47,6 +48,7 @@ dev = [
     "basstler>=7.10.0",
     "krrood-development-tools>=26.12.1",
     "krrood-probabilistic-models[gui]>=26.12.1",
+    "kr_systems[claude]>=26.11.0",
 ]
 
 ros = [
@@ -122,6 +124,7 @@ members = [
   "robokudo",
   "experiments",
   "segmind",
+  "kr_systems",
   "domain_models/krrood_spatial_math",
   "domain_models/krrood_compute_resources",
   "domain_models/krrood_synchronization",
@@ -151,6 +154,7 @@ krrood-probabilistic-models = { workspace = true }
 robokudo              = { workspace = true }
 physics_simulators    = { workspace = true }
 segmind               = { workspace = true }
+kr_systems            = { workspace = true }
 experiments           = { workspace = true }
 krrood_spatial_math   = { workspace = true }
 krrood_compute_resources = { workspace = true }
@@ -184,6 +188,7 @@ robokudo = { path = "robokudo", develop = true }
 physics_simulators = { path = "physics_simulators", develop = true }
 experiments = { path = "experiments", develop = true }
 segmind = { path = "segmind", develop = true }
+kr_systems = { path = "kr_systems", develop = true }
 krrood_spatial_math = { path = "domain_models/krrood_spatial_math", develop = true }
 krrood_compute_resources = { path = "domain_models/krrood_compute_resources", develop = true }
 krrood_synchronization = { path = "domain_models/krrood_synchronization", develop = true }

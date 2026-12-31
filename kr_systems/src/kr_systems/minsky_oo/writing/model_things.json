@@ -1,0 +1,5290 @@
+{
+  "by": "Claude Sonnet, asked inside the Claude app on 2026-12-24",
+  "kinds": [
+    {
+      "name": "Avocado",
+      "parent": "Fruit",
+      "summary": "A pear-shaped green fruit with soft flesh and a large pit, used like a vegetable.",
+      "origin": "model",
+      "applicable_states": [
+        "HasPeeledState"
+      ],
+      "defaults": {
+        "location": {
+          "value": "Countertop",
+          "confidence": 0.6,
+          "because": "ripens at room temperature",
+          "others": [
+            [
+              "Fridge",
+              0.4
+            ]
+          ]
+        },
+        "width": {
+          "value": 70.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 60.0,
+          "most": 85.0
+        },
+        "height": {
+          "value": 65.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 55.0,
+          "most": 80.0
+        },
+        "length": {
+          "value": 100.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 80.0,
+          "most": 130.0
+        },
+        "weight": {
+          "value": 0.2,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 0.13,
+          "most": 0.35
+        },
+        "form": {
+          "value": "oval",
+          "confidence": 0.6,
+          "because": "corrected by a person on 25 December 2026",
+          "others": [
+            [
+              "cone",
+              0.2
+            ]
+          ]
+        },
+        "open_at": {
+          "value": "none",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "colour": {
+          "value": "green",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "black",
+              0.4
+            ]
+          ]
+        },
+        "finish": {
+          "value": "matt",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "shiny",
+              0.2
+            ]
+          ]
+        }
+      },
+      "parts": [
+        {
+          "name": "peel",
+          "kind": "Peel",
+          "confidence": 0.95
+        },
+        {
+          "name": "pit",
+          "kind": "Pit",
+          "confidence": 0.95
+        }
+      ],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "ripens",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "edible_raw",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "browns_when_cut",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "flesh reacts with air"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Peach",
+      "parent": "Fruit",
+      "summary": "A round, juicy fruit with fuzzy skin and a hard stone.",
+      "origin": "model",
+      "applicable_states": [
+        "HasPeeledState"
+      ],
+      "defaults": {
+        "location": {
+          "value": "Countertop",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "Fridge",
+              0.4
+            ]
+          ]
+        },
+        "width": {
+          "value": 70.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 60.0,
+          "most": 85.0
+        },
+        "height": {
+          "value": 65.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 50.0,
+          "most": 80.0
+        },
+        "length": {
+          "value": 70.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 60.0,
+          "most": 85.0
+        },
+        "weight": {
+          "value": 0.15,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 0.1,
+          "most": 0.22
+        },
+        "form": {
+          "value": "ball",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "open_at": {
+          "value": "none",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "colour": {
+          "value": "orange",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "red",
+              0.4
+            ],
+            [
+              "yellow",
+              0.4
+            ]
+          ]
+        },
+        "finish": {
+          "value": "matt",
+          "confidence": 0.95,
+          "because": "fuzzy skin",
+          "others": []
+        }
+      },
+      "parts": [
+        {
+          "name": "pit",
+          "kind": "Pit",
+          "confidence": 0.95
+        }
+      ],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "ripens",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "edible_raw",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "wash_before_eating",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Berry",
+      "parent": "Fruit",
+      "summary": "A small soft fruit that is eaten by the handful.",
+      "origin": "model",
+      "defaults": {
+        "location": {
+          "value": "Fridge",
+          "confidence": 0.8,
+          "because": "spoils fast",
+          "others": []
+        },
+        "weight": {
+          "value": 0.005,
+          "confidence": 0.4,
+          "because": "a single small fruit",
+          "others": [],
+          "least": 0.001,
+          "most": 0.015
+        },
+        "form": {
+          "value": "ball",
+          "confidence": 0.8,
+          "because": "",
+          "others": []
+        },
+        "open_at": {
+          "value": "none",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "wash_before_eating",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Strawberry",
+      "parent": "Berry",
+      "summary": "A small red cone-shaped berry with seeds on its skin and a leafy top.",
+      "origin": "model",
+      "defaults": {
+        "location": {
+          "value": "Fridge",
+          "confidence": 0.8,
+          "because": "spoils fast",
+          "others": [
+            [
+              "Countertop",
+              0.2
+            ]
+          ]
+        },
+        "width": {
+          "value": 30.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 20.0,
+          "most": 45.0
+        },
+        "height": {
+          "value": 35.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 25.0,
+          "most": 50.0
+        },
+        "length": {
+          "value": 30.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 20.0,
+          "most": 45.0
+        },
+        "weight": {
+          "value": 0.015,
+          "confidence": 0.6,
+          "because": "a single berry",
+          "others": [],
+          "least": 0.007,
+          "most": 0.03
+        },
+        "form": {
+          "value": "cone",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "open_at": {
+          "value": "none",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "colour": {
+          "value": "red",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "finish": {
+          "value": "shiny",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "matt",
+              0.4
+            ]
+          ]
+        }
+      },
+      "parts": [
+        {
+          "name": "stem",
+          "kind": "Stem",
+          "confidence": 0.95
+        }
+      ],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "edible_raw",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "moulds_quickly",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Melon",
+      "parent": "Fruit",
+      "summary": "A large round fruit with a thick rind and juicy flesh.",
+      "origin": "model",
+      "applicable_states": [
+        "HasPeeledState"
+      ],
+      "defaults": {
+        "weight": {
+          "value": 2.0,
+          "confidence": 0.4,
+          "because": "much larger than other fruit",
+          "others": [],
+          "least": 0.8,
+          "most": 8.0
+        },
+        "form": {
+          "value": "ball",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "open_at": {
+          "value": "none",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        }
+      },
+      "parts": [
+        {
+          "name": "rind",
+          "kind": "Peel",
+          "confidence": 0.95
+        }
+      ],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "cut_before_serving",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "too big to eat whole"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Watermelon",
+      "parent": "Melon",
+      "summary": "A very large green fruit with red, watery flesh and seeds.",
+      "origin": "model",
+      "defaults": {
+        "location": {
+          "value": "Countertop",
+          "confidence": 0.6,
+          "because": "whole ones rarely fit the fridge",
+          "others": [
+            [
+              "Fridge",
+              0.4
+            ]
+          ]
+        },
+        "width": {
+          "value": 220.0,
+          "confidence": 0.6,
+          "because": "far larger than other fruit",
+          "others": [],
+          "least": 170.0,
+          "most": 280.0
+        },
+        "height": {
+          "value": 220.0,
+          "confidence": 0.6,
+          "because": "far larger than other fruit",
+          "others": [],
+          "least": 170.0,
+          "most": 280.0
+        },
+        "length": {
+          "value": 280.0,
+          "confidence": 0.4,
+          "because": "far larger than other fruit",
+          "others": [],
+          "least": 180.0,
+          "most": 400.0
+        },
+        "weight": {
+          "value": 5.0,
+          "confidence": 0.4,
+          "because": "large and full of water",
+          "others": [],
+          "least": 2.0,
+          "most": 9.0
+        },
+        "form": {
+          "value": "ball",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "open_at": {
+          "value": "none",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "colour": {
+          "value": "green",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "finish": {
+          "value": "shiny",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "matt",
+              0.4
+            ]
+          ]
+        }
+      },
+      "parts": [
+        {
+          "name": "rind",
+          "kind": "Peel",
+          "confidence": 0.95
+        }
+      ],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "once cut"
+        },
+        {
+          "name": "edible_raw",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "heavy",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "carry with two hands"
+        },
+        {
+          "name": "drips_when_cut",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "very juicy"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Noodles",
+      "parent": "PreparedMeal",
+      "summary": "Long thin strips of dried dough, sold in a packet and boiled before eating.",
+      "origin": "model",
+      "applicable_states": [
+        "HasCookedState"
+      ],
+      "defaults": {
+        "location": {
+          "value": "Pantry",
+          "confidence": 0.8,
+          "because": "dried",
+          "others": [
+            [
+              "Cabinet",
+              0.4
+            ]
+          ]
+        },
+        "width": {
+          "value": 100.0,
+          "confidence": 0.4,
+          "because": "a packet",
+          "others": [],
+          "least": 60.0,
+          "most": 150.0
+        },
+        "height": {
+          "value": 50.0,
+          "confidence": 0.4,
+          "because": "a packet",
+          "others": [],
+          "least": 25.0,
+          "most": 80.0
+        },
+        "length": {
+          "value": 220.0,
+          "confidence": 0.4,
+          "because": "a packet",
+          "others": [],
+          "least": 100.0,
+          "most": 300.0
+        },
+        "weight": {
+          "value": 0.25,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 0.08,
+          "most": 0.5
+        },
+        "form": {
+          "value": "box",
+          "confidence": 0.6,
+          "because": "a packet",
+          "others": [
+            [
+              "bar",
+              0.2
+            ]
+          ]
+        },
+        "colour": {
+          "value": "yellow",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "white",
+              0.2
+            ]
+          ]
+        },
+        "finish": {
+          "value": "matt",
+          "confidence": 0.8,
+          "because": "",
+          "others": []
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "edible_raw",
+          "value": false,
+          "confidence": 0.8,
+          "unit": null,
+          "because": "hard when dry"
+        },
+        {
+          "name": "keep_dry",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "cooking_time",
+          "value": 8.0,
+          "confidence": 0.6,
+          "unit": "min",
+          "because": "",
+          "least": 3.0,
+          "most": 12.0
+        },
+        {
+          "name": "keeps_for",
+          "value": 540.0,
+          "confidence": 0.6,
+          "unit": "days",
+          "because": "dried",
+          "least": 360.0,
+          "most": 1100.0
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Candy",
+      "parent": "Food",
+      "summary": "A small sweet made mostly of sugar, often in a wrapper.",
+      "origin": "model",
+      "defaults": {
+        "location": {
+          "value": "Pantry",
+          "confidence": 0.4,
+          "because": "",
+          "others": [
+            [
+              "Cabinet",
+              0.4
+            ],
+            [
+              "Drawer",
+              0.2
+            ]
+          ]
+        },
+        "width": {
+          "value": 18.0,
+          "confidence": 0.4,
+          "because": "bite-sized",
+          "others": [],
+          "least": 10.0,
+          "most": 30.0
+        },
+        "height": {
+          "value": 12.0,
+          "confidence": 0.4,
+          "because": "bite-sized",
+          "others": [],
+          "least": 6.0,
+          "most": 20.0
+        },
+        "length": {
+          "value": 30.0,
+          "confidence": 0.4,
+          "because": "bite-sized",
+          "others": [],
+          "least": 12.0,
+          "most": 50.0
+        },
+        "weight": {
+          "value": 0.008,
+          "confidence": 0.4,
+          "because": "one piece",
+          "others": [],
+          "least": 0.002,
+          "most": 0.025
+        },
+        "open_at": {
+          "value": "none",
+          "confidence": 0.8,
+          "because": "",
+          "others": []
+        },
+        "finish": {
+          "value": "shiny",
+          "confidence": 0.6,
+          "because": "wrapper or glaze",
+          "others": [
+            [
+              "matt",
+              0.4
+            ]
+          ]
+        }
+      },
+      "parts": [
+        {
+          "name": "wrapper",
+          "kind": "Wrapper",
+          "confidence": 0.6
+        }
+      ],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": false,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "mostly sugar"
+        },
+        {
+          "name": "choking_hazard",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": "small children"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "SaltContainer",
+      "parent": "FoodContainer",
+      "summary": "A container that the kitchen's supply of salt is kept in.",
+      "origin": "model",
+      "applicable_states": [
+        "HasShakenState"
+      ],
+      "defaults": {
+        "location": {
+          "value": "Cabinet",
+          "confidence": 0.4,
+          "because": "",
+          "others": [
+            [
+              "Countertop",
+              0.4
+            ],
+            [
+              "Shelf",
+              0.2
+            ]
+          ]
+        },
+        "width": {
+          "value": 90.0,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 70.0,
+          "most": 140.0
+        },
+        "height": {
+          "value": 140.0,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 80.0,
+          "most": 220.0
+        },
+        "length": {
+          "value": 90.0,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 70.0,
+          "most": 140.0
+        },
+        "weight": {
+          "value": 0.6,
+          "confidence": 0.4,
+          "because": "salt is dense",
+          "others": [],
+          "least": 0.3,
+          "most": 1.2
+        },
+        "material": {
+          "value": "plastic",
+          "confidence": 0.4,
+          "because": "",
+          "others": [
+            [
+              "cardboard",
+              0.4
+            ],
+            [
+              "ceramic",
+              0.2
+            ]
+          ]
+        },
+        "form": {
+          "value": "cylinder",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "box",
+              0.4
+            ]
+          ]
+        },
+        "colour": {
+          "value": "white",
+          "confidence": 0.6,
+          "because": "",
+          "others": []
+        },
+        "capacity": {
+          "value": 600.0,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 250.0,
+          "most": 1200.0
+        }
+      },
+      "serves": [
+        "storing",
+        "seasoning"
+      ],
+      "parts": [
+        {
+          "name": "lid",
+          "kind": "SnapLid",
+          "confidence": 0.8
+        }
+      ],
+      "traits": [
+        {
+          "name": "keep_dry",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "salt clumps"
+        },
+        {
+          "name": "keeps_for_years",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "salt does not spoil"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Carafe",
+      "parent": "Jug",
+      "summary": "A glass vessel with a wide body and narrow neck, for serving water or wine.",
+      "origin": "model",
+      "applicable_states": [
+        "HasOpenState"
+      ],
+      "defaults": {
+        "location": {
+          "value": "Cabinet",
+          "confidence": 0.4,
+          "because": "",
+          "others": [
+            [
+              "Shelf",
+              0.4
+            ],
+            [
+              "DiningTable",
+              0.2
+            ]
+          ]
+        },
+        "width": {
+          "value": 110.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 85.0,
+          "most": 150.0
+        },
+        "height": {
+          "value": 260.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 200.0,
+          "most": 310.0
+        },
+        "length": {
+          "value": 110.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 85.0,
+          "most": 150.0
+        },
+        "has_handle": {
+          "value": false,
+          "confidence": 0.8,
+          "because": "held by the neck",
+          "others": []
+        },
+        "weight": {
+          "value": 0.6,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 0.35,
+          "most": 1.2
+        },
+        "material": {
+          "value": "glass",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "form": {
+          "value": "cylinder",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "cone",
+              0.4
+            ]
+          ]
+        },
+        "colour": {
+          "value": "clear",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "finish": {
+          "value": "transparent",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "capacity": {
+          "value": 1000.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 500.0,
+          "most": 1500.0
+        }
+      },
+      "serves": [
+        "pouring",
+        "storing"
+      ],
+      "parts": [
+        {
+          "name": "stopper",
+          "kind": "Stopper",
+          "confidence": 0.2
+        }
+      ],
+      "traits": [
+        {
+          "name": "dishwasher_safe",
+          "value": true,
+          "confidence": 0.6,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "hard_to_clean_inside",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": "narrow neck"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "PouringCup",
+      "parent": "Jug",
+      "summary": "A small cup with a spout, for pouring liquids.",
+      "origin": "model",
+      "defaults": {
+        "location": {
+          "value": "Cabinet",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "Shelf",
+              0.2
+            ]
+          ]
+        },
+        "width": {
+          "value": 90.0,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 60.0,
+          "most": 120.0
+        },
+        "height": {
+          "value": 100.0,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 60.0,
+          "most": 150.0
+        },
+        "length": {
+          "value": 120.0,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 80.0,
+          "most": 170.0
+        },
+        "weight": {
+          "value": 0.2,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 0.08,
+          "most": 0.45
+        },
+        "material": {
+          "value": "plastic",
+          "confidence": 0.4,
+          "because": "",
+          "others": [
+            [
+              "glass",
+              0.4
+            ],
+            [
+              "ceramic",
+              0.2
+            ]
+          ]
+        },
+        "colour": {
+          "value": "clear",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "white",
+              0.4
+            ]
+          ]
+        },
+        "capacity": {
+          "value": 300.0,
+          "confidence": 0.4,
+          "because": "",
+          "others": [],
+          "least": 100.0,
+          "most": 600.0
+        },
+        "finish": {
+          "value": "shiny",
+          "confidence": 0.6
+        }
+      },
+      "serves": [
+        "pouring",
+        "measuring"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "has_spout",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "dishwasher_safe",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": "Nobody drinks from it. It is for pouring."
+    },
+    {
+      "name": "PotLid",
+      "parent": "Lid",
+      "summary": "The cover of a cooking pot, lifted by a knob on top.",
+      "origin": "model",
+      "defaults": {
+        "location": {
+          "value": "Cabinet",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "Drawer",
+              0.2
+            ]
+          ]
+        },
+        "width": {
+          "value": 220.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 160.0,
+          "most": 280.0
+        },
+        "height": {
+          "value": 60.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 40.0,
+          "most": 80.0
+        },
+        "length": {
+          "value": 220.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 160.0,
+          "most": 280.0
+        },
+        "weight": {
+          "value": 0.4,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 0.2,
+          "most": 0.8
+        },
+        "material": {
+          "value": "glass",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "steel",
+              0.4
+            ]
+          ]
+        },
+        "open_at": {
+          "value": "none",
+          "confidence": 0.8,
+          "because": "a cover, not a container",
+          "others": []
+        },
+        "colour": {
+          "value": "silver",
+          "confidence": 0.4,
+          "because": "",
+          "others": [
+            [
+              "clear",
+              0.4
+            ]
+          ]
+        },
+        "finish": {
+          "value": "shiny",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "transparent",
+              0.4
+            ]
+          ]
+        }
+      },
+      "serves": [
+        "covering",
+        "cooking"
+      ],
+      "parts": [
+        {
+          "name": "knob",
+          "kind": "Knob",
+          "confidence": 0.95
+        }
+      ],
+      "traits": [
+        {
+          "name": "hot_when_used",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "sits on a boiling pot"
+        },
+        {
+          "name": "drips_when_lifted",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": "steam condenses"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "PanLid",
+      "parent": "Lid",
+      "summary": "The cover of a frying pan, lifted by a knob on top.",
+      "origin": "model",
+      "defaults": {
+        "location": {
+          "value": "Cabinet",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "Drawer",
+              0.2
+            ]
+          ]
+        },
+        "width": {
+          "value": 270.0,
+          "confidence": 0.6,
+          "because": "pans are wider than pots",
+          "others": [],
+          "least": 200.0,
+          "most": 320.0
+        },
+        "height": {
+          "value": 65.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 40.0,
+          "most": 90.0
+        },
+        "length": {
+          "value": 270.0,
+          "confidence": 0.6,
+          "because": "pans are wider than pots",
+          "others": [],
+          "least": 200.0,
+          "most": 320.0
+        },
+        "weight": {
+          "value": 0.55,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 0.3,
+          "most": 0.9
+        },
+        "material": {
+          "value": "glass",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "steel",
+              0.2
+            ]
+          ]
+        },
+        "open_at": {
+          "value": "none",
+          "confidence": 0.8,
+          "because": "a cover, not a container",
+          "others": []
+        },
+        "colour": {
+          "value": "clear",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "silver",
+              0.4
+            ]
+          ]
+        },
+        "finish": {
+          "value": "transparent",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "shiny",
+              0.2
+            ]
+          ]
+        }
+      },
+      "serves": [
+        "covering",
+        "cooking"
+      ],
+      "parts": [
+        {
+          "name": "knob",
+          "kind": "Knob",
+          "confidence": 0.95
+        }
+      ],
+      "traits": [
+        {
+          "name": "hot_when_used",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "sits on a hot pan"
+        },
+        {
+          "name": "drips_when_lifted",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": "steam condenses"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Mustard",
+      "parent": "Condiment",
+      "summary": "A sharp yellow paste made from mustard seeds, eaten with food.",
+      "origin": "model",
+      "defaults": {
+        "kept_in": {
+          "value": "jar",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "bottle",
+              0.2
+            ],
+            [
+              "tube",
+              0.2
+            ]
+          ]
+        },
+        "temperature": {
+          "value": 8.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 5.0,
+          "most": 22.0
+        },
+        "colour": {
+          "value": "yellow",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "brown",
+              0.2
+            ]
+          ]
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.4,
+          "unit": null,
+          "because": "keeps long when chilled"
+        },
+        {
+          "name": "allergen",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "lasts_once_open",
+          "value": 180.0,
+          "confidence": 0.4,
+          "unit": "days",
+          "because": "acidic",
+          "least": 60.0,
+          "most": 370.0
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Soap",
+      "parent": "CleaningAgent",
+      "summary": "What hands and body are washed with, as a liquid or a solid bar.",
+      "origin": "model",
+      "defaults": {
+        "kept_in": {
+          "value": "bottle",
+          "confidence": 0.6,
+          "because": "liquid soap; bars lie in a dish",
+          "others": [
+            [
+              "dish",
+              0.4
+            ]
+          ]
+        },
+        "texture": {
+          "value": "thick",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "hard",
+              0.4
+            ]
+          ]
+        },
+        "temperature": {
+          "value": 20.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 16.0,
+          "most": 25.0
+        },
+        "colour": {
+          "value": "white",
+          "confidence": 0.4,
+          "because": "",
+          "others": [
+            [
+              "clear",
+              0.2
+            ],
+            [
+              "yellow",
+              0.2
+            ]
+          ]
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "stings_eyes",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Ketchup",
+      "parent": "Condiment",
+      "summary": "A thick sweet and sour tomato sauce.",
+      "origin": "model",
+      "defaults": {
+        "kept_in": {
+          "value": "bottle",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "temperature": {
+          "value": 8.0,
+          "confidence": 0.6,
+          "because": "eaten cold from the fridge or cupboard",
+          "others": [],
+          "least": 5.0,
+          "most": 22.0
+        },
+        "colour": {
+          "value": "red",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "lasts_once_open",
+          "value": 60.0,
+          "confidence": 0.4,
+          "unit": "days",
+          "because": "",
+          "least": 30.0,
+          "most": 180.0
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Mayonnaise",
+      "parent": "Condiment",
+      "summary": "A thick pale sauce of oil and egg.",
+      "origin": "model",
+      "defaults": {
+        "kept_in": {
+          "value": "jar",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "bottle",
+              0.2
+            ],
+            [
+              "tube",
+              0.2
+            ]
+          ]
+        },
+        "temperature": {
+          "value": 6.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 4.0,
+          "most": 10.0
+        },
+        "colour": {
+          "value": "white",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "yellow",
+              0.2
+            ]
+          ]
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "contains egg"
+        },
+        {
+          "name": "allergen",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "egg"
+        },
+        {
+          "name": "lasts_once_open",
+          "value": 60.0,
+          "confidence": 0.4,
+          "unit": "days",
+          "because": "",
+          "least": 7.0,
+          "most": 90.0
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "SoySauce",
+      "parent": "Sauce",
+      "summary": "A thin, dark, salty sauce made from soybeans.",
+      "origin": "model",
+      "defaults": {
+        "kept_in": {
+          "value": "bottle",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "texture": {
+          "value": "thin",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "temperature": {
+          "value": 20.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 5.0,
+          "most": 23.0
+        },
+        "colour": {
+          "value": "brown",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "black",
+              0.2
+            ]
+          ]
+        }
+      },
+      "serves": [
+        "seasoning",
+        "cooking"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "allergen",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "soy and often wheat"
+        },
+        {
+          "name": "salty",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Syrup",
+      "parent": "LiquidIngredient",
+      "summary": "A thick sweet liquid of sugar or tree sap, poured on food or into drinks.",
+      "origin": "model",
+      "defaults": {
+        "kept_in": {
+          "value": "bottle",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "jar",
+              0.2
+            ]
+          ]
+        },
+        "texture": {
+          "value": "thick",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "temperature": {
+          "value": 20.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 6.0,
+          "most": 23.0
+        },
+        "colour": {
+          "value": "brown",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "red",
+              0.2
+            ],
+            [
+              "yellow",
+              0.2
+            ]
+          ]
+        }
+      },
+      "serves": [
+        "seasoning",
+        "baking"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": false,
+          "confidence": 0.6,
+          "unit": null,
+          "because": "much sugar"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Cream",
+      "parent": "LiquidIngredient",
+      "summary": "The fatty part of milk, used in cooking, on desserts and in coffee.",
+      "origin": "model",
+      "defaults": {
+        "kept_in": {
+          "value": "carton",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "bottle",
+              0.2
+            ],
+            [
+              "tub",
+              0.2
+            ]
+          ]
+        },
+        "texture": {
+          "value": "thick",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "thin",
+              0.2
+            ]
+          ]
+        },
+        "temperature": {
+          "value": 6.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 4.0,
+          "most": 8.0
+        },
+        "colour": {
+          "value": "white",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        }
+      },
+      "serves": [
+        "cooking",
+        "baking"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "allergen",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "milk"
+        },
+        {
+          "name": "lasts_once_open",
+          "value": 4.0,
+          "confidence": 0.6,
+          "unit": "days",
+          "because": "",
+          "least": 2.0,
+          "most": 7.0
+        },
+        {
+          "name": "whippable",
+          "value": true,
+          "confidence": 0.6,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Lemonade",
+      "parent": "Drink",
+      "summary": "A cold sweet drink tasting of lemon.",
+      "origin": "model",
+      "applicable_states": [
+        "HasReadyState"
+      ],
+      "defaults": {
+        "kept_in": {
+          "value": "bottle",
+          "confidence": 0.8,
+          "because": "",
+          "others": [
+            [
+              "jug",
+              0.2
+            ]
+          ]
+        },
+        "temperature": {
+          "value": 7.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 4.0,
+          "most": 20.0
+        },
+        "colour": {
+          "value": "yellow",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "clear",
+              0.4
+            ]
+          ]
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "carbonated",
+          "value": true,
+          "confidence": 0.6,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": "It is often made at home, without gas."
+    },
+    {
+      "name": "Broth",
+      "parent": "Soup",
+      "summary": "A thin savoury liquid from boiling meat, bones or vegetables, drunk or cooked with.",
+      "origin": "model",
+      "defaults": {
+        "kept_in": {
+          "value": "pot",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "carton",
+              0.2
+            ],
+            [
+              "jar",
+              0.2
+            ]
+          ]
+        },
+        "texture": {
+          "value": "thin",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "temperature": {
+          "value": 70.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 5.0,
+          "most": 95.0
+        },
+        "colour": {
+          "value": "yellow",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "brown",
+              0.4
+            ]
+          ]
+        }
+      },
+      "serves": [
+        "cooking"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "lasts_once_open",
+          "value": 3.0,
+          "confidence": 0.6,
+          "unit": "days",
+          "because": "chilled",
+          "least": 2.0,
+          "most": 5.0
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "Smoothie",
+      "parent": "Drink",
+      "summary": "A thick cold drink of blended fruit, often with yogurt or milk.",
+      "origin": "model",
+      "applicable_states": [
+        "HasReadyState"
+      ],
+      "defaults": {
+        "kept_in": {
+          "value": "bottle",
+          "confidence": 0.4,
+          "because": "",
+          "others": [
+            [
+              "glass",
+              0.4
+            ],
+            [
+              "blender",
+              0.2
+            ]
+          ]
+        },
+        "texture": {
+          "value": "thick",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "temperature": {
+          "value": 7.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 3.0,
+          "most": 12.0
+        },
+        "colour": {
+          "value": "red",
+          "confidence": 0.4,
+          "because": "depends on the fruit",
+          "others": [
+            [
+              "green",
+              0.2
+            ],
+            [
+              "orange",
+              0.2
+            ],
+            [
+              "yellow",
+              0.2
+            ]
+          ]
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "perishable",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "fresh fruit"
+        },
+        {
+          "name": "separates",
+          "value": true,
+          "confidence": 0.6,
+          "unit": null,
+          "because": "on standing"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "HotChocolate",
+      "parent": "Drink",
+      "summary": "A hot sweet drink of milk and cocoa.",
+      "origin": "model",
+      "applicable_states": [
+        "HasReadyState"
+      ],
+      "defaults": {
+        "kept_in": {
+          "value": "mug",
+          "confidence": 0.8,
+          "because": "made by the cup",
+          "others": [
+            [
+              "pot",
+              0.2
+            ]
+          ]
+        },
+        "texture": {
+          "value": "thin",
+          "confidence": 0.6,
+          "because": "",
+          "others": [
+            [
+              "thick",
+              0.4
+            ]
+          ]
+        },
+        "temperature": {
+          "value": 65.0,
+          "confidence": 0.6,
+          "because": "",
+          "others": [],
+          "least": 55.0,
+          "most": 80.0
+        },
+        "colour": {
+          "value": "brown",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "allergen",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": "milk"
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    },
+    {
+      "name": "PeanutButter",
+      "parent": "Spread",
+      "summary": "A thick paste of ground peanuts, spread on bread.",
+      "origin": "model",
+      "defaults": {
+        "temperature": {
+          "value": 20.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 6.0,
+          "most": 23.0
+        },
+        "colour": {
+          "value": "brown",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "allergen",
+          "value": true,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "peanuts"
+        },
+        {
+          "name": "perishable",
+          "value": false,
+          "confidence": 0.8,
+          "unit": null,
+          "because": ""
+        },
+        {
+          "name": "lasts_once_open",
+          "value": 90.0,
+          "confidence": 0.4,
+          "unit": "days",
+          "because": "",
+          "least": 30.0,
+          "most": 180.0
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": "It is made of peanuts, and not of milk."
+    },
+    {
+      "name": "Shampoo",
+      "parent": "CleaningAgent",
+      "summary": "A thick liquid that hair is washed with.",
+      "origin": "model",
+      "defaults": {
+        "texture": {
+          "value": "thick",
+          "confidence": 0.95,
+          "because": "",
+          "others": []
+        },
+        "temperature": {
+          "value": 20.0,
+          "confidence": 0.8,
+          "because": "",
+          "others": [],
+          "least": 18.0,
+          "most": 26.0
+        },
+        "colour": {
+          "value": "white",
+          "confidence": 0.4,
+          "because": "",
+          "others": [
+            [
+              "clear",
+              0.2
+            ],
+            [
+              "yellow",
+              0.2
+            ]
+          ]
+        }
+      },
+      "parts": [],
+      "traits": [
+        {
+          "name": "stings_eyes",
+          "value": true,
+          "confidence": 0.6,
+          "unit": null,
+          "because": ""
+        }
+      ],
+      "topics": [],
+      "formerly": []
+    }
+  ],
+  "defaults": {
+    "Cereal": {
+      "location": {
+        "value": "Pantry",
+        "confidence": 0.4,
+        "because": "",
+        "others": [
+          [
+            "Cabinet",
+            0.4
+          ],
+          [
+            "Countertop",
+            0.2
+          ]
+        ]
+      },
+      "width": {
+        "value": 75.0,
+        "confidence": 0.6,
+        "because": "",
+        "others": [],
+        "least": 60.0,
+        "most": 120.0
+      },
+      "height": {
+        "value": 300.0,
+        "confidence": 0.6,
+        "because": "",
+        "others": [],
+        "least": 220.0,
+        "most": 340.0
+      },
+      "material": {
+        "value": "cardboard",
+        "confidence": 0.8,
+        "because": "",
+        "others": [
+          [
+            "plastic",
+            0.2
+          ]
+        ]
+      },
+      "length": {
+        "value": 200.0,
+        "confidence": 0.6,
+        "because": "",
+        "others": [],
+        "least": 150.0,
+        "most": 230.0
+      }
+    },
+    "Milk": {
+      "location": {
+        "value": "Fridge",
+        "confidence": 0.95,
+        "because": "",
+        "others": [
+          [
+            "Countertop",
+            0.0
+          ]
+        ]
+      },
+      "width": {
+        "value": 70.0,
+        "confidence": 0.8,
+        "because": "",
+        "others": [],
+        "least": 60.0,
+        "most": 100.0
+      },
+      "height": {
+        "value": 230.0,
+        "confidence": 0.6,
+        "because": "",
+        "others": [],
+        "least": 170.0,
+        "most": 260.0
+      },
+      "material": {
+        "value": "cardboard",
+        "confidence": 0.6,
+        "because": "",
+        "others": [
+          [
+            "plastic",
+            0.4
+          ],
+          [
+            "glass",
+            0.0
+          ]
+        ]
+      },
+      "length": {
+        "value": 75.0,
+        "confidence": 0.6,
+        "because": "",
+        "others": [],
+        "least": 70.0,
+        "most": 150.0
+      }
+    },
+    "Salt": {
+      "location": {
+        "value": "Cabinet",
+        "confidence": 0.4,
+        "because": "",
+        "others": [
+          [
+            "Countertop",
+            0.2
+          ],
+          [
+            "DiningTable",
+            0.2
+          ]
+        ]
+      },
+      "width": {
+        "value": 65.0,
+        "confidence": 0.4,
+        "because": "",
+        "others": [],
+        "least": 35.0,
+        "most": 100.0
+      },
+      "height": {
+        "value": 130.0,
+        "confidence": 0.4,
+        "because": "",
+        "others": [],
+        "least": 70.0,
+        "most": 200.0
+      },
+      "material": {
+        "value": "cardboard",
+        "confidence": 0.4,
+        "because": "",
+        "others": [
+          [
+            "plastic",
+            0.4
+          ],
+          [
+            "ceramic",
+            0.2
+          ],
+          [
+            "glass",
+            0.2
+          ]
+        ]
+      },
+      "length": {
+        "value": 80.0,
+        "confidence": 0.4,
+        "because": "",
+        "others": [],
+        "least": 40.0,
+        "most": 130.0
+      }
+    }
+  },
+  "other_places": {
+    "Cup": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.6
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "Glass": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.6
+      ]
+    ],
+    "Bowl": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.6
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "Jug": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Fridge",
+        0.2
+      ]
+    ],
+    "Plate": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.6
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "Apple": [
+      [
+        "Fridge",
+        0.6
+      ],
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "KitchenIsland",
+        0.2
+      ]
+    ],
+    "MilkCarton": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.2
+      ]
+    ],
+    "Jar": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.4
+      ]
+    ],
+    "JamJar": [
+      [
+        "Fridge",
+        0.8
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.4
+      ]
+    ],
+    "BreadBasket": [
+      [
+        "DiningTable",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Sponge": [
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Bathtub",
+        0.2
+      ]
+    ],
+    "Mug": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.6
+      ],
+      [
+        "Hook",
+        0.2
+      ],
+      [
+        "Countertop",
+        0.2
+      ]
+    ],
+    "FoodContainer": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Drawer",
+        0.6
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "PaperCup": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "WineGlass": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.6
+      ]
+    ],
+    "Pot": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Pan": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "Oven",
+        0.2
+      ]
+    ],
+    "BakingTray": [
+      [
+        "Cabinet",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "CasseroleDish": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Drawer",
+        0.2
+      ],
+      [
+        "Shelf",
+        0.2
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Kettle": [
+      [
+        "Cooktop",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.2
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Teapot": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.6
+      ],
+      [
+        "Countertop",
+        0.4
+      ]
+    ],
+    "Bottle": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Fridge",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ]
+    ],
+    "WaterBottle": [
+      [
+        "Fridge",
+        0.6
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.4
+      ]
+    ],
+    "WineBottle": [
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Fridge",
+        0.4
+      ]
+    ],
+    "OilBottle": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "SoapBottle": [
+      [
+        "Cabinet",
+        0.6
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Bathtub",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "SprayBottle": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Can": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "Carton": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.2
+      ]
+    ],
+    "JuiceCarton": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ]
+    ],
+    "SugarBowl": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "SaladBowl": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.2
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "SaltShaker": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Vase": [
+      [
+        "Shelf",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "WindowSill",
+        0.4
+      ],
+      [
+        "SideTable",
+        0.2
+      ]
+    ],
+    "Bucket": [
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "WateringCan": [
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.4
+      ]
+    ],
+    "Strainer": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "Hook",
+        0.2
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "MeasuringCup": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Drawer",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "KitchenUtensil": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "CuttingKnife": [
+      [
+        "Countertop",
+        0.8
+      ],
+      [
+        "Cabinet",
+        0.2
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "Spatula": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "Ladle": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Hook",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "WoodenSpoon": [
+      [
+        "Countertop",
+        0.8
+      ],
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "Whisk": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Hook",
+        0.4
+      ]
+    ],
+    "Peeler": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "CutleryTray",
+        0.2
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "Grater": [
+      [
+        "Drawer",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.2
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "CanOpener": [
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "Corkscrew": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Tongs": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.4
+      ]
+    ],
+    "RollingPin": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Scissors": [
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Desk",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.2
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "CuttingBoard": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.2
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "Lid": [
+      [
+        "Drawer",
+        0.8
+      ],
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.2
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Tray": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "OvenMitt": [
+      [
+        "Drawer",
+        0.8
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.2
+      ]
+    ],
+    "Basket": [
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "Table",
+        0.2
+      ]
+    ],
+    "Box": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "Wardrobe",
+        0.2
+      ]
+    ],
+    "Bag": [
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "GroceryBag": [
+      [
+        "Table",
+        0.4
+      ],
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "KitchenIsland",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "AluminiumFoil": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "PaperTowel": [
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Napkin": [
+      [
+        "Drawer",
+        0.8
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "TrashBag": [
+      [
+        "Drawer",
+        0.8
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Cloth": [
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.2
+      ]
+    ],
+    "Towel": [
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Wardrobe",
+        0.4
+      ]
+    ],
+    "DishTowel": [
+      [
+        "Drawer",
+        0.8
+      ],
+      [
+        "Oven",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.2
+      ],
+      [
+        "Countertop",
+        0.2
+      ]
+    ],
+    "Broom": [
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Hook",
+        0.4
+      ]
+    ],
+    "Dustpan": [
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Hook",
+        0.4
+      ]
+    ],
+    "Mop": [
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "VacuumCleaner": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Wardrobe",
+        0.2
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "ScrubBrush": [
+      [
+        "Cabinet",
+        0.8
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Bathtub",
+        0.2
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "Iron": [
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Wardrobe",
+        0.4
+      ],
+      [
+        "IroningBoard",
+        0.2
+      ]
+    ],
+    "Food": [
+      [
+        "Fridge",
+        0.8
+      ],
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "DiningTable",
+        0.2
+      ]
+    ],
+    "Fruit": [
+      [
+        "Fridge",
+        0.6
+      ],
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "KitchenIsland",
+        0.2
+      ]
+    ],
+    "Vegetable": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "Banana": [
+      [
+        "DiningTable",
+        0.6
+      ],
+      [
+        "KitchenIsland",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "Orange": [
+      [
+        "Fridge",
+        0.6
+      ],
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "KitchenIsland",
+        0.2
+      ]
+    ],
+    "Lemon": [
+      [
+        "Fridge",
+        0.8
+      ],
+      [
+        "DiningTable",
+        0.2
+      ],
+      [
+        "KitchenIsland",
+        0.2
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Tomato": [
+      [
+        "Fridge",
+        0.6
+      ],
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "WindowSill",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Potato": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.2
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "Carrot": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Countertop",
+        0.2
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "Onion": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "Cucumber": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Pantry",
+        0.4
+      ]
+    ],
+    "Lettuce": [
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ]
+    ],
+    "Bread": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Freezer",
+        0.2
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "BreadRoll": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "DiningTable",
+        0.2
+      ],
+      [
+        "Freezer",
+        0.2
+      ]
+    ],
+    "BreadSlice": [
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Freezer",
+        0.2
+      ],
+      [
+        "DiningTable",
+        0.2
+      ]
+    ],
+    "Sandwich": [
+      [
+        "Fridge",
+        0.8
+      ],
+      [
+        "Countertop",
+        0.4
+      ]
+    ],
+    "Egg": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "Cheese": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.2
+      ],
+      [
+        "Countertop",
+        0.2
+      ]
+    ],
+    "Meat": [
+      [
+        "Freezer",
+        0.95
+      ]
+    ],
+    "Sausage": [
+      [
+        "Freezer",
+        0.8
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "Fish": [
+      [
+        "Freezer",
+        0.95
+      ]
+    ],
+    "Pizza": [
+      [
+        "Fridge",
+        0.8
+      ],
+      [
+        "Countertop",
+        0.2
+      ]
+    ],
+    "Cake": [
+      [
+        "Fridge",
+        0.6
+      ],
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "Cookie": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Cabinet",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Clothing": [
+      [
+        "Dresser",
+        0.8
+      ],
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Shirt": [
+      [
+        "Dresser",
+        0.8
+      ],
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "Hook",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Trousers": [
+      [
+        "Dresser",
+        0.8
+      ],
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "Sock": [
+      [
+        "Drawer",
+        0.8
+      ],
+      [
+        "Wardrobe",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Laundry": [
+      [
+        "WashingMachine",
+        0.4
+      ],
+      [
+        "Bed",
+        0.2
+      ],
+      [
+        "Wardrobe",
+        0.2
+      ],
+      [
+        "Dresser",
+        0.2
+      ]
+    ],
+    "Pillow": [
+      [
+        "Sofa",
+        0.6
+      ],
+      [
+        "Wardrobe",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.2
+      ]
+    ],
+    "Blanket": [
+      [
+        "Sofa",
+        0.6
+      ],
+      [
+        "Wardrobe",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Dresser",
+        0.2
+      ]
+    ],
+    "Lamp": [
+      [
+        "Nightstand",
+        0.6
+      ],
+      [
+        "Desk",
+        0.6
+      ],
+      [
+        "Table",
+        0.4
+      ],
+      [
+        "Dresser",
+        0.2
+      ]
+    ],
+    "Toaster": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "KitchenIsland",
+        0.4
+      ],
+      [
+        "Table",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "CoffeeMachine": [
+      [
+        "KitchenIsland",
+        0.4
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Table",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Blender": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.2
+      ],
+      [
+        "KitchenIsland",
+        0.2
+      ]
+    ],
+    "Houseplant": [
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "SideTable",
+        0.4
+      ],
+      [
+        "Table",
+        0.4
+      ],
+      [
+        "CoffeeTable",
+        0.2
+      ]
+    ],
+    "Flower": [
+      [
+        "WindowSill",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "SideTable",
+        0.4
+      ],
+      [
+        "CoffeeTable",
+        0.4
+      ]
+    ],
+    "Book": [
+      [
+        "Shelf",
+        0.8
+      ],
+      [
+        "Nightstand",
+        0.4
+      ],
+      [
+        "CoffeeTable",
+        0.4
+      ],
+      [
+        "Desk",
+        0.4
+      ]
+    ],
+    "Newspaper": [
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "SideTable",
+        0.4
+      ],
+      [
+        "RecyclingBin",
+        0.2
+      ],
+      [
+        "Sofa",
+        0.2
+      ]
+    ],
+    "RemoteControl": [
+      [
+        "SideTable",
+        0.6
+      ],
+      [
+        "Sofa",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Phone": [
+      [
+        "Nightstand",
+        0.4
+      ],
+      [
+        "CoffeeTable",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Desk",
+        0.4
+      ]
+    ],
+    "Key": [
+      [
+        "Drawer",
+        0.4
+      ],
+      [
+        "SideTable",
+        0.4
+      ],
+      [
+        "Table",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.4
+      ]
+    ],
+    "Toothbrush": [
+      [
+        "Cabinet",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Countertop",
+        0.2
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "Medicine": [
+      [
+        "Drawer",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Nightstand",
+        0.2
+      ]
+    ],
+    "Toy": [
+      [
+        "Shelf",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.2
+      ],
+      [
+        "Bed",
+        0.2
+      ]
+    ],
+    "Avocado": [
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "KitchenIsland",
+        0.4
+      ],
+      [
+        "WindowSill",
+        0.2
+      ]
+    ],
+    "Peach": [
+      [
+        "DiningTable",
+        0.6
+      ],
+      [
+        "KitchenIsland",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "WindowSill",
+        0.2
+      ]
+    ],
+    "Berry": [
+      [
+        "Freezer",
+        0.6
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "DiningTable",
+        0.2
+      ]
+    ],
+    "Strawberry": [
+      [
+        "Freezer",
+        0.4
+      ],
+      [
+        "DiningTable",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "KitchenIsland",
+        0.2
+      ]
+    ],
+    "Melon": [
+      [
+        "Fridge",
+        0.6
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "DiningTable",
+        0.2
+      ],
+      [
+        "KitchenIsland",
+        0.2
+      ]
+    ],
+    "Watermelon": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "KitchenIsland",
+        0.4
+      ],
+      [
+        "Table",
+        0.4
+      ],
+      [
+        "DiningTable",
+        0.2
+      ]
+    ],
+    "CitrusFruit": [
+      [
+        "DiningTable",
+        0.6
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "KitchenIsland",
+        0.4
+      ],
+      [
+        "Table",
+        0.2
+      ]
+    ],
+    "Noodles": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.4
+      ]
+    ],
+    "Candy": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "CoffeeTable",
+        0.2
+      ]
+    ],
+    "SaltContainer": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "Carafe": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Countertop",
+        0.4
+      ],
+      [
+        "Fridge",
+        0.2
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ],
+    "PouringCup": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Drawer",
+        0.6
+      ],
+      [
+        "Countertop",
+        0.2
+      ]
+    ],
+    "PotLid": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "PanLid": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ],
+      [
+        "Hook",
+        0.2
+      ]
+    ],
+    "Fork": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.2
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Knife": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.2
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Spoon": [
+      [
+        "Countertop",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.2
+      ],
+      [
+        "Shelf",
+        0.2
+      ]
+    ],
+    "Cereal": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Table",
+        0.2
+      ]
+    ],
+    "Milk": [
+      [
+        "Pantry",
+        0.6
+      ],
+      [
+        "Cupboard",
+        0.4
+      ],
+      [
+        "Cabinet",
+        0.2
+      ],
+      [
+        "Freezer",
+        0.2
+      ]
+    ],
+    "Salt": [
+      [
+        "Cupboard",
+        0.8
+      ],
+      [
+        "Pantry",
+        0.4
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Drawer",
+        0.2
+      ]
+    ],
+    "Shaker": [
+      [
+        "Cupboard",
+        0.6
+      ],
+      [
+        "Shelf",
+        0.4
+      ],
+      [
+        "Table",
+        0.4
+      ],
+      [
+        "Pantry",
+        0.2
+      ]
+    ]
+  },
+  "other_vessels": {
+    "Milk": [
+      [
+        "Jug",
+        0.6
+      ],
+      [
+        "Bottle",
+        0.6
+      ],
+      [
+        "Carton",
+        0.4
+      ]
+    ],
+    "Water": [
+      [
+        "Bottle",
+        0.6
+      ],
+      [
+        "Carafe",
+        0.4
+      ],
+      [
+        "Kettle",
+        0.4
+      ],
+      [
+        "WaterBottle",
+        0.4
+      ]
+    ],
+    "Coffee": [
+      [
+        "Carafe",
+        0.4
+      ],
+      [
+        "Jug",
+        0.4
+      ],
+      [
+        "Mug",
+        0.2
+      ],
+      [
+        "Cup",
+        0.2
+      ]
+    ],
+    "Tea": [
+      [
+        "Kettle",
+        0.4
+      ],
+      [
+        "Pot",
+        0.4
+      ],
+      [
+        "Jug",
+        0.4
+      ],
+      [
+        "Mug",
+        0.4
+      ]
+    ],
+    "Juice": [
+      [
+        "Bottle",
+        0.8
+      ],
+      [
+        "Jug",
+        0.6
+      ],
+      [
+        "Carton",
+        0.4
+      ],
+      [
+        "Carafe",
+        0.2
+      ]
+    ],
+    "Wine": [
+      [
+        "Carafe",
+        0.6
+      ],
+      [
+        "Carton",
+        0.2
+      ],
+      [
+        "Jug",
+        0.2
+      ],
+      [
+        "WineGlass",
+        0.2
+      ]
+    ],
+    "Beer": [
+      [
+        "Can",
+        0.8
+      ],
+      [
+        "Jug",
+        0.2
+      ],
+      [
+        "Glass",
+        0.2
+      ]
+    ],
+    "Soda": [
+      [
+        "Can",
+        0.8
+      ],
+      [
+        "Jug",
+        0.2
+      ],
+      [
+        "Glass",
+        0.2
+      ]
+    ],
+    "Oil": [
+      [
+        "Bottle",
+        0.8
+      ],
+      [
+        "Can",
+        0.2
+      ],
+      [
+        "Jug",
+        0.2
+      ],
+      [
+        "PouringCup",
+        0.2
+      ]
+    ],
+    "Vinegar": [
+      [
+        "SprayBottle",
+        0.4
+      ],
+      [
+        "Jug",
+        0.2
+      ],
+      [
+        "MeasuringCup",
+        0.2
+      ],
+      [
+        "Jar",
+        0.2
+      ]
+    ],
+    "Soup": [
+      [
+        "Can",
+        0.4
+      ],
+      [
+        "Carton",
+        0.4
+      ],
+      [
+        "FoodContainer",
+        0.4
+      ],
+      [
+        "Bowl",
+        0.4
+      ]
+    ],
+    "Sauce": [
+      [
+        "Jar",
+        0.6
+      ],
+      [
+        "Pan",
+        0.4
+      ],
+      [
+        "Pot",
+        0.4
+      ],
+      [
+        "Jug",
+        0.4
+      ]
+    ],
+    "Honey": [
+      [
+        "Bottle",
+        0.8
+      ]
+    ],
+    "Jam": [
+      [
+        "Jar",
+        0.95
+      ],
+      [
+        "Bowl",
+        0.2
+      ],
+      [
+        "FoodContainer",
+        0.2
+      ]
+    ],
+    "Butter": [
+      [
+        "FoodContainer",
+        0.2
+      ],
+      [
+        "Bowl",
+        0.2
+      ]
+    ],
+    "Yogurt": [
+      [
+        "Jar",
+        0.6
+      ],
+      [
+        "FoodContainer",
+        0.4
+      ],
+      [
+        "Bowl",
+        0.4
+      ],
+      [
+        "Bottle",
+        0.2
+      ]
+    ],
+    "Sugar": [
+      [
+        "SugarBowl",
+        0.6
+      ],
+      [
+        "Jar",
+        0.6
+      ],
+      [
+        "FoodContainer",
+        0.4
+      ]
+    ],
+    "Salt": [
+      [
+        "SaltContainer",
+        0.6
+      ],
+      [
+        "Shaker",
+        0.4
+      ],
+      [
+        "Jar",
+        0.4
+      ],
+      [
+        "Bowl",
+        0.2
+      ]
+    ],
+    "Pepper": [
+      [
+        "Shaker",
+        0.6
+      ],
+      [
+        "Jar",
+        0.6
+      ]
+    ],
+    "Flour": [
+      [
+        "FoodContainer",
+        0.4
+      ],
+      [
+        "Jar",
+        0.4
+      ],
+      [
+        "MeasuringCup",
+        0.4
+      ],
+      [
+        "Bowl",
+        0.2
+      ]
+    ],
+    "Rice": [
+      [
+        "Jar",
+        0.6
+      ],
+      [
+        "FoodContainer",
+        0.4
+      ],
+      [
+        "MeasuringCup",
+        0.4
+      ]
+    ],
+    "Pasta": [
+      [
+        "Jar",
+        0.4
+      ],
+      [
+        "FoodContainer",
+        0.4
+      ],
+      [
+        "Pot",
+        0.4
+      ]
+    ],
+    "Cereal": [
+      [
+        "FoodContainer",
+        0.6
+      ],
+      [
+        "Jar",
+        0.4
+      ],
+      [
+        "Bowl",
+        0.4
+      ]
+    ],
+    "Salad": [
+      [
+        "Bowl",
+        0.95
+      ],
+      [
+        "FoodContainer",
+        0.4
+      ]
+    ],
+    "Dough": [
+      [
+        "FoodContainer",
+        0.2
+      ],
+      [
+        "CasseroleDish",
+        0.2
+      ],
+      [
+        "SaladBowl",
+        0.2
+      ]
+    ],
+    "DishSoap": [
+      [
+        "SoapBottle",
+        0.4
+      ],
+      [
+        "SprayBottle",
+        0.2
+      ]
+    ],
+    "Detergent": [
+      [
+        "MeasuringCup",
+        0.4
+      ],
+      [
+        "FoodContainer",
+        0.2
+      ],
+      [
+        "Jar",
+        0.2
+      ]
+    ],
+    "Condiment": [
+      [
+        "Bottle",
+        0.8
+      ],
+      [
+        "Bowl",
+        0.2
+      ],
+      [
+        "FoodContainer",
+        0.2
+      ]
+    ],
+    "Mustard": [
+      [
+        "Bottle",
+        0.8
+      ],
+      [
+        "Bowl",
+        0.2
+      ]
+    ],
+    "CleaningAgent": [
+      [
+        "SprayBottle",
+        0.6
+      ],
+      [
+        "Bucket",
+        0.4
+      ],
+      [
+        "SoapBottle",
+        0.2
+      ]
+    ],
+    "Soap": [
+      [
+        "Bottle",
+        0.8
+      ]
+    ],
+    "Ketchup": [
+      [
+        "Jar",
+        0.2
+      ],
+      [
+        "Bowl",
+        0.4
+      ]
+    ],
+    "Mayonnaise": [
+      [
+        "Bottle",
+        0.8
+      ],
+      [
+        "Bowl",
+        0.2
+      ],
+      [
+        "FoodContainer",
+        0.2
+      ]
+    ],
+    "SoySauce": [
+      [
+        "Jug",
+        0.2
+      ],
+      [
+        "Bowl",
+        0.2
+      ],
+      [
+        "PouringCup",
+        0.2
+      ]
+    ],
+    "Syrup": [
+      [
+        "Jar",
+        0.4
+      ],
+      [
+        "Jug",
+        0.4
+      ],
+      [
+        "Can",
+        0.2
+      ],
+      [
+        "PouringCup",
+        0.2
+      ]
+    ],
+    "Cream": [
+      [
+        "Bottle",
+        0.4
+      ],
+      [
+        "Jug",
+        0.6
+      ],
+      [
+        "Can",
+        0.2
+      ]
+    ],
+    "Lemonade": [
+      [
+        "Jug",
+        0.8
+      ],
+      [
+        "Carafe",
+        0.4
+      ],
+      [
+        "Can",
+        0.4
+      ],
+      [
+        "Carton",
+        0.2
+      ]
+    ],
+    "Broth": [
+      [
+        "Carton",
+        0.6
+      ],
+      [
+        "Jar",
+        0.4
+      ],
+      [
+        "FoodContainer",
+        0.4
+      ],
+      [
+        "Can",
+        0.4
+      ]
+    ],
+    "Smoothie": [
+      [
+        "Jug",
+        0.6
+      ],
+      [
+        "Glass",
+        0.6
+      ],
+      [
+        "Carton",
+        0.2
+      ]
+    ],
+    "HotChocolate": [
+      [
+        "Cup",
+        0.8
+      ],
+      [
+        "Pot",
+        0.4
+      ],
+      [
+        "Jug",
+        0.2
+      ],
+      [
+        "PaperCup",
+        0.2
+      ]
+    ],
+    "Spread": [
+      [
+        "FoodContainer",
+        0.4
+      ],
+      [
+        "Bowl",
+        0.2
+      ]
+    ],
+    "PeanutButter": [
+      [
+        "FoodContainer",
+        0.2
+      ],
+      [
+        "Bowl",
+        0.2
+      ]
+    ],
+    "Spice": [
+      [
+        "Shaker",
+        0.2
+      ],
+      [
+        "FoodContainer",
+        0.2
+      ],
+      [
+        "Bottle",
+        0.2
+      ]
+    ],
+    "Shampoo": [
+      [
+        "SoapBottle",
+        0.2
+      ]
+    ]
+  }
+}

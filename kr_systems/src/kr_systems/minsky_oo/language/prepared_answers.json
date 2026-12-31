@@ -1,0 +1,527 @@
+{
+ "FamilyContract: Thermos": {
+  "parent": "Vessel",
+  "between": null,
+  "summary": "A closed bottle that keeps a drink hot or cold.",
+  "like": "Jug",
+  "difference": "it is closed and keeps the temperature"
+ },
+ "BuildContract: Thermos": {
+  "usual": {
+   "width": {
+    "value": 75,
+    "confidence": 0.6,
+    "because": "",
+    "others": []
+   },
+   "height": {
+    "value": 260,
+    "confidence": 0.6,
+    "because": "",
+    "others": []
+   },
+   "length": {
+    "value": 80,
+    "confidence": 0.5,
+    "because": "",
+    "others": []
+   },
+   "weight": {
+    "value": 0.45,
+    "confidence": 0.5,
+    "because": "",
+    "others": []
+   },
+   "material": {
+    "value": "steel",
+    "confidence": 0.8,
+    "because": "",
+    "others": [
+     {
+      "value": "plastic",
+      "confidence": 0.15
+     }
+    ]
+   },
+   "location": {
+    "value": "Shelf",
+    "confidence": 0.5,
+    "because": "",
+    "others": []
+   },
+   "capacity": null
+  }
+ },
+ "ShapeContract: Thermos": {
+  "usual": {
+   "form": {
+    "value": "cylinder",
+    "confidence": 0.95,
+    "because": "",
+    "others": []
+   },
+   "open_at": {
+    "value": "top",
+    "confidence": 0.98,
+    "because": "",
+    "others": []
+   },
+   "has_handle": {
+    "value": false,
+    "confidence": 0.7,
+    "because": "",
+    "others": []
+   }
+  },
+  "parts": [
+   {
+    "kind": "ScrewCap",
+    "called": "cap",
+    "confidence": 0.95
+   }
+  ]
+ },
+ "AppearanceContract: Thermos": {
+  "usual": {
+   "colour": {
+    "value": "silver",
+    "confidence": 0.5,
+    "because": "",
+    "others": [
+     {
+      "value": "black",
+      "confidence": 0.2
+     },
+     {
+      "value": "blue",
+      "confidence": 0.1
+     }
+    ]
+   },
+   "finish": {
+    "value": "matt",
+    "confidence": 0.6,
+    "because": "",
+    "others": [
+     {
+      "value": "shiny",
+      "confidence": 0.4
+     }
+    ]
+   }
+  },
+  "signs": [
+   {
+    "sign": "dented",
+    "slot": "leaking",
+    "value": true,
+    "how_likely": 0.6,
+    "because": "the vacuum between its walls is lost"
+   }
+  ]
+ },
+ "UsesContract: Thermos": {
+  "purposes": [
+   "drinking",
+   "keeping drinks hot"
+  ],
+  "traits": [
+   {
+    "name": "keeps_temperature",
+    "value": true,
+    "confidence": 0.95,
+    "unit": null,
+    "because": "there is a vacuum between its walls"
+   },
+   {
+    "name": "microwave_safe",
+    "value": false,
+    "confidence": 0.98,
+    "unit": null,
+    "because": "it is made of metal"
+   }
+  ]
+ },
+ "MixedUpContract: Thermos": {
+  "advice": [
+   {
+    "slot": "has_handle",
+    "direction": "yes",
+    "instead": "Jug",
+    "because": "jugs have a handle"
+   },
+   {
+    "slot": "height",
+    "direction": "less",
+    "instead": "Cup",
+    "because": "a low one is a cup"
+   }
+  ]
+ },
+ "BeforeUseContract: Thermos": {
+  "questions": [
+   {
+    "slot": "empty",
+    "question": "Is it empty?",
+    "before": [
+     "PickingUp"
+    ],
+    "because": "it may be old, or hot"
+   },
+   {
+    "slot": "hot",
+    "question": "Is what is in it hot?",
+    "before": [
+     "PickingUp"
+    ],
+    "because": "it does not feel hot from outside"
+   }
+  ]
+ },
+ "RolesContract: Thermos": {
+  "uses": []
+ },
+ "FamilyContract: Mug": {
+  "parent": "Vessel",
+  "between": null,
+  "summary": "A large, straight cup with a handle, for hot drinks.",
+  "like": "Cup",
+  "difference": "it is larger, and has no saucer"
+ },
+ "BuildContract: Mug": {
+  "usual": {
+   "width": {
+    "value": 84,
+    "confidence": 0.6,
+    "because": "",
+    "others": []
+   },
+   "height": {
+    "value": 98,
+    "confidence": 0.6,
+    "because": "",
+    "others": []
+   },
+   "length": {
+    "value": 118,
+    "confidence": 0.5,
+    "because": "the handle sticks out",
+    "others": []
+   },
+   "weight": {
+    "value": 0.35,
+    "confidence": 0.6,
+    "because": "its walls are thick",
+    "others": []
+   },
+   "material": {
+    "value": "ceramic",
+    "confidence": 0.85,
+    "because": "",
+    "others": [
+     {
+      "value": "glass",
+      "confidence": 0.05
+     },
+     {
+      "value": "steel",
+      "confidence": 0.05
+     }
+    ]
+   },
+   "location": {
+    "value": "Shelf",
+    "confidence": 0.6,
+    "because": "",
+    "others": []
+   },
+   "capacity": null
+  }
+ },
+ "ShapeContract: Mug": {
+  "usual": {
+   "form": {
+    "value": "cylinder",
+    "confidence": 0.9,
+    "because": "",
+    "others": []
+   },
+   "open_at": {
+    "value": "top",
+    "confidence": 0.98,
+    "because": "",
+    "others": []
+   },
+   "has_handle": {
+    "value": true,
+    "confidence": 0.97,
+    "because": "it holds hot drinks",
+    "others": []
+   }
+  },
+  "parts": []
+ },
+ "AppearanceContract: Mug": {
+  "usual": {
+   "colour": {
+    "value": "white",
+    "confidence": 0.35,
+    "because": "",
+    "others": [
+     {
+      "value": "blue",
+      "confidence": 0.15
+     },
+     {
+      "value": "black",
+      "confidence": 0.1
+     }
+    ]
+   },
+   "finish": {
+    "value": "shiny",
+    "confidence": 0.75,
+    "because": "it is glazed",
+    "others": [
+     {
+      "value": "matt",
+      "confidence": 0.25
+     }
+    ]
+   }
+  },
+  "signs": [
+   {
+    "sign": "steaming",
+    "slot": "hot",
+    "value": true,
+    "how_likely": 0.95,
+    "because": "steam rises from hot drinks"
+   }
+  ]
+ },
+ "UsesContract: Mug": {
+  "purposes": [
+   "drinking"
+  ],
+  "traits": [
+   {
+    "name": "microwave_safe",
+    "value": true,
+    "confidence": 0.85,
+    "unit": null,
+    "because": "most are ceramic without metal"
+   },
+   {
+    "name": "dishwasher_safe",
+    "value": true,
+    "confidence": 0.9,
+    "unit": null,
+    "because": "the glaze takes hot water"
+   }
+  ]
+ },
+ "MixedUpContract: Mug": {
+  "advice": [
+   {
+    "slot": "has_handle",
+    "direction": "no",
+    "instead": "Glass",
+    "because": "a glass has no handle"
+   },
+   {
+    "slot": "height",
+    "direction": "more",
+    "instead": "Jug",
+    "because": "a tall one is a jug"
+   }
+  ]
+ },
+ "BeforeUseContract: Mug": {
+  "questions": [
+   {
+    "slot": "empty",
+    "question": "Is it empty?",
+    "before": [
+     "PickingUp"
+    ],
+    "because": "it could spill"
+   },
+   {
+    "slot": "hot",
+    "question": "Is it hot?",
+    "before": [
+     "PickingUp"
+    ],
+    "because": "somebody could be scalded"
+   }
+  ]
+ },
+ "FamilyContract: WineGlass": {
+  "parent": "Glass",
+  "between": null,
+  "summary": "A glass on a thin stem.",
+  "like": "Glass",
+  "difference": "it stands on a stem and breaks more easily"
+ },
+ "BuildContract: WineGlass": {
+  "usual": {
+   "width": {
+    "value": 80,
+    "confidence": 0.5,
+    "because": "",
+    "others": []
+   },
+   "height": {
+    "value": 210,
+    "confidence": 0.6,
+    "because": "",
+    "others": []
+   },
+   "length": {
+    "value": 80,
+    "confidence": 0.5,
+    "because": "",
+    "others": []
+   },
+   "weight": {
+    "value": 0.15,
+    "confidence": 0.6,
+    "because": "",
+    "others": []
+   },
+   "material": {
+    "value": "glass",
+    "confidence": 0.97,
+    "because": "",
+    "others": []
+   },
+   "location": {
+    "value": "Shelf",
+    "confidence": 0.6,
+    "because": "",
+    "others": []
+   },
+   "capacity": null
+  }
+ },
+ "ShapeContract: WineGlass": {
+  "usual": {
+   "form": {
+    "value": "cone",
+    "confidence": 0.8,
+    "because": "",
+    "others": [
+     {
+      "value": "cylinder",
+      "confidence": 0.15
+     }
+    ]
+   },
+   "open_at": {
+    "value": "top",
+    "confidence": 1.0,
+    "because": "",
+    "others": []
+   },
+   "has_handle": {
+    "value": false,
+    "confidence": 0.99,
+    "because": "",
+    "others": []
+   }
+  },
+  "parts": []
+ },
+ "AppearanceContract: WineGlass": {
+  "usual": {},
+  "signs": []
+ },
+ "UsesContract: WineGlass": {
+  "purposes": [
+   "drinking"
+  ],
+  "traits": []
+ },
+ "MixedUpContract: WineGlass": {
+  "advice": [
+   {
+    "slot": "height",
+    "direction": "less",
+    "instead": "Glass",
+    "because": "without a stem it is a plain glass"
+   }
+  ]
+ },
+ "BeforeUseContract: WineGlass": {
+  "questions": [
+   {
+    "slot": "broken",
+    "question": "Is its rim chipped?",
+    "before": [
+     "PickingUp"
+    ],
+    "because": "somebody would cut their lips"
+   }
+  ]
+ },
+ "BeforeUseContract: Cup": {
+  "questions": [
+   {
+    "slot": "hot",
+    "question": "Is it hot?",
+    "before": [
+     "PickingUp"
+    ],
+    "because": "somebody would be scalded if it is dropped"
+   },
+   {
+    "slot": "clean",
+    "question": "Has somebody drunk from it?",
+    "before": [
+     "PickingUp"
+    ],
+    "because": "used cups belong in the sink"
+   }
+  ]
+ },
+ "BuildContract: Apple": {
+  "usual": {
+   "material": {
+    "value": "fruit",
+    "confidence": 0.95,
+    "because": "",
+    "others": []
+   }
+  }
+ },
+ "UsesContract: Apple": {
+  "purposes": [
+   "eating"
+  ],
+  "traits": [
+   {
+    "name": "edible",
+    "value": true,
+    "confidence": 0.97,
+    "unit": null,
+    "because": "it is a fruit"
+   }
+  ]
+ },
+ "MixedUpContract: Apple": {
+  "advice": []
+ },
+ "BeforeUseContract: Apple": {
+  "questions": [
+   {
+    "slot": "clean",
+    "question": "Has it been washed?",
+    "before": [
+     "Placing"
+    ],
+    "because": "there may be something on its skin"
+   }
+  ]
+ }
+}

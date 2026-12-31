@@ -617,6 +617,11 @@ class ObjectRelationalMappingPackage(StrEnum):
     Its interface builds on :attr:`CORAPLEX`'s.
     """
 
+    KR_SYSTEMS_FRAMES = "kr_systems.minsky_sdt"
+    """
+    Its interface maps what the frames learned, and builds on no other one.
+    """
+
 
 WORKSPACE_ORM_INTERFACES = WorkspaceObjectRelationalMappingInterfaces(
     interfaces=(
@@ -651,6 +656,14 @@ WORKSPACE_ORM_INTERFACES = WorkspaceObjectRelationalMappingInterfaces(
         ObjectRelationalMappingInterface(
             package_name=ObjectRelationalMappingPackage.EXPERIMENTS,
             repository_root=REPOSITORY_ROOT,
+        ),
+        ObjectRelationalMappingInterface(
+            package_name=ObjectRelationalMappingPackage.KR_SYSTEMS_FRAMES,
+            repository_root=REPOSITORY_ROOT,
+            member_directory=Path("kr_systems"),
+            further_source_folders=(
+                Path("kr_systems") / "src" / "kr_systems" / "minsky_oo",
+            ),
         ),
     )
 )

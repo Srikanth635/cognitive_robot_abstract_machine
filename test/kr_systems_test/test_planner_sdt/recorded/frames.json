@@ -1,0 +1,354 @@
+{
+  "format": 6,
+  "learned_kinds": {
+    "SideTable": {
+      "name": "SideTable",
+      "parent": "Table",
+      "summary": "A small table beside a sofa or a bed.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Drawer": {
+      "name": "Drawer",
+      "parent": "Furniture",
+      "summary": "A box that is pulled out of a cabinet, for small things.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [
+        "HasOpenState"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "open",
+          "value": false,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "people shut it after use"
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Cabinet": {
+      "name": "Cabinet",
+      "parent": "Furniture",
+      "summary": "A closed cupboard with shelves.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [
+        "HasOpenState"
+      ],
+      "parts": [],
+      "traits": [
+        {
+          "name": "open",
+          "value": false,
+          "confidence": 0.95,
+          "unit": null,
+          "because": "people shut it after use"
+        }
+      ],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    },
+    "Cupboard": {
+      "name": "Cupboard",
+      "parent": "Cabinet",
+      "summary": "A closed cupboard, mostly for dishes and supplies.",
+      "origin": "handwritten",
+      "defaults": {},
+      "serves": [],
+      "applicable_states": [],
+      "parts": [],
+      "traits": [],
+      "topics": [],
+      "formerly": [],
+      "why_here": ""
+    }
+  },
+  "learned_actions": {},
+  "usual_fillers": [],
+  "learned_events": {},
+  "learned_scenarios": {},
+  "learned_states": {},
+  "learned_scenes": {},
+  "learned_situations": {},
+  "learned_stories": {},
+  "chronicle": [],
+  "similarities": [],
+  "odd_situations": [],
+  "learned_cues": {},
+  "learned_advice": [],
+  "learned_enquiries": [],
+  "learned_purposes": {},
+  "learned_applicable_states": {},
+  "learned_uses": [],
+  "told": {},
+  "learned_slots": {
+    "Drawer": [
+      {
+        "name": "open",
+        "typical": false,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ],
+    "Cabinet": [
+      {
+        "name": "open",
+        "typical": false,
+        "confidence": 0.95,
+        "unit": null,
+        "transient": false,
+        "critical": false,
+        "varies": false,
+        "yes_or_no": true,
+        "is_background": true,
+        "is_sign": false,
+        "is_text": false,
+        "origin": "handwritten",
+        "is_part": false,
+        "aspect": "",
+        "alternatives": [],
+        "span": null
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "kind": "SideTable",
+      "slot": "clear",
+      "value": true,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "SideTable",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Table",
+      "slot": "clear",
+      "value": true,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "Table",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Spoon",
+      "slot": "location",
+      "value": "Table",
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "spoon",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Spoon",
+      "slot": "width",
+      "value": 30.0,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "spoon",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Spoon",
+      "slot": "height",
+      "value": 10.0,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "spoon",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Knife",
+      "slot": "location",
+      "value": "Table",
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "knife",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Knife",
+      "slot": "width",
+      "value": 20.0,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "knife",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Knife",
+      "slot": "height",
+      "value": 10.0,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "knife",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "DiningTable",
+      "slot": "clear",
+      "value": true,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "DiningTable",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Kitchen",
+      "slot": "Countertop",
+      "value": false,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "kitchen",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Kitchen",
+      "slot": "Sink",
+      "value": false,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "kitchen",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Kitchen",
+      "slot": "Shelf",
+      "value": false,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "kitchen",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Kitchen",
+      "slot": "DiningTable",
+      "value": true,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "kitchen",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Kitchen",
+      "slot": "CutleryTray",
+      "value": false,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "kitchen",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Kitchen",
+      "slot": "SideTable",
+      "value": true,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "kitchen",
+      "visit": null,
+      "confidence": 1.0
+    },
+    {
+      "kind": "Kitchen",
+      "slot": "Table",
+      "value": true,
+      "source": "simulation",
+      "context": "kitchen",
+      "individual": "kitchen",
+      "visit": null,
+      "confidence": 1.0
+    }
+  ],
+  "claims": {},
+  "authors": {},
+  "aliases": {},
+  "distinct": [],
+  "cases": [],
+  "history": [
+    {
+      "number": 1,
+      "frame": "SideTable",
+      "change": "new, a kind of Table (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 2,
+      "frame": "Drawer",
+      "change": "new, a kind of Furniture (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 3,
+      "frame": "Drawer",
+      "change": "background: open (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 4,
+      "frame": "Cabinet",
+      "change": "new, a kind of Furniture (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 5,
+      "frame": "Cabinet",
+      "change": "background: open (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    },
+    {
+      "number": 6,
+      "frame": "Cupboard",
+      "change": "new, a kind of Cabinet (handwritten)",
+      "because": "PlaceAction",
+      "before": null
+    }
+  ],
+  "trials": {},
+  "conflicts": []
+}

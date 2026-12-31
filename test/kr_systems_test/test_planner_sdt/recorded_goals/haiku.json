@@ -1,0 +1,376 @@
+{
+  "9ca49dab94bd324a303283a86baff349fd30eb19b6bb5027a7142bd8b0d0f085": {
+    "subject": "TableContract: a table for soup",
+    "answer": {
+      "occasion": "soup",
+      "summary": "Soup is eaten from a bowl with a spoon, with bread alongside, at a table set for one person per place.",
+      "setting": [
+        {
+          "where": "middle",
+          "kind": "Bowl"
+        },
+        {
+          "where": "right",
+          "kind": "Spoon"
+        }
+      ],
+      "shared": [
+        "BreadBasket"
+      ],
+      "traits": [
+        {
+          "name": "served_hot",
+          "value": true,
+          "confidence": 0.8,
+          "unit": null,
+          "because": "soup is usually eaten hot, so the bowl is hot when served"
+        }
+      ]
+    }
+  },
+  "4f95ab48413591ba4f94cf20c1c398df3a02b01b50ee2d30193caf20c66d1a34": {
+    "subject": "StateContract: a room that is ready_for_bed",
+    "answer": {
+      "word": "ready_for_bed",
+      "parent": null,
+      "summary": "The bedroom is in order for sleeping: the bed is made, and the things a person needs for the night are where they are kept, with nothing dirty or unsafe lying about.",
+      "phrases": [
+        "ready for bed",
+        "get ready for bed",
+        "the room is ready for bed",
+        "ready for sleep",
+        "make the room ready for bed",
+        "prepare the bedroom for sleep"
+      ],
+      "new_slots": [
+        {
+          "kind": "Furniture",
+          "name": "lit",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": true,
+          "is_sign": false
+        }
+      ],
+      "slots": [
+        {
+          "name": "bed_place",
+          "kind": "Surface",
+          "typical": "Bed",
+          "confidence": 0.9,
+          "filled_by": null
+        }
+      ],
+      "rules": [
+        {
+          "name": "bed",
+          "kind": "Surface",
+          "partner": null,
+          "given": "target.kind == Bed",
+          "if_unknown": true,
+          "expectation": {
+            "condition": "target.made == True",
+            "sentence": "the bed is made",
+            "otherwise": {
+              "action": "MakingBed",
+              "target": "target",
+              "others": []
+            }
+          }
+        },
+        {
+          "name": "night_lamp",
+          "kind": "ElectricDevice",
+          "partner": null,
+          "given": null,
+          "if_unknown": true,
+          "expectation": {
+            "condition": "target.switched_on == False",
+            "sentence": "no lamp is left burning",
+            "otherwise": {
+              "action": "SwitchingOff",
+              "target": "target",
+              "others": []
+            }
+          }
+        }
+      ],
+      "traits": [
+        {
+          "name": "sleep_hours",
+          "value": "night",
+          "confidence": 0.8,
+          "unit": null,
+          "because": "people sleep in the dark at night"
+        }
+      ],
+      "outside_household": ""
+    }
+  },
+  "7239b1feceec6ae30de354bc9a90ab07459c556d75e1fd169f1be9952622d11b": {
+    "subject": "StateContract: a room that is ready_for_bed",
+    "answer": {
+      "word": "readyforbed",
+      "parent": null,
+      "summary": "The bedroom is in order for sleeping: the bed is made, and the things a person needs for the night are where they are kept, with nothing dirty or unsafe lying about.",
+      "phrases": [
+        "ready for bed",
+        "get ready for bed",
+        "the room is ready for bed",
+        "ready for sleep",
+        "make the room ready for bed",
+        "prepare the bedroom for sleep"
+      ],
+      "new_slots": [
+        {
+          "kind": "Furniture",
+          "name": "lit",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": true,
+          "is_sign": false
+        }
+      ],
+      "slots": [
+        {
+          "name": "bed_place",
+          "kind": "Surface",
+          "typical": "Bed",
+          "confidence": 0.95,
+          "filled_by": null
+        }
+      ],
+      "rules": [
+        {
+          "name": "bed",
+          "kind": "Surface",
+          "partner": null,
+          "given": "target.kind == Bed",
+          "if_unknown": true,
+          "expectation": {
+            "condition": "target.made == True",
+            "sentence": "the bed is made",
+            "otherwise": {
+              "action": "MakingBed",
+              "target": "target",
+              "others": []
+            }
+          }
+        },
+        {
+          "name": "night_lamp",
+          "kind": "ElectricDevice",
+          "partner": null,
+          "given": null,
+          "if_unknown": true,
+          "expectation": {
+            "condition": "target.switched_on == False",
+            "sentence": "no lamp is left burning",
+            "otherwise": {
+              "action": "SwitchingOff",
+              "target": "target",
+              "others": []
+            }
+          }
+        }
+      ],
+      "traits": [
+        {
+          "name": "sleep_hours",
+          "value": "night",
+          "confidence": 0.8,
+          "unit": null,
+          "because": "people sleep in the dark at night"
+        }
+      ]
+    }
+  },
+  "f691ddcf2ec0212b55a23f08367e27120450c6c9b311271606d94d16fb4f0d09": {
+    "subject": "StateContract: a room that is ready_for_bed",
+    "answer": {
+      "word": "ready_for_bed",
+      "parent": null,
+      "summary": "The bedroom is in order for sleeping: the bed is made, and the things a person needs for the night are where they are kept, with nothing dirty or unsafe lying about.",
+      "phrases": [
+        "ready for bed",
+        "get ready for bed",
+        "the room is ready for bed",
+        "ready for sleep",
+        "make the room ready for bed",
+        "prepare the bedroom for sleep"
+      ],
+      "new_slots": [
+        {
+          "kind": "Furniture",
+          "name": "lit",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": true,
+          "is_sign": false
+        }
+      ],
+      "slots": [
+        {
+          "name": "bed_place",
+          "kind": "Surface",
+          "typical": "Bed",
+          "confidence": 0.95,
+          "filled_by": null
+        }
+      ],
+      "rules": [
+        {
+          "name": "bed",
+          "kind": "Surface",
+          "partner": null,
+          "given": "target.kind == Bed",
+          "if_unknown": true,
+          "expectation": {
+            "condition": "target.made == True",
+            "sentence": "the bed is made",
+            "otherwise": {
+              "action": "MakingBed",
+              "target": "target",
+              "others": []
+            }
+          }
+        },
+        {
+          "name": "night_lamp",
+          "kind": "ElectricDevice",
+          "partner": null,
+          "given": null,
+          "if_unknown": true,
+          "expectation": {
+            "condition": "target.switched_on == False",
+            "sentence": "no lamp is left burning",
+            "otherwise": {
+              "action": "SwitchingOff",
+              "target": "target",
+              "others": []
+            }
+          }
+        }
+      ],
+      "traits": [
+        {
+          "name": "sleep_hours",
+          "value": "night",
+          "confidence": 0.8,
+          "unit": null,
+          "because": "people sleep in the dark at night"
+        }
+      ]
+    }
+  },
+  "ed1a6dd485cc23a567dbc4f1ab80a2ed3b0843fd2458854232e5046875c58d04": {
+    "subject": "TableContract: a table for brunch",
+    "answer": {
+      "occasion": "brunch",
+      "summary": "Brunch is a late-morning meal that mixes breakfast and lunch foods, so the table is set much like breakfast, with a plate, cutlery and a cup for each person and bread and spreads in the middle.",
+      "setting": [
+        {
+          "where": "middle",
+          "kind": "Plate"
+        },
+        {
+          "where": "right",
+          "kind": "Knife"
+        },
+        {
+          "where": "far right",
+          "kind": "Fork"
+        },
+        {
+          "where": "back right",
+          "kind": "Cup"
+        }
+      ],
+      "shared": [
+        "BreadBasket",
+        "JamJar",
+        "MilkCarton"
+      ],
+      "traits": [
+        {
+          "name": "serves_how_many",
+          "value": "one place per person",
+          "confidence": 0.8,
+          "unit": null,
+          "because": "",
+          "least": 0,
+          "most": 0
+        }
+      ]
+    }
+  },
+  "d47f90c6e3081c9f480a4dcef654c012222b574640835994c8418e2e35546d2a": {
+    "subject": "StateContract: a room that is childproof",
+    "answer": {
+      "word": "childproof",
+      "parent": null,
+      "summary": "Hazards are out of a small child's reach: medicine and cleaning agents are kept up high or locked away, sharp tools and knives are stored in closed drawers, and small items that could be swallowed are put away.",
+      "phrases": [
+        "childproof",
+        "child proof",
+        "ready for children",
+        "safe for children",
+        "kids are coming",
+        "a child is in the room",
+        "baby proof"
+      ],
+      "new_slots": [
+        {
+          "kind": "Item",
+          "name": "within_reach",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": true,
+          "is_sign": true
+        }
+      ],
+      "slots": [
+        {
+          "name": "hazard_place",
+          "kind": "Surface",
+          "typical": "Cabinet",
+          "confidence": 0.6,
+          "filled_by": null
+        }
+      ],
+      "rules": [
+        {
+          "name": "kept",
+          "kind": "Item",
+          "partner": null,
+          "given": "target.within_reach == True",
+          "if_unknown": false,
+          "expectation": {
+            "condition": "target.held == False and target.location == hazard_place",
+            "sentence": "the hazard is locked away out of reach",
+            "otherwise": {
+              "action": "Placing",
+              "target": "target",
+              "others": [
+                {
+                  "name": "destination",
+                  "value": "hazard_place"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "traits": [
+        {
+          "name": "childproof_cabinet_lock",
+          "value": true,
+          "confidence": 0.6,
+          "unit": null,
+          "because": "cabinets holding cleaning agents and medicine are locked so children cannot open them"
+        }
+      ],
+      "outside_household": ""
+    }
+  }
+}

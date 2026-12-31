@@ -1,0 +1,140 @@
+{
+  "expected": {
+    "Item": {
+      "edible": false,
+      "poisonous": false,
+      "sharp": false
+    },
+    "Surface": {
+      "edible": false,
+      "poisonous": false,
+      "sharp": false
+    },
+    "Food": {
+      "edible": true,
+      "poisonous": false,
+      "electric": false,
+      "sharp": false
+    },
+    "Drink": {
+      "edible": true,
+      "poisonous": false,
+      "electric": false,
+      "sharp": false
+    },
+    "LiquidIngredient": {
+      "edible": true,
+      "poisonous": false,
+      "electric": false,
+      "sharp": false
+    },
+    "Sauce": {
+      "edible": true,
+      "poisonous": false,
+      "electric": false,
+      "sharp": false
+    },
+    "Soup": {
+      "edible": true,
+      "poisonous": false,
+      "electric": false,
+      "sharp": false
+    },
+    "DryFood": {
+      "edible": true,
+      "poisonous": false,
+      "electric": false,
+      "sharp": false
+    },
+    "Seasoning": {
+      "edible": true,
+      "poisonous": false,
+      "electric": false,
+      "sharp": false
+    },
+    "Spread": {
+      "edible": true,
+      "poisonous": false,
+      "electric": false,
+      "sharp": false
+    },
+    "Salad": {
+      "edible": true,
+      "poisonous": false,
+      "electric": false,
+      "sharp": false
+    },
+    "CleaningAgent": {
+      "edible": false,
+      "poisonous": true,
+      "sharp": false
+    },
+    "Textile": {
+      "soft": true,
+      "absorbent": true,
+      "flammable": true,
+      "fragile": false,
+      "sharp": false,
+      "electric": false
+    },
+    "DryContainer": {
+      "sharp": false,
+      "electric": false
+    },
+    "ReadingMatter": {
+      "flammable": true,
+      "waterproof": false,
+      "sharp": false,
+      "electric": false
+    },
+    "ElectricDevice": {
+      "electric": true,
+      "edible": false,
+      "absorbent": false,
+      "soft": false
+    },
+    "LargeAppliance": {
+      "electric": true,
+      "edible": false,
+      "absorbent": false,
+      "soft": false
+    },
+    "Disposable": {
+      "single_use": true
+    }
+  },
+  "in_general": [
+    "Item",
+    "Surface"
+  ],
+  "for_use_only": [
+    "Oven",
+    "Microwave",
+    "Cooktop",
+    "Dishwasher",
+    "WashingMachine",
+    "TumbleDryer",
+    "Bathtub",
+    "Door",
+    "Wall",
+    "Window",
+    "WallPanel",
+    "Floor",
+    "Chair"
+  ],
+  "cuts": [
+    "Knife",
+    "Cutter",
+    "Slicer",
+    "Blade",
+    "Razor",
+    "Saw",
+    "Scissors",
+    "Shears",
+    "Grater",
+    "Peeler",
+    "Needle",
+    "Skewer",
+    "Axe"
+  ]
+}

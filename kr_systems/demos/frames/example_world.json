@@ -1,0 +1,35 @@
+{
+  "context": "flat 7",
+  "room": "Kitchen",
+  "surfaces": {
+    "worktop_1": "Countertop",
+    "table_1": "DiningTable",
+    "shelf_left": "Shelf",
+    "shelf_right": "Shelf",
+    "sink_1": "Sink"
+  },
+  "robot_at": "table_1",
+  "views": {
+    "table_1": {
+      "things": [
+        {"name": "cup_17", "category": "Cup", "features": {"width": 82, "height": 95, "has_handle": true}}
+      ]
+    },
+    "worktop_1": {
+      "things": [
+        {
+          "name": "carton_3",
+          "category": "MilkCarton",
+          "features": {"width": 70, "height": 195, "has_handle": false},
+          "state": {"open": true, "empty": false, "capacity": 1000}
+        }
+      ]
+    },
+    "shelf_left": {
+      "things": [
+        {"name": "bowl_4", "category": "Bowl", "features": {"width": 155, "height": 65, "has_handle": false}},
+        {"name": "bowl_5", "category": "Bowl", "features": {"width": 155, "height": 65, "has_handle": false}}
+      ]
+    }
+  }
+}

@@ -1,0 +1,438 @@
+{
+  "answers": {
+    "properties: thing Cabinet, time 1 [1f13703058076bac]": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-28T02:03:43+00:00",
+      "answer": {
+        "found": "thing",
+        "sort": "Furniture",
+        "quantities": [
+          {
+            "name": "length",
+            "low": 400,
+            "typical": 800,
+            "high": 1500,
+            "sure": 0.7
+          },
+          {
+            "name": "width",
+            "low": 300,
+            "typical": 400,
+            "high": 600,
+            "sure": 0.7
+          },
+          {
+            "name": "height",
+            "low": 500,
+            "typical": 850,
+            "high": 2100,
+            "sure": 0.7
+          },
+          {
+            "name": "weight",
+            "low": 10,
+            "typical": 40,
+            "high": 120,
+            "sure": 0.6
+          }
+        ],
+        "truths": {
+          "has_handle": {
+            "answer": "yes",
+            "sure": 0.8
+          },
+          "hollow": {
+            "answer": "yes",
+            "sure": 0.95
+          },
+          "flat_top": {
+            "answer": "yes",
+            "sure": 0.75
+          }
+        },
+        "materials": [
+          {
+            "word": "wood",
+            "share": 0.7
+          },
+          {
+            "word": "steel",
+            "share": 0.2
+          }
+        ],
+        "colours": [
+          {
+            "word": "white",
+            "share": 0.35
+          },
+          {
+            "word": "brown",
+            "share": 0.25
+          },
+          {
+            "word": "grey",
+            "share": 0.15
+          }
+        ],
+        "forms": [
+          {
+            "word": "box",
+            "share": 0.9
+          }
+        ],
+        "openings": [
+          {
+            "word": "side",
+            "share": 0.9
+          }
+        ]
+      }
+    },
+    "properties: thing Drawer, time 1 [735882d7b2e10514]": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-28T02:03:51+00:00",
+      "answer": {
+        "found": "thing",
+        "sort": "Furniture",
+        "quantities": [
+          {
+            "name": "length",
+            "low": 300,
+            "typical": 500,
+            "high": 800,
+            "sure": 0.7
+          },
+          {
+            "name": "width",
+            "low": 250,
+            "typical": 400,
+            "high": 700,
+            "sure": 0.7
+          },
+          {
+            "name": "height",
+            "low": 80,
+            "typical": 150,
+            "high": 300,
+            "sure": 0.7
+          },
+          {
+            "name": "weight",
+            "low": 1,
+            "typical": 3,
+            "high": 8,
+            "sure": 0.6
+          }
+        ],
+        "truths": {
+          "has_handle": {
+            "answer": "yes",
+            "sure": 0.9
+          },
+          "hollow": {
+            "answer": "yes",
+            "sure": 0.95
+          },
+          "flat_top": {
+            "answer": "no",
+            "sure": 0.8
+          }
+        },
+        "materials": [
+          {
+            "word": "wood",
+            "share": 0.6
+          },
+          {
+            "word": "plastic",
+            "share": 0.2
+          }
+        ],
+        "colours": [
+          {
+            "word": "white",
+            "share": 0.3
+          },
+          {
+            "word": "brown",
+            "share": 0.3
+          },
+          {
+            "word": "grey",
+            "share": 0.15
+          },
+          {
+            "word": "black",
+            "share": 0.1
+          }
+        ],
+        "forms": [
+          {
+            "word": "box",
+            "share": 0.9
+          }
+        ],
+        "openings": [
+          {
+            "word": "top",
+            "share": 0.95
+          }
+        ]
+      }
+    },
+    "properties: thing Dishwasher, time 1 [72ee9475bb7c5941]": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-28T02:03:57+00:00",
+      "answer": {
+        "found": "thing",
+        "sort": "Furniture",
+        "quantities": [
+          {
+            "name": "length",
+            "low": 560,
+            "typical": 600,
+            "high": 650,
+            "sure": 0.85
+          },
+          {
+            "name": "width",
+            "low": 550,
+            "typical": 595,
+            "high": 640,
+            "sure": 0.85
+          },
+          {
+            "name": "height",
+            "low": 810,
+            "typical": 850,
+            "high": 900,
+            "sure": 0.85
+          },
+          {
+            "name": "weight",
+            "low": 35,
+            "typical": 50,
+            "high": 65,
+            "sure": 0.7
+          }
+        ],
+        "truths": {
+          "has_handle": {
+            "answer": "yes",
+            "sure": 0.95
+          },
+          "hollow": {
+            "answer": "yes",
+            "sure": 0.95
+          },
+          "flat_top": {
+            "answer": "yes",
+            "sure": 0.7
+          }
+        },
+        "materials": [
+          {
+            "word": "steel",
+            "share": 0.5
+          },
+          {
+            "word": "plastic",
+            "share": 0.3
+          }
+        ],
+        "colours": [
+          {
+            "word": "white",
+            "share": 0.6
+          },
+          {
+            "word": "silver",
+            "share": 0.2
+          },
+          {
+            "word": "black",
+            "share": 0.1
+          }
+        ],
+        "forms": [
+          {
+            "word": "box",
+            "share": 0.9
+          }
+        ],
+        "openings": [
+          {
+            "word": "side",
+            "share": 0.95
+          }
+        ]
+      }
+    },
+    "properties: thing Sofa, time 1 [1406f119b022bdaa]": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-28T02:04:04+00:00",
+      "answer": {
+        "found": "thing",
+        "sort": "Furniture",
+        "quantities": [
+          {
+            "name": "length",
+            "low": 1500,
+            "typical": 2000,
+            "high": 2600,
+            "sure": 0.9
+          },
+          {
+            "name": "width",
+            "low": 800,
+            "typical": 900,
+            "high": 1000,
+            "sure": 0.9
+          },
+          {
+            "name": "height",
+            "low": 700,
+            "typical": 850,
+            "high": 950,
+            "sure": 0.9
+          },
+          {
+            "name": "weight",
+            "low": 25,
+            "typical": 50,
+            "high": 90,
+            "sure": 0.8
+          }
+        ],
+        "truths": {
+          "has_handle": {
+            "answer": "no",
+            "sure": 0.9
+          },
+          "hollow": {
+            "answer": "no",
+            "sure": 0.9
+          },
+          "flat_top": {
+            "answer": "yes",
+            "sure": 0.7
+          }
+        },
+        "materials": [
+          {
+            "word": "fabric",
+            "share": 0.6
+          },
+          {
+            "word": "leather",
+            "share": 0.25
+          }
+        ],
+        "colours": [
+          {
+            "word": "grey",
+            "share": 0.3
+          },
+          {
+            "word": "beige",
+            "share": 0.2
+          },
+          {
+            "word": "black",
+            "share": 0.2
+          },
+          {
+            "word": "brown",
+            "share": 0.1
+          }
+        ],
+        "forms": [
+          {
+            "word": "box",
+            "share": 0.8
+          }
+        ],
+        "openings": []
+      }
+    },
+    "properties: material leather, time 1 [7108d6fcaac404ae]": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-28T02:04:09+00:00",
+      "answer": {
+        "found": "material",
+        "quantities": [
+          {
+            "name": "density",
+            "low": 0.6,
+            "typical": 0.86,
+            "high": 1.1,
+            "sure": 0.8
+          }
+        ],
+        "truths": {
+          "transparent": {
+            "answer": "no",
+            "sure": 1
+          },
+          "hard": {
+            "answer": "no",
+            "sure": 0.6
+          },
+          "brittle": {
+            "answer": "no",
+            "sure": 0.95
+          },
+          "deformable": {
+            "answer": "yes",
+            "sure": 0.9
+          },
+          "conductive": {
+            "answer": "no",
+            "sure": 0.9
+          },
+          "absorbent": {
+            "answer": "yes",
+            "sure": 0.7
+          },
+          "flammable": {
+            "answer": "yes",
+            "sure": 0.6
+          },
+          "heatproof": {
+            "answer": "no",
+            "sure": 0.7
+          },
+          "penetrable": {
+            "answer": "yes",
+            "sure": 0.85
+          }
+        },
+        "colours": [
+          {
+            "word": "brown",
+            "share": 0.4
+          },
+          {
+            "word": "black",
+            "share": 0.3
+          },
+          {
+            "word": "beige",
+            "share": 0.1
+          }
+        ],
+        "finishes": [
+          {
+            "word": "matt",
+            "share": 0.7
+          },
+          {
+            "word": "shiny",
+            "share": 0.3
+          }
+        ]
+      }
+    }
+  },
+  "no use": {}
+}

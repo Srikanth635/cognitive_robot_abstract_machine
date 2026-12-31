@@ -1,0 +1,7425 @@
+{
+ "kinds": [
+  {
+   "name": "LargeAppliance",
+   "parent": "Surface",
+   "summary": "A machine that stands in its place, which things are put into or on while it works.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSwitchedOnState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "electric",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Receptacle",
+   "parent": "Surface",
+   "summary": "An open container that stays where it is, for things that belong together.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Cookware",
+   "parent": "Vessel",
+   "summary": "A vessel that food or water is heated in.",
+   "origin": "handwritten",
+   "defaults": {
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    },
+    "open_at": {
+     "value": "top",
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "UtilityVessel",
+   "parent": "Vessel",
+   "summary": "A vessel for work in the house, and not for food or drink.",
+   "origin": "handwritten",
+   "defaults": {
+    "open_at": {
+     "value": "top",
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "ElectricDevice",
+   "parent": "Item",
+   "summary": "A thing that runs on electricity and is small enough to be carried.",
+   "origin": "handwritten",
+   "defaults": {
+    "has_handle": {
+     "value": false,
+     "confidence": 0.6
+    }
+   },
+   "traits": [
+    {
+     "name": "electric",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Textile",
+   "parent": "Item",
+   "summary": "A thing made of fabric.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState"
+   ],
+   "defaults": {
+    "material": {
+     "value": "fabric",
+     "confidence": 0.75
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Disposable",
+   "parent": "Item",
+   "summary": "A thing that is used once and then thrown away.",
+   "origin": "handwritten",
+   "defaults": {
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   },
+   "traits": [
+    {
+     "name": "single_use",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Plant",
+   "parent": "Item",
+   "summary": "A plant, or a part of one, that is kept for its looks.",
+   "origin": "handwritten",
+   "serves": [
+    "decoration"
+   ],
+   "defaults": {
+    "location": {
+     "value": "WindowSill",
+     "confidence": 0.6
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "ReadingMatter",
+   "parent": "Item",
+   "summary": "Printed paper with something to read.",
+   "origin": "handwritten",
+   "serves": [
+    "reading"
+   ],
+   "defaults": {
+    "material": {
+     "value": "paper",
+     "confidence": 0.75
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "PersonalItem",
+   "parent": "Item",
+   "summary": "A small thing that somebody has for themselves.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "BakedGoods",
+   "parent": "Food",
+   "summary": "Food that was made of dough and baked.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasCookedState"
+   ],
+   "defaults": {
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "PreparedMeal",
+   "parent": "Food",
+   "summary": "A meal that was put together and is eaten as it is.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {}
+  },
+  {
+   "name": "DryFood",
+   "parent": "Substance",
+   "summary": "Food that keeps for a long time because it is dry.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "bag",
+     "confidence": 0.6
+    }
+   }
+  },
+  {
+   "name": "Seasoning",
+   "parent": "Substance",
+   "summary": "What is added to food in small amounts for its taste.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "LiquidIngredient",
+   "parent": "Liquid",
+   "summary": "A liquid that dishes are made with, and that nobody drinks by itself.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "bottle",
+     "confidence": 0.6
+    }
+   }
+  },
+  {
+   "name": "Fridge",
+   "parent": "LargeAppliance",
+   "summary": "A cold cupboard for food that goes off.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "inside_temperature",
+     "value": 5.0,
+     "confidence": 0.8,
+     "unit": "°C",
+     "least": 2.0,
+     "most": 8.0
+    },
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "Freezer",
+   "parent": "LargeAppliance",
+   "summary": "A cupboard that keeps food frozen.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "inside_temperature",
+     "value": -18.0,
+     "confidence": 0.9,
+     "unit": "°C",
+     "least": -22.0,
+     "most": -15.0
+    },
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "Cabinet",
+   "parent": "Furniture",
+   "summary": "A closed cupboard with shelves.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "Cupboard",
+   "parent": "Cabinet",
+   "summary": "A closed cupboard, mostly for dishes and supplies.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Drawer",
+   "parent": "Furniture",
+   "summary": "A box that is pulled out of a cabinet, for small things.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "Pantry",
+   "parent": "Cabinet",
+   "summary": "A place where supplies are kept that need no cooling.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Wardrobe",
+   "parent": "Cabinet",
+   "summary": "A tall cabinet for clothes.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Dresser",
+   "parent": "Cabinet",
+   "summary": "A low cabinet with drawers for clothes.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Bookshelf",
+   "parent": "Shelf",
+   "summary": "Open boards for books.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "CoffeeTable",
+   "parent": "Table",
+   "summary": "A low table in front of a sofa.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "SideTable",
+   "parent": "Table",
+   "summary": "A small table beside a sofa or a bed.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Desk",
+   "parent": "Table",
+   "summary": "A table to work at.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "KitchenIsland",
+   "parent": "Countertop",
+   "summary": "A work surface in the middle of a kitchen.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Cooktop",
+   "parent": "LargeAppliance",
+   "summary": "Plates or flames that pots and pans are heated on.",
+   "origin": "handwritten",
+   "defaults": {},
+   "traits": [
+    {
+     "name": "hot_when_used",
+     "value": true,
+     "confidence": 0.98
+    },
+    {
+     "name": "electric",
+     "value": true,
+     "confidence": 0.7
+    }
+   ]
+  },
+  {
+   "name": "Oven",
+   "parent": "LargeAppliance",
+   "summary": "A closed box that food is baked in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "hot_when_used",
+     "value": true,
+     "confidence": 0.98
+    },
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "Microwave",
+   "parent": "LargeAppliance",
+   "summary": "A small closed box that warms food quickly.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "no_metal_inside",
+     "value": true,
+     "confidence": 0.95
+    },
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "Dishwasher",
+   "parent": "LargeAppliance",
+   "summary": "A machine that dishes are put into to be washed.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasLoadedState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "WashingMachine",
+   "parent": "LargeAppliance",
+   "summary": "A machine that clothes and linen are washed in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasLoadedState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "TumbleDryer",
+   "parent": "LargeAppliance",
+   "summary": "A machine that dries clothes and linen.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasLoadedState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "IroningBoard",
+   "parent": "Surface",
+   "summary": "A padded board that clothes are ironed on.",
+   "origin": "handwritten",
+   "defaults": {
+    "hard": {
+     "value": false,
+     "confidence": 0.9
+    }
+   },
+   "why_here": "It is put up only for ironing."
+  },
+  {
+   "name": "DryingRack",
+   "parent": "Surface",
+   "summary": "A frame that wet dishes or clothes dry on.",
+   "origin": "handwritten",
+   "defaults": {},
+   "why_here": "It is put up only when something has to dry."
+  },
+  {
+   "name": "TrashCan",
+   "parent": "Receptacle",
+   "summary": "A bin for what is thrown away.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {}
+  },
+  {
+   "name": "RecyclingBin",
+   "parent": "TrashCan",
+   "summary": "A bin for paper, glass or packaging that is used again.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "LaundryBasket",
+   "parent": "Receptacle",
+   "summary": "An open basket for clothes that have to be washed.",
+   "origin": "handwritten",
+   "defaults": {
+    "hard": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Sofa",
+   "parent": "Furniture",
+   "summary": "A soft seat for several people.",
+   "origin": "handwritten",
+   "defaults": {
+    "hard": {
+     "value": false,
+     "confidence": 0.9
+    }
+   },
+   "serves": [
+    "sitting"
+   ]
+  },
+  {
+   "name": "Bed",
+   "parent": "Furniture",
+   "summary": "What people sleep in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasMadeState"
+   ],
+   "defaults": {
+    "hard": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Bathtub",
+   "parent": "Fixture",
+   "summary": "A large basin to bathe in.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "WindowSill",
+   "parent": "Fixture",
+   "summary": "The board below a window.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Nightstand",
+   "parent": "SideTable",
+   "summary": "A small table beside the bed.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Hook",
+   "parent": "Fixture",
+   "summary": "Something on the wall that towels and coats are hung on.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Water",
+   "parent": "Drink",
+   "summary": "What comes out of the tap.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "jug",
+     "confidence": 0.7,
+     "others": [
+      [
+       "kettle",
+       0.2
+      ]
+     ]
+    },
+    "temperature": {
+     "value": 15.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "clear",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Coffee",
+   "parent": "Drink",
+   "summary": "A hot brown drink made from ground beans.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {
+    "kept_in": {
+     "value": "carafe",
+     "confidence": 0.5,
+     "others": [
+      [
+       "pot",
+       0.2
+      ]
+     ]
+    },
+    "temperature": {
+     "value": 70.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Tea",
+   "parent": "Drink",
+   "summary": "A hot drink made by leaving leaves in hot water.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {
+    "kept_in": {
+     "value": "teapot",
+     "confidence": 0.7
+    },
+    "temperature": {
+     "value": 70.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Juice",
+   "parent": "Drink",
+   "summary": "A drink pressed from fruit.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "carton",
+     "confidence": 0.7
+    },
+    "temperature": {
+     "value": 8.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "orange",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Wine",
+   "parent": "Drink",
+   "summary": "A drink made from grapes.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "bottle",
+     "confidence": 0.7
+    },
+    "temperature": {
+     "value": 14.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "contains_alcohol",
+     "value": true,
+     "confidence": 0.97
+    }
+   ]
+  },
+  {
+   "name": "Beer",
+   "parent": "Drink",
+   "summary": "A drink brewed from grain.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "bottle",
+     "confidence": 0.7
+    },
+    "temperature": {
+     "value": 7.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "contains_alcohol",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Soda",
+   "parent": "Drink",
+   "summary": "A sweet drink with bubbles.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "bottle",
+     "confidence": 0.7
+    },
+    "temperature": {
+     "value": 7.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Oil",
+   "parent": "LiquidIngredient",
+   "summary": "A thick liquid to fry with and for salads.",
+   "origin": "handwritten",
+   "defaults": {
+    "texture": {
+     "value": "thick",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Vinegar",
+   "parent": "LiquidIngredient",
+   "summary": "A sour liquid for salads and against limescale.",
+   "origin": "handwritten",
+   "defaults": {
+    "texture": {
+     "value": "thin",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "clear",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Soup",
+   "parent": "Liquid",
+   "summary": "A hot liquid dish that is eaten with a spoon.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {
+    "kept_in": {
+     "value": "pot",
+     "confidence": 0.7
+    },
+    "texture": {
+     "value": "thick",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 65.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "orange",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ],
+   "why_here": "It is eaten and not drunk, and stands for every sort of soup."
+  },
+  {
+   "name": "Sauce",
+   "parent": "Liquid",
+   "summary": "A thick liquid that is poured over food.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {
+    "kept_in": {
+     "value": "bottle",
+     "confidence": 0.7
+    },
+    "texture": {
+     "value": "thick",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.4
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ],
+   "why_here": "It is poured over food that is ready, and stands for every sort of sauce."
+  },
+  {
+   "name": "Honey",
+   "parent": "Spread",
+   "summary": "A sticky sweet made by bees.",
+   "origin": "handwritten",
+   "defaults": {
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Jam",
+   "parent": "Spread",
+   "summary": "Fruit boiled with sugar, for bread.",
+   "origin": "handwritten",
+   "defaults": {
+    "temperature": {
+     "value": 8.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Butter",
+   "parent": "Spread",
+   "summary": "A soft fat for bread and for frying.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "box",
+     "confidence": 0.7
+    },
+    "texture": {
+     "value": "soft",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 6.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Yogurt",
+   "parent": "Substance",
+   "summary": "Thick sour milk.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "tub",
+     "confidence": 0.7
+    },
+    "texture": {
+     "value": "thick",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 6.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ],
+   "why_here": "There is nothing else made of milk that is no liquid and no piece of food."
+  },
+  {
+   "name": "Sugar",
+   "parent": "Seasoning",
+   "summary": "White grains that make things sweet.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "box",
+     "confidence": 0.7
+    },
+    "texture": {
+     "value": "grainy",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "keep_dry",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Salt",
+   "parent": "Seasoning",
+   "summary": "White grains that make things salty.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "shaker",
+     "confidence": 0.7
+    },
+    "texture": {
+     "value": "grainy",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "keep_dry",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Spice",
+   "parent": "Seasoning",
+   "summary": "Dried, often ground, parts of plants that give food flavour.",
+   "origin": "handwritten",
+   "serves": [
+    "seasoning"
+   ],
+   "defaults": {
+    "kept_in": {
+     "value": "jar",
+     "confidence": 0.7,
+     "others": [
+      [
+       "shaker",
+       0.2
+      ]
+     ]
+    },
+    "texture": {
+     "value": "powdery",
+     "confidence": 0.8,
+     "others": [
+      [
+       "grainy",
+       0.2
+      ]
+     ]
+    }
+   },
+   "traits": [
+    {
+     "name": "keep_dry",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Pepper",
+   "parent": "Spice",
+   "summary": "A hot spice, ground or as small balls.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "shaker",
+     "confidence": 0.7
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Flour",
+   "parent": "DryFood",
+   "summary": "A white powder that is baked with.",
+   "origin": "handwritten",
+   "defaults": {
+    "texture": {
+     "value": "powdery",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "keep_dry",
+     "value": true,
+     "confidence": 0.97
+    }
+   ]
+  },
+  {
+   "name": "Rice",
+   "parent": "DryFood",
+   "summary": "White grains that are boiled.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {
+    "texture": {
+     "value": "grainy",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "keep_dry",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Pasta",
+   "parent": "DryFood",
+   "summary": "Dried dough that is boiled.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {
+    "texture": {
+     "value": "hard",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "keep_dry",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Cereal",
+   "parent": "DryFood",
+   "summary": "Dry flakes that are eaten with milk.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "box",
+     "confidence": 0.7
+    },
+    "texture": {
+     "value": "crunchy",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "keep_dry",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Salad",
+   "parent": "Substance",
+   "summary": "Raw vegetables, mixed with a dressing.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {
+    "kept_in": {
+     "value": "bowl",
+     "confidence": 0.7
+    },
+    "texture": {
+     "value": "loose",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 10.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "green",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ],
+   "why_here": "It is a dish, but is served from a bowl like a substance."
+  },
+  {
+   "name": "Dough",
+   "parent": "Substance",
+   "summary": "Flour mixed with water, ready to be baked.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {
+    "kept_in": {
+     "value": "bowl",
+     "confidence": 0.7
+    },
+    "texture": {
+     "value": "soft",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 22.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ],
+   "why_here": "It is no food yet."
+  },
+  {
+   "name": "CleaningAgent",
+   "parent": "Substance",
+   "summary": "Something used with water to get things clean.",
+   "origin": "handwritten",
+   "serves": [
+    "cleaning"
+   ],
+   "defaults": {
+    "kept_in": {
+     "value": "bottle",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "drinkable",
+     "value": false,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "DishSoap",
+   "parent": "CleaningAgent",
+   "summary": "A liquid that dishes are washed with.",
+   "origin": "handwritten",
+   "defaults": {
+    "texture": {
+     "value": "thick",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "green",
+     "confidence": 0.8
+    }
+   },
+   "why_here": "It is for dishes, and not for hands."
+  },
+  {
+   "name": "Detergent",
+   "parent": "CleaningAgent",
+   "summary": "What clothes are washed with.",
+   "origin": "handwritten",
+   "defaults": {
+    "texture": {
+     "value": "thick",
+     "confidence": 0.85
+    },
+    "temperature": {
+     "value": 20.0,
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "blue",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "poisonous",
+     "value": true,
+     "confidence": 0.8
+    }
+   ]
+  },
+  {
+   "name": "Mug",
+   "parent": "Cup",
+   "summary": "A sturdy cup for coffee or tea.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 82.0,
+     "confidence": 0.6,
+     "least": 62.0,
+     "most": 110.0
+    },
+    "height": {
+     "value": 98.0,
+     "confidence": 0.6,
+     "least": 69.0,
+     "most": 140.0
+    },
+    "length": {
+     "value": 120.0,
+     "confidence": 0.6,
+     "least": 90.0,
+     "most": 160.0
+    },
+    "weight": {
+     "value": 0.35,
+     "confidence": 0.5,
+     "least": 0.14,
+     "most": 0.7
+    },
+    "capacity": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 180.0,
+     "most": 480.0
+    }
+   }
+  },
+  {
+   "name": "PaperCup",
+   "parent": "Cup",
+   "summary": "A thin cup that is thrown away after use.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "height": {
+     "value": 95.0,
+     "confidence": 0.6,
+     "least": 66.0,
+     "most": 130.0
+    },
+    "length": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "weight": {
+     "value": 0.015,
+     "confidence": 0.5,
+     "least": 0.008,
+     "most": 0.15
+    },
+    "capacity": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 400.0
+    },
+    "material": {
+     "value": "paper",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cone",
+     "confidence": 0.8
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    },
+    "finish": {
+     "value": "matt",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "single_use",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "WineGlass",
+   "parent": "Glass",
+   "summary": "A glass with a stem, for wine.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "height": {
+     "value": 210.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 290.0
+    },
+    "length": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.5,
+     "least": 0.08,
+     "most": 0.4
+    },
+    "capacity": {
+     "value": 350.0,
+     "confidence": 0.6,
+     "least": 210.0,
+     "most": 560.0
+    },
+    "material": {
+     "value": "glass",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cone",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "clear",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Pot",
+   "parent": "Cookware",
+   "summary": "A deep vessel to boil and cook in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasStackedState"
+   ],
+   "serves": [
+    "cooking"
+   ],
+   "defaults": {
+    "width": {
+     "value": 220.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 290.0
+    },
+    "height": {
+     "value": 130.0,
+     "confidence": 0.6,
+     "least": 91.0,
+     "most": 180.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 1.4,
+     "confidence": 0.5,
+     "least": 0.56,
+     "most": 4.4
+    },
+    "capacity": {
+     "value": 3000.0,
+     "confidence": 0.6,
+     "least": 1800.0,
+     "most": 4800.0
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Pan",
+   "parent": "Cookware",
+   "summary": "A flat vessel with a long handle, to fry in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasStackedState"
+   ],
+   "serves": [
+    "cooking"
+   ],
+   "defaults": {
+    "width": {
+     "value": 280.0,
+     "confidence": 0.6,
+     "least": 210.0,
+     "most": 360.0
+    },
+    "height": {
+     "value": 50.0,
+     "confidence": 0.6,
+     "least": 35.0,
+     "most": 70.0
+    },
+    "length": {
+     "value": 460.0,
+     "confidence": 0.6,
+     "least": 340.0,
+     "most": 600.0
+    },
+    "weight": {
+     "value": 1.2,
+     "confidence": 0.5,
+     "least": 0.48,
+     "most": 2.4
+    },
+    "capacity": {
+     "value": 1500.0,
+     "confidence": 0.6,
+     "least": 900.0,
+     "most": 2400.0
+    },
+    "form": {
+     "value": "disc",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    },
+    "washing_care": {
+     "value": "some",
+     "confidence": 0.5,
+     "because": "scouring damages a coating"
+    }
+   }
+  },
+  {
+   "name": "BakingTray",
+   "parent": "Tray",
+   "summary": "A flat metal sheet that food is baked on.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSpreadState"
+   ],
+   "serves": [
+    "baking"
+   ],
+   "defaults": {
+    "height": {
+     "value": 30.0,
+     "confidence": 0.6,
+     "least": 21.0,
+     "most": 42.0
+    },
+    "length": {
+     "value": 400.0,
+     "confidence": 0.6,
+     "least": 300.0,
+     "most": 520.0
+    },
+    "weight": {
+     "value": 0.9,
+     "confidence": 0.5,
+     "least": 0.36,
+     "most": 1.8
+    },
+    "location": {
+     "value": "Cupboard",
+     "confidence": 0.6,
+     "others": [
+      [
+       "Oven",
+       0.3
+      ]
+     ]
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "CasseroleDish",
+   "parent": "Cookware",
+   "summary": "A deep dish that food is baked in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasStackedState"
+   ],
+   "serves": [
+    "baking"
+   ],
+   "defaults": {
+    "width": {
+     "value": 220.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 290.0
+    },
+    "height": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 52.0,
+     "most": 100.0
+    },
+    "length": {
+     "value": 330.0,
+     "confidence": 0.6,
+     "least": 250.0,
+     "most": 430.0
+    },
+    "weight": {
+     "value": 1.6,
+     "confidence": 0.5,
+     "least": 0.64,
+     "most": 4.1
+    },
+    "capacity": {
+     "value": 2500.0,
+     "confidence": 0.6,
+     "least": 1500.0,
+     "most": 4000.0
+    },
+    "material": {
+     "value": "ceramic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Kettle",
+   "parent": "Cookware",
+   "summary": "A vessel that water is boiled in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "boiling water"
+   ],
+   "defaults": {
+    "width": {
+     "value": 160.0,
+     "confidence": 0.6,
+     "least": 120.0,
+     "most": 210.0
+    },
+    "height": {
+     "value": 230.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 320.0
+    },
+    "length": {
+     "value": 220.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 290.0
+    },
+    "weight": {
+     "value": 1.1,
+     "confidence": 0.5,
+     "least": 0.44,
+     "most": 2.8
+    },
+    "capacity": {
+     "value": 1700.0,
+     "confidence": 0.6,
+     "least": 1000.0,
+     "most": 2700.0
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    },
+    "washing_care": {
+     "value": "some",
+     "confidence": 0.6,
+     "because": "its base may be electric and has to stay dry"
+    }
+   }
+  },
+  {
+   "name": "Teapot",
+   "parent": "Jug",
+   "summary": "A vessel with a spout that tea is made in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 140.0,
+     "confidence": 0.6,
+     "least": 100.0,
+     "most": 180.0
+    },
+    "height": {
+     "value": 140.0,
+     "confidence": 0.6,
+     "least": 98.0,
+     "most": 200.0
+    },
+    "length": {
+     "value": 230.0,
+     "confidence": 0.6,
+     "least": 170.0,
+     "most": 300.0
+    },
+    "weight": {
+     "value": 0.8,
+     "confidence": 0.5,
+     "least": 0.32,
+     "most": 1.8
+    },
+    "capacity": {
+     "value": 1000.0,
+     "confidence": 0.6,
+     "least": 600.0,
+     "most": 1600.0
+    },
+    "location": {
+     "value": "Shelf",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "ceramic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "oval",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    },
+    "finish": {
+     "value": "shiny",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Bottle",
+   "parent": "StorageVessel",
+   "summary": "A tall vessel with a narrow neck and a cap.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasShakenState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 98.0
+    },
+    "height": {
+     "value": 280.0,
+     "confidence": 0.6,
+     "least": 200.0,
+     "most": 390.0
+    },
+    "length": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 98.0
+    },
+    "weight": {
+     "value": 0.9,
+     "confidence": 0.5,
+     "least": 0.36,
+     "most": 1.8
+    },
+    "capacity": {
+     "value": 750.0,
+     "confidence": 0.6,
+     "least": 450.0,
+     "most": 1200.0
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "glass",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "green",
+     "confidence": 0.5
+    }
+   },
+   "parts": [
+    {
+     "name": "cap",
+     "kind": "ScrewCap",
+     "confidence": 0.8
+    }
+   ]
+  },
+  {
+   "name": "WaterBottle",
+   "parent": "Bottle",
+   "summary": "A bottle of drinking water.",
+   "origin": "handwritten",
+   "serves": [
+    "drinking"
+   ],
+   "defaults": {
+    "width": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "height": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 210.0,
+     "most": 420.0
+    },
+    "length": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "weight": {
+     "value": 1.0,
+     "confidence": 0.5,
+     "least": 0.1,
+     "most": 1.7
+    },
+    "capacity": {
+     "value": 1000.0,
+     "confidence": 0.6,
+     "least": 600.0,
+     "most": 1600.0
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "colour": {
+     "value": "clear",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "WineBottle",
+   "parent": "Bottle",
+   "summary": "A glass bottle of wine.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 76.0,
+     "confidence": 0.6,
+     "least": 57.0,
+     "most": 99.0
+    },
+    "height": {
+     "value": 310.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 430.0
+    },
+    "length": {
+     "value": 76.0,
+     "confidence": 0.6,
+     "least": 57.0,
+     "most": 99.0
+    },
+    "weight": {
+     "value": 1.3,
+     "confidence": 0.5,
+     "least": 0.4,
+     "most": 1.7
+    },
+    "location": {
+     "value": "Shelf",
+     "confidence": 0.6
+    }
+   }
+  },
+  {
+   "name": "OilBottle",
+   "parent": "Bottle",
+   "summary": "A bottle of cooking oil.",
+   "origin": "handwritten",
+   "defaults": {
+    "height": {
+     "value": 270.0,
+     "confidence": 0.6,
+     "least": 190.0,
+     "most": 380.0
+    },
+    "weight": {
+     "value": 0.9,
+     "confidence": 0.5,
+     "least": 0.25,
+     "most": 1.8
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "SoapBottle",
+   "parent": "Bottle",
+   "summary": "A small bottle of soap.",
+   "origin": "handwritten",
+   "serves": [
+    "cleaning"
+   ],
+   "defaults": {
+    "width": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 49.0,
+     "most": 84.0
+    },
+    "height": {
+     "value": 190.0,
+     "confidence": 0.6,
+     "least": 130.0,
+     "most": 270.0
+    },
+    "length": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 49.0,
+     "most": 84.0
+    },
+    "weight": {
+     "value": 0.45,
+     "confidence": 0.5,
+     "least": 0.18,
+     "most": 0.9
+    },
+    "capacity": {
+     "value": 400.0,
+     "confidence": 0.6,
+     "least": 240.0,
+     "most": 640.0
+    },
+    "location": {
+     "value": "Sink",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "SprayBottle",
+   "parent": "Bottle",
+   "summary": "A bottle that sprays when its trigger is pressed.",
+   "origin": "handwritten",
+   "serves": [
+    "cleaning"
+   ],
+   "defaults": {
+    "width": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "height": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 180.0,
+     "most": 350.0
+    },
+    "length": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 82.0,
+     "most": 140.0
+    },
+    "weight": {
+     "value": 0.6,
+     "confidence": 0.5,
+     "least": 0.24,
+     "most": 1.2
+    },
+    "capacity": {
+     "value": 600.0,
+     "confidence": 0.6,
+     "least": 360.0,
+     "most": 960.0
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Can",
+   "parent": "StorageVessel",
+   "summary": "A closed metal tin with food in it.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasStackedState",
+    "HasShakenState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 73.0,
+     "confidence": 0.6,
+     "least": 55.0,
+     "most": 95.0
+    },
+    "height": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 77.0,
+     "most": 150.0
+    },
+    "length": {
+     "value": 73.0,
+     "confidence": 0.6,
+     "least": 55.0,
+     "most": 95.0
+    },
+    "weight": {
+     "value": 0.45,
+     "confidence": 0.5,
+     "least": 0.18,
+     "most": 0.9
+    },
+    "capacity": {
+     "value": 400.0,
+     "confidence": 0.6,
+     "least": 240.0,
+     "most": 640.0
+    },
+    "location": {
+     "value": "Pantry",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "keeps_for_years",
+     "value": true,
+     "confidence": 0.9
+    },
+    {
+     "name": "single_use",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "JuiceCarton",
+   "parent": "Carton",
+   "summary": "A carton of juice.",
+   "origin": "handwritten",
+   "defaults": {
+    "height": {
+     "value": 220.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 310.0
+    },
+    "weight": {
+     "value": 0.9,
+     "confidence": 0.5,
+     "least": 0.36,
+     "most": 1.8
+    },
+    "colour": {
+     "value": "orange",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "FoodContainer",
+   "parent": "StorageVessel",
+   "summary": "A plastic box with a lid, for leftovers.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasStackedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 130.0,
+     "confidence": 0.6,
+     "least": 98.0,
+     "most": 170.0
+    },
+    "height": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 46.0,
+     "most": 91.0
+    },
+    "length": {
+     "value": 190.0,
+     "confidence": 0.6,
+     "least": 140.0,
+     "most": 250.0
+    },
+    "weight": {
+     "value": 0.3,
+     "confidence": 0.5,
+     "least": 0.1,
+     "most": 1.2
+    },
+    "capacity": {
+     "value": 900.0,
+     "confidence": 0.6,
+     "least": 540.0,
+     "most": 1400.0
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "clear",
+     "confidence": 0.5
+    }
+   },
+   "parts": [
+    {
+     "name": "lid",
+     "kind": "SnapLid",
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "SugarBowl",
+   "parent": "Bowl",
+   "summary": "A small bowl for sugar.",
+   "origin": "handwritten",
+   "serves": [
+    "storing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 95.0,
+     "confidence": 0.6,
+     "least": 71.0,
+     "most": 120.0
+    },
+    "height": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 110.0
+    },
+    "length": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 82.0,
+     "most": 140.0
+    },
+    "weight": {
+     "value": 0.3,
+     "confidence": 0.5,
+     "least": 0.12,
+     "most": 0.6
+    },
+    "capacity": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 400.0
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    }
+   }
+  },
+  {
+   "name": "SaladBowl",
+   "parent": "Bowl",
+   "summary": "A large bowl that salad is mixed in.",
+   "origin": "handwritten",
+   "serves": [
+    "serving"
+   ],
+   "defaults": {
+    "width": {
+     "value": 260.0,
+     "confidence": 0.6,
+     "least": 200.0,
+     "most": 340.0
+    },
+    "height": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 77.0,
+     "most": 150.0
+    },
+    "length": {
+     "value": 260.0,
+     "confidence": 0.6,
+     "least": 200.0,
+     "most": 340.0
+    },
+    "weight": {
+     "value": 0.9,
+     "confidence": 0.5,
+     "least": 0.36,
+     "most": 1.8
+    },
+    "capacity": {
+     "value": 3000.0,
+     "confidence": 0.6,
+     "least": 1800.0,
+     "most": 4800.0
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "glass",
+     "confidence": 0.75
+    },
+    "colour": {
+     "value": "clear",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Shaker",
+   "parent": "StorageVessel",
+   "summary": "A small vessel with holes that something is shaken out of, such as pepper.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasShakenState"
+   ],
+   "serves": [
+    "seasoning"
+   ],
+   "defaults": {
+    "width": {
+     "value": 40.0,
+     "confidence": 0.6,
+     "least": 30.0,
+     "most": 52.0
+    },
+    "height": {
+     "value": 85.0,
+     "confidence": 0.6,
+     "least": 59.0,
+     "most": 120.0
+    },
+    "length": {
+     "value": 40.0,
+     "confidence": 0.6,
+     "least": 30.0,
+     "most": 52.0
+    },
+    "weight": {
+     "value": 0.12,
+     "confidence": 0.5,
+     "least": 0.048,
+     "most": 0.24
+    },
+    "capacity": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 36.0,
+     "most": 96.0
+    },
+    "location": {
+     "value": "DiningTable",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "glass",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "clear",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "SaltShaker",
+   "parent": "Shaker",
+   "summary": "A small vessel with holes that salt is shaken out of.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Vase",
+   "parent": "UtilityVessel",
+   "summary": "A vessel for flowers.",
+   "origin": "handwritten",
+   "serves": [
+    "decoration"
+   ],
+   "defaults": {
+    "width": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 82.0,
+     "most": 140.0
+    },
+    "height": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 180.0,
+     "most": 350.0
+    },
+    "length": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 82.0,
+     "most": 140.0
+    },
+    "weight": {
+     "value": 0.9,
+     "confidence": 0.5,
+     "least": 0.36,
+     "most": 2.4
+    },
+    "capacity": {
+     "value": 1500.0,
+     "confidence": 0.6,
+     "least": 900.0,
+     "most": 2400.0
+    },
+    "location": {
+     "value": "DiningTable",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "glass",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "clear",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Bucket",
+   "parent": "UtilityVessel",
+   "summary": "A large open vessel with a handle, for water.",
+   "origin": "handwritten",
+   "serves": [
+    "cleaning"
+   ],
+   "defaults": {
+    "width": {
+     "value": 280.0,
+     "confidence": 0.6,
+     "least": 210.0,
+     "most": 360.0
+    },
+    "height": {
+     "value": 280.0,
+     "confidence": 0.6,
+     "least": 200.0,
+     "most": 390.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 1.0,
+     "confidence": 0.5,
+     "least": 0.55,
+     "most": 11.0
+    },
+    "capacity": {
+     "value": 10000.0,
+     "confidence": 0.6,
+     "least": 6000.0,
+     "most": 16000.0
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cone",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "blue",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "WateringCan",
+   "parent": "UtilityVessel",
+   "summary": "A vessel with a long spout for watering plants.",
+   "origin": "handwritten",
+   "serves": [
+    "watering"
+   ],
+   "defaults": {
+    "width": {
+     "value": 160.0,
+     "confidence": 0.6,
+     "least": 120.0,
+     "most": 210.0
+    },
+    "height": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 180.0,
+     "most": 350.0
+    },
+    "length": {
+     "value": 380.0,
+     "confidence": 0.6,
+     "least": 280.0,
+     "most": 490.0
+    },
+    "weight": {
+     "value": 0.8,
+     "confidence": 0.5,
+     "least": 0.3,
+     "most": 2.8
+    },
+    "capacity": {
+     "value": 2000.0,
+     "confidence": 0.6,
+     "least": 1200.0,
+     "most": 3200.0
+    },
+    "location": {
+     "value": "WindowSill",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "green",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   },
+   "why_here": "It has nothing in common with a can of food but the word."
+  },
+  {
+   "name": "Strainer",
+   "parent": "KitchenUtensil",
+   "summary": "A bowl with holes that lets water run off.",
+   "origin": "handwritten",
+   "serves": [
+    "draining"
+   ],
+   "defaults": {
+    "width": {
+     "value": 220.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 290.0
+    },
+    "height": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 77.0,
+     "most": 150.0
+    },
+    "length": {
+     "value": 360.0,
+     "confidence": 0.6,
+     "least": 270.0,
+     "most": 470.0
+    },
+    "weight": {
+     "value": 0.3,
+     "confidence": 0.5,
+     "least": 0.12,
+     "most": 0.6
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bowl",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "MeasuringCup",
+   "parent": "Jug",
+   "summary": "A cup with marks that show how much is in it.",
+   "origin": "handwritten",
+   "serves": [
+    "measuring"
+   ],
+   "defaults": {
+    "width": {
+     "value": 100.0,
+     "confidence": 0.6,
+     "least": 75.0,
+     "most": 130.0
+    },
+    "height": {
+     "value": 130.0,
+     "confidence": 0.6,
+     "least": 91.0,
+     "most": 180.0
+    },
+    "length": {
+     "value": 150.0,
+     "confidence": 0.6,
+     "least": 110.0,
+     "most": 200.0
+    },
+    "weight": {
+     "value": 0.25,
+     "confidence": 0.5,
+     "least": 0.1,
+     "most": 0.75
+    },
+    "capacity": {
+     "value": 500.0,
+     "confidence": 0.6,
+     "least": 300.0,
+     "most": 800.0
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    }
+   },
+   "why_here": "Nobody drinks from it. It is for measuring and pouring."
+  },
+  {
+   "name": "KitchenUtensil",
+   "parent": "Item",
+   "summary": "A hand tool for preparing food.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState"
+   ],
+   "serves": [
+    "preparing food"
+   ],
+   "defaults": {
+    "location": {
+     "value": "Drawer",
+     "confidence": 0.6
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "CuttingKnife",
+   "parent": "KitchenUtensil",
+   "summary": "A large sharp knife for preparing food.",
+   "origin": "handwritten",
+   "serves": [
+    "cutting"
+   ],
+   "defaults": {
+    "width": {
+     "value": 45.0,
+     "confidence": 0.6,
+     "least": 34.0,
+     "most": 58.0
+    },
+    "height": {
+     "value": 20.0,
+     "confidence": 0.6,
+     "least": 14.0,
+     "most": 28.0
+    },
+    "length": {
+     "value": 320.0,
+     "confidence": 0.6,
+     "least": 240.0,
+     "most": 420.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.5,
+     "least": 0.08,
+     "most": 0.4
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    },
+    "washing_care": {
+     "value": "much",
+     "confidence": 0.9,
+     "because": "its sharp blade can cut whoever washes it"
+    }
+   },
+   "why_here": "It is a tool for cooking, and does not belong on the table."
+  },
+  {
+   "name": "Spatula",
+   "parent": "KitchenUtensil",
+   "summary": "A flat tool to turn or lift what is being fried.",
+   "origin": "handwritten",
+   "serves": [
+    "turning food"
+   ],
+   "defaults": {
+    "width": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "height": {
+     "value": 40.0,
+     "confidence": 0.6,
+     "least": 28.0,
+     "most": 56.0
+    },
+    "length": {
+     "value": 320.0,
+     "confidence": 0.6,
+     "least": 240.0,
+     "most": 420.0
+    },
+    "weight": {
+     "value": 0.12,
+     "confidence": 0.5,
+     "least": 0.048,
+     "most": 0.24
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Ladle",
+   "parent": "KitchenUtensil",
+   "summary": "A deep spoon with a long handle, for soup.",
+   "origin": "handwritten",
+   "serves": [
+    "scooping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 90.0,
+     "confidence": 0.6,
+     "least": 68.0,
+     "most": 120.0
+    },
+    "height": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 42.0,
+     "most": 84.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 0.15,
+     "confidence": 0.5,
+     "least": 0.06,
+     "most": 0.3
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "WoodenSpoon",
+   "parent": "KitchenUtensil",
+   "summary": "A long spoon of wood to stir with.",
+   "origin": "handwritten",
+   "serves": [
+    "stirring"
+   ],
+   "defaults": {
+    "width": {
+     "value": 55.0,
+     "confidence": 0.6,
+     "least": 41.0,
+     "most": 72.0
+    },
+    "height": {
+     "value": 20.0,
+     "confidence": 0.6,
+     "least": 14.0,
+     "most": 28.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 0.05,
+     "confidence": 0.5,
+     "least": 0.02,
+     "most": 0.1
+    },
+    "material": {
+     "value": "wood",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    }
+   },
+   "why_here": "It is a tool for cooking, and nobody eats with it."
+  },
+  {
+   "name": "Whisk",
+   "parent": "KitchenUtensil",
+   "summary": "A tool of wires to beat eggs and cream with.",
+   "origin": "handwritten",
+   "serves": [
+    "stirring"
+   ],
+   "defaults": {
+    "width": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 49.0,
+     "most": 84.0
+    },
+    "height": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 46.0,
+     "most": 91.0
+    },
+    "length": {
+     "value": 280.0,
+     "confidence": 0.6,
+     "least": 210.0,
+     "most": 360.0
+    },
+    "weight": {
+     "value": 0.12,
+     "confidence": 0.5,
+     "least": 0.048,
+     "most": 0.24
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Peeler",
+   "parent": "KitchenUtensil",
+   "summary": "A small blade to take the skin off vegetables.",
+   "origin": "handwritten",
+   "serves": [
+    "peeling"
+   ],
+   "defaults": {
+    "width": {
+     "value": 45.0,
+     "confidence": 0.6,
+     "least": 34.0,
+     "most": 58.0
+    },
+    "height": {
+     "value": 20.0,
+     "confidence": 0.6,
+     "least": 14.0,
+     "most": 28.0
+    },
+    "length": {
+     "value": 170.0,
+     "confidence": 0.6,
+     "least": 130.0,
+     "most": 220.0
+    },
+    "weight": {
+     "value": 0.05,
+     "confidence": 0.5,
+     "least": 0.02,
+     "most": 0.1
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    },
+    "washing_care": {
+     "value": "much",
+     "confidence": 0.7,
+     "because": "its blade can cut whoever washes it"
+    }
+   }
+  },
+  {
+   "name": "Grater",
+   "parent": "KitchenUtensil",
+   "summary": "A tool with sharp holes to grate cheese or carrots.",
+   "origin": "handwritten",
+   "serves": [
+    "grating"
+   ],
+   "defaults": {
+    "width": {
+     "value": 100.0,
+     "confidence": 0.6,
+     "least": 75.0,
+     "most": 130.0
+    },
+    "height": {
+     "value": 230.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 320.0
+    },
+    "length": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 82.0,
+     "most": 140.0
+    },
+    "weight": {
+     "value": 0.25,
+     "confidence": 0.5,
+     "least": 0.1,
+     "most": 0.5
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    },
+    "washing_care": {
+     "value": "much",
+     "confidence": 0.7,
+     "because": "its sharp holes can cut whoever washes it"
+    }
+   }
+  },
+  {
+   "name": "CanOpener",
+   "parent": "KitchenUtensil",
+   "summary": "A tool that cuts open cans.",
+   "origin": "handwritten",
+   "serves": [
+    "opening"
+   ],
+   "defaults": {
+    "width": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 45.0,
+     "most": 78.0
+    },
+    "height": {
+     "value": 50.0,
+     "confidence": 0.6,
+     "least": 35.0,
+     "most": 70.0
+    },
+    "length": {
+     "value": 190.0,
+     "confidence": 0.6,
+     "least": 140.0,
+     "most": 250.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.5,
+     "least": 0.08,
+     "most": 0.4
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Corkscrew",
+   "parent": "KitchenUtensil",
+   "summary": "A tool that pulls corks out of bottles.",
+   "origin": "handwritten",
+   "serves": [
+    "opening"
+   ],
+   "defaults": {
+    "width": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 49.0,
+     "most": 84.0
+    },
+    "height": {
+     "value": 30.0,
+     "confidence": 0.6,
+     "least": 21.0,
+     "most": 42.0
+    },
+    "length": {
+     "value": 170.0,
+     "confidence": 0.6,
+     "least": 130.0,
+     "most": 220.0
+    },
+    "weight": {
+     "value": 0.12,
+     "confidence": 0.5,
+     "least": 0.048,
+     "most": 0.24
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    },
+    "washing_care": {
+     "value": "some",
+     "confidence": 0.6,
+     "because": "its point is sharp"
+    }
+   }
+  },
+  {
+   "name": "Tongs",
+   "parent": "KitchenUtensil",
+   "summary": "Two arms that hold hot food.",
+   "origin": "handwritten",
+   "serves": [
+    "holding hot things"
+   ],
+   "defaults": {
+    "width": {
+     "value": 45.0,
+     "confidence": 0.6,
+     "least": 34.0,
+     "most": 58.0
+    },
+    "height": {
+     "value": 40.0,
+     "confidence": 0.6,
+     "least": 28.0,
+     "most": 56.0
+    },
+    "length": {
+     "value": 280.0,
+     "confidence": 0.6,
+     "least": 210.0,
+     "most": 360.0
+    },
+    "weight": {
+     "value": 0.12,
+     "confidence": 0.5,
+     "least": 0.048,
+     "most": 0.24
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "RollingPin",
+   "parent": "KitchenUtensil",
+   "summary": "A roller to flatten dough with.",
+   "origin": "handwritten",
+   "serves": [
+    "flattening dough"
+   ],
+   "defaults": {
+    "width": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 45.0,
+     "most": 78.0
+    },
+    "height": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 42.0,
+     "most": 84.0
+    },
+    "length": {
+     "value": 420.0,
+     "confidence": 0.6,
+     "least": 320.0,
+     "most": 550.0
+    },
+    "weight": {
+     "value": 0.6,
+     "confidence": 0.5,
+     "least": 0.24,
+     "most": 1.2
+    },
+    "material": {
+     "value": "wood",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Scissors",
+   "parent": "KitchenUtensil",
+   "summary": "Two blades that cut paper and packaging.",
+   "origin": "handwritten",
+   "serves": [
+    "cutting"
+   ],
+   "defaults": {
+    "width": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 98.0
+    },
+    "height": {
+     "value": 15.0,
+     "confidence": 0.6,
+     "least": 10.0,
+     "most": 21.0
+    },
+    "length": {
+     "value": 200.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 260.0
+    },
+    "weight": {
+     "value": 0.12,
+     "confidence": 0.5,
+     "least": 0.048,
+     "most": 0.24
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    },
+    "washing_care": {
+     "value": "some",
+     "confidence": 0.7,
+     "because": "its blades are sharp"
+    }
+   }
+  },
+  {
+   "name": "CuttingBoard",
+   "parent": "KitchenUtensil",
+   "summary": "A flat board that food is cut on.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasStackedState"
+   ],
+   "serves": [
+    "cutting on"
+   ],
+   "defaults": {
+    "width": {
+     "value": 240.0,
+     "confidence": 0.6,
+     "least": 180.0,
+     "most": 310.0
+    },
+    "height": {
+     "value": 15.0,
+     "confidence": 0.6,
+     "least": 10.0,
+     "most": 21.0
+    },
+    "length": {
+     "value": 350.0,
+     "confidence": 0.6,
+     "least": 260.0,
+     "most": 460.0
+    },
+    "weight": {
+     "value": 0.9,
+     "confidence": 0.5,
+     "least": 0.36,
+     "most": 1.8
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "wood",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Lid",
+   "parent": "Item",
+   "summary": "What covers a pot, a pan or a box.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState"
+   ],
+   "serves": [
+    "covering"
+   ],
+   "defaults": {
+    "width": {
+     "value": 220.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 290.0
+    },
+    "height": {
+     "value": 50.0,
+     "confidence": 0.6,
+     "least": 35.0,
+     "most": 70.0
+    },
+    "length": {
+     "value": 220.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 290.0
+    },
+    "weight": {
+     "value": 0.4,
+     "confidence": 0.5,
+     "least": 0.16,
+     "most": 0.8
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "disc",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   },
+   "why_here": "It belongs to a vessel, but holds nothing by itself."
+  },
+  {
+   "name": "Tray",
+   "parent": "Item",
+   "summary": "A flat board with a rim to carry several things on.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState",
+    "HasStackedState"
+   ],
+   "serves": [
+    "carrying"
+   ],
+   "defaults": {
+    "width": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "height": {
+     "value": 35.0,
+     "confidence": 0.6,
+     "least": 24.0,
+     "most": 49.0
+    },
+    "length": {
+     "value": 420.0,
+     "confidence": 0.6,
+     "least": 320.0,
+     "most": 550.0
+    },
+    "weight": {
+     "value": 0.7,
+     "confidence": 0.5,
+     "least": 0.28,
+     "most": 1.4
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "wood",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   },
+   "why_here": "Things are carried on it, and not in it."
+  },
+  {
+   "name": "OvenMitt",
+   "parent": "Textile",
+   "summary": "A thick glove that protects the hand from heat.",
+   "origin": "handwritten",
+   "serves": [
+    "holding hot things"
+   ],
+   "defaults": {
+    "width": {
+     "value": 180.0,
+     "confidence": 0.6,
+     "least": 140.0,
+     "most": 230.0
+    },
+    "height": {
+     "value": 25.0,
+     "confidence": 0.6,
+     "least": 18.0,
+     "most": 35.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 0.1,
+     "confidence": 0.5,
+     "least": 0.04,
+     "most": 0.2
+    },
+    "location": {
+     "value": "Hook",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Box",
+   "parent": "DryContainer",
+   "summary": "A container with flat sides.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasStackedState",
+    "HasShakenState"
+   ],
+   "serves": [
+    "storing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 200.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 260.0
+    },
+    "height": {
+     "value": 150.0,
+     "confidence": 0.6,
+     "least": 100.0,
+     "most": 210.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 0.4,
+     "confidence": 0.5,
+     "least": 0.16,
+     "most": 0.8
+    },
+    "location": {
+     "value": "Shelf",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "cardboard",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Bag",
+   "parent": "DryContainer",
+   "summary": "A soft container of paper, cloth or plastic.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasFoldedState"
+   ],
+   "serves": [
+    "carrying"
+   ],
+   "defaults": {
+    "width": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 190.0,
+     "most": 320.0
+    },
+    "height": {
+     "value": 350.0,
+     "confidence": 0.6,
+     "least": 240.0,
+     "most": 490.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 0.5,
+     "confidence": 0.3,
+     "least": 0.1,
+     "most": 2.0
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "paper",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "GroceryBag",
+   "parent": "Bag",
+   "summary": "A bag with what was bought in it.",
+   "origin": "handwritten",
+   "defaults": {
+    "weight": {
+     "value": 4.0,
+     "confidence": 0.5,
+     "least": 1.6,
+     "most": 8.0
+    }
+   }
+  },
+  {
+   "name": "AluminiumFoil",
+   "parent": "Disposable",
+   "summary": "A roll of thin metal sheet to wrap food in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasCutState"
+   ],
+   "serves": [
+    "wrapping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 45.0,
+     "confidence": 0.6,
+     "least": 34.0,
+     "most": 58.0
+    },
+    "height": {
+     "value": 45.0,
+     "confidence": 0.6,
+     "least": 31.0,
+     "most": 63.0
+    },
+    "length": {
+     "value": 310.0,
+     "confidence": 0.6,
+     "least": 230.0,
+     "most": 400.0
+    },
+    "weight": {
+     "value": 0.25,
+     "confidence": 0.5,
+     "least": 0.1,
+     "most": 0.5
+    },
+    "location": {
+     "value": "Drawer",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "aluminium",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "PaperTowel",
+   "parent": "Disposable",
+   "summary": "A roll of paper that is torn off and used once.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasCutState",
+    "HasFoldedState"
+   ],
+   "serves": [
+    "wiping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 120.0,
+     "confidence": 0.6,
+     "least": 90.0,
+     "most": 160.0
+    },
+    "height": {
+     "value": 260.0,
+     "confidence": 0.6,
+     "least": 180.0,
+     "most": 360.0
+    },
+    "length": {
+     "value": 120.0,
+     "confidence": 0.6,
+     "least": 90.0,
+     "most": 160.0
+    },
+    "weight": {
+     "value": 0.25,
+     "confidence": 0.5,
+     "least": 0.1,
+     "most": 0.5
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "paper",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    }
+   },
+   "why_here": "It is of paper and used once, while a towel is of fabric and washed."
+  },
+  {
+   "name": "Napkin",
+   "parent": "Disposable",
+   "summary": "A piece of paper or cloth to wipe mouth and hands.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState",
+    "HasFoldedState",
+    "HasSmoothState"
+   ],
+   "serves": [
+    "wiping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 165.0,
+     "confidence": 0.6,
+     "least": 120.0,
+     "most": 210.0
+    },
+    "height": {
+     "value": 4.0,
+     "confidence": 0.6,
+     "least": 2.8,
+     "most": 5.6
+    },
+    "length": {
+     "value": 165.0,
+     "confidence": 0.6,
+     "least": 120.0,
+     "most": 210.0
+    },
+    "weight": {
+     "value": 0.01,
+     "confidence": 0.5,
+     "least": 0.004,
+     "most": 0.02
+    },
+    "location": {
+     "value": "DiningTable",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "paper",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "single_use",
+     "value": true,
+     "confidence": 0.75
+    }
+   ]
+  },
+  {
+   "name": "TrashBag",
+   "parent": "Bag",
+   "summary": "A thin plastic bag for what is thrown away.",
+   "origin": "handwritten",
+   "serves": [
+    "collecting waste"
+   ],
+   "defaults": {
+    "width": {
+     "value": 120.0,
+     "confidence": 0.6,
+     "least": 90.0,
+     "most": 160.0
+    },
+    "height": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 42.0,
+     "most": 84.0
+    },
+    "length": {
+     "value": 240.0,
+     "confidence": 0.6,
+     "least": 180.0,
+     "most": 310.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.5,
+     "least": 0.08,
+     "most": 0.4
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   },
+   "traits": [
+    {
+     "name": "single_use",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Cloth",
+   "parent": "Textile",
+   "summary": "A piece of fabric to wipe with.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSqueezedState",
+    "HasFoldedState",
+    "HasSmoothState"
+   ],
+   "serves": [
+    "wiping",
+    "cleaning"
+   ],
+   "defaults": {
+    "width": {
+     "value": 200.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 260.0
+    },
+    "height": {
+     "value": 10.0,
+     "confidence": 0.6,
+     "least": 7.0,
+     "most": 14.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 0.06,
+     "confidence": 0.5,
+     "least": 0.024,
+     "most": 0.12
+    },
+    "location": {
+     "value": "Sink",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "blue",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Towel",
+   "parent": "Textile",
+   "summary": "A large piece of fabric to dry hands or the body.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasFoldedState",
+    "HasSmoothState",
+    "HasStackedState",
+    "HasShakenState"
+   ],
+   "serves": [
+    "drying"
+   ],
+   "defaults": {
+    "width": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 190.0,
+     "most": 320.0
+    },
+    "height": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 42.0,
+     "most": 84.0
+    },
+    "length": {
+     "value": 350.0,
+     "confidence": 0.6,
+     "least": 260.0,
+     "most": 460.0
+    },
+    "weight": {
+     "value": 0.45,
+     "confidence": 0.5,
+     "least": 0.18,
+     "most": 0.9
+    },
+    "location": {
+     "value": "Hook",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "DishTowel",
+   "parent": "Towel",
+   "summary": "A towel to dry dishes with.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 200.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 260.0
+    },
+    "height": {
+     "value": 15.0,
+     "confidence": 0.6,
+     "least": 10.0,
+     "most": 21.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 0.08,
+     "confidence": 0.5,
+     "least": 0.032,
+     "most": 0.16
+    },
+    "material": {
+     "value": "fabric",
+     "confidence": 0.75
+    }
+   }
+  },
+  {
+   "name": "Broom",
+   "parent": "CleaningTool",
+   "summary": "A brush on a long stick to sweep the floor.",
+   "origin": "handwritten",
+   "serves": [
+    "sweeping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "height": {
+     "value": 50.0,
+     "confidence": 0.6,
+     "least": 30.0,
+     "most": 90.0
+    },
+    "length": {
+     "value": 1300.0,
+     "confidence": 0.6,
+     "least": 910.0,
+     "most": 1800.0
+    },
+    "weight": {
+     "value": 0.7,
+     "confidence": 0.5,
+     "least": 0.28,
+     "most": 1.4
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Dustpan",
+   "parent": "CleaningTool",
+   "summary": "A flat shovel that dirt is swept onto.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState"
+   ],
+   "serves": [
+    "sweeping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 220.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 290.0
+    },
+    "height": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 110.0
+    },
+    "length": {
+     "value": 320.0,
+     "confidence": 0.6,
+     "least": 240.0,
+     "most": 420.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.5,
+     "least": 0.08,
+     "most": 0.4
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Mop",
+   "parent": "CleaningTool",
+   "summary": "A wet cloth on a long stick for the floor.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState"
+   ],
+   "serves": [
+    "mopping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "height": {
+     "value": 50.0,
+     "confidence": 0.6,
+     "least": 30.0,
+     "most": 90.0
+    },
+    "length": {
+     "value": 1300.0,
+     "confidence": 0.6,
+     "least": 910.0,
+     "most": 1800.0
+    },
+    "weight": {
+     "value": 0.9,
+     "confidence": 0.5,
+     "least": 0.36,
+     "most": 1.8
+    },
+    "material": {
+     "value": "fabric",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "VacuumCleaner",
+   "parent": "ElectricDevice",
+   "summary": "A machine that sucks dirt off the floor.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "cleaning"
+   ],
+   "defaults": {
+    "width": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "height": {
+     "value": 1100.0,
+     "confidence": 0.6,
+     "least": 770.0,
+     "most": 1500.0
+    },
+    "length": {
+     "value": 320.0,
+     "confidence": 0.6,
+     "least": 240.0,
+     "most": 420.0
+    },
+    "weight": {
+     "value": 5.5,
+     "confidence": 0.5,
+     "least": 2.2,
+     "most": 11.0
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "grey",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "ScrubBrush",
+   "parent": "CleaningTool",
+   "summary": "A brush with stiff hairs to scrub off dirt.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState"
+   ],
+   "serves": [
+    "cleaning"
+   ],
+   "defaults": {
+    "width": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 45.0,
+     "most": 78.0
+    },
+    "height": {
+     "value": 50.0,
+     "confidence": 0.6,
+     "least": 35.0,
+     "most": 70.0
+    },
+    "length": {
+     "value": 230.0,
+     "confidence": 0.6,
+     "least": 170.0,
+     "most": 300.0
+    },
+    "weight": {
+     "value": 0.1,
+     "confidence": 0.5,
+     "least": 0.04,
+     "most": 0.2
+    },
+    "location": {
+     "value": "Sink",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Iron",
+   "parent": "ElectricDevice",
+   "summary": "A hot metal plate with a handle to smooth clothes.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "ironing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 120.0,
+     "confidence": 0.6,
+     "least": 90.0,
+     "most": 160.0
+    },
+    "height": {
+     "value": 150.0,
+     "confidence": 0.6,
+     "least": 100.0,
+     "most": 210.0
+    },
+    "length": {
+     "value": 290.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 380.0
+    },
+    "weight": {
+     "value": 1.3,
+     "confidence": 0.5,
+     "least": 0.52,
+     "most": 2.6
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   },
+   "traits": [
+    {
+     "name": "hot_when_used",
+     "value": true,
+     "confidence": 0.98
+    }
+   ]
+  },
+  {
+   "name": "Vegetable",
+   "parent": "Food",
+   "summary": "A part of a plant that is eaten cooked or in salads.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasCookedState",
+    "HasWashedState"
+   ],
+   "defaults": {
+    "location": {
+     "value": "Fridge",
+     "confidence": 0.6
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Banana",
+   "parent": "Fruit",
+   "summary": "A long yellow fruit with a skin that is peeled off.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasPeeledState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 36.0,
+     "confidence": 0.6,
+     "least": 27.0,
+     "most": 47.0
+    },
+    "height": {
+     "value": 40.0,
+     "confidence": 0.6,
+     "least": 28.0,
+     "most": 56.0
+    },
+    "length": {
+     "value": 190.0,
+     "confidence": 0.6,
+     "least": 140.0,
+     "most": 250.0
+    },
+    "weight": {
+     "value": 0.15,
+     "confidence": 0.5,
+     "least": 0.06,
+     "most": 0.3
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "CitrusFruit",
+   "parent": "Fruit",
+   "summary": "A round fruit with a thick peel and sour or sweet juice, such as an orange or a lemon.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasPeeledState",
+    "HasGratedState",
+    "HasSqueezedState"
+   ],
+   "defaults": {
+    "form": {
+     "value": "ball",
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Orange",
+   "parent": "CitrusFruit",
+   "summary": "A round fruit with a thick skin and sweet juice.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 98.0
+    },
+    "height": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 52.0,
+     "most": 100.0
+    },
+    "length": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 98.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.5,
+     "least": 0.08,
+     "most": 0.4
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "orange",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Lemon",
+   "parent": "CitrusFruit",
+   "summary": "A sour yellow fruit.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 55.0,
+     "confidence": 0.6,
+     "least": 41.0,
+     "most": 72.0
+    },
+    "height": {
+     "value": 55.0,
+     "confidence": 0.6,
+     "least": 38.0,
+     "most": 77.0
+    },
+    "length": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 98.0
+    },
+    "weight": {
+     "value": 0.1,
+     "confidence": 0.5,
+     "least": 0.04,
+     "most": 0.2
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Tomato",
+   "parent": "Vegetable",
+   "summary": "A soft, round, red fruit that is used as a vegetable.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasPeeledState",
+    "HasSqueezedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 49.0,
+     "most": 84.0
+    },
+    "height": {
+     "value": 58.0,
+     "confidence": 0.6,
+     "least": 41.0,
+     "most": 81.0
+    },
+    "length": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 49.0,
+     "most": 84.0
+    },
+    "weight": {
+     "value": 0.12,
+     "confidence": 0.5,
+     "least": 0.048,
+     "most": 0.24
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "ball",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "edible_raw",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Potato",
+   "parent": "Vegetable",
+   "summary": "A tuber that is eaten cooked.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasPeeledState",
+    "HasGratedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 45.0,
+     "most": 78.0
+    },
+    "height": {
+     "value": 50.0,
+     "confidence": 0.6,
+     "least": 35.0,
+     "most": 70.0
+    },
+    "length": {
+     "value": 85.0,
+     "confidence": 0.6,
+     "least": 64.0,
+     "most": 110.0
+    },
+    "weight": {
+     "value": 0.15,
+     "confidence": 0.5,
+     "least": 0.06,
+     "most": 0.3
+    },
+    "location": {
+     "value": "Pantry",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "oval",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "edible_raw",
+     "value": false,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Carrot",
+   "parent": "Vegetable",
+   "summary": "A long orange root.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasPeeledState",
+    "HasGratedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 30.0,
+     "confidence": 0.6,
+     "least": 22.0,
+     "most": 39.0
+    },
+    "height": {
+     "value": 30.0,
+     "confidence": 0.6,
+     "least": 21.0,
+     "most": 42.0
+    },
+    "length": {
+     "value": 180.0,
+     "confidence": 0.6,
+     "least": 140.0,
+     "most": 230.0
+    },
+    "weight": {
+     "value": 0.09,
+     "confidence": 0.5,
+     "least": 0.036,
+     "most": 0.18
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "orange",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "edible_raw",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Onion",
+   "parent": "Vegetable",
+   "summary": "A bulb with a sharp smell.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasPeeledState",
+    "HasGratedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 70.0,
+     "confidence": 0.6,
+     "least": 52.0,
+     "most": 91.0
+    },
+    "height": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 46.0,
+     "most": 91.0
+    },
+    "length": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 98.0
+    },
+    "weight": {
+     "value": 0.13,
+     "confidence": 0.5,
+     "least": 0.052,
+     "most": 0.26
+    },
+    "location": {
+     "value": "Pantry",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "ball",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Cucumber",
+   "parent": "Vegetable",
+   "summary": "A long green fruit for salads.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasPeeledState",
+    "HasGratedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 45.0,
+     "confidence": 0.6,
+     "least": 34.0,
+     "most": 58.0
+    },
+    "height": {
+     "value": 45.0,
+     "confidence": 0.6,
+     "least": 31.0,
+     "most": 63.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 0.35,
+     "confidence": 0.5,
+     "least": 0.14,
+     "most": 0.7
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "green",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "edible_raw",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Lettuce",
+   "parent": "Vegetable",
+   "summary": "A head of green leaves.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 150.0,
+     "confidence": 0.6,
+     "least": 110.0,
+     "most": 200.0
+    },
+    "height": {
+     "value": 130.0,
+     "confidence": 0.6,
+     "least": 91.0,
+     "most": 180.0
+    },
+    "length": {
+     "value": 160.0,
+     "confidence": 0.6,
+     "least": 120.0,
+     "most": 210.0
+    },
+    "weight": {
+     "value": 0.35,
+     "confidence": 0.5,
+     "least": 0.14,
+     "most": 0.7
+    },
+    "form": {
+     "value": "ball",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "green",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "edible_raw",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Bread",
+   "parent": "BakedGoods",
+   "summary": "A loaf of baked dough.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasToastedState",
+    "HasSpreadState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 82.0,
+     "most": 140.0
+    },
+    "height": {
+     "value": 100.0,
+     "confidence": 0.6,
+     "least": 70.0,
+     "most": 140.0
+    },
+    "length": {
+     "value": 260.0,
+     "confidence": 0.6,
+     "least": 200.0,
+     "most": 340.0
+    },
+    "weight": {
+     "value": 0.6,
+     "confidence": 0.5,
+     "least": 0.24,
+     "most": 1.2
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "goes_stale",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "BreadRoll",
+   "parent": "Bread",
+   "summary": "A small round bread for one person.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "height": {
+     "value": 55.0,
+     "confidence": 0.6,
+     "least": 38.0,
+     "most": 77.0
+    },
+    "length": {
+     "value": 90.0,
+     "confidence": 0.6,
+     "least": 68.0,
+     "most": 120.0
+    },
+    "weight": {
+     "value": 0.06,
+     "confidence": 0.5,
+     "least": 0.024,
+     "most": 0.12
+    },
+    "form": {
+     "value": "oval",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "BreadSlice",
+   "parent": "Bread",
+   "summary": "A slice cut from a loaf.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 100.0,
+     "confidence": 0.6,
+     "least": 75.0,
+     "most": 130.0
+    },
+    "height": {
+     "value": 12.0,
+     "confidence": 0.6,
+     "least": 8.4,
+     "most": 17.0
+    },
+    "length": {
+     "value": 120.0,
+     "confidence": 0.6,
+     "least": 90.0,
+     "most": 160.0
+    },
+    "weight": {
+     "value": 0.04,
+     "confidence": 0.5,
+     "least": 0.016,
+     "most": 0.08
+    }
+   }
+  },
+  {
+   "name": "Sandwich",
+   "parent": "PreparedMeal",
+   "summary": "Slices of bread with something between them.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasToastedState",
+    "HasSpreadState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 82.0,
+     "most": 140.0
+    },
+    "height": {
+     "value": 45.0,
+     "confidence": 0.6,
+     "least": 31.0,
+     "most": 63.0
+    },
+    "length": {
+     "value": 120.0,
+     "confidence": 0.6,
+     "least": 90.0,
+     "most": 160.0
+    },
+    "weight": {
+     "value": 0.18,
+     "confidence": 0.5,
+     "least": 0.072,
+     "most": 0.36
+    },
+    "location": {
+     "value": "DiningTable",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Egg",
+   "parent": "Food",
+   "summary": "What hens lay, in a thin shell.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasPeeledState",
+    "HasCrackedState",
+    "HasCookedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 44.0,
+     "confidence": 0.6,
+     "least": 33.0,
+     "most": 57.0
+    },
+    "height": {
+     "value": 56.0,
+     "confidence": 0.6,
+     "least": 39.0,
+     "most": 78.0
+    },
+    "length": {
+     "value": 44.0,
+     "confidence": 0.6,
+     "least": 33.0,
+     "most": 57.0
+    },
+    "weight": {
+     "value": 0.06,
+     "confidence": 0.5,
+     "least": 0.024,
+     "most": 0.12
+    },
+    "location": {
+     "value": "Fridge",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "ball",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Cheese",
+   "parent": "Food",
+   "summary": "A piece of cheese.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasGratedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 70.0,
+     "confidence": 0.6,
+     "least": 52.0,
+     "most": 91.0
+    },
+    "height": {
+     "value": 45.0,
+     "confidence": 0.6,
+     "least": 31.0,
+     "most": 63.0
+    },
+    "length": {
+     "value": 110.0,
+     "confidence": 0.6,
+     "least": 82.0,
+     "most": 140.0
+    },
+    "weight": {
+     "value": 0.25,
+     "confidence": 0.5,
+     "least": 0.1,
+     "most": 0.5
+    },
+    "location": {
+     "value": "Fridge",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "yellow",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Meat",
+   "parent": "Food",
+   "summary": "A piece of raw meat.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasCookedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 100.0,
+     "confidence": 0.6,
+     "least": 75.0,
+     "most": 130.0
+    },
+    "height": {
+     "value": 30.0,
+     "confidence": 0.6,
+     "least": 21.0,
+     "most": 42.0
+    },
+    "length": {
+     "value": 150.0,
+     "confidence": 0.6,
+     "least": 110.0,
+     "most": 200.0
+    },
+    "weight": {
+     "value": 0.25,
+     "confidence": 0.5,
+     "least": 0.1,
+     "most": 0.5
+    },
+    "location": {
+     "value": "Fridge",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    },
+    {
+     "name": "edible_raw",
+     "value": false,
+     "confidence": 0.9
+    },
+    {
+     "name": "wash_hands_after",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Sausage",
+   "parent": "Meat",
+   "summary": "Minced meat in a skin.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 30.0,
+     "confidence": 0.6,
+     "least": 22.0,
+     "most": 39.0
+    },
+    "weight": {
+     "value": 0.1,
+     "confidence": 0.5,
+     "least": 0.04,
+     "most": 0.2
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Fish",
+   "parent": "Food",
+   "summary": "A fish, whole or in pieces.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasCookedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "height": {
+     "value": 30.0,
+     "confidence": 0.6,
+     "least": 21.0,
+     "most": 42.0
+    },
+    "length": {
+     "value": 220.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 290.0
+    },
+    "weight": {
+     "value": 0.3,
+     "confidence": 0.5,
+     "least": 0.12,
+     "most": 0.6
+    },
+    "location": {
+     "value": "Fridge",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    },
+    {
+     "name": "smells",
+     "value": true,
+     "confidence": 0.8
+    }
+   ]
+  },
+  {
+   "name": "Pizza",
+   "parent": "PreparedMeal",
+   "summary": "A flat round dough with cheese and tomatoes, baked.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasCookedState",
+    "HasSpreadState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 280.0,
+     "confidence": 0.6,
+     "least": 210.0,
+     "most": 360.0
+    },
+    "height": {
+     "value": 20.0,
+     "confidence": 0.6,
+     "least": 14.0,
+     "most": 28.0
+    },
+    "length": {
+     "value": 280.0,
+     "confidence": 0.6,
+     "least": 210.0,
+     "most": 360.0
+    },
+    "weight": {
+     "value": 0.45,
+     "confidence": 0.5,
+     "least": 0.18,
+     "most": 0.9
+    },
+    "location": {
+     "value": "Freezer",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "disc",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Cake",
+   "parent": "BakedGoods",
+   "summary": "A sweet baked dish that is cut in slices.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState",
+    "HasSpreadState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 240.0,
+     "confidence": 0.6,
+     "least": 180.0,
+     "most": 310.0
+    },
+    "height": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 110.0
+    },
+    "length": {
+     "value": 240.0,
+     "confidence": 0.6,
+     "least": 180.0,
+     "most": 310.0
+    },
+    "weight": {
+     "value": 1.0,
+     "confidence": 0.5,
+     "least": 0.4,
+     "most": 2.0
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Cookie",
+   "parent": "BakedGoods",
+   "summary": "A small sweet baked thing.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasReadyState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 45.0,
+     "most": 78.0
+    },
+    "height": {
+     "value": 12.0,
+     "confidence": 0.6,
+     "least": 8.4,
+     "most": 17.0
+    },
+    "length": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 45.0,
+     "most": 78.0
+    },
+    "weight": {
+     "value": 0.02,
+     "confidence": 0.5,
+     "least": 0.008,
+     "most": 0.04
+    },
+    "location": {
+     "value": "Pantry",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "disc",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "Clothing",
+   "parent": "Textile",
+   "summary": "Something people wear.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasFoldedState",
+    "HasSmoothState",
+    "HasSortedState",
+    "HasWornState"
+   ],
+   "serves": [
+    "wearing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 190.0,
+     "most": 320.0
+    },
+    "height": {
+     "value": 40.0,
+     "confidence": 0.6,
+     "least": 28.0,
+     "most": 56.0
+    },
+    "length": {
+     "value": 350.0,
+     "confidence": 0.6,
+     "least": 260.0,
+     "most": 460.0
+    },
+    "weight": {
+     "value": 0.35,
+     "confidence": 0.5,
+     "least": 0.14,
+     "most": 0.7
+    },
+    "location": {
+     "value": "Wardrobe",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "blue",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "washable",
+     "value": true,
+     "confidence": 0.95
+    }
+   ]
+  },
+  {
+   "name": "Shirt",
+   "parent": "Clothing",
+   "summary": "A light garment for the upper body.",
+   "origin": "handwritten",
+   "defaults": {
+    "height": {
+     "value": 30.0,
+     "confidence": 0.6,
+     "least": 21.0,
+     "most": 42.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.5,
+     "least": 0.08,
+     "most": 0.4
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "wrinkles",
+     "value": true,
+     "confidence": 0.8
+    }
+   ]
+  },
+  {
+   "name": "Trousers",
+   "parent": "Clothing",
+   "summary": "A garment for the legs.",
+   "origin": "handwritten",
+   "defaults": {
+    "weight": {
+     "value": 0.5,
+     "confidence": 0.5,
+     "least": 0.2,
+     "most": 1.0
+    }
+   }
+  },
+  {
+   "name": "Sock",
+   "parent": "Clothing",
+   "summary": "A short garment for the foot.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 80.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 100.0
+    },
+    "height": {
+     "value": 20.0,
+     "confidence": 0.6,
+     "least": 14.0,
+     "most": 28.0
+    },
+    "length": {
+     "value": 200.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 260.0
+    },
+    "weight": {
+     "value": 0.03,
+     "confidence": 0.5,
+     "least": 0.012,
+     "most": 0.06
+    },
+    "location": {
+     "value": "Dresser",
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "comes_in_pairs",
+     "value": true,
+     "confidence": 0.98
+    }
+   ]
+  },
+  {
+   "name": "Laundry",
+   "parent": "Textile",
+   "summary": "A pile of clothes and linen to be washed, or fresh from it.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasFoldedState",
+    "HasSmoothState",
+    "HasSortedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 350.0,
+     "confidence": 0.6,
+     "least": 260.0,
+     "most": 460.0
+    },
+    "height": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 210.0,
+     "most": 420.0
+    },
+    "length": {
+     "value": 450.0,
+     "confidence": 0.6,
+     "least": 340.0,
+     "most": 580.0
+    },
+    "weight": {
+     "value": 3.0,
+     "confidence": 0.5,
+     "least": 1.2,
+     "most": 6.0
+    },
+    "location": {
+     "value": "LaundryBasket",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Pillow",
+   "parent": "Textile",
+   "summary": "A soft cushion for the head.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasShakenState"
+   ],
+   "serves": [
+    "sleeping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 400.0,
+     "confidence": 0.6,
+     "least": 300.0,
+     "most": 520.0
+    },
+    "height": {
+     "value": 150.0,
+     "confidence": 0.6,
+     "least": 100.0,
+     "most": 210.0
+    },
+    "length": {
+     "value": 600.0,
+     "confidence": 0.6,
+     "least": 450.0,
+     "most": 780.0
+    },
+    "weight": {
+     "value": 0.7,
+     "confidence": 0.5,
+     "least": 0.28,
+     "most": 1.4
+    },
+    "location": {
+     "value": "Bed",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Blanket",
+   "parent": "Textile",
+   "summary": "A large warm cover.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasFoldedState",
+    "HasSmoothState",
+    "HasShakenState"
+   ],
+   "serves": [
+    "sleeping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 350.0,
+     "confidence": 0.6,
+     "least": 260.0,
+     "most": 460.0
+    },
+    "height": {
+     "value": 120.0,
+     "confidence": 0.6,
+     "least": 84.0,
+     "most": 170.0
+    },
+    "length": {
+     "value": 450.0,
+     "confidence": 0.6,
+     "least": 340.0,
+     "most": 580.0
+    },
+    "weight": {
+     "value": 1.5,
+     "confidence": 0.5,
+     "least": 0.6,
+     "most": 3.0
+    },
+    "location": {
+     "value": "Bed",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "grey",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Chair",
+   "parent": "Furniture",
+   "summary": "A seat with a back for one person.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasStackedState"
+   ],
+   "serves": [
+    "sitting"
+   ],
+   "defaults": {}
+  },
+  {
+   "name": "Lamp",
+   "parent": "ElectricDevice",
+   "summary": "Something that gives light.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "lighting"
+   ],
+   "defaults": {
+    "width": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 190.0,
+     "most": 320.0
+    },
+    "height": {
+     "value": 450.0,
+     "confidence": 0.6,
+     "least": 320.0,
+     "most": 630.0
+    },
+    "length": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 190.0,
+     "most": 320.0
+    },
+    "weight": {
+     "value": 1.5,
+     "confidence": 0.5,
+     "least": 0.6,
+     "most": 3.0
+    },
+    "location": {
+     "value": "SideTable",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cone",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Toaster",
+   "parent": "ElectricDevice",
+   "summary": "A machine that browns slices of bread.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "toasting"
+   ],
+   "defaults": {
+    "width": {
+     "value": 170.0,
+     "confidence": 0.6,
+     "least": 130.0,
+     "most": 220.0
+    },
+    "height": {
+     "value": 190.0,
+     "confidence": 0.6,
+     "least": 130.0,
+     "most": 270.0
+    },
+    "length": {
+     "value": 290.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 380.0
+    },
+    "weight": {
+     "value": 1.5,
+     "confidence": 0.5,
+     "least": 0.6,
+     "most": 3.0
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "CoffeeMachine",
+   "parent": "ElectricDevice",
+   "summary": "A machine that makes coffee.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "making coffee"
+   ],
+   "defaults": {
+    "width": {
+     "value": 200.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 260.0
+    },
+    "height": {
+     "value": 330.0,
+     "confidence": 0.6,
+     "least": 230.0,
+     "most": 460.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.6,
+     "least": 220.0,
+     "most": 390.0
+    },
+    "weight": {
+     "value": 4.0,
+     "confidence": 0.5,
+     "least": 1.6,
+     "most": 8.0
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Blender",
+   "parent": "ElectricDevice",
+   "summary": "A jug with blades that turns food into liquid.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "mixing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 170.0,
+     "confidence": 0.6,
+     "least": 130.0,
+     "most": 220.0
+    },
+    "height": {
+     "value": 390.0,
+     "confidence": 0.6,
+     "least": 270.0,
+     "most": 550.0
+    },
+    "length": {
+     "value": 200.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 260.0
+    },
+    "weight": {
+     "value": 3.0,
+     "confidence": 0.5,
+     "least": 1.2,
+     "most": 6.0
+    },
+    "location": {
+     "value": "Countertop",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Houseplant",
+   "parent": "Plant",
+   "summary": "A green plant in a pot.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWateredState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 200.0,
+     "confidence": 0.6,
+     "least": 150.0,
+     "most": 260.0
+    },
+    "height": {
+     "value": 400.0,
+     "confidence": 0.6,
+     "least": 280.0,
+     "most": 560.0
+    },
+    "length": {
+     "value": 250.0,
+     "confidence": 0.6,
+     "least": 190.0,
+     "most": 320.0
+    },
+    "weight": {
+     "value": 2.0,
+     "confidence": 0.5,
+     "least": 0.8,
+     "most": 4.0
+    },
+    "form": {
+     "value": "cone",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "green",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "needs_water",
+     "value": true,
+     "confidence": 0.97
+    }
+   ]
+  },
+  {
+   "name": "Flower",
+   "parent": "Plant",
+   "summary": "A cut flower on a stem.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasCutState",
+    "HasWateredState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 45.0,
+     "most": 78.0
+    },
+    "height": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 42.0,
+     "most": 84.0
+    },
+    "length": {
+     "value": 400.0,
+     "confidence": 0.6,
+     "least": 300.0,
+     "most": 520.0
+    },
+    "weight": {
+     "value": 0.03,
+     "confidence": 0.5,
+     "least": 0.012,
+     "most": 0.08
+    },
+    "location": {
+     "value": "DiningTable",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "name": "Book",
+   "parent": "ReadingMatter",
+   "summary": "Printed pages between two covers.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasStackedState",
+    "HasSortedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 140.0,
+     "confidence": 0.6,
+     "least": 100.0,
+     "most": 180.0
+    },
+    "height": {
+     "value": 25.0,
+     "confidence": 0.6,
+     "least": 18.0,
+     "most": 35.0
+    },
+    "length": {
+     "value": 210.0,
+     "confidence": 0.6,
+     "least": 160.0,
+     "most": 270.0
+    },
+    "weight": {
+     "value": 0.4,
+     "confidence": 0.5,
+     "least": 0.16,
+     "most": 0.8
+    },
+    "location": {
+     "value": "Bookshelf",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "blue",
+     "confidence": 0.5
+    }
+   },
+   "traits": [
+    {
+     "name": "keep_dry",
+     "value": true,
+     "confidence": 0.97
+    }
+   ]
+  },
+  {
+   "name": "Newspaper",
+   "parent": "ReadingMatter",
+   "summary": "Large folded sheets with the news.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasFoldedState",
+    "HasStackedState"
+   ],
+   "defaults": {
+    "width": {
+     "value": 230.0,
+     "confidence": 0.6,
+     "least": 170.0,
+     "most": 300.0
+    },
+    "height": {
+     "value": 10.0,
+     "confidence": 0.6,
+     "least": 7.0,
+     "most": 14.0
+    },
+    "length": {
+     "value": 310.0,
+     "confidence": 0.6,
+     "least": 230.0,
+     "most": 400.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.5,
+     "least": 0.08,
+     "most": 0.4
+    },
+    "location": {
+     "value": "CoffeeTable",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "grey",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "RemoteControl",
+   "parent": "ElectricDevice",
+   "summary": "A small box with buttons for the television.",
+   "origin": "handwritten",
+   "serves": [
+    "controlling"
+   ],
+   "defaults": {
+    "width": {
+     "value": 48.0,
+     "confidence": 0.6,
+     "least": 36.0,
+     "most": 62.0
+    },
+    "height": {
+     "value": 20.0,
+     "confidence": 0.6,
+     "least": 14.0,
+     "most": 28.0
+    },
+    "length": {
+     "value": 170.0,
+     "confidence": 0.6,
+     "least": 130.0,
+     "most": 220.0
+    },
+    "weight": {
+     "value": 0.12,
+     "confidence": 0.5,
+     "least": 0.048,
+     "most": 0.24
+    },
+    "location": {
+     "value": "CoffeeTable",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Phone",
+   "parent": "ElectricDevice",
+   "summary": "A small device to call with.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "calling"
+   ],
+   "defaults": {
+    "width": {
+     "value": 72.0,
+     "confidence": 0.6,
+     "least": 54.0,
+     "most": 94.0
+    },
+    "height": {
+     "value": 8.0,
+     "confidence": 0.6,
+     "least": 5.6,
+     "most": 11.0
+    },
+    "length": {
+     "value": 150.0,
+     "confidence": 0.6,
+     "least": 110.0,
+     "most": 200.0
+    },
+    "weight": {
+     "value": 0.18,
+     "confidence": 0.5,
+     "least": 0.072,
+     "most": 0.36
+    },
+    "location": {
+     "value": "SideTable",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "glass",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Key",
+   "parent": "PersonalItem",
+   "summary": "A small piece of metal that opens a lock.",
+   "origin": "handwritten",
+   "serves": [
+    "opening"
+   ],
+   "defaults": {
+    "width": {
+     "value": 25.0,
+     "confidence": 0.6,
+     "least": 19.0,
+     "most": 32.0
+    },
+    "height": {
+     "value": 3.0,
+     "confidence": 0.6,
+     "least": 2.1,
+     "most": 4.2
+    },
+    "length": {
+     "value": 60.0,
+     "confidence": 0.6,
+     "least": 45.0,
+     "most": 78.0
+    },
+    "weight": {
+     "value": 0.015,
+     "confidence": 0.5,
+     "least": 0.006,
+     "most": 0.03
+    },
+    "location": {
+     "value": "Hook",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "steel",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Toothbrush",
+   "parent": "PersonalItem",
+   "summary": "A small brush for the teeth.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState"
+   ],
+   "serves": [
+    "cleaning"
+   ],
+   "defaults": {
+    "width": {
+     "value": 15.0,
+     "confidence": 0.6,
+     "least": 11.0,
+     "most": 20.0
+    },
+    "height": {
+     "value": 20.0,
+     "confidence": 0.6,
+     "least": 14.0,
+     "most": 28.0
+    },
+    "length": {
+     "value": 190.0,
+     "confidence": 0.6,
+     "least": 140.0,
+     "most": 250.0
+    },
+    "weight": {
+     "value": 0.02,
+     "confidence": 0.5,
+     "least": 0.008,
+     "most": 0.04
+    },
+    "location": {
+     "value": "Sink",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "blue",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": true,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Medicine",
+   "parent": "PersonalItem",
+   "summary": "A box or bottle of medicine.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasShakenState",
+    "HasSortedState"
+   ],
+   "serves": [
+    "healing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 55.0,
+     "confidence": 0.6,
+     "least": 41.0,
+     "most": 72.0
+    },
+    "height": {
+     "value": 90.0,
+     "confidence": 0.6,
+     "least": 63.0,
+     "most": 130.0
+    },
+    "length": {
+     "value": 65.0,
+     "confidence": 0.6,
+     "least": 49.0,
+     "most": 84.0
+    },
+    "weight": {
+     "value": 0.08,
+     "confidence": 0.5,
+     "least": 0.032,
+     "most": 0.16
+    },
+    "location": {
+     "value": "Cabinet",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "cardboard",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   },
+   "traits": [
+    {
+     "name": "keep_from_children",
+     "value": true,
+     "confidence": 0.98
+    }
+   ]
+  },
+  {
+   "name": "Toy",
+   "parent": "PersonalItem",
+   "summary": "Something children play with.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWashedState",
+    "HasSortedState"
+   ],
+   "serves": [
+    "playing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 120.0,
+     "confidence": 0.6,
+     "least": 90.0,
+     "most": 160.0
+    },
+    "height": {
+     "value": 100.0,
+     "confidence": 0.6,
+     "least": 70.0,
+     "most": 140.0
+    },
+    "length": {
+     "value": 150.0,
+     "confidence": 0.6,
+     "least": 110.0,
+     "most": 200.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.5,
+     "least": 0.08,
+     "most": 0.4
+    },
+    "location": {
+     "value": "Floor",
+     "confidence": 0.6
+    },
+    "material": {
+     "value": "plastic",
+     "confidence": 0.75
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "red",
+     "confidence": 0.5
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Window",
+   "parent": "Fixture",
+   "summary": "A pane of glass in the wall that can be opened to let air in.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.7,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "Door",
+   "parent": "Fixture",
+   "summary": "What closes the way into a room or a piece of furniture.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState",
+    "HasLockedState"
+   ],
+   "defaults": {},
+   "traits": [
+    {
+     "name": "open",
+     "value": false,
+     "confidence": 0.95,
+     "because": "people shut it after use"
+    }
+   ]
+  },
+  {
+   "name": "MilkCarton",
+   "parent": "Carton",
+   "summary": "A tall carton of milk.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 70.0,
+     "confidence": 0.7,
+     "least": 60.0,
+     "most": 95.0
+    },
+    "height": {
+     "value": 200.0,
+     "confidence": 0.7,
+     "least": 150.0,
+     "most": 250.0
+    },
+    "weight": {
+     "value": 0.7,
+     "confidence": 0.4,
+     "least": 0.1,
+     "most": 1.1
+    },
+    "location": {
+     "value": "Fridge",
+     "confidence": 0.8,
+     "because": "milk goes off",
+     "others": [
+      [
+       "Countertop",
+       0.2
+      ]
+     ]
+    },
+    "material": {
+     "value": "cardboard",
+     "confidence": 0.85,
+     "others": [
+      [
+       "plastic",
+       0.1
+      ]
+     ]
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.9,
+     "others": [
+      [
+       "cylinder",
+       0.08
+      ]
+     ]
+    },
+    "length": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 60.0,
+     "most": 95.0
+    },
+    "finish": {
+     "value": "matt",
+     "confidence": 0.6
+    },
+    "capacity": {
+     "value": 1000.0,
+     "confidence": 0.7,
+     "least": 500.0,
+     "most": 1500.0
+    }
+   },
+   "parts": [
+    {
+     "name": "cap",
+     "kind": "ScrewCap",
+     "confidence": 0.9
+    }
+   ],
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.95
+    },
+    {
+     "name": "keep_upright",
+     "value": true,
+     "confidence": 0.9
+    },
+    {
+     "name": "lasts_once_open",
+     "value": 4.0,
+     "confidence": 0.6,
+     "unit": "days",
+     "least": 3.0,
+     "most": 7.0
+    }
+   ]
+  },
+  {
+   "name": "Condiment",
+   "parent": "Seasoning",
+   "summary": "A ready-made sauce or paste added to food for flavour.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "jar",
+     "confidence": 0.4,
+     "because": "",
+     "others": [
+      [
+       "bottle",
+       0.4
+      ],
+      [
+       "tube",
+       0.2
+      ]
+     ]
+    },
+    "texture": {
+     "value": "thick",
+     "confidence": 0.8,
+     "because": "",
+     "others": [
+      [
+       "thin",
+       0.2
+      ]
+     ]
+    }
+   },
+   "serves": [
+    "seasoning"
+   ],
+   "parts": [],
+   "traits": [
+    {
+     "name": "perishable",
+     "value": true,
+     "confidence": 0.6,
+     "unit": null,
+     "because": ""
+    }
+   ],
+   "topics": [],
+   "formerly": []
+  },
+  {
+   "name": "Spread",
+   "parent": "Substance",
+   "summary": "A soft food that is spread on bread.",
+   "origin": "handwritten",
+   "defaults": {
+    "kept_in": {
+     "value": "jar",
+     "confidence": 0.8,
+     "because": "",
+     "others": []
+    },
+    "texture": {
+     "value": "thick",
+     "confidence": 0.8,
+     "because": "",
+     "others": [
+      [
+       "soft",
+       0.2
+      ]
+     ]
+    }
+   },
+   "serves": [
+    "eating"
+   ],
+   "parts": [],
+   "topics": [],
+   "formerly": []
+  },
+  {
+   "name": "Peel",
+   "parent": "Part",
+   "summary": "The skin of a fruit or vegetable, which is mostly taken off before it is eaten.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Pit",
+   "parent": "Part",
+   "summary": "The hard seed in the middle of a fruit.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Stem",
+   "parent": "Part",
+   "summary": "The thin part that a fruit or flower grew on.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Knob",
+   "parent": "Part",
+   "summary": "A round grip that a lid is lifted by or a drawer is pulled by.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Stopper",
+   "parent": "Part",
+   "summary": "A plug that is pushed into an opening and pulled out again, such as a cork.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "SnapLid",
+   "parent": "Part",
+   "summary": "A lid that is pressed on and pulled off, without turning it.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Wrapper",
+   "parent": "Part",
+   "summary": "Thin paper or foil around something, which is taken off and thrown away.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Wall",
+   "parent": "Fixture",
+   "summary": "One of the upright sides of a room.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "WallPanel",
+   "parent": "Fixture",
+   "summary": "A flat board that covers a piece of a wall or closes a gap beside furniture.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Handle",
+   "parent": "Part",
+   "summary": "What a hand takes hold of to open, move or lift something.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Leg",
+   "parent": "Part",
+   "summary": "One of the upright supports that furniture stands on.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Television",
+   "parent": "ElectricDevice",
+   "summary": "A large screen that shows films and news.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "watching"
+   ],
+   "defaults": {
+    "width": {
+     "value": 80.0,
+     "confidence": 0.4,
+     "least": 48.0,
+     "most": 128.0
+    },
+    "height": {
+     "value": 620.0,
+     "confidence": 0.4,
+     "least": 372.0,
+     "most": 992.0
+    },
+    "length": {
+     "value": 1100.0,
+     "confidence": 0.4,
+     "least": 660.0,
+     "most": 1760.0
+    },
+    "weight": {
+     "value": 12.0,
+     "confidence": 0.4,
+     "least": 4.8,
+     "most": 30.0
+    },
+    "location": {
+     "value": "SideTable",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.8
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Computer",
+   "parent": "ElectricDevice",
+   "summary": "A device with a screen and a keyboard to write and work on.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "working"
+   ],
+   "defaults": {
+    "width": {
+     "value": 230.0,
+     "confidence": 0.4,
+     "least": 138.0,
+     "most": 368.0
+    },
+    "height": {
+     "value": 20.0,
+     "confidence": 0.4,
+     "least": 12.0,
+     "most": 32.0
+    },
+    "length": {
+     "value": 330.0,
+     "confidence": 0.4,
+     "least": 198.0,
+     "most": 528.0
+    },
+    "weight": {
+     "value": 1.6,
+     "confidence": 0.4,
+     "least": 0.64,
+     "most": 4.0
+    },
+    "location": {
+     "value": "Desk",
+     "confidence": 0.7
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "silver",
+     "confidence": 0.4
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Radio",
+   "parent": "ElectricDevice",
+   "summary": "A device that plays music and news.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasSwitchedOnState"
+   ],
+   "serves": [
+    "listening"
+   ],
+   "defaults": {
+    "width": {
+     "value": 100.0,
+     "confidence": 0.4,
+     "least": 60.0,
+     "most": 160.0
+    },
+    "height": {
+     "value": 150.0,
+     "confidence": 0.4,
+     "least": 90.0,
+     "most": 240.0
+    },
+    "length": {
+     "value": 250.0,
+     "confidence": 0.4,
+     "least": 150.0,
+     "most": 400.0
+    },
+    "weight": {
+     "value": 1.2,
+     "confidence": 0.4,
+     "least": 0.48,
+     "most": 3.0
+    },
+    "location": {
+     "value": "Shelf",
+     "confidence": 0.5
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.5
+    }
+   }
+  },
+  {
+   "name": "Candle",
+   "parent": "Item",
+   "summary": "A stick of wax with a wick that burns and gives light.",
+   "origin": "handwritten",
+   "why_here": "It is no device, although it gives light, and none of the families is for things that burn.",
+   "applicable_states": [
+    "HasLitState"
+   ],
+   "serves": [
+    "lighting"
+   ],
+   "defaults": {
+    "width": {
+     "value": 60.0,
+     "confidence": 0.4,
+     "least": 36.0,
+     "most": 96.0
+    },
+    "height": {
+     "value": 100.0,
+     "confidence": 0.4,
+     "least": 60.0,
+     "most": 160.0
+    },
+    "length": {
+     "value": 60.0,
+     "confidence": 0.4,
+     "least": 36.0,
+     "most": 96.0
+    },
+    "weight": {
+     "value": 0.2,
+     "confidence": 0.4,
+     "least": 0.08,
+     "most": 0.5
+    },
+    "location": {
+     "value": "Shelf",
+     "confidence": 0.4
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.8
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.6
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.95
+    }
+   }
+  },
+  {
+   "name": "Picture",
+   "parent": "Item",
+   "summary": "Something to look at that hangs on a wall or stands on a shelf.",
+   "origin": "handwritten",
+   "why_here": "It is only looked at, and none of the families is for that.",
+   "serves": [
+    "decorating"
+   ],
+   "defaults": {
+    "width": {
+     "value": 300.0,
+     "confidence": 0.4,
+     "least": 180.0,
+     "most": 480.0
+    },
+    "height": {
+     "value": 20.0,
+     "confidence": 0.4,
+     "least": 12.0,
+     "most": 32.0
+    },
+    "length": {
+     "value": 400.0,
+     "confidence": 0.4,
+     "least": 240.0,
+     "most": 640.0
+    },
+    "weight": {
+     "value": 1.0,
+     "confidence": 0.4,
+     "least": 0.4,
+     "most": 2.5
+    },
+    "location": {
+     "value": "Wall",
+     "confidence": 0.8
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.8
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.95
+    }
+   }
+  },
+  {
+   "name": "Shoe",
+   "parent": "PersonalItem",
+   "summary": "Something worn on the foot.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasWornState"
+   ],
+   "serves": [
+    "wearing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 100.0,
+     "confidence": 0.4,
+     "least": 60.0,
+     "most": 160.0
+    },
+    "height": {
+     "value": 110.0,
+     "confidence": 0.4,
+     "least": 66.0,
+     "most": 176.0
+    },
+    "length": {
+     "value": 290.0,
+     "confidence": 0.4,
+     "least": 174.0,
+     "most": 464.0
+    },
+    "weight": {
+     "value": 0.4,
+     "confidence": 0.4,
+     "least": 0.16,
+     "most": 1.0
+    },
+    "location": {
+     "value": "Floor",
+     "confidence": 0.4
+    },
+    "colour": {
+     "value": "black",
+     "confidence": 0.4
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.95
+    }
+   }
+  },
+  {
+   "name": "Pen",
+   "parent": "PersonalItem",
+   "summary": "A thin stick to write or draw with.",
+   "origin": "handwritten",
+   "serves": [
+    "writing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 10.0,
+     "confidence": 0.4,
+     "least": 6.0,
+     "most": 16.0
+    },
+    "height": {
+     "value": 10.0,
+     "confidence": 0.4,
+     "least": 6.0,
+     "most": 16.0
+    },
+    "length": {
+     "value": 140.0,
+     "confidence": 0.4,
+     "least": 84.0,
+     "most": 224.0
+    },
+    "weight": {
+     "value": 0.01,
+     "confidence": 0.4,
+     "least": 0.004,
+     "most": 0.025
+    },
+    "location": {
+     "value": "Desk",
+     "confidence": 0.6
+    },
+    "form": {
+     "value": "bar",
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "blue",
+     "confidence": 0.4
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.95
+    }
+   }
+  },
+  {
+   "name": "Paper",
+   "parent": "ReadingMatter",
+   "summary": "A sheet to write or print on.",
+   "origin": "handwritten",
+   "serves": [
+    "writing"
+   ],
+   "defaults": {
+    "width": {
+     "value": 210.0,
+     "confidence": 0.4,
+     "least": 126.0,
+     "most": 336.0
+    },
+    "height": {
+     "value": 1.0,
+     "confidence": 0.4,
+     "least": 1.0,
+     "most": 2.0
+    },
+    "length": {
+     "value": 297.0,
+     "confidence": 0.4,
+     "least": 178.0,
+     "most": 475.0
+    },
+    "weight": {
+     "value": 0.005,
+     "confidence": 0.4,
+     "least": 0.002,
+     "most": 0.013
+    },
+    "location": {
+     "value": "Desk",
+     "confidence": 0.6
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.9
+    }
+   }
+  },
+  {
+   "name": "Letter",
+   "parent": "ReadingMatter",
+   "summary": "Something written that comes by post.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 110.0,
+     "confidence": 0.4,
+     "least": 66.0,
+     "most": 176.0
+    },
+    "height": {
+     "value": 3.0,
+     "confidence": 0.4,
+     "least": 2.0,
+     "most": 5.0
+    },
+    "length": {
+     "value": 220.0,
+     "confidence": 0.4,
+     "least": 132.0,
+     "most": 352.0
+    },
+    "weight": {
+     "value": 0.02,
+     "confidence": 0.4,
+     "least": 0.008,
+     "most": 0.05
+    },
+    "location": {
+     "value": "SideTable",
+     "confidence": 0.4
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.8
+    }
+   }
+  },
+  {
+   "name": "ToiletPaper",
+   "parent": "Disposable",
+   "summary": "A roll of thin paper for the toilet.",
+   "origin": "handwritten",
+   "why_here": "It is torn off and thrown away after use, and nobody writes on it.",
+   "serves": [
+    "wiping"
+   ],
+   "defaults": {
+    "width": {
+     "value": 110.0,
+     "confidence": 0.4,
+     "least": 66.0,
+     "most": 176.0
+    },
+    "height": {
+     "value": 100.0,
+     "confidence": 0.4,
+     "least": 60.0,
+     "most": 160.0
+    },
+    "length": {
+     "value": 110.0,
+     "confidence": 0.4,
+     "least": 66.0,
+     "most": 176.0
+    },
+    "weight": {
+     "value": 0.1,
+     "confidence": 0.4,
+     "least": 0.04,
+     "most": 0.25
+    },
+    "location": {
+     "value": "Shelf",
+     "confidence": 0.3
+    },
+    "material": {
+     "value": "paper",
+     "confidence": 0.9
+    },
+    "form": {
+     "value": "cylinder",
+     "confidence": 0.9
+    },
+    "colour": {
+     "value": "white",
+     "confidence": 0.95
+    }
+   }
+  },
+  {
+   "name": "BodyPart",
+   "parent": "Item",
+   "summary": "A part of a person that is washed and cared for, such as hands, hair or the face.",
+   "origin": "handwritten",
+   "why_here": "It belongs to a person and is no thing of the household, but it is washed and dried like one.",
+   "defaults": {}
+  },
+  {
+   "name": "Toilet",
+   "parent": "Fixture",
+   "summary": "A bowl with a seat and a lid in the bathroom.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Shower",
+   "parent": "Fixture",
+   "summary": "A place in the bathroom to wash under running water.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Mirror",
+   "parent": "Fixture",
+   "summary": "A pane of glass on the wall in which one sees oneself.",
+   "origin": "handwritten",
+   "defaults": {}
+  },
+  {
+   "name": "Curtain",
+   "parent": "Fixture",
+   "summary": "Fabric or slats that are drawn over a window.",
+   "origin": "handwritten",
+   "applicable_states": [
+    "HasOpenState"
+   ],
+   "defaults": {}
+  }
+ ]
+}

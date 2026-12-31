@@ -1,0 +1,274 @@
+"""
+The agent that answers questions about CRAM's digital twin.
+"""
+
+from __future__ import annotations
+
+import random
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field, fields
+from weakref import ReferenceType, ref
+
+import numpy as np
+from kr_systems.knowledge_core import FactSource, Moment, TellsItsSource, WorldFacts, YesOrNo
+from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+from krrood.entity_query_language.core.variable import InstantiatedVariable, Variable
+from krrood.entity_query_language.predicate import SymbolicCallable
+from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
+from semantic_digital_twin.semantic_annotations.mixins import (
+    HasRootBody,
+    HasSupportingSurface,
+)
+from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.world_entity import (
+    Body,
+    WorldEntity,
+)
+from typing_extensions import Any, ClassVar
+
+from kr_systems.world_agent.exceptions import (
+    AskedAboutAnotherWorld,
+    AskingChangedTheWorld,
+    SurfaceNotPrepared,
+)
+from kr_systems.world_agent.grasps import open_hand_of
+from kr_systems.world_agent.predicates import AsksForRoom
+from kr_systems.world_agent.snapshot import Snapshot
+
+
+@dataclass(eq=False, kw_only=True)
+class WorldAgent(WorldFacts):
+    """
+    Answers questions about one world as it is now.
+
+    It says what is so, never what should be done, and asks no other system. A copy of
+    the world, such as one in which Coraplex tries something, needs an agent of its own,
+    so nothing that is only so in a copy is kept here.
+    """
+
+    world: World
+    """
+    The world that is asked about.
+    """
+
+    seed: int = 0
+    """
+    What CRAM's sampling begins with at each question, so that the same question has the
+    same answer.
+    """
+
+    _living: ClassVar[list[ReferenceType[WorldAgent]]] = []
+    """
+    All agents that somebody still has, the newest last.
+    """
+
+    _surfaces_without_place: set[Body] = field(
+        default_factory=set, init=False, repr=False
+    )
+    """
+    The surfaces of which CRAM found no part that something could stand on.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        Lets others find it with :func:`agent_for`.
+        """
+        type(self)._living = [each for each in self._living if each() is not None]
+        self._living.append(ref(self))
+
+    @classmethod
+    def newest_for(cls, *, world: World) -> WorldAgent | None:
+        """
+        :return: The newest agent for a world that somebody still has, if there is one.
+        """
+        for each in reversed(cls._living):
+            agent = each()
+            if agent is not None and agent.world is world:
+                return agent
+        return None
+
+    @property
+    def moment(self) -> Moment:
+        return Moment(
+            model_version=self.world.get_world_model_manager().version,
+            state_version=self.world.state.version,
+        )
+
+    # %% when a step begins
+
+    def prepare(self) -> Snapshot:
+        """
+        Works out where things can stand on each surface, which CRAM adds to the world,
+        and what the hands are like, for which CRAM opens and closes them once.
+
+        It is called when a step begins and while nothing moves, since the version of
+        the world rises if either is new.
+
+        :return: What the world is like now, to tell later what has changed.
+        """
+        if missing := self._unprepared():
+            with self.world.modify_world():
+                for each in missing:
+                    each.calculate_supporting_surface()
+            self._surfaces_without_place |= {
+                each.root for each in missing if each.supporting_surface is None
+            }
+        self._measure_hands()
+        return Snapshot.from_world(world=self.world, moment=self.moment)
+
+    def _measure_hands(self) -> None:
+        """
+        Has CRAM read what it keeps of each hand: how far it opens, and where its
+        fingers meet.
+        """
+        for each in self.world.semantic_annotations:
+            if isinstance(each, HasTwoFingers):
+                open_hand_of(each)
+
+    def _unprepared(self) -> list[HasSupportingSurface]:
+        """
+        :return: The surfaces of which nobody has worked out yet where things stand.
+        """
+        return [
+            each
+            for each in self.world.semantic_annotations
+            if isinstance(each, HasSupportingSurface)
+            and each.supporting_surface is None
+            and each.root not in self._surfaces_without_place
+        ]
+
+    def carries_nothing(self, *, thing: HasRootBody) -> None:
+        """
+        Leaves out the top of something that is carried itself, for good: it is no place
+        for anything, and the collision checks of CRAM only expect bodies below a hand,
+        and not the region that it has worked out there.
+
+        It is called while nothing moves, since it can change the world.
+        """
+        self._surfaces_without_place.add(thing.root)
+        if not isinstance(thing, HasSupportingSurface) or not thing.supporting_surface:
+            return
+        with self.world.modify_world():
+            self.world.remove_kinematic_structure_entity(
+                kinematic_structure_entity=thing.supporting_surface
+            )
+        thing.supporting_surface = None
+
+    # %% looking
+
+    def _look(self, *, question: Any) -> tuple[Any, FactSource]:
+        self._refuse_strangers(question=question)
+        if self._uses(question=question, kind=AsksForRoom):
+            for each in self._unprepared():
+                raise SurfaceNotPrepared(surface_name=each.root.name.name)
+        before = self.moment
+        with self._sampling_from_seed():
+            holds, source = self._answer(question=question)
+        if self.moment != before:
+            raise AskingChangedTheWorld(question=question)
+        return holds, source
+
+    def _answer(self, *, question: Any) -> tuple[Any, FactSource]:
+        """
+        :return: What the answer is now, and where it comes from.
+        """
+        if isinstance(question, SymbolicExpression):
+            is_mixed = self._uses(question=question, kind=TellsItsSource)
+            source = FactSource.SEVERAL if is_mixed else FactSource.MEASURED
+            return question.tolist(), source
+        holds = question.said if isinstance(question, YesOrNo) else question()
+        tells = isinstance(question, TellsItsSource)
+        return holds, question.source if tells else FactSource.MEASURED
+
+    @contextmanager
+    def _sampling_from_seed(self) -> Iterator[None]:
+        """
+        Everybody else goes on drawing their random numbers as if nothing had been
+        asked.
+        """
+        numpy_state, python_state = np.random.get_state(), random.getstate()
+        np.random.seed(self.seed)
+        random.seed(self.seed)
+        try:
+            yield
+        finally:
+            np.random.set_state(numpy_state)
+            random.setstate(python_state)
+
+    # %% what a question is about
+
+    @classmethod
+    def _uses(cls, *, question: Any, kind: type) -> bool:
+        """
+        :return: Whether a question is of some kind, or has such a predicate in it.
+        """
+        if not isinstance(question, SymbolicExpression):
+            return isinstance(question, kind)
+        built = (
+            each._factory_
+            for each in question._all_expressions_
+            if isinstance(each, InstantiatedVariable)
+        )
+        return any(
+            isinstance(each, type) and issubclass(each, kind) for each in built
+        ) or any(isinstance(each, kind) for each in cls._objects_in(question=question))
+
+    def _refuse_strangers(self, *, question: Any) -> None:
+        """
+        CRAM's predicates answer a question about two worlds as if it were one.
+
+        :raises AskedAboutAnotherWorld: If something in the question is not of this
+            world.
+        """
+        for each in self._objects_in(question=question):
+            if isinstance(each, WorldEntity) and each._world is not self.world:
+                raise AskedAboutAnotherWorld(stranger=each)
+
+    @classmethod
+    def _objects_in(cls, *, question: Any) -> Iterator[Any]:
+        """
+        :return: Everything that a question names itself.
+        """
+        if not isinstance(question, SymbolicExpression):
+            yield from (
+                one
+                for each in fields(question)
+                if each.init
+                for one in cls._each_in(value=vars(question)[each.name])
+            )
+            return
+        for expression in question._all_expressions_:
+            if not isinstance(expression, Variable):
+                continue
+            for value in expression._values_domain_.listed_values:
+                yield value
+                if isinstance(value, SymbolicCallable):
+                    yield from cls._objects_in(question=value)
+
+    @staticmethod
+    def _each_in(*, value: Any) -> list[Any]:
+        """
+        :return: What a list or tuple holds, or the value itself.
+        """
+        return [*value] if isinstance(value, list | tuple) else [value]
+
+
+_latest: list[WorldAgent] = []
+"""
+The agent that was made last for somebody who had none, so that it is kept.
+"""
+
+
+def agent_for(world: World) -> WorldFacts:
+    """
+    For a system that is asked about a thing and was given no agent, such as by a
+    predicate in a query. All systems get the same one, so they have the same facts, and
+    during a step it is the one of the coordinator.
+
+    :return: The newest agent for that world, or a new one if there is none.
+    """
+    if (agent := WorldAgent.newest_for(world=world)) is None:
+        agent = WorldAgent(world=world)
+        _latest[:] = [agent]
+    return agent

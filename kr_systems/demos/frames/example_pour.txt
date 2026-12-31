@@ -1,0 +1,138 @@
+instruction: 'pour the milk into the bowl', in somewhere
+
+scene
+  [Kitchen] Kitchen < Scene (handwritten)
+      Countertop: Countertop (default 0.95)
+      Sink: Sink (default 0.95)
+      Shelf: Shelf (default 0.80)
+      DiningTable: DiningTable (default 0.70)
+      CutleryTray: CutleryTray (default 0.40)
+
+robots
+  [Robot] Robot < Entity (handwritten)
+      location: ?
+      hand_empty: true (default 0.90)
+      payload: 3 kg (default 1.00)
+
+things
+  [Milk] Milk < Drink < Liquid < Substance < Entity (handwritten)
+      is nothing (assumed: no Milk is known in this world)
+      kept_in: carton (default 0.80, or bottle 0.18), background
+      texture: thin (default 0.90), background
+      temperature: 6 °C (default 0.70, usually 4 to 8), background
+      drinkable: true (default 0.95), background
+      perishable: true (default 0.95), background
+      lasts_once_open: 4 days (default 0.60, usually 3 to 7), background
+      allergen: true (default 0.90), background
+      appearance: [colour: white (default 0.98), background]
+  [MilkCarton] MilkCarton < Carton < StorageVessel < Vessel < Item < Entity (handwritten)
+      is nothing (assumed: no MilkCarton is known in this world)
+      location: [Fridge] (default 0.80)
+      present: false (default 0.50)
+      held: false (default 0.95)
+      width: 70 mm (default 0.70, usually 60 to 95)
+      height: 200 mm (default 0.70, usually 150 to 250)
+      has_handle: false (default 0.90)
+      weight: 0.7 kg (default 0.40, usually 0.1 to 1.1)
+      material: cardboard (default 0.85, or plastic 0.10), background
+      capacity: 1000 ml (default 0.70, usually 500 to 1500)
+      cap: [ScrewCap (of MilkCarton)] (default 0.90)
+      empty: ?
+      single_use: true (default 0.95), background
+      perishable: true (default 0.95), background
+      keep_upright: true (default 0.90), background
+      lasts_once_open: 4 days (default 0.60, usually 3 to 7), background
+      shape: [form: box (default 0.90, or cylinder 0.08), background; length: 75 mm (default 0.60, usually 60 to 95), background; open_at: top (default 0.90), background]
+      appearance: [colour: white (default 0.50), background; finish: matt (default 0.60), background]
+      to find out: Is it empty? (before PickingUp or Placing)
+  [Bowl] Bowl < Vessel < Item < Entity (handwritten)
+      is nothing (assumed: no Bowl is known in this world)
+      location: [Shelf] (default 0.70)
+      present: true (default 0.90)
+      held: false (default 0.95)
+      width: 160 mm (default 0.50, usually 120 to 220)
+      height: 70 mm (default 0.60, usually 45 to 100)
+      has_handle: false (default 0.95)
+      weight: 0.4 kg (default 0.50, usually 0.2 to 0.9)
+      material: ceramic (default 0.65, or plastic 0.12, or glass 0.10, or steel 0.05), background
+      washing_care: some (default 0.45, or little 0.12, or much 0.09), background
+      capacity: 500 ml (default 0.40, usually 300 to 900)
+      empty: ?
+      shape: [form: bowl (default 0.95), background; length: 160 mm (default 0.50, usually 120 to 220), background; open_at: top (default 1.00), background]
+      appearance: [colour: white (default 0.45), background; finish: shiny (default 0.70, or matt 0.20), background]
+      to find out: Is it empty? (before PickingUp or Placing)
+
+surfaces
+  [Fridge] Fridge < LargeAppliance < Surface < Entity (handwritten)
+      is nothing (assumed: there is none on the map)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+      electric: true (default 0.95), background
+      inside_temperature: 5 °C (default 0.80, usually 2 to 8), background
+      open: false (default 0.95), background
+  [Shelf] Shelf < Furniture < Surface < Entity (handwritten)
+      is nothing (assumed: such a room usually has one)
+      clear: true (default 0.70)
+      hard: true (default 0.90), for Falling
+
+parts
+  [ScrewCap (of MilkCarton)] ScrewCap < Closure < Part < Entity (handwritten)
+      open: ?
+
+actions
+  [Pouring] Pouring < Transferring < GeneratedAction < Action (handwritten, provisional)
+      substance: [Milk] (given)
+      source: [MilkCarton] (given)
+      target: [Bowl] (given)
+      amount: 200 ml (default 0.60, usually 50 to 400)
+      duration: 8 s (default 0.40, usually 4 to 20), background
+      spills_if_hurried: true (default 0.80), background
+      usually done like this
+        1. Holding(target=[MilkCarton], over=[Bowl])  # hold the source over the target
+        2. Tilting(target=[MilkCarton], over=[Bowl])  # tilt it slowly until enough has flowed
+        3. SettingUpright(target=[MilkCarton])  # set it upright again
+      expects there is something in the source: unknown
+      expects the target is large enough for it: satisfied, going by the default of Bowl.capacity
+      expects the source is in the hand: violated, which usually takes [PickingUp], going by the default of MilkCarton.held
+      expects the target is where it is believed to be: satisfied, going by the default of Bowl.present
+      expects the robot is where the target is: violated, which usually takes [Navigating #2], going by the default of Robot.location, Bowl.location
+      before [BeforePouring] source.empty: false (inferred); target.empty: ?; source.held: true (inferred); target.present: true (default 0.90); robot.location: Shelf (inferred)
+      after [AfterPouring] source.empty: ?; target.empty: false (inferred); source.held: true (inferred); target.present: true (default 0.90); robot.location: Shelf (inferred)
+      then Bowl.empty: unknown becomes false
+  [PickingUp] PickingUp < Action (handwritten), for Pouring
+      target: [MilkCarton] (given)
+      expects the hand is empty: satisfied, going by the default of Robot.hand_empty
+      expects the target is where it is believed to be: violated, which usually takes [Searching], going by the default of MilkCarton.present
+      expects the robot is where the target is: violated, which usually takes [Navigating], going by the default of Robot.location, MilkCarton.location
+      expects the robot can lift the target: satisfied, going by the default of MilkCarton.weight, Robot.payload
+      before [BeforePickingUp] robot.hand_empty: true (default 0.90); robot.location: Fridge (inferred); target.present: true (inferred); target.held: false (default 0.95)
+      after [AfterPickingUp] robot.hand_empty: false (inferred); robot.location: Fridge (inferred); target.present: true (inferred); target.held: true (inferred)
+      then Robot.hand_empty: true becomes false
+      then MilkCarton.held: false becomes true
+  [Searching] Searching < Action (handwritten), for PickingUp
+      target: [MilkCarton] (given)
+      before [BeforeSearching] target.present: false (default 0.50)
+      after [AfterSearching] target.present: true (inferred)
+      then MilkCarton.present: false becomes true
+  [Navigating] Navigating < Action (handwritten), for PickingUp
+      target: [Fridge] (given)
+      before [BeforeNavigating] robot.location: Surface (default 0.00)
+      after [AfterNavigating] robot.location: Fridge (inferred)
+      then Robot.location: Surface becomes Fridge
+  [Navigating #2] Navigating < Action (handwritten), for Pouring
+      target: [Shelf] (given)
+      before [BeforeNavigating] robot.location: Surface (default 0.00)
+      after [AfterNavigating] robot.location: Shelf (inferred)
+      then Robot.location: Surface becomes Shelf
+
+goals
+  Pouring
+
+new frames
+  Drink is a new kind of Liquid (handwritten): A liquid made or served to be drunk.
+  LargeAppliance is a new kind of Surface (handwritten): A machine that stands in its place, which things are put into or on while it works.
+  StorageVessel is a new kind of Vessel (handwritten): A vessel that food or drink is kept in.
+  Carton is a new kind of StorageVessel (handwritten): A box of coated cardboard for drinks.
+  Transferring is a new action (handwritten): Getting some of a substance from one vessel into another.
+  Pouring is a new action (handwritten), a kind of Transferring: Letting a liquid flow from one vessel into another.
+

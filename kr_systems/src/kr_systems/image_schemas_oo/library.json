@@ -1,0 +1,3789 @@
+{
+  "events": {
+    "take the milk out of the closed fridge and put it on the table": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:29+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "milk",
+            "kind": "substance"
+          },
+          {
+            "name": "carton",
+            "kind": "thing"
+          },
+          {
+            "name": "fridge",
+            "kind": "place"
+          },
+          {
+            "name": "door",
+            "kind": "thing"
+          },
+          {
+            "name": "table",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Containment",
+            "first": "milk",
+            "second": "carton"
+          },
+          {
+            "schema": "Containment",
+            "first": "carton",
+            "second": "fridge"
+          },
+          {
+            "schema": "Support",
+            "first": "carton",
+            "second": "fridge"
+          },
+          {
+            "schema": "PartWhole",
+            "first": "door",
+            "second": "fridge"
+          },
+          {
+            "schema": "Covering",
+            "first": "door",
+            "second": "fridge"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the fridge door",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "door",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the door",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "door",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand pulls the door open",
+            "ends": [
+              {
+                "schema": "Covering",
+                "first": "door",
+                "second": "fridge"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Opening",
+                "first": "fridge",
+                "second": "none"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go and reaches in for the carton",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "door",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "door",
+                "goal": "carton",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the carton",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "carton",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the carton",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "carton",
+                "second": "fridge"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand takes the carton out of the fridge",
+            "ends": [
+              {
+                "schema": "Containment",
+                "first": "carton",
+                "second": "fridge"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "fridge",
+                "goal": "table",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand sets the carton on the table",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "carton",
+                "second": "table"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "table",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go and goes back to the door",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "carton",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "carton",
+                "goal": "door",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand pushes the door",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "door",
+                "second": "hand"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "fridge",
+                "way": "along a path"
+              },
+              {
+                "mover": "door",
+                "start": "none",
+                "goal": "fridge",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the door shuts",
+            "ends": [
+              {
+                "schema": "Opening",
+                "first": "fridge",
+                "second": "none"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Covering",
+                "first": "door",
+                "second": "fridge"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "fridge",
+                "way": "along a path"
+              },
+              {
+                "mover": "door",
+                "start": "none",
+                "goal": "fridge",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand leaves the door",
+            "ends": [
+              {
+                "schema": "Compulsion",
+                "first": "door",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "door",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "pour milk from a carton into a mug": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:27+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "carton",
+            "kind": "thing"
+          },
+          {
+            "name": "milk",
+            "kind": "substance"
+          },
+          {
+            "name": "mug",
+            "kind": "thing"
+          },
+          {
+            "name": "table",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "carton",
+            "second": "table"
+          },
+          {
+            "schema": "Support",
+            "first": "mug",
+            "second": "table"
+          },
+          {
+            "schema": "Containment",
+            "first": "milk",
+            "second": "carton"
+          },
+          {
+            "schema": "Opening",
+            "first": "carton",
+            "second": "none"
+          },
+          {
+            "schema": "Opening",
+            "first": "mug",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the carton",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "carton",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the carton",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "carton",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the carton off the table",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "carton",
+                "second": "table"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "table",
+                "goal": "mug",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "carton comes over the mug",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "carton",
+                "second": "mug"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "mug",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand tips the carton",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Tilted",
+                "first": "carton",
+                "second": "none"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "mug",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "milk runs into the mug",
+            "ends": [
+              {
+                "schema": "Containment",
+                "first": "milk",
+                "second": "carton"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Containment",
+                "first": "milk",
+                "second": "mug"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "milk",
+                "start": "carton",
+                "goal": "mug",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand turns the carton upright",
+            "ends": [
+              {
+                "schema": "Tilted",
+                "first": "carton",
+                "second": "none"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand moves the carton away from the mug",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "carton",
+                "second": "mug"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "mug",
+                "goal": "table",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "carton is set on the table",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "carton",
+                "second": "table"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "table",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "carton",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "carton",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "drop an egg on the floor": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:30+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "egg",
+            "kind": "thing"
+          },
+          {
+            "name": "insides",
+            "kind": "substance"
+          },
+          {
+            "name": "floor",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Link",
+            "first": "egg",
+            "second": "hand"
+          },
+          {
+            "schema": "PartWhole",
+            "first": "insides",
+            "second": "egg"
+          },
+          {
+            "schema": "Above",
+            "first": "egg",
+            "second": "floor"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand holds egg over floor",
+            "ends": [],
+            "begins": [],
+            "moves": []
+          },
+          {
+            "words": "hand lets go and egg falls",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "egg",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "egg",
+                "start": "hand",
+                "goal": "floor",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "egg hits the floor",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "egg",
+                "second": "floor"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "egg",
+                "second": "floor"
+              },
+              {
+                "schema": "Compulsion",
+                "first": "egg",
+                "second": "floor"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "shell breaks and insides fall out",
+            "ends": [
+              {
+                "schema": "PartWhole",
+                "first": "insides",
+                "second": "egg"
+              },
+              {
+                "schema": "Compulsion",
+                "first": "egg",
+                "second": "floor"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "insides",
+                "second": "floor"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "insides",
+                "start": "egg",
+                "goal": "floor",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "insides land and spread on floor",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "insides",
+                "second": "floor"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "insides",
+                "second": "floor"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "insides",
+                "start": "none",
+                "goal": "floor",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "put a letter into an envelope": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:22+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "letter",
+            "kind": "thing"
+          },
+          {
+            "name": "envelope",
+            "kind": "thing"
+          },
+          {
+            "name": "table",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "letter",
+            "second": "table"
+          },
+          {
+            "schema": "Support",
+            "first": "envelope",
+            "second": "table"
+          },
+          {
+            "schema": "Opening",
+            "first": "envelope",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the letter",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "letter",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the letter",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "letter",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the letter to the envelope",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "letter",
+                "second": "table"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "table",
+                "goal": "envelope",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand slides the letter into the envelope",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Containment",
+                "first": "letter",
+                "second": "envelope"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "envelope",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go and pulls away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "letter",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "envelope",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "put a cup on a tray and carry the tray to the table": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:24+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "cup",
+            "kind": "thing"
+          },
+          {
+            "name": "tray",
+            "kind": "thing"
+          },
+          {
+            "name": "counter",
+            "kind": "place"
+          },
+          {
+            "name": "table",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "cup",
+            "second": "counter"
+          },
+          {
+            "schema": "Support",
+            "first": "tray",
+            "second": "counter"
+          },
+          {
+            "schema": "Opening",
+            "first": "cup",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the cup",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "cup",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the cup",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "cup",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the cup and brings it over the tray",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "cup",
+                "second": "counter"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "cup",
+                "second": "tray"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "counter",
+                "goal": "tray",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand sets the cup on the tray",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "cup",
+                "second": "tray"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "cup",
+                "second": "tray"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "tray",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go of the cup and moves to the tray",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "cup",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "cup",
+                "goal": "tray",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the tray",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "tray",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the tray and carries it to the table",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "tray",
+                "second": "counter"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "counter",
+                "goal": "table",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand sets the tray on the table",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "tray",
+                "second": "table"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "table",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go of the tray",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "tray",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "tray",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "put an apple into a bowl": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:21+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "apple",
+            "kind": "thing"
+          },
+          {
+            "name": "bowl",
+            "kind": "thing"
+          },
+          {
+            "name": "table",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "apple",
+            "second": "table"
+          },
+          {
+            "schema": "Support",
+            "first": "bowl",
+            "second": "table"
+          },
+          {
+            "schema": "Opening",
+            "first": "bowl",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the apple",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "apple",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the apple",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "apple",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the apple and carries it to the bowl",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "apple",
+                "second": "table"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "table",
+                "goal": "bowl",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "apple is over the bowl",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "apple",
+                "second": "bowl"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "bowl",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lowers the apple into the bowl",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "apple",
+                "second": "bowl"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Containment",
+                "first": "apple",
+                "second": "bowl"
+              },
+              {
+                "schema": "Support",
+                "first": "apple",
+                "second": "bowl"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "bowl",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "apple",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "bowl",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "take a book off a shelf and put it on the desk": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:20+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "book",
+            "kind": "thing"
+          },
+          {
+            "name": "shelf",
+            "kind": "place"
+          },
+          {
+            "name": "desk",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "book",
+            "second": "shelf"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the hand reaches for the book",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "book",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand grips the book",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "book",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "the hand takes the book off the shelf and carries it to the desk",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "book",
+                "second": "shelf"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "shelf",
+                "goal": "desk",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand sets the book down on the desk",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "book",
+                "second": "desk"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "desk",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "book",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "book",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "pour water from a kettle into a teapot": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:27+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "kettle",
+            "kind": "thing"
+          },
+          {
+            "name": "water",
+            "kind": "substance"
+          },
+          {
+            "name": "teapot",
+            "kind": "thing"
+          },
+          {
+            "name": "counter",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "kettle",
+            "second": "counter"
+          },
+          {
+            "schema": "Support",
+            "first": "teapot",
+            "second": "counter"
+          },
+          {
+            "schema": "Containment",
+            "first": "water",
+            "second": "kettle"
+          },
+          {
+            "schema": "Opening",
+            "first": "kettle",
+            "second": "none"
+          },
+          {
+            "schema": "Opening",
+            "first": "teapot",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the kettle",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "kettle",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the kettle",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "kettle",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the kettle",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "kettle",
+                "second": "counter"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "counter",
+                "goal": "teapot",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "kettle comes over the teapot",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "kettle",
+                "second": "teapot"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "teapot",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand tips the kettle",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Tilted",
+                "first": "kettle",
+                "second": "none"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "teapot",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "water runs out of the spout",
+            "ends": [
+              {
+                "schema": "Containment",
+                "first": "water",
+                "second": "kettle"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "water",
+                "start": "kettle",
+                "goal": "teapot",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "water fills the teapot",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Containment",
+                "first": "water",
+                "second": "teapot"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand holds the kettle upright again",
+            "ends": [
+              {
+                "schema": "Tilted",
+                "first": "kettle",
+                "second": "none"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand takes the kettle back",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "kettle",
+                "second": "teapot"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "teapot",
+                "goal": "counter",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "kettle is set down",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "kettle",
+                "second": "counter"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "kettle",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "kettle",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "PickingUp": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:25+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "object",
+            "kind": "thing"
+          },
+          {
+            "name": "support",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "object",
+            "second": "support"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the free hand reaches to the object",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "object",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand grips the object",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "object",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "the hand lifts the object off the support",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "support",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Placing": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:26+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "object",
+            "kind": "thing"
+          },
+          {
+            "name": "support",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Link",
+            "first": "object",
+            "second": "hand"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand carries object toward the support",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "support",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "object is over the support and is lowered",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "support",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "object comes to rest on the support",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "object",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "object",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Pouring": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:29+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "object",
+            "kind": "thing"
+          },
+          {
+            "name": "contents",
+            "kind": "substance"
+          },
+          {
+            "name": "goal",
+            "kind": "thing"
+          },
+          {
+            "name": "table",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Link",
+            "first": "object",
+            "second": "hand"
+          },
+          {
+            "schema": "Containment",
+            "first": "contents",
+            "second": "object"
+          },
+          {
+            "schema": "Opening",
+            "first": "object",
+            "second": "none"
+          },
+          {
+            "schema": "Support",
+            "first": "goal",
+            "second": "table"
+          },
+          {
+            "schema": "Opening",
+            "first": "goal",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the hand holds the filled object",
+            "ends": [],
+            "begins": [],
+            "moves": []
+          },
+          {
+            "words": "the hand brings the object over the goal",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "goal"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "goal",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand tips the object",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Tilted",
+                "first": "object",
+                "second": "none"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "turning"
+              }
+            ]
+          },
+          {
+            "words": "the contents pour into the goal",
+            "ends": [
+              {
+                "schema": "Containment",
+                "first": "contents",
+                "second": "object"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Containment",
+                "first": "contents",
+                "second": "goal"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "contents",
+                "start": "object",
+                "goal": "goal",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand turns the object upright",
+            "ends": [
+              {
+                "schema": "Tilted",
+                "first": "object",
+                "second": "none"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "turning"
+              }
+            ]
+          },
+          {
+            "words": "the hand takes the object away, still holding it",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "goal"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "goal",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Transporting": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:29+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "object",
+            "kind": "thing"
+          },
+          {
+            "name": "support",
+            "kind": "place"
+          },
+          {
+            "name": "other support",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "object",
+            "second": "support"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for object",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "object",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips object",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "object",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts object and carries it over",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "support",
+                "goal": "other support",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand sets object down",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "object",
+                "second": "other support"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "other support",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "object",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "object",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Opening": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:32+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "door",
+            "kind": "thing"
+          },
+          {
+            "name": "container",
+            "kind": "thing"
+          },
+          {
+            "name": "table",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "PartWhole",
+            "first": "door",
+            "second": "container"
+          },
+          {
+            "schema": "Covering",
+            "first": "door",
+            "second": "container"
+          },
+          {
+            "schema": "Support",
+            "first": "container",
+            "second": "table"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the free hand reaches for the closed door",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "door",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand grips the door",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "door",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "the hand swings the door open",
+            "ends": [
+              {
+                "schema": "Covering",
+                "first": "door",
+                "second": "container"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Opening",
+                "first": "container",
+                "second": "none"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              },
+              {
+                "mover": "door",
+                "start": "none",
+                "goal": "none",
+                "way": "turning"
+              }
+            ]
+          },
+          {
+            "words": "the hand lets go of the door and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "door",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "door",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Closing": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:34+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "door",
+            "kind": "thing"
+          },
+          {
+            "name": "container",
+            "kind": "thing"
+          },
+          {
+            "name": "counter",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "container",
+            "second": "counter"
+          },
+          {
+            "schema": "PartWhole",
+            "first": "door",
+            "second": "container"
+          },
+          {
+            "schema": "Opening",
+            "first": "container",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the free hand reaches for the open door",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "door",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand takes the door and swings it towards the container",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "door",
+                "second": "hand"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "container",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the door shuts over the opening",
+            "ends": [
+              {
+                "schema": "Opening",
+                "first": "container",
+                "second": "none"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Covering",
+                "first": "door",
+                "second": "container"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "the hand lets go of the door and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "door",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "door",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Carrying": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:31+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "object",
+            "kind": "thing"
+          },
+          {
+            "name": "place",
+            "kind": "place"
+          },
+          {
+            "name": "other place",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Link",
+            "first": "object",
+            "second": "hand"
+          },
+          {
+            "schema": "Above",
+            "first": "object",
+            "second": "place"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the hand holds the object over the place",
+            "ends": [],
+            "begins": [],
+            "moves": []
+          },
+          {
+            "words": "the hand carries the object to the other place, still holding it",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "place"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "other place"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "place",
+                "goal": "other place",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "cut a slice of bread off a loaf with a knife": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:16:09+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "right hand",
+            "kind": "hand"
+          },
+          {
+            "name": "left hand",
+            "kind": "hand"
+          },
+          {
+            "name": "knife",
+            "kind": "thing"
+          },
+          {
+            "name": "loaf",
+            "kind": "thing"
+          },
+          {
+            "name": "slice",
+            "kind": "thing"
+          },
+          {
+            "name": "board",
+            "kind": "thing"
+          },
+          {
+            "name": "counter",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "board",
+            "second": "counter"
+          },
+          {
+            "schema": "Support",
+            "first": "loaf",
+            "second": "board"
+          },
+          {
+            "schema": "PartWhole",
+            "first": "slice",
+            "second": "loaf"
+          },
+          {
+            "schema": "Support",
+            "first": "knife",
+            "second": "counter"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hands reach for knife and loaf",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "right hand",
+                "start": "none",
+                "goal": "knife",
+                "way": "along a path"
+              },
+              {
+                "mover": "left hand",
+                "start": "none",
+                "goal": "loaf",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "one hand grips knife, other holds loaf",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "knife",
+                "second": "right hand"
+              },
+              {
+                "schema": "Link",
+                "first": "loaf",
+                "second": "left hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "knife is lifted and brought to loaf",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "knife",
+                "second": "counter"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "right hand",
+                "start": "counter",
+                "goal": "loaf",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "knife saws down through loaf",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "loaf",
+                "second": "knife"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "right hand",
+                "start": "none",
+                "goal": "board",
+                "way": "over and over"
+              }
+            ]
+          },
+          {
+            "words": "slice comes off and drops flat",
+            "ends": [
+              {
+                "schema": "PartWhole",
+                "first": "slice",
+                "second": "loaf"
+              },
+              {
+                "schema": "Compulsion",
+                "first": "loaf",
+                "second": "knife"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "slice",
+                "second": "board"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "slice",
+                "start": "loaf",
+                "goal": "board",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "knife is put back down",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "knife",
+                "second": "counter"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "right hand",
+                "start": "board",
+                "goal": "counter",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hands let go and move away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "knife",
+                "second": "right hand"
+              },
+              {
+                "schema": "Link",
+                "first": "loaf",
+                "second": "left hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "right hand",
+                "start": "knife",
+                "goal": "none",
+                "way": "along a path"
+              },
+              {
+                "mover": "left hand",
+                "start": "loaf",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "wipe a table with a sponge": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:39+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "sponge",
+            "kind": "thing"
+          },
+          {
+            "name": "table",
+            "kind": "place"
+          },
+          {
+            "name": "crumbs",
+            "kind": "substance"
+          },
+          {
+            "name": "floor",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "table",
+            "second": "floor"
+          },
+          {
+            "schema": "Support",
+            "first": "sponge",
+            "second": "table"
+          },
+          {
+            "schema": "Support",
+            "first": "crumbs",
+            "second": "table"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the sponge",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "sponge",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the sponge",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "sponge",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand presses the sponge down and rubs the table",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "table",
+                "second": "sponge"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "over and over"
+              }
+            ]
+          },
+          {
+            "words": "sponge pushes into the crumbs",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "crumbs",
+                "second": "sponge"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "crumbs",
+                "way": "over and over"
+              },
+              {
+                "mover": "crumbs",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "sponge picks up the crumbs",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "crumbs",
+                "second": "table"
+              },
+              {
+                "schema": "Compulsion",
+                "first": "crumbs",
+                "second": "sponge"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "crumbs",
+                "second": "sponge"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "over and over"
+              }
+            ]
+          },
+          {
+            "words": "hand stops pressing and rubbing",
+            "ends": [
+              {
+                "schema": "Compulsion",
+                "first": "table",
+                "second": "sponge"
+              }
+            ],
+            "begins": [],
+            "moves": []
+          },
+          {
+            "words": "hand lets go of the sponge and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "sponge",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "sponge",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "stir soup in a pot with a spoon": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:40+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "spoon",
+            "kind": "thing"
+          },
+          {
+            "name": "pot",
+            "kind": "thing"
+          },
+          {
+            "name": "soup",
+            "kind": "substance"
+          },
+          {
+            "name": "stove",
+            "kind": "place"
+          },
+          {
+            "name": "counter",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "pot",
+            "second": "stove"
+          },
+          {
+            "schema": "Containment",
+            "first": "soup",
+            "second": "pot"
+          },
+          {
+            "schema": "Opening",
+            "first": "pot",
+            "second": "none"
+          },
+          {
+            "schema": "Support",
+            "first": "spoon",
+            "second": "counter"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the spoon",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "spoon",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the spoon",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "spoon",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the spoon toward the pot",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "spoon",
+                "second": "counter"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "counter",
+                "goal": "pot",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "spoon comes over the pot",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "spoon",
+                "second": "pot"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "pot",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "spoon dips into the soup",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "spoon",
+                "second": "pot"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Containment",
+                "first": "spoon",
+                "second": "pot"
+              },
+              {
+                "schema": "Contact",
+                "first": "spoon",
+                "second": "soup"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "soup",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "spoon stirs the soup round",
+            "ends": [
+              {
+                "schema": "Contact",
+                "first": "spoon",
+                "second": "soup"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "soup",
+                "second": "spoon"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "over and over"
+              },
+              {
+                "mover": "soup",
+                "start": "none",
+                "goal": "none",
+                "way": "over and over"
+              }
+            ]
+          },
+          {
+            "words": "stirring stops",
+            "ends": [
+              {
+                "schema": "Compulsion",
+                "first": "soup",
+                "second": "spoon"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Contact",
+                "first": "spoon",
+                "second": "soup"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the spoon out of the pot",
+            "ends": [
+              {
+                "schema": "Contact",
+                "first": "spoon",
+                "second": "soup"
+              },
+              {
+                "schema": "Containment",
+                "first": "spoon",
+                "second": "pot"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "spoon",
+                "second": "pot"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "pot",
+                "goal": "counter",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand puts the spoon on the counter",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "spoon",
+                "second": "pot"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "spoon",
+                "second": "counter"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "pot",
+                "goal": "counter",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "spoon",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "spoon",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "press the button of a coffee machine": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:16:05+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "button",
+            "kind": "thing"
+          },
+          {
+            "name": "coffee machine",
+            "kind": "thing"
+          },
+          {
+            "name": "counter",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "coffee machine",
+            "second": "counter"
+          },
+          {
+            "schema": "PartWhole",
+            "first": "button",
+            "second": "coffee machine"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the button",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "button",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "finger pushes the button in",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "button",
+                "second": "hand"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "coffee machine",
+                "way": "along a path"
+              },
+              {
+                "mover": "button",
+                "start": "none",
+                "goal": "coffee machine",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "finger lifts off and button springs back",
+            "ends": [
+              {
+                "schema": "Compulsion",
+                "first": "button",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "button",
+                "goal": "none",
+                "way": "along a path"
+              },
+              {
+                "mover": "button",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "push a mug aside on the counter": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:34+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "mug",
+            "kind": "thing"
+          },
+          {
+            "name": "counter",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "mug",
+            "second": "counter"
+          },
+          {
+            "schema": "Opening",
+            "first": "mug",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches toward the mug",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "mug",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand pushes the mug aside along the counter",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "mug",
+                "second": "hand"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              },
+              {
+                "mover": "mug",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand stops pushing and draws away",
+            "ends": [
+              {
+                "schema": "Compulsion",
+                "first": "mug",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "mug",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "put a lid on a pot": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:37+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "lid",
+            "kind": "thing"
+          },
+          {
+            "name": "pot",
+            "kind": "thing"
+          },
+          {
+            "name": "counter",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "lid",
+            "second": "counter"
+          },
+          {
+            "schema": "Support",
+            "first": "pot",
+            "second": "counter"
+          },
+          {
+            "schema": "Opening",
+            "first": "pot",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the lid",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "lid",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the lid",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "lid",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the lid",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "lid",
+                "second": "counter"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "counter",
+                "goal": "pot",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "lid comes over the pot",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "lid",
+                "second": "pot"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "pot",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "lid is set on the pot",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "lid",
+                "second": "pot"
+              },
+              {
+                "schema": "Opening",
+                "first": "pot",
+                "second": "none"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "lid",
+                "second": "pot"
+              },
+              {
+                "schema": "Covering",
+                "first": "lid",
+                "second": "pot"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "pot",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "lid",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "lid",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "crack an egg into a bowl": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:14:47+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "eggshell",
+            "kind": "thing"
+          },
+          {
+            "name": "egg insides",
+            "kind": "substance"
+          },
+          {
+            "name": "bowl",
+            "kind": "thing"
+          },
+          {
+            "name": "counter",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "eggshell",
+            "second": "counter"
+          },
+          {
+            "schema": "Containment",
+            "first": "egg insides",
+            "second": "eggshell"
+          },
+          {
+            "schema": "Support",
+            "first": "bowl",
+            "second": "counter"
+          },
+          {
+            "schema": "Opening",
+            "first": "bowl",
+            "second": "none"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "hand reaches for the egg",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "eggshell",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand grips the egg",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "eggshell",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand lifts the egg to the bowl",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "eggshell",
+                "second": "counter"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "counter",
+                "goal": "bowl",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand taps the egg on the rim",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "eggshell",
+                "second": "bowl"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "bowl",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "cracked egg comes off the rim, over the bowl",
+            "ends": [
+              {
+                "schema": "Compulsion",
+                "first": "eggshell",
+                "second": "bowl"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "eggshell",
+                "second": "bowl"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "bowl",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "fingers pull the shell open and tip it",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "eggshell",
+                "second": "hand"
+              },
+              {
+                "schema": "Opening",
+                "first": "eggshell",
+                "second": "none"
+              },
+              {
+                "schema": "Tilted",
+                "first": "eggshell",
+                "second": "none"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "insides fall out of the shell",
+            "ends": [
+              {
+                "schema": "Containment",
+                "first": "egg insides",
+                "second": "eggshell"
+              },
+              {
+                "schema": "Compulsion",
+                "first": "eggshell",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "egg insides",
+                "start": "eggshell",
+                "goal": "bowl",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "insides land in the bowl",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "eggshell",
+                "second": "bowl"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Containment",
+                "first": "egg insides",
+                "second": "bowl"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "hand takes the empty shell to the counter",
+            "ends": [
+              {
+                "schema": "Tilted",
+                "first": "eggshell",
+                "second": "none"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "bowl",
+                "goal": "counter",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand sets the shell down",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "eggshell",
+                "second": "counter"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "counter",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "eggshell",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "eggshell",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "screw the lid off a jar": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T10:16:08+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "holding hand",
+            "kind": "hand"
+          },
+          {
+            "name": "turning hand",
+            "kind": "hand"
+          },
+          {
+            "name": "lid",
+            "kind": "thing"
+          },
+          {
+            "name": "jar",
+            "kind": "thing"
+          },
+          {
+            "name": "table",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "jar",
+            "second": "table"
+          },
+          {
+            "schema": "Support",
+            "first": "lid",
+            "second": "jar"
+          },
+          {
+            "schema": "Covering",
+            "first": "lid",
+            "second": "jar"
+          },
+          {
+            "schema": "Link",
+            "first": "lid",
+            "second": "jar"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the hands reach for the jar and lid",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "holding hand",
+                "start": "none",
+                "goal": "jar",
+                "way": "along a path"
+              },
+              {
+                "mover": "turning hand",
+                "start": "none",
+                "goal": "lid",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "one hand grips the jar, the other the lid",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "jar",
+                "second": "holding hand"
+              },
+              {
+                "schema": "Link",
+                "first": "lid",
+                "second": "turning hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "the hand twists the lid loose",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Compulsion",
+                "first": "lid",
+                "second": "turning hand"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "turning hand",
+                "start": "none",
+                "goal": "none",
+                "way": "turning"
+              },
+              {
+                "mover": "lid",
+                "start": "none",
+                "goal": "none",
+                "way": "turning"
+              }
+            ]
+          },
+          {
+            "words": "the lid comes free and is lifted off",
+            "ends": [
+              {
+                "schema": "Compulsion",
+                "first": "lid",
+                "second": "turning hand"
+              },
+              {
+                "schema": "Link",
+                "first": "lid",
+                "second": "jar"
+              },
+              {
+                "schema": "Support",
+                "first": "lid",
+                "second": "jar"
+              },
+              {
+                "schema": "Covering",
+                "first": "lid",
+                "second": "jar"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Opening",
+                "first": "jar",
+                "second": "none"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "turning hand",
+                "start": "jar",
+                "goal": "table",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the lid is set on the table",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "lid",
+                "second": "table"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "turning hand",
+                "start": "none",
+                "goal": "table",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hands let go and move away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "lid",
+                "second": "turning hand"
+              },
+              {
+                "schema": "Link",
+                "first": "jar",
+                "second": "holding hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "turning hand",
+                "start": "lid",
+                "goal": "none",
+                "way": "along a path"
+              },
+              {
+                "mover": "holding hand",
+                "start": "jar",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

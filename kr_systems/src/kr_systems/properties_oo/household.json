@@ -1,0 +1,1581 @@
+{
+ "Coffee": {
+  "kind_of": "Liquid",
+  "about": "A hot brown drink made from ground beans.",
+  "usual": {
+   "colour": {"value": "brown", "sure": 0.8},
+   "staining": {"value": true, "sure": 0.8},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Tea": {
+  "kind_of": "Liquid",
+  "about": "A hot drink made by leaving leaves in hot water.",
+  "usual": {
+   "colour": {"value": "brown", "sure": 0.8},
+   "staining": {"value": true, "sure": 0.7},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Juice": {
+  "kind_of": "Liquid",
+  "about": "A drink pressed from fruit.",
+  "usual": {
+   "colour": {"value": "orange", "sure": 0.8},
+   "staining": {"value": true, "sure": 0.7},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Wine": {
+  "kind_of": "Liquid",
+  "about": "A drink made from grapes.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.8},
+   "staining": {"value": true, "sure": 0.8},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Oil": {
+  "kind_of": "Liquid",
+  "about": "A thick liquid to fry with and for salads.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.8},
+   "flammable": {"value": true, "sure": 0.95},
+   "slippery": {"value": true, "sure": 0.95},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Sauce": {
+  "kind_of": "Liquid",
+  "about": "A thick liquid that is poured over food.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.8},
+   "staining": {"value": true, "sure": 0.8},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Honey": {
+  "kind_of": "Liquid",
+  "about": "A sticky sweet made by bees.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.8},
+   "sticky": {"value": true, "sure": 0.97},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Jam": {
+  "kind_of": "Paste",
+  "about": "Fruit boiled with sugar, for bread.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.8},
+   "sticky": {"value": true, "sure": 0.95},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Butter": {
+  "kind_of": "Paste",
+  "about": "A soft fat for bread and for frying.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.8},
+   "meltable": {"value": true, "sure": 0.97},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Dough": {
+  "kind_of": "Paste",
+  "about": "Flour mixed with water, ready to be baked.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.8},
+   "sticky": {"value": true, "sure": 0.8},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "DishSoap": {
+  "kind_of": "Liquid",
+  "about": "A liquid that dishes are washed with.",
+  "usual": {
+   "colour": {"value": "green", "sure": 0.8},
+   "slippery": {"value": true, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0}
+  }
+ },
+ "PaperCup": {
+  "kind_of": "Vessel",
+  "about": "A thin cup that is thrown away after use.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.45, "others": {"blue": 0.1}},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 80.0, "sure": 0.6, "low": 60.0, "high": 100.0},
+   "width": {"value": 80.0, "sure": 0.6, "low": 60.0, "high": 100.0},
+   "height": {"value": 95.0, "sure": 0.6, "low": 66.0, "high": 130.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "paper", "sure": 1.0},
+   "empty_weight": {"value": 0.015, "sure": 0.5, "low": 0.008, "high": 0.15},
+   "capacity": {"value": 250.0, "sure": 0.6, "low": 150.0, "high": 400.0},
+   "opening": {"value": "top", "sure": 0.98},
+   "heatproof": {"value": false, "sure": 0.6},
+   "opening_width": {"value": 78, "sure": 0.85, "low": 65, "high": 90}
+  }
+ },
+ "WineGlass": {
+  "kind_of": "Glass",
+  "about": "A glass with a stem, for wine.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 80.0, "sure": 0.6, "low": 60.0, "high": 100.0},
+   "width": {"value": 80.0, "sure": 0.6, "low": 60.0, "high": 100.0},
+   "height": {"value": 210.0, "sure": 0.6, "low": 150.0, "high": 290.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "glass", "sure": 0.75},
+   "empty_weight": {"value": 0.2, "sure": 0.5, "low": 0.08, "high": 0.4},
+   "capacity": {"value": 350.0, "sure": 0.6, "low": 210.0, "high": 560.0},
+   "opening": {"value": "top", "sure": 0.98},
+   "opening_width": {"value": 65, "sure": 0.8, "low": 50, "high": 85},
+   "grip_width": {"value": 9, "sure": 0.7, "low": 6, "high": 14}
+  }
+ },
+ "Pan": {
+  "kind_of": "Vessel",
+  "about": "A flat vessel with a long handle, to fry in.",
+  "usual": {
+   "colour": {"value": "black", "sure": 0.5},
+   "form": {"value": "disc", "sure": 0.8},
+   "length": {"value": 460.0, "sure": 0.6, "low": 380.0, "high": 520.0},
+   "width": {"value": 280.0, "sure": 0.6, "low": 210.0, "high": 360.0},
+   "height": {"value": 50.0, "sure": 0.6, "low": 35.0, "high": 70.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "steel", "sure": 0.75},
+   "empty_weight": {"value": 1.2, "sure": 0.5, "low": 0.48, "high": 2.4},
+   "capacity": {"value": 1500.0, "sure": 0.6, "low": 900.0, "high": 2400.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "heatproof": {"value": true, "sure": 0.9},
+   "opening_width": {"value": 255, "sure": 0.8, "low": 190, "high": 310},
+   "grip_width": {"value": 20, "sure": 0.7, "low": 12, "high": 30}
+  }
+ },
+ "BakingTray": {
+  "kind_of": "Item",
+  "about": "A flat metal sheet that food is baked on.",
+  "usual": {
+   "colour": {"value": "black", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 400.0, "sure": 0.6, "low": 300.0, "high": 520.0},
+   "width": {"value": 300.0, "sure": 0.6, "low": 220.0, "high": 390.0},
+   "height": {"value": 30.0, "sure": 0.6, "low": 21.0, "high": 42.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "steel", "sure": 0.75},
+   "weight": {"value": 0.9, "sure": 0.5, "low": 0.36, "high": 1.8},
+   "heatproof": {"value": true, "sure": 0.9},
+   "flat_top": {"value": true, "sure": 0.8},
+   "grip_width": {"value": 12, "sure": 0.7, "low": 3, "high": 25},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "CasseroleDish": {
+  "kind_of": "Vessel",
+  "about": "A deep dish that food is baked in.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 330.0, "sure": 0.6, "low": 250.0, "high": 430.0},
+   "width": {"value": 220.0, "sure": 0.6, "low": 160.0, "high": 290.0},
+   "height": {"value": 75.0, "sure": 0.6, "low": 52.0, "high": 100.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "ceramic", "sure": 0.75},
+   "empty_weight": {"value": 1.6, "sure": 0.5, "low": 0.64, "high": 4.1},
+   "capacity": {"value": 2500.0, "sure": 0.6, "low": 1500.0, "high": 4000.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "heatproof": {"value": true, "sure": 0.9},
+   "opening_width": {"value": 210, "sure": 0.7, "low": 140, "high": 260},
+   "grip_width": {"value": 22, "sure": 0.7, "low": 12, "high": 35}
+  }
+ },
+ "Kettle": {
+  "kind_of": "Vessel",
+  "about": "A vessel that water is boiled in.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 220.0, "sure": 0.6, "low": 190.0, "high": 260.0},
+   "width": {"value": 160.0, "sure": 0.6, "low": 120.0, "high": 210.0},
+   "height": {"value": 230.0, "sure": 0.6, "low": 160.0, "high": 320.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "steel", "sure": 0.75},
+   "empty_weight": {"value": 1.1, "sure": 0.5, "low": 0.44, "high": 2.8},
+   "capacity": {"value": 1700.0, "sure": 0.6, "low": 1000.0, "high": 2700.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "heatproof": {"value": true, "sure": 0.9},
+   "opening_width": {"value": 70, "sure": 0.5, "low": 30, "high": 120},
+   "grip_width": {"value": 22, "sure": 0.7, "low": 14, "high": 32}
+  }
+ },
+ "Teapot": {
+  "kind_of": "Vessel",
+  "about": "A vessel with a spout that tea is made in.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.5},
+   "length": {"value": 230.0, "sure": 0.6, "low": 180.0, "high": 270.0},
+   "width": {"value": 140.0, "sure": 0.6, "low": 100.0, "high": 180.0},
+   "height": {"value": 140.0, "sure": 0.6, "low": 98.0, "high": 200.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "ceramic", "sure": 0.75},
+   "empty_weight": {"value": 0.8, "sure": 0.5, "low": 0.32, "high": 1.8},
+   "capacity": {"value": 1000.0, "sure": 0.6, "low": 600.0, "high": 1600.0},
+   "opening": {"value": "top", "sure": 0.98},
+   "heatproof": {"value": true, "sure": 0.9},
+   "opening_width": {"value": 65, "sure": 0.7, "low": 45, "high": 90},
+   "grip_width": {"value": 14, "sure": 0.7, "low": 9, "high": 22}
+  }
+ },
+ "WaterBottle": {
+  "kind_of": "Bottle",
+  "about": "A bottle of drinking water.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 80.0, "sure": 0.6, "low": 60.0, "high": 100.0},
+   "width": {"value": 80.0, "sure": 0.6, "low": 60.0, "high": 100.0},
+   "height": {"value": 300.0, "sure": 0.6, "low": 210.0, "high": 420.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "plastic", "sure": 0.75},
+   "empty_weight": {"value": 0.04, "sure": 0.7, "low": 0.02, "high": 0.3, "by_material": {"glass": [0.5, 0.3, 0.9], "steel": [0.3, 0.2, 0.5]}},
+   "capacity": {"value": 1000.0, "sure": 0.6, "low": 600.0, "high": 1600.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "opening_width": {"value": 25, "sure": 0.7, "low": 18, "high": 50}
+  }
+ },
+ "WineBottle": {
+  "kind_of": "Bottle",
+  "about": "A glass bottle of wine.",
+  "usual": {
+   "colour": {"value": "green", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 76.0, "sure": 0.6, "low": 57.0, "high": 99.0},
+   "width": {"value": 76.0, "sure": 0.6, "low": 57.0, "high": 99.0},
+   "height": {"value": 310.0, "sure": 0.6, "low": 220.0, "high": 430.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.75},
+   "empty_weight": {"value": 0.5, "sure": 0.7, "low": 0.35, "high": 0.9},
+   "capacity": {"value": 750.0, "sure": 0.6, "low": 450.0, "high": 1200.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "deformable": {"value": false, "sure": 0.95},
+   "opening_width": {"value": 19, "sure": 0.95, "low": 18, "high": 21}
+  }
+ },
+ "OilBottle": {
+  "kind_of": "Bottle",
+  "about": "A bottle of cooking oil.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 75.0, "sure": 0.6, "low": 56.0, "high": 98.0},
+   "width": {"value": 75.0, "sure": 0.6, "low": 56.0, "high": 98.0},
+   "height": {"value": 270.0, "sure": 0.6, "low": 190.0, "high": 380.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.75},
+   "empty_weight": {"value": 0.45, "sure": 0.7, "low": 0.25, "high": 0.6, "by_material": {"plastic": [0.04, 0.02, 0.08]}},
+   "capacity": {"value": 750.0, "sure": 0.6, "low": 450.0, "high": 1200.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "slippery": {"value": true, "sure": 0.6},
+   "deformable": {"value": false, "sure": 0.95},
+   "opening_width": {"value": 22, "sure": 0.7, "low": 15, "high": 32}
+  }
+ },
+ "SoapBottle": {
+  "kind_of": "Bottle",
+  "about": "A small bottle of soap.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 65.0, "sure": 0.6, "low": 49.0, "high": 84.0},
+   "width": {"value": 65.0, "sure": 0.6, "low": 49.0, "high": 84.0},
+   "height": {"value": 190.0, "sure": 0.6, "low": 130.0, "high": 270.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "plastic", "sure": 0.75},
+   "empty_weight": {"value": 0.05, "sure": 0.7, "low": 0.02, "high": 0.1},
+   "capacity": {"value": 400.0, "sure": 0.6, "low": 240.0, "high": 640.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "transparent": {"value": false, "sure": 0.6},
+   "opening_width": {"value": 24, "sure": 0.7, "low": 18, "high": 30}
+  }
+ },
+ "SprayBottle": {
+  "kind_of": "Bottle",
+  "about": "A bottle that sprays when its trigger is pressed.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 110.0, "sure": 0.6, "low": 82.0, "high": 140.0},
+   "width": {"value": 80.0, "sure": 0.6, "low": 60.0, "high": 100.0},
+   "height": {"value": 250.0, "sure": 0.6, "low": 180.0, "high": 350.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "plastic", "sure": 0.75},
+   "empty_weight": {"value": 0.08, "sure": 0.7, "low": 0.04, "high": 0.15},
+   "capacity": {"value": 600.0, "sure": 0.6, "low": 360.0, "high": 960.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "opening_width": {"value": 24, "sure": 0.8, "low": 20, "high": 30},
+   "grip_width": {"value": 40, "sure": 0.7, "low": 30, "high": 55}
+  }
+ },
+ "SugarBowl": {
+  "kind_of": "Bowl",
+  "about": "A small bowl for sugar.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.45},
+   "form": {"value": "bowl", "sure": 0.95},
+   "length": {"value": 110.0, "sure": 0.6, "low": 82.0, "high": 140.0},
+   "width": {"value": 95.0, "sure": 0.6, "low": 71.0, "high": 120.0},
+   "height": {"value": 80.0, "sure": 0.6, "low": 56.0, "high": 110.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "ceramic", "sure": 0.65, "others": {"plastic": 0.12, "glass": 0.1, "steel": 0.05}},
+   "empty_weight": {"value": 0.3, "sure": 0.5, "low": 0.12, "high": 0.6},
+   "capacity": {"value": 250.0, "sure": 0.6, "low": 150.0, "high": 400.0},
+   "opening": {"value": "top", "sure": 1.0},
+   "opening_width": {"value": 75, "sure": 0.7, "low": 50, "high": 100}
+  }
+ },
+ "Shaker": {
+  "kind_of": "Vessel",
+  "about": "A small vessel with holes that something is shaken out of, such as pepper.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 40.0, "sure": 0.6, "low": 30.0, "high": 52.0},
+   "width": {"value": 40.0, "sure": 0.6, "low": 30.0, "high": 52.0},
+   "height": {"value": 85.0, "sure": 0.6, "low": 59.0, "high": 120.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.75},
+   "empty_weight": {"value": 0.08, "sure": 0.7, "low": 0.04, "high": 0.2},
+   "capacity": {"value": 60.0, "sure": 0.6, "low": 36.0, "high": 96.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "opening_width": {"value": 35, "sure": 0.6, "low": 25, "high": 45}
+  }
+ },
+ "Vase": {
+  "kind_of": "Vessel",
+  "about": "A vessel for flowers.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 110.0, "sure": 0.6, "low": 82.0, "high": 140.0},
+   "width": {"value": 110.0, "sure": 0.6, "low": 82.0, "high": 140.0},
+   "height": {"value": 250.0, "sure": 0.6, "low": 180.0, "high": 350.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.75},
+   "empty_weight": {"value": 0.8, "sure": 0.7, "low": 0.3, "high": 2.0, "by_material": {"plastic": [0.15, 0.05, 0.4]}},
+   "capacity": {"value": 1500.0, "sure": 0.6, "low": 900.0, "high": 2400.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "opening_width": {"value": 70, "sure": 0.5, "low": 25, "high": 130}
+  }
+ },
+ "MeasuringCup": {
+  "kind_of": "Vessel",
+  "about": "A cup with marks that show how much is in it.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.45, "others": {"white": 0.3}},
+   "form": {"value": "cylinder", "sure": 0.7},
+   "length": {"value": 150.0, "sure": 0.6, "low": 120.0, "high": 190.0},
+   "width": {"value": 100.0, "sure": 0.6, "low": 75.0, "high": 130.0},
+   "height": {"value": 130.0, "sure": 0.6, "low": 91.0, "high": 180.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "plastic", "sure": 0.75},
+   "empty_weight": {"value": 0.25, "sure": 0.5, "low": 0.1, "high": 0.75},
+   "capacity": {"value": 500.0, "sure": 0.6, "low": 300.0, "high": 800.0},
+   "opening": {"value": "top", "sure": 0.98},
+   "opening_width": {"value": 90, "sure": 0.7, "low": 65, "high": 120},
+   "grip_width": {"value": 14, "sure": 0.7, "low": 8, "high": 22}
+  }
+ },
+ "OvenMitt": {
+  "kind_of": "Item",
+  "about": "A thick glove that protects the hand from heat.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 300.0, "sure": 0.6, "low": 220.0, "high": 390.0},
+   "width": {"value": 180.0, "sure": 0.6, "low": 140.0, "high": 230.0},
+   "height": {"value": 25.0, "sure": 0.6, "low": 18.0, "high": 35.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "fabric", "sure": 0.75},
+   "weight": {"value": 0.1, "sure": 0.5, "low": 0.04, "high": 0.2},
+   "heatproof": {"value": true, "sure": 0.95},
+   "flat_top": {"value": false, "sure": 0.6},
+   "grip_width": {"value": 25, "sure": 0.7, "low": 15, "high": 40},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "AluminiumFoil": {
+  "kind_of": "Item",
+  "about": "A roll of thin metal sheet to wrap food in.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.5},
+   "form": {"value": "bar", "sure": 0.8},
+   "length": {"value": 310.0, "sure": 0.6, "low": 230.0, "high": 400.0},
+   "width": {"value": 45.0, "sure": 0.6, "low": 34.0, "high": 58.0},
+   "height": {"value": 45.0, "sure": 0.6, "low": 31.0, "high": 63.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "aluminium", "sure": 1.0},
+   "weight": {"value": 0.25, "sure": 0.5, "low": 0.1, "high": 0.5},
+   "heatproof": {"value": true, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.6},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.8},
+   "penetrable": {"value": true, "sure": 0.95}
+  }
+ },
+ "PaperTowel": {
+  "kind_of": "Item",
+  "about": "A roll of paper that is torn off and used once.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 120.0, "sure": 0.6, "low": 90.0, "high": 160.0},
+   "width": {"value": 120.0, "sure": 0.6, "low": 90.0, "high": 160.0},
+   "height": {"value": 260.0, "sure": 0.6, "low": 180.0, "high": 360.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "paper", "sure": 1.0},
+   "weight": {"value": 0.25, "sure": 0.5, "low": 0.1, "high": 0.5},
+   "absorbent": {"value": true, "sure": 0.97},
+   "flat_top": {"value": false, "sure": 0.6},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Napkin": {
+  "kind_of": "Item",
+  "about": "A piece of paper or cloth to wipe mouth and hands.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 165.0, "sure": 0.6, "low": 120.0, "high": 210.0},
+   "width": {"value": 165.0, "sure": 0.6, "low": 120.0, "high": 210.0},
+   "height": {"value": 4.0, "sure": 0.6, "low": 2.8, "high": 5.6},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "paper", "sure": 0.75},
+   "weight": {"value": 0.01, "sure": 0.5, "low": 0.004, "high": 0.02},
+   "absorbent": {"value": true, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.6},
+   "grip_width": {"value": 4, "sure": 0.7, "low": 1, "high": 10},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Cloth": {
+  "kind_of": "Item",
+  "about": "A piece of fabric to wipe with.",
+  "usual": {
+   "colour": {"value": "blue", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 300.0, "sure": 0.6, "low": 220.0, "high": 390.0},
+   "width": {"value": 200.0, "sure": 0.6, "low": 150.0, "high": 260.0},
+   "height": {"value": 10.0, "sure": 0.6, "low": 7.0, "high": 14.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "fabric", "sure": 1.0},
+   "weight": {"value": 0.06, "sure": 0.5, "low": 0.024, "high": 0.12},
+   "absorbent": {"value": true, "sure": 0.95},
+   "flat_top": {"value": false, "sure": 0.6},
+   "grip_width": {"value": 10, "sure": 0.7, "low": 3, "high": 25},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Towel": {
+  "kind_of": "Item",
+  "about": "A large piece of fabric to dry hands or the body.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 350.0, "sure": 0.6, "low": 260.0, "high": 460.0},
+   "width": {"value": 250.0, "sure": 0.6, "low": 190.0, "high": 320.0},
+   "height": {"value": 60.0, "sure": 0.6, "low": 42.0, "high": 84.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "fabric", "sure": 1.0},
+   "weight": {"value": 0.45, "sure": 0.5, "low": 0.18, "high": 0.9},
+   "absorbent": {"value": true, "sure": 0.97},
+   "flat_top": {"value": false, "sure": 0.6},
+   "grip_width": {"value": 60, "sure": 0.7, "low": 30, "high": 100},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Banana": {
+  "kind_of": "Item",
+  "about": "A long yellow fruit with a skin that is peeled off.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.5},
+   "form": {"value": "bar", "sure": 0.8},
+   "length": {"value": 190.0, "sure": 0.6, "low": 140.0, "high": 250.0},
+   "width": {"value": 36.0, "sure": 0.6, "low": 27.0, "high": 47.0},
+   "height": {"value": 40.0, "sure": 0.6, "low": 28.0, "high": 56.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "fruit", "sure": 0.95},
+   "weight": {"value": 0.15, "sure": 0.5, "low": 0.06, "high": 0.3},
+   "flat_top": {"value": false, "sure": 0.9},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Tomato": {
+  "kind_of": "Item",
+  "about": "A soft, round, red fruit that is used as a vegetable.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.5},
+   "form": {"value": "ball", "sure": 0.8},
+   "length": {"value": 65.0, "sure": 0.6, "low": 49.0, "high": 84.0},
+   "width": {"value": 65.0, "sure": 0.6, "low": 49.0, "high": 84.0},
+   "height": {"value": 58.0, "sure": 0.6, "low": 41.0, "high": 81.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "fruit", "sure": 0.95},
+   "weight": {"value": 0.12, "sure": 0.5, "low": 0.048, "high": 0.24},
+   "flat_bottom": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.9},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Egg": {
+  "kind_of": "Item",
+  "about": "What hens lay, in a thin shell.",
+  "usual": {
+   "colour": {"value": "brown", "sure": 0.5},
+   "form": {"value": "ball", "sure": 0.8},
+   "length": {"value": 44.0, "sure": 0.6, "low": 33.0, "high": 57.0},
+   "width": {"value": 44.0, "sure": 0.6, "low": 33.0, "high": 57.0},
+   "height": {"value": 56.0, "sure": 0.6, "low": 39.0, "high": 78.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "weight": {"value": 0.06, "sure": 0.5, "low": 0.024, "high": 0.12},
+   "brittle": {"value": true, "sure": 0.98},
+   "flat_bottom": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.9},
+   "deformable": {"value": false, "sure": 0.8},
+   "conductive": {"value": false, "sure": 0.8},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99},
+   "penetrable": {"value": false, "sure": 0.6},
+   "hard": {"value": true, "sure": 0.9},
+   "absorbent": {"value": false, "sure": 0.8}
+  }
+ },
+ "Cookie": {
+  "kind_of": "Item",
+  "about": "A small sweet baked thing.",
+  "usual": {
+   "colour": {"value": "brown", "sure": 0.5},
+   "form": {"value": "disc", "sure": 0.8},
+   "length": {"value": 60.0, "sure": 0.6, "low": 45.0, "high": 78.0},
+   "width": {"value": 60.0, "sure": 0.6, "low": 45.0, "high": 78.0},
+   "height": {"value": 12.0, "sure": 0.6, "low": 8.4, "high": 17.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "weight": {"value": 0.02, "sure": 0.5, "low": 0.008, "high": 0.04},
+   "brittle": {"value": true, "sure": 0.6},
+   "flat_top": {"value": false, "sure": 0.6},
+   "deformable": {"value": false, "sure": 0.7},
+   "conductive": {"value": false, "sure": 0.9},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99},
+   "penetrable": {"value": true, "sure": 0.9},
+   "hard": {"value": true, "sure": 0.6},
+   "absorbent": {"value": true, "sure": 0.9},
+   "wipeable": {"value": false, "sure": 0.9}
+  }
+ },
+ "Pillow": {
+  "kind_of": "Item",
+  "about": "A soft cushion for the head.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 600.0, "sure": 0.6, "low": 450.0, "high": 780.0},
+   "width": {"value": 400.0, "sure": 0.6, "low": 300.0, "high": 520.0},
+   "height": {"value": 150.0, "sure": 0.6, "low": 100.0, "high": 210.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "fabric", "sure": 0.75},
+   "weight": {"value": 0.7, "sure": 0.5, "low": 0.28, "high": 1.4},
+   "hard": {"value": false, "sure": 0.98},
+   "flat_top": {"value": false, "sure": 0.9},
+   "grip_width": {"value": 150, "sure": 0.7, "low": 90, "high": 200},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Blanket": {
+  "kind_of": "Item",
+  "about": "A large warm cover.",
+  "usual": {
+   "colour": {"value": "grey", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 450.0, "sure": 0.6, "low": 340.0, "high": 580.0},
+   "width": {"value": 350.0, "sure": 0.6, "low": 260.0, "high": 460.0},
+   "height": {"value": 120.0, "sure": 0.6, "low": 84.0, "high": 170.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "fabric", "sure": 0.75},
+   "weight": {"value": 1.5, "sure": 0.5, "low": 0.6, "high": 3.0},
+   "hard": {"value": false, "sure": 0.95},
+   "flat_top": {"value": false, "sure": 0.9},
+   "grip_width": {"value": 120, "sure": 0.7, "low": 60, "high": 180},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Lamp": {
+  "kind_of": "Item",
+  "about": "Something that gives light.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 250.0, "sure": 0.6, "low": 190.0, "high": 320.0},
+   "width": {"value": 250.0, "sure": 0.6, "low": 190.0, "high": 320.0},
+   "height": {"value": 450.0, "sure": 0.6, "low": 320.0, "high": 630.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "steel", "sure": 0.75},
+   "weight": {"value": 1.5, "sure": 0.5, "low": 0.6, "high": 3.0},
+   "fragile": {"value": true, "sure": 0.6},
+   "flat_top": {"value": false, "sure": 0.9},
+   "grip_width": {"value": 25, "sure": 0.7, "low": 12, "high": 60},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Flower": {
+  "kind_of": "Item",
+  "about": "A cut flower on a stem.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.5},
+   "form": {"value": "bar", "sure": 0.8},
+   "length": {"value": 400.0, "sure": 0.6, "low": 300.0, "high": 520.0},
+   "width": {"value": 60.0, "sure": 0.6, "low": 45.0, "high": 78.0},
+   "height": {"value": 60.0, "sure": 0.6, "low": 42.0, "high": 84.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "weight": {"value": 0.03, "sure": 0.5, "low": 0.012, "high": 0.08},
+   "fragile": {"value": true, "sure": 0.7},
+   "flat_top": {"value": false, "sure": 0.9},
+   "deformable": {"value": true, "sure": 0.9},
+   "conductive": {"value": false, "sure": 0.9},
+   "grip_width": {"value": 6, "sure": 0.7, "low": 3, "high": 12},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99},
+   "penetrable": {"value": true, "sure": 0.95},
+   "hard": {"value": false, "sure": 0.97},
+   "absorbent": {"value": false, "sure": 0.7}
+  }
+ },
+ "Phone": {
+  "kind_of": "Item",
+  "about": "A small device to call with.",
+  "usual": {
+   "colour": {"value": "black", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 150.0, "sure": 0.6, "low": 110.0, "high": 200.0},
+   "width": {"value": 72.0, "sure": 0.6, "low": 54.0, "high": 94.0},
+   "height": {"value": 8.0, "sure": 0.6, "low": 5.6, "high": 11.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.75},
+   "weight": {"value": 0.18, "sure": 0.5, "low": 0.072, "high": 0.36},
+   "flat_top": {"value": true, "sure": 0.6},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99},
+   "backing": {"value": false, "sure": 0.95}
+  }
+ },
+ "Window": {
+  "kind_of": "Surface",
+  "about": "A pane of glass in the wall that can be opened to let air in.",
+  "usual": {
+   "fragile": {"value": true, "sure": 0.85},
+   "material": {"value": "glass", "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.95},
+   "colour": {"value": "clear", "sure": 0.95}
+  }
+ },
+ "Avocado": {
+  "kind_of": "Item",
+  "about": "A pear-shaped green fruit with soft flesh and a large pit, used like a vegetable.",
+  "usual": {
+   "colour": {"value": "green", "sure": 0.6, "others": {"black": 0.4}},
+   "length": {"value": 100.0, "sure": 0.6, "low": 80.0, "high": 130.0},
+   "width": {"value": 70.0, "sure": 0.6, "low": 60.0, "high": 85.0},
+   "height": {"value": 65.0, "sure": 0.6, "low": 55.0, "high": 80.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "fruit", "sure": 0.95},
+   "weight": {"value": 0.2, "sure": 0.6, "low": 0.13, "high": 0.35},
+   "flat_top": {"value": false, "sure": 0.9},
+   "flat_bottom": {"value": false, "sure": 0.9},
+   "form": {"value": "ball", "sure": 0.6},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Peach": {
+  "kind_of": "Item",
+  "about": "A round, juicy fruit with fuzzy skin and a hard stone.",
+  "usual": {
+   "colour": {"value": "orange", "sure": 0.6, "others": {"red": 0.2, "yellow": 0.2}},
+   "form": {"value": "ball", "sure": 0.6},
+   "length": {"value": 70.0, "sure": 0.6, "low": 60.0, "high": 85.0},
+   "width": {"value": 70.0, "sure": 0.6, "low": 60.0, "high": 85.0},
+   "height": {"value": 65.0, "sure": 0.6, "low": 50.0, "high": 80.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "fruit", "sure": 0.95},
+   "weight": {"value": 0.15, "sure": 0.6, "low": 0.1, "high": 0.22},
+   "flat_bottom": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.9},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Berry": {
+  "kind_of": "Item",
+  "about": "A small soft fruit that is eaten by the handful.",
+  "usual": {
+   "form": {"value": "ball", "sure": 0.6},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "fruit", "sure": 0.95},
+   "weight": {"value": 0.005, "sure": 0.4, "low": 0.001, "high": 0.015},
+   "flat_bottom": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.9},
+   "length": {"value": 15, "sure": 0.6, "low": 8, "high": 25},
+   "width": {"value": 15, "sure": 0.6, "low": 8, "high": 25},
+   "height": {"value": 15, "sure": 0.6, "low": 8, "high": 25},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Strawberry": {
+  "kind_of": "Berry",
+  "about": "A small red cone-shaped berry with seeds on its skin and a leafy top.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.6},
+   "form": {"value": "cylinder", "sure": 0.6},
+   "length": {"value": 30.0, "sure": 0.6, "low": 20.0, "high": 45.0},
+   "width": {"value": 30.0, "sure": 0.6, "low": 20.0, "high": 45.0},
+   "height": {"value": 35.0, "sure": 0.6, "low": 25.0, "high": 50.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "fruit", "sure": 0.95},
+   "weight": {"value": 0.015, "sure": 0.6, "low": 0.007, "high": 0.03},
+   "opening": {"value": "none", "sure": 0.6},
+   "staining": {"value": true, "sure": 0.8},
+   "flat_bottom": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.9},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Watermelon": {
+  "kind_of": "Item",
+  "about": "A very large green fruit with red, watery flesh and seeds.",
+  "usual": {
+   "colour": {"value": "green", "sure": 0.6},
+   "form": {"value": "ball", "sure": 0.6},
+   "length": {"value": 280.0, "sure": 0.4, "low": 180.0, "high": 400.0},
+   "width": {"value": 220.0, "sure": 0.6, "low": 170.0, "high": 280.0},
+   "height": {"value": 220.0, "sure": 0.6, "low": 170.0, "high": 280.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "fruit", "sure": 0.95},
+   "weight": {"value": 5.0, "sure": 0.4, "low": 2.0, "high": 9.0},
+   "deformable": {"value": false, "sure": 0.95},
+   "hard": {"value": true, "sure": 0.85},
+   "flat_bottom": {"value": false, "sure": 0.95},
+   "flat_top": {"value": false, "sure": 0.9},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Noodles": {
+  "kind_of": "Item",
+  "about": "Long thin strips of dried dough, sold in a packet and boiled before eating.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.6, "others": {"white": 0.2}},
+   "form": {"value": "box", "sure": 0.6},
+   "length": {"value": 220.0, "sure": 0.4, "low": 100.0, "high": 300.0},
+   "width": {"value": 100.0, "sure": 0.4, "low": 60.0, "high": 150.0},
+   "height": {"value": 50.0, "sure": 0.4, "low": 25.0, "high": 80.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "weight": {"value": 0.25, "sure": 0.4, "low": 0.08, "high": 0.5},
+   "brittle": {"value": true, "sure": 0.8},
+   "flat_top": {"value": false, "sure": 0.6},
+   "deformable": {"value": false, "sure": 0.7},
+   "conductive": {"value": false, "sure": 0.9},
+   "grip_width": {"value": 50, "sure": 0.7, "low": 30, "high": 80},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99},
+   "penetrable": {"value": true, "sure": 0.9},
+   "hard": {"value": true, "sure": 0.7},
+   "absorbent": {"value": true, "sure": 0.9},
+   "wipeable": {"value": false, "sure": 0.95}
+  }
+ },
+ "Candy": {
+  "kind_of": "Item",
+  "about": "A small sweet made mostly of sugar, often in a wrapper.",
+  "usual": {
+   "length": {"value": 30.0, "sure": 0.4, "low": 12.0, "high": 50.0},
+   "width": {"value": 18.0, "sure": 0.4, "low": 10.0, "high": 30.0},
+   "height": {"value": 12.0, "sure": 0.4, "low": 6.0, "high": 20.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "weight": {"value": 0.008, "sure": 0.4, "low": 0.002, "high": 0.025},
+   "sticky": {"value": true, "sure": 0.6},
+   "meltable": {"value": true, "sure": 0.4},
+   "flat_top": {"value": false, "sure": 0.6},
+   "conductive": {"value": false, "sure": 0.9},
+   "edible": {"value": true, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99},
+   "penetrable": {"value": true, "sure": 0.6},
+   "hard": {"value": true, "sure": 0.6},
+   "absorbent": {"value": false, "sure": 0.7},
+   "wipeable": {"value": false, "sure": 0.9}
+  }
+ },
+ "Carafe": {
+  "kind_of": "Vessel",
+  "about": "A glass vessel with a wide body and narrow neck, for serving water or wine.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.6},
+   "form": {"value": "cylinder", "sure": 0.6},
+   "length": {"value": 110.0, "sure": 0.6, "low": 85.0, "high": 150.0},
+   "width": {"value": 110.0, "sure": 0.6, "low": 85.0, "high": 150.0},
+   "height": {"value": 260.0, "sure": 0.6, "low": 200.0, "high": 310.0},
+   "has_handle": {"value": false, "sure": 0.6},
+   "material": {"value": "glass", "sure": 0.6},
+   "empty_weight": {"value": 0.6, "sure": 0.6, "low": 0.35, "high": 1.2},
+   "capacity": {"value": 1000.0, "sure": 0.6, "low": 500.0, "high": 1500.0},
+   "opening": {"value": "top", "sure": 0.98},
+   "opening_width": {"value": 60, "sure": 0.6, "low": 35, "high": 90},
+   "grip_width": {"value": 65, "sure": 0.7, "low": 45, "high": 90}
+  }
+ },
+ "PouringCup": {
+  "kind_of": "Vessel",
+  "about": "A small cup with a spout, for pouring liquids.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.6, "others": {"white": 0.4}},
+   "form": {"value": "cylinder", "sure": 0.7},
+   "length": {"value": 120.0, "sure": 0.4, "low": 100.0, "high": 150.0},
+   "width": {"value": 90.0, "sure": 0.4, "low": 60.0, "high": 120.0},
+   "height": {"value": 100.0, "sure": 0.4, "low": 60.0, "high": 150.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "plastic", "sure": 0.4, "others": {"glass": 0.4, "ceramic": 0.2}},
+   "empty_weight": {"value": 0.2, "sure": 0.4, "low": 0.08, "high": 0.45},
+   "capacity": {"value": 300.0, "sure": 0.4, "low": 100.0, "high": 600.0},
+   "opening": {"value": "top", "sure": 0.98},
+   "fragile": {"value": false, "sure": 0.8},
+   "opening_width": {"value": 75, "sure": 0.6, "low": 50, "high": 100},
+   "grip_width": {"value": 12, "sure": 0.7, "low": 8, "high": 20}
+  }
+ },
+ "PotLid": {
+  "kind_of": "Item",
+  "about": "The cover of a cooking pot, lifted by a knob on top.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.4, "others": {"clear": 0.4}},
+   "form": {"value": "disc", "sure": 0.8},
+   "length": {"value": 220.0, "sure": 0.6, "low": 160.0, "high": 280.0},
+   "width": {"value": 220.0, "sure": 0.6, "low": 160.0, "high": 280.0},
+   "height": {"value": 60.0, "sure": 0.6, "low": 40.0, "high": 80.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.6, "others": {"steel": 0.4}},
+   "weight": {"value": 0.4, "sure": 0.6, "low": 0.2, "high": 0.8},
+   "heatproof": {"value": true, "sure": 0.95},
+   "flat_top": {"value": false, "sure": 0.9},
+   "grip_width": {"value": 22, "sure": 0.7, "low": 12, "high": 40},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "PanLid": {
+  "kind_of": "Item",
+  "about": "The cover of a frying pan, lifted by a knob on top.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.6, "others": {"silver": 0.4}},
+   "form": {"value": "disc", "sure": 0.8},
+   "length": {"value": 270.0, "sure": 0.6, "low": 200.0, "high": 320.0},
+   "width": {"value": 270.0, "sure": 0.6, "low": 200.0, "high": 320.0},
+   "height": {"value": 65.0, "sure": 0.6, "low": 40.0, "high": 90.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.6, "others": {"steel": 0.2}},
+   "weight": {"value": 0.55, "sure": 0.6, "low": 0.3, "high": 0.9},
+   "heatproof": {"value": true, "sure": 0.95},
+   "flat_top": {"value": false, "sure": 0.9},
+   "grip_width": {"value": 25, "sure": 0.7, "low": 12, "high": 40},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Mustard": {
+  "kind_of": "Paste",
+  "about": "A sharp yellow paste made from mustard seeds, eaten with food.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.6, "others": {"brown": 0.2}},
+   "staining": {"value": true, "sure": 0.8},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Soap": {
+  "kind_of": "Item",
+  "about": "What hands and body are washed with, as a liquid or a solid bar.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.4, "others": {"clear": 0.2, "yellow": 0.2}},
+   "slippery": {"value": true, "sure": 0.95},
+   "flat_top": {"value": false, "sure": 0.6},
+   "conductive": {"value": false, "sure": 0.9},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99},
+   "penetrable": {"value": true, "sure": 0.9},
+   "hard": {"value": true, "sure": 0.8},
+   "absorbent": {"value": false, "sure": 0.8},
+   "wipeable": {"value": false, "sure": 0.9}
+  }
+ },
+ "Ketchup": {
+  "kind_of": "Liquid",
+  "about": "A thick sweet and sour tomato sauce.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.6},
+   "staining": {"value": true, "sure": 0.95},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Syrup": {
+  "kind_of": "Liquid",
+  "about": "A thick sweet liquid of sugar or tree sap, poured on food or into drinks.",
+  "usual": {
+   "colour": {"value": "brown", "sure": 0.6, "others": {"red": 0.2, "yellow": 0.2}},
+   "sticky": {"value": true, "sure": 0.95},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Lemonade": {
+  "kind_of": "Liquid",
+  "about": "A cold sweet drink tasting of lemon.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.6, "others": {"clear": 0.4}},
+   "sticky": {"value": true, "sure": 0.8},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Broth": {
+  "kind_of": "Liquid",
+  "about": "A thin savoury liquid from boiling meat, bones or vegetables, drunk or cooked with.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.6, "others": {"brown": 0.4}},
+   "foaming": {"value": true, "sure": 0.4},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Smoothie": {
+  "kind_of": "Liquid",
+  "about": "A thick cold drink of blended fruit, often with yogurt or milk.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.4, "others": {"green": 0.2, "orange": 0.2, "yellow": 0.2}},
+   "staining": {"value": true, "sure": 0.8},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "HotChocolate": {
+  "kind_of": "Liquid",
+  "about": "A hot sweet drink of milk and cocoa.",
+  "usual": {
+   "colour": {"value": "brown", "sure": 0.6},
+   "staining": {"value": true, "sure": 0.8},
+   "foaming": {"value": true, "sure": 0.8},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "PeanutButter": {
+  "kind_of": "Paste",
+  "about": "A thick paste of ground peanuts, spread on bread.",
+  "usual": {
+   "colour": {"value": "brown", "sure": 0.6},
+   "sticky": {"value": true, "sure": 0.95},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Shampoo": {
+  "kind_of": "Liquid",
+  "about": "A thick liquid that hair is washed with.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.4, "others": {"clear": 0.2, "yellow": 0.2}},
+   "slippery": {"value": true, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0}
+  }
+ },
+ "Jar": {
+  "kind_of": "Vessel",
+  "about": "A glass container with a screw lid, for food that keeps.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.85},
+   "form": {"value": "cylinder", "sure": 0.95},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.9, "others": {"plastic": 0.08}},
+   "empty_weight": {"value": 0.22, "sure": 0.7, "low": 0.1, "high": 0.45, "by_material": {"plastic": [0.04, 0.02, 0.1]}},
+   "opening": {"value": "top", "sure": 0.9},
+   "opening_width": {"value": 65, "sure": 0.75, "low": 45, "high": 90},
+   "length": {"value": 80, "sure": 0.75, "low": 60, "high": 110},
+   "width": {"value": 80, "sure": 0.75, "low": 60, "high": 110},
+   "height": {"value": 120, "sure": 0.7, "low": 70, "high": 180}
+  }
+ },
+ "JamJar": {
+  "kind_of": "Jar",
+  "about": "A glass jar with jam in it.",
+  "usual": {
+   "colour": {"value": "red", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.95},
+   "length": {"value": 70.0, "sure": 0.6, "low": 55.0, "high": 85.0},
+   "width": {"value": 70.0, "sure": 0.6, "low": 55.0, "high": 85.0},
+   "height": {"value": 95.0, "sure": 0.6, "low": 70.0, "high": 130.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.9, "others": {"plastic": 0.08}},
+   "empty_weight": {"value": 0.2, "sure": 0.7, "low": 0.12, "high": 0.3},
+   "capacity": {"value": 350.0, "sure": 0.6, "low": 200.0, "high": 450.0},
+   "opening": {"value": "top", "sure": 0.9},
+   "sticky": {"value": true, "sure": 0.7},
+   "opening_width": {"value": 60, "sure": 0.8, "low": 50, "high": 75}
+  }
+ },
+ "BreadBasket": {
+  "kind_of": "Vessel",
+  "about": "A small basket of bread with a handle.",
+  "usual": {
+   "colour": {"value": "brown", "sure": 0.7},
+   "form": {"value": "bowl", "sure": 0.7},
+   "length": {"value": 260.0, "sure": 0.5, "low": 200.0, "high": 320.0},
+   "width": {"value": 200.0, "sure": 0.5, "low": 150.0, "high": 300.0},
+   "height": {"value": 150.0, "sure": 0.5, "low": 80.0, "high": 180.0},
+   "has_handle": {"value": true, "sure": 0.7},
+   "material": {"value": "wicker", "sure": 0.6, "others": {"steel": 0.15, "fabric": 0.1}},
+   "empty_weight": {"value": 0.5, "sure": 0.4, "low": 0.2, "high": 1.2},
+   "opening": {"value": "top", "sure": 0.9},
+   "permeable": {"value": true, "sure": 0.8},
+   "fillable": {"value": false, "sure": 0.8},
+   "opening_width": {"value": 185, "sure": 0.6, "low": 140, "high": 280},
+   "grip_width": {"value": 8, "sure": 0.7, "low": 4, "high": 15}
+  }
+ },
+ "Jug": {
+  "kind_of": "Vessel",
+  "about": "A vessel with a handle, for pouring.",
+  "usual": {
+   "colour": {"value": "clear", "sure": 0.45, "others": {"white": 0.3}},
+   "form": {"value": "cylinder", "sure": 0.7},
+   "length": {"value": 160.0, "sure": 0.4, "low": 130.0, "high": 200.0},
+   "width": {"value": 110.0, "sure": 0.4, "low": 85.0, "high": 140.0},
+   "height": {"value": 230.0, "sure": 0.6, "low": 170.0, "high": 290.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "glass", "sure": 0.45, "others": {"ceramic": 0.25, "plastic": 0.25}},
+   "empty_weight": {"value": 0.9, "sure": 0.4, "low": 0.4, "high": 2.2},
+   "capacity": {"value": 1500.0, "sure": 0.5, "low": 800.0, "high": 2000.0},
+   "opening": {"value": "top", "sure": 0.98},
+   "opening_width": {"value": 85, "sure": 0.7, "low": 60, "high": 110},
+   "grip_width": {"value": 18, "sure": 0.7, "low": 10, "high": 28}
+  }
+ },
+ "CuttingKnife": {
+  "kind_of": "Item",
+  "about": "A large sharp knife for preparing food.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.6},
+   "form": {"value": "bar", "sure": 0.8},
+   "length": {"value": 320.0, "sure": 0.6, "low": 240.0, "high": 420.0},
+   "width": {"value": 45.0, "sure": 0.6, "low": 34.0, "high": 58.0},
+   "height": {"value": 20.0, "sure": 0.6, "low": 14.0, "high": 28.0},
+   "has_handle": {"value": true, "sure": 0.95},
+   "material": {"value": "steel", "sure": 0.9},
+   "weight": {"value": 0.2, "sure": 0.6, "low": 0.08, "high": 0.4},
+   "grip_width": {"value": 20.0, "sure": 0.7, "low": 14.0, "high": 28.0},
+   "flat_top": {"value": false, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": true, "sure": 0.98}
+  }
+ },
+ "Knife": {
+  "kind_of": "Item",
+  "about": "A table knife.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.6},
+   "form": {"value": "bar", "sure": 0.8},
+   "length": {"value": 220.0, "sure": 0.6, "low": 190.0, "high": 250.0},
+   "width": {"value": 20.0, "sure": 0.6, "low": 16.0, "high": 26.0},
+   "height": {"value": 8.0, "sure": 0.6, "low": 4.0, "high": 14.0},
+   "has_handle": {"value": true, "sure": 0.95},
+   "material": {"value": "steel", "sure": 0.9},
+   "weight": {"value": 0.07, "sure": 0.6, "low": 0.03, "high": 0.12},
+   "grip_width": {"value": 12.0, "sure": 0.7, "low": 7.0, "high": 18.0},
+   "flat_top": {"value": false, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": true, "sure": 0.7}
+  }
+ },
+ "Scissors": {
+  "kind_of": "Item",
+  "about": "Two blades that cut paper and packaging.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.6},
+   "form": {"value": "bar", "sure": 0.8},
+   "length": {"value": 200.0, "sure": 0.6, "low": 150.0, "high": 260.0},
+   "width": {"value": 75.0, "sure": 0.6, "low": 56.0, "high": 98.0},
+   "height": {"value": 15.0, "sure": 0.6, "low": 10.0, "high": 21.0},
+   "has_handle": {"value": true, "sure": 0.95},
+   "material": {"value": "steel", "sure": 0.9},
+   "weight": {"value": 0.12, "sure": 0.6, "low": 0.05, "high": 0.24},
+   "grip_width": {"value": 60.0, "sure": 0.7, "low": 40.0, "high": 80.0},
+   "flat_top": {"value": false, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": true, "sure": 0.97}
+  }
+ },
+ "CuttingBoard": {
+  "kind_of": "Item",
+  "about": "A flat board that food is cut on.",
+  "usual": {
+   "colour": {"value": "brown", "sure": 0.5},
+   "form": {"value": "slab", "sure": 0.9},
+   "length": {"value": 350.0, "sure": 0.6, "low": 260.0, "high": 460.0},
+   "width": {"value": 240.0, "sure": 0.6, "low": 180.0, "high": 310.0},
+   "height": {"value": 15.0, "sure": 0.6, "low": 10.0, "high": 21.0},
+   "has_handle": {"value": false, "sure": 0.7},
+   "material": {"value": "wood", "sure": 0.6, "others": {"plastic": 0.35}},
+   "weight": {"value": 0.9, "sure": 0.5, "low": 0.36, "high": 1.8},
+   "grip_width": {"value": 15.0, "sure": 0.7, "low": 10.0, "high": 21.0},
+   "flat_top": {"value": true, "sure": 0.99},
+   "flat_bottom": {"value": true, "sure": 0.99},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 0.99}
+  }
+ },
+ "Sponge": {
+  "kind_of": "Item",
+  "about": "A soft pad that takes up water, for washing and wiping.",
+  "usual": {
+   "colour": {"value": "yellow", "sure": 0.5, "others": {"blue": 0.15, "green": 0.15}},
+   "finish": {"value": "matt", "sure": 0.95},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 110.0, "sure": 0.6, "low": 80.0, "high": 140.0},
+   "width": {"value": 70.0, "sure": 0.6, "low": 55.0, "high": 90.0},
+   "height": {"value": 30.0, "sure": 0.6, "low": 20.0, "high": 45.0},
+   "has_handle": {"value": false, "sure": 0.95},
+   "material": {"value": "foam", "sure": 0.9},
+   "weight": {"value": 0.02, "sure": 0.5, "low": 0.01, "high": 0.15},
+   "grip_width": {"value": 70.0, "sure": 0.6, "low": 55.0, "high": 90.0},
+   "flat_top": {"value": false, "sure": 0.6},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": false, "sure": 1.0}
+  }
+ },
+ "Salt": {
+  "kind_of": "Powder",
+  "about": "White grains that make things salty.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.9},
+   "density": {"value": 1.2, "sure": 0.8, "low": 1.0, "high": 1.4},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Sugar": {
+  "kind_of": "Powder",
+  "about": "White grains that make things sweet.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.8},
+   "density": {"value": 0.85, "sure": 0.8, "low": 0.75, "high": 0.95},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Flour": {
+  "kind_of": "Powder",
+  "about": "A white powder that is baked with.",
+  "usual": {
+   "colour": {"value": "white", "sure": 0.9},
+   "density": {"value": 0.55, "sure": 0.8, "low": 0.45, "high": 0.7},
+   "edible": {"value": true, "sure": 1.0}
+  }
+ },
+ "Fork": {
+  "kind_of": "Item",
+  "about": "A table fork.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.5},
+   "form": {"value": "bar", "sure": 0.8},
+   "length": {"value": 200.0, "sure": 0.6, "low": 150.0, "high": 220.0},
+   "width": {"value": 23.0, "sure": 0.6, "low": 18.0, "high": 28.0},
+   "height": {"value": 12.0, "sure": 0.6, "low": 6.0, "high": 20.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "steel", "sure": 0.75},
+   "weight": {"value": 0.06, "sure": 0.5, "low": 0.03, "high": 0.09},
+   "grip_width": {"value": 10.0, "sure": 0.6, "low": 6.0, "high": 15.0},
+   "flat_top": {"value": false, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": true, "sure": 0.7},
+   "cutting": {"value": false, "sure": 0.9}
+  }
+ },
+ "Peeler": {
+  "kind_of": "Item",
+  "about": "A small blade to take the skin off vegetables.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.5},
+   "form": {"value": "bar", "sure": 0.8},
+   "length": {"value": 170.0, "sure": 0.6, "low": 130.0, "high": 220.0},
+   "width": {"value": 45.0, "sure": 0.6, "low": 34.0, "high": 58.0},
+   "height": {"value": 20.0, "sure": 0.6, "low": 14.0, "high": 28.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "steel", "sure": 0.75},
+   "weight": {"value": 0.05, "sure": 0.5, "low": 0.02, "high": 0.1},
+   "grip_width": {"value": 20.0, "sure": 0.6, "low": 12.0, "high": 30.0},
+   "flat_top": {"value": false, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": true, "sure": 0.9},
+   "cutting": {"value": false, "sure": 0.9}
+  }
+ },
+ "Grater": {
+  "kind_of": "Item",
+  "about": "A tool with sharp holes to grate cheese or carrots.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.5},
+   "form": {"value": "box", "sure": 0.8},
+   "length": {"value": 110.0, "sure": 0.6, "low": 82.0, "high": 140.0},
+   "width": {"value": 100.0, "sure": 0.6, "low": 75.0, "high": 130.0},
+   "height": {"value": 230.0, "sure": 0.6, "low": 160.0, "high": 320.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "steel", "sure": 0.75},
+   "weight": {"value": 0.25, "sure": 0.5, "low": 0.1, "high": 0.5},
+   "grip_width": {"value": 25.0, "sure": 0.6, "low": 15.0, "high": 35.0},
+   "flat_top": {"value": false, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": true, "sure": 0.9},
+   "cutting": {"value": false, "sure": 0.9}
+  }
+ },
+ "Corkscrew": {
+  "kind_of": "Item",
+  "about": "A tool that pulls corks out of bottles.",
+  "usual": {
+   "colour": {"value": "silver", "sure": 0.5},
+   "form": {"value": "bar", "sure": 0.8},
+   "length": {"value": 170.0, "sure": 0.6, "low": 130.0, "high": 220.0},
+   "width": {"value": 65.0, "sure": 0.6, "low": 49.0, "high": 84.0},
+   "height": {"value": 30.0, "sure": 0.6, "low": 21.0, "high": 42.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "steel", "sure": 0.75},
+   "weight": {"value": 0.12, "sure": 0.5, "low": 0.048, "high": 0.24},
+   "grip_width": {"value": 25.0, "sure": 0.6, "low": 15.0, "high": 40.0},
+   "flat_top": {"value": false, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": true, "sure": 0.9},
+   "cutting": {"value": false, "sure": 0.9}
+  }
+ },
+ "Blender": {
+  "kind_of": "Vessel",
+  "about": "A jug with blades that turns food into liquid.",
+  "usual": {
+   "colour": {"value": "black", "sure": 0.5},
+   "form": {"value": "cylinder", "sure": 0.8},
+   "length": {"value": 200.0, "sure": 0.6, "low": 150.0, "high": 260.0},
+   "width": {"value": 170.0, "sure": 0.6, "low": 130.0, "high": 220.0},
+   "height": {"value": 390.0, "sure": 0.6, "low": 270.0, "high": 550.0},
+   "has_handle": {"value": true, "sure": 0.9},
+   "material": {"value": "plastic", "sure": 0.75},
+   "empty_weight": {"value": 3.0, "sure": 0.5, "low": 1.2, "high": 6.0},
+   "grip_width": {"value": 30.0, "sure": 0.6, "low": 20.0, "high": 45.0},
+   "flat_top": {"value": false, "sure": 0.95},
+   "edible": {"value": false, "sure": 1.0},
+   "sharp": {"value": true, "sure": 0.9},
+   "cutting": {"value": false, "sure": 0.9},
+   "capacity": {"value": 1500.0, "sure": 0.7, "low": 1000.0, "high": 2000.0},
+   "opening_width": {"value": 120.0, "sure": 0.6, "low": 90.0, "high": 150.0}
+  }
+ },
+ "Book": {
+  "kind_of": "Item",
+  "about": "A bound book.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 210.0, "sure": 0.9, "low": 150.0, "high": 300.0},
+   "width": {"value": 135.0, "sure": 0.9, "low": 100.0, "high": 215.0},
+   "height": {"value": 25.0, "sure": 0.85, "low": 10.0, "high": 60.0},
+   "weight": {"value": 0.35, "sure": 0.85, "low": 0.1, "high": 1.5},
+   "has_handle": {"value": false, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": true, "sure": 0.7},
+   "flat_bottom": {"value": true, "sure": 0.9},
+   "edible": {"value": false, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "white", "sure": 0.3, "others": {"black": 0.15, "blue": 0.1, "red": 0.1}},
+   "material": {"value": "paper", "sure": 0.7, "others": {"cardboard": 0.2}},
+   "form": {"value": "slab", "sure": 0.8, "others": {"box": 0.2}}
+  }
+ },
+ "Bread": {
+  "kind_of": "Item",
+  "about": "A loaf of bread.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 250.0, "sure": 0.9, "low": 150.0, "high": 350.0},
+   "width": {"value": 110.0, "sure": 0.9, "low": 80.0, "high": 150.0},
+   "height": {"value": 100.0, "sure": 0.9, "low": 70.0, "high": 140.0},
+   "weight": {"value": 0.7, "sure": 0.9, "low": 0.4, "high": 1.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.6},
+   "flat_bottom": {"value": true, "sure": 0.9},
+   "edible": {"value": true, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "beige", "sure": 0.6, "others": {"brown": 0.4}},
+   "material": {"value": "bread", "sure": 0.9},
+   "form": {"value": "box", "sure": 0.5, "others": {"ball": 0.2}}
+  }
+ },
+ "Carrot": {
+  "kind_of": "Item",
+  "about": "A carrot, whole and raw.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 180.0, "sure": 0.9, "low": 100.0, "high": 250.0},
+   "width": {"value": 30.0, "sure": 0.9, "low": 15.0, "high": 50.0},
+   "height": {"value": 30.0, "sure": 0.8, "low": 15.0, "high": 50.0},
+   "grip_width": {"value": 30.0, "sure": 0.8, "low": 15.0, "high": 50.0},
+   "weight": {"value": 0.07, "sure": 0.9, "low": 0.03, "high": 0.15},
+   "has_handle": {"value": false, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.85},
+   "flat_bottom": {"value": false, "sure": 0.8},
+   "edible": {"value": true, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "orange", "sure": 0.9, "others": {"green": 0.1}},
+   "material": {"value": "vegetable", "sure": 0.9},
+   "form": {"value": "cylinder", "sure": 0.7, "others": {"bar": 0.2}}
+  }
+ },
+ "Cucumber": {
+  "kind_of": "Item",
+  "about": "A cucumber, whole and raw.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 220.0, "sure": 0.9, "low": 150.0, "high": 350.0},
+   "width": {"value": 50.0, "sure": 0.9, "low": 35.0, "high": 70.0},
+   "height": {"value": 50.0, "sure": 0.9, "low": 35.0, "high": 70.0},
+   "grip_width": {"value": 50.0, "sure": 0.9, "low": 35.0, "high": 70.0},
+   "weight": {"value": 0.3, "sure": 0.9, "low": 0.1, "high": 0.5},
+   "has_handle": {"value": false, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.8},
+   "flat_bottom": {"value": false, "sure": 0.7},
+   "edible": {"value": true, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "green", "sure": 0.9},
+   "material": {"value": "fruit", "sure": 0.9},
+   "form": {"value": "cylinder", "sure": 0.9}
+  }
+ },
+ "CitrusFruit": {
+  "kind_of": "Item",
+  "about": "A citrus fruit such as a lemon or an orange, whole.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 80.0, "sure": 0.9, "low": 55.0, "high": 100.0},
+   "width": {"value": 75.0, "sure": 0.9, "low": 50.0, "high": 95.0},
+   "height": {"value": 75.0, "sure": 0.9, "low": 50.0, "high": 95.0},
+   "weight": {"value": 0.15, "sure": 0.8, "low": 0.05, "high": 0.3},
+   "has_handle": {"value": false, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.9},
+   "flat_bottom": {"value": false, "sure": 0.7},
+   "edible": {"value": true, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "orange", "sure": 0.55, "others": {"yellow": 0.4}},
+   "material": {"value": "fruit", "sure": 0.9},
+   "form": {"value": "ball", "sure": 0.8}
+  }
+ },
+ "Orange": {
+  "kind_of": "CitrusFruit",
+  "about": "An orange, whole.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 80.0, "sure": 0.9, "low": 65.0, "high": 95.0},
+   "width": {"value": 78.0, "sure": 0.9, "low": 65.0, "high": 92.0},
+   "height": {"value": 78.0, "sure": 0.9, "low": 65.0, "high": 92.0},
+   "weight": {"value": 0.18, "sure": 0.8, "low": 0.1, "high": 0.3},
+   "has_handle": {"value": false, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.85},
+   "flat_bottom": {"value": false, "sure": 0.75},
+   "edible": {"value": true, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "orange", "sure": 0.9},
+   "material": {"value": "fruit", "sure": 0.9},
+   "form": {"value": "ball", "sure": 0.9}
+  }
+ },
+ "Lettuce": {
+  "kind_of": "Item",
+  "about": "A head of lettuce.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 160.0, "sure": 0.8, "low": 110.0, "high": 230.0},
+   "width": {"value": 140.0, "sure": 0.8, "low": 100.0, "high": 200.0},
+   "height": {"value": 150.0, "sure": 0.7, "low": 100.0, "high": 220.0},
+   "weight": {"value": 0.5, "sure": 0.8, "low": 0.3, "high": 0.8},
+   "has_handle": {"value": false, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.8},
+   "flat_bottom": {"value": true, "sure": 0.9},
+   "edible": {"value": true, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "green", "sure": 0.85, "others": {"white": 0.1}},
+   "material": {"value": "vegetable", "sure": 0.9},
+   "form": {"value": "ball", "sure": 0.6},
+   "deformable": {"value": true, "sure": 0.85}
+  }
+ },
+ "Lid": {
+  "kind_of": "Item",
+  "about": "A lid for a pot or pan.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 260.0, "sure": 0.9, "low": 180.0, "high": 330.0},
+   "width": {"value": 240.0, "sure": 0.9, "low": 160.0, "high": 300.0},
+   "height": {"value": 50.0, "sure": 0.9, "low": 25.0, "high": 90.0},
+   "grip_width": {"value": 40.0, "sure": 0.9, "low": 20.0, "high": 70.0},
+   "weight": {"value": 0.4, "sure": 0.9, "low": 0.15, "high": 0.9},
+   "has_handle": {"value": true, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.6},
+   "flat_bottom": {"value": true, "sure": 0.6},
+   "edible": {"value": false, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "silver", "sure": 0.5, "others": {"black": 0.25, "clear": 0.2}},
+   "material": {"value": "steel", "sure": 0.5, "others": {"glass": 0.35, "aluminium": 0.1}},
+   "form": {"value": "disc", "sure": 0.75, "others": {"bowl": 0.25}}
+  }
+ },
+ "Parcel": {
+  "kind_of": "Item",
+  "about": "A parcel as it comes by post, closed.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 300.0, "sure": 0.8, "low": 150.0, "high": 800.0},
+   "width": {"value": 200.0, "sure": 0.8, "low": 100.0, "high": 500.0},
+   "height": {"value": 150.0, "sure": 0.8, "low": 50.0, "high": 400.0},
+   "grip_width": {"value": 100.0, "sure": 0.6, "low": 50.0, "high": 300.0},
+   "weight": {"value": 3.0, "sure": 0.8, "low": 0.3, "high": 20.0},
+   "has_handle": {"value": false, "sure": 0.8},
+   "hollow": {"value": true, "sure": 0.85},
+   "flat_top": {"value": true, "sure": 0.85},
+   "flat_bottom": {"value": true, "sure": 0.9},
+   "edible": {"value": false, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "brown", "sure": 0.85, "others": {"white": 0.1}},
+   "material": {"value": "cardboard", "sure": 0.9},
+   "form": {"value": "box", "sure": 0.9},
+   "opening": {"value": "none", "sure": 0.9}
+  }
+ },
+ "Pen": {
+  "kind_of": "Item",
+  "about": "A pen to write with.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 140.0, "sure": 0.9, "low": 120.0, "high": 160.0},
+   "width": {"value": 10.0, "sure": 0.9, "low": 8.0, "high": 13.0},
+   "height": {"value": 10.0, "sure": 0.9, "low": 8.0, "high": 13.0},
+   "grip_width": {"value": 10.0, "sure": 0.85, "low": 8.0, "high": 13.0},
+   "weight": {"value": 0.015, "sure": 0.85, "low": 0.008, "high": 0.03},
+   "has_handle": {"value": true, "sure": 0.8},
+   "hollow": {"value": false, "sure": 0.7},
+   "flat_top": {"value": false, "sure": 0.8},
+   "flat_bottom": {"value": false, "sure": 0.9},
+   "edible": {"value": false, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "blue", "sure": 0.4, "others": {"black": 0.4, "grey": 0.1}},
+   "material": {"value": "plastic", "sure": 0.8, "others": {"aluminium": 0.1}},
+   "form": {"value": "cylinder", "sure": 0.9}
+  }
+ },
+ "Pencil": {
+  "kind_of": "Item",
+  "about": "A pencil.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 175.0, "sure": 0.9, "low": 150.0, "high": 200.0},
+   "width": {"value": 7.0, "sure": 0.9, "low": 6.0, "high": 9.0},
+   "height": {"value": 7.0, "sure": 0.9, "low": 6.0, "high": 9.0},
+   "grip_width": {"value": 8.0, "sure": 0.8, "low": 6.0, "high": 10.0},
+   "weight": {"value": 0.007, "sure": 0.9, "low": 0.004, "high": 0.012},
+   "has_handle": {"value": true, "sure": 0.6},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.8},
+   "flat_bottom": {"value": false, "sure": 0.9},
+   "edible": {"value": false, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.8},
+   "colour": {"value": "yellow", "sure": 0.5, "others": {"black": 0.1, "red": 0.1}},
+   "material": {"value": "wood", "sure": 0.9},
+   "form": {"value": "bar", "sure": 0.9}
+  }
+ },
+ "Potato": {
+  "kind_of": "Item",
+  "about": "A potato, whole and raw.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 100.0, "sure": 0.9, "low": 60.0, "high": 150.0},
+   "width": {"value": 65.0, "sure": 0.9, "low": 45.0, "high": 90.0},
+   "height": {"value": 55.0, "sure": 0.85, "low": 40.0, "high": 80.0},
+   "weight": {"value": 0.15, "sure": 0.9, "low": 0.08, "high": 0.3},
+   "has_handle": {"value": false, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.85},
+   "flat_bottom": {"value": true, "sure": 0.7},
+   "edible": {"value": true, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.9},
+   "colour": {"value": "brown", "sure": 0.6, "others": {"beige": 0.3}},
+   "material": {"value": "vegetable", "sure": 0.9},
+   "form": {"value": "ball", "sure": 0.5}
+  }
+ },
+ "Screwdriver": {
+  "kind_of": "Item",
+  "about": "A screwdriver.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 210.0, "sure": 0.9, "low": 150.0, "high": 300.0},
+   "width": {"value": 25.0, "sure": 0.8, "low": 15.0, "high": 35.0},
+   "height": {"value": 25.0, "sure": 0.8, "low": 15.0, "high": 35.0},
+   "grip_width": {"value": 25.0, "sure": 0.85, "low": 18.0, "high": 35.0},
+   "weight": {"value": 0.1, "sure": 0.9, "low": 0.05, "high": 0.2},
+   "has_handle": {"value": true, "sure": 0.9},
+   "hollow": {"value": false, "sure": 0.9},
+   "flat_top": {"value": false, "sure": 0.7},
+   "flat_bottom": {"value": false, "sure": 0.75},
+   "edible": {"value": false, "sure": 0.9},
+   "sharp": {"value": false, "sure": 0.7},
+   "colour": {"value": "silver", "sure": 0.4, "others": {"black": 0.3, "red": 0.1}},
+   "material": {"value": "steel", "sure": 0.6, "others": {"plastic": 0.4}},
+   "form": {"value": "bar", "sure": 0.8, "others": {"cylinder": 0.2}}
+  }
+ },
+ "Cereal": {
+  "kind_of": "Vessel",
+  "about": "A box of breakfast cereal.",
+  "said_by": "claude-haiku-5-5",
+  "usual": {
+   "length": {"value": 200.0, "sure": 0.9, "low": 150.0, "high": 240.0},
+   "width": {"value": 70.0, "sure": 0.9, "low": 50.0, "high": 100.0},
+   "height": {"value": 300.0, "sure": 0.9, "low": 250.0, "high": 340.0},
+   "grip_width": {"value": 70.0, "sure": 0.8, "low": 50.0, "high": 100.0},
+   "opening_width": {"value": 150.0, "sure": 0.7, "low": 100.0, "high": 190.0},
+   "empty_weight": {"value": 0.05, "sure": 0.85, "low": 0.03, "high": 0.08},
+   "capacity": {"value": 2000.0, "sure": 0.8, "low": 1000.0, "high": 3000.0},
+   "has_handle": {"value": false, "sure": 0.9},
+   "flat_top": {"value": true, "sure": 0.8},
+   "flat_bottom": {"value": true, "sure": 0.9},
+   "colour": {"value": "white", "sure": 0.4, "others": {"yellow": 0.2, "red": 0.2}},
+   "material": {"value": "cardboard", "sure": 0.9},
+   "form": {"value": "box", "sure": 0.9},
+   "opening": {"value": "top", "sure": 0.9}
+  }
+ }
+}

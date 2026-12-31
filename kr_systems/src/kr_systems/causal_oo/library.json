@@ -1,0 +1,4240 @@
+{
+  "actions": {
+    "Pouring": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:18+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "hand",
+          "object",
+          "contents",
+          "goal"
+        ],
+        "variables": [
+          {
+            "name": "spilled amount",
+            "about": "contents",
+            "role": "follows",
+            "values": [
+              "none",
+              "some",
+              "much"
+            ],
+            "usual": "none",
+            "wanted": [
+              "none"
+            ]
+          },
+          {
+            "name": "poured amount",
+            "about": "goal",
+            "role": "follows",
+            "values": [
+              "too little",
+              "right",
+              "too much"
+            ],
+            "usual": "right",
+            "wanted": [
+              "right"
+            ]
+          },
+          {
+            "name": "goal overflows",
+            "about": "goal",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "flow rate",
+            "about": "contents",
+            "role": "follows",
+            "values": [
+              "thin",
+              "medium",
+              "heavy"
+            ],
+            "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "tilt speed",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "slow",
+              "medium",
+              "fast"
+            ],
+            "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "stop timing",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "early",
+              "on time",
+              "late"
+            ],
+            "usual": "on time",
+            "wanted": []
+          },
+          {
+            "name": "mouth position",
+            "about": "object",
+            "role": "chosen",
+            "values": [
+              "over middle",
+              "over edge",
+              "outside"
+            ],
+            "usual": "over middle",
+            "wanted": []
+          },
+          {
+            "name": "pour height",
+            "about": "object",
+            "role": "chosen",
+            "values": [
+              "low",
+              "high"
+            ],
+            "usual": "low",
+            "wanted": []
+          },
+          {
+            "name": "contents form",
+            "about": "contents",
+            "role": "given",
+            "values": [
+              "smooth",
+              "lumpy"
+            ],
+            "usual": "smooth",
+            "wanted": []
+          },
+          {
+            "name": "contents supply",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "short",
+              "just enough",
+              "plenty"
+            ],
+            "usual": "plenty",
+            "wanted": []
+          },
+          {
+            "name": "goal opening",
+            "about": "goal",
+            "role": "given",
+            "values": [
+              "narrow",
+              "wide"
+            ],
+            "usual": "wide",
+            "wanted": []
+          },
+          {
+            "name": "goal room",
+            "about": "goal",
+            "role": "given",
+            "values": [
+              "short",
+              "just enough",
+              "plenty"
+            ],
+            "usual": "plenty",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "flow rate",
+            "how": "Tilting faster pushes more over the rim at once, and lumps can break loose in a sudden rush.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "tilt speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "heavy"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "tilt speed",
+                    "is": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "variable": "contents form",
+                    "is": [
+                      "lumpy"
+                    ]
+                  }
+                ],
+                "then": "heavy"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "tilt speed",
+                    "is": [
+                      "slow"
+                    ]
+                  }
+                ],
+                "then": "thin"
+              }
+            ],
+            "otherwise": "medium"
+          },
+          {
+            "effect": "poured amount",
+            "how": "The goal gets what flows out before the object is tipped back, limited by what the object holds, and a heavy flow overshoots.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "contents supply",
+                    "is": [
+                      "short"
+                    ]
+                  }
+                ],
+                "then": "too little"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "stop timing",
+                    "is": [
+                      "early"
+                    ]
+                  }
+                ],
+                "then": "too little"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "contents supply",
+                    "is": [
+                      "plenty"
+                    ]
+                  },
+                  {
+                    "variable": "stop timing",
+                    "is": [
+                      "late"
+                    ]
+                  }
+                ],
+                "then": "too much"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "contents supply",
+                    "is": [
+                      "plenty"
+                    ]
+                  },
+                  {
+                    "variable": "flow rate",
+                    "is": [
+                      "heavy"
+                    ]
+                  }
+                ],
+                "then": "too much"
+              }
+            ],
+            "otherwise": "right"
+          },
+          {
+            "effect": "goal overflows",
+            "how": "Whatever goes beyond the free room in the goal runs over its rim.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "goal room",
+                    "is": [
+                      "short"
+                    ]
+                  },
+                  {
+                    "variable": "poured amount",
+                    "is": [
+                      "right",
+                      "too much"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "goal room",
+                    "is": [
+                      "just enough"
+                    ]
+                  },
+                  {
+                    "variable": "poured amount",
+                    "is": [
+                      "too much"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "spilled amount",
+            "how": "Contents end up outside when the stream misses the opening, splashes out or runs over the rim of the goal.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "mouth position",
+                    "is": [
+                      "outside"
+                    ]
+                  }
+                ],
+                "then": "much"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "goal overflows",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "much"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "flow rate",
+                    "is": [
+                      "heavy"
+                    ]
+                  },
+                  {
+                    "variable": "goal opening",
+                    "is": [
+                      "narrow"
+                    ]
+                  }
+                ],
+                "then": "much"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "mouth position",
+                    "is": [
+                      "over edge"
+                    ]
+                  }
+                ],
+                "then": "some"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "pour height",
+                    "is": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "variable": "flow rate",
+                    "is": [
+                      "heavy"
+                    ]
+                  }
+                ],
+                "then": "some"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "pour height",
+                    "is": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "variable": "goal opening",
+                    "is": [
+                      "narrow"
+                    ]
+                  }
+                ],
+                "then": "some"
+              }
+            ],
+            "otherwise": "none"
+          }
+        ]
+      }
+    },
+    "PickingUp": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:18+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "hand",
+          "object",
+          "support"
+        ],
+        "variables": [
+          {
+            "name": "lift result",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "stays",
+              "slips out",
+              "comes away"
+            ],
+            "usual": "comes away",
+            "wanted": [
+              "comes away"
+            ]
+          },
+          {
+            "name": "object damage",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "none",
+              "damaged"
+            ],
+            "usual": "none",
+            "wanted": [
+              "none"
+            ]
+          },
+          {
+            "name": "grip hold",
+            "about": "hand",
+            "role": "follows",
+            "values": [
+              "too weak",
+              "enough"
+            ],
+            "usual": "enough",
+            "wanted": []
+          },
+          {
+            "name": "grip force",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "light",
+              "firm",
+              "hard"
+            ],
+            "usual": "firm",
+            "wanted": []
+          },
+          {
+            "name": "lift effort",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "object weight",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "light",
+              "medium",
+              "heavy"
+            ],
+            "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "object surface",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "grippy",
+              "slippery"
+            ],
+            "usual": "grippy",
+            "wanted": []
+          },
+          {
+            "name": "stuck to support",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "free",
+              "stuck"
+            ],
+            "usual": "free",
+            "wanted": []
+          },
+          {
+            "name": "fragility",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "sturdy",
+              "fragile"
+            ],
+            "usual": "sturdy",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "grip hold",
+            "how": "Friction from the squeezing fingers must be enough to carry the weight of the object.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "variable": "object weight",
+                    "is": [
+                      "medium",
+                      "heavy"
+                    ]
+                  }
+                ],
+                "then": "too weak"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "variable": "object surface",
+                    "is": [
+                      "slippery"
+                    ]
+                  }
+                ],
+                "then": "too weak"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "firm"
+                    ]
+                  },
+                  {
+                    "variable": "object weight",
+                    "is": [
+                      "heavy"
+                    ]
+                  },
+                  {
+                    "variable": "object surface",
+                    "is": [
+                      "slippery"
+                    ]
+                  }
+                ],
+                "then": "too weak"
+              }
+            ],
+            "otherwise": "enough"
+          },
+          {
+            "effect": "lift result",
+            "how": "The object leaves the support if the fingers keep hold and the upward pull beats its weight and anything sticking it down.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "grip hold",
+                    "is": [
+                      "too weak"
+                    ]
+                  }
+                ],
+                "then": "slips out"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "stuck to support",
+                    "is": [
+                      "stuck"
+                    ]
+                  },
+                  {
+                    "variable": "lift effort",
+                    "is": [
+                      "low",
+                      "medium"
+                    ]
+                  }
+                ],
+                "then": "stays"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "lift effort",
+                    "is": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "variable": "object weight",
+                    "is": [
+                      "medium",
+                      "heavy"
+                    ]
+                  }
+                ],
+                "then": "stays"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "lift effort",
+                    "is": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "variable": "object weight",
+                    "is": [
+                      "heavy"
+                    ]
+                  }
+                ],
+                "then": "stays"
+              }
+            ],
+            "otherwise": "comes away"
+          },
+          {
+            "effect": "object damage",
+            "how": "A fragile object breaks if it is squeezed too hard or if it slips from the hand and knocks down onto something.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "fragility",
+                    "is": [
+                      "fragile"
+                    ]
+                  },
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "damaged"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "fragility",
+                    "is": [
+                      "fragile"
+                    ]
+                  },
+                  {
+                    "variable": "lift result",
+                    "is": [
+                      "slips out"
+                    ]
+                  }
+                ],
+                "then": "damaged"
+              }
+            ],
+            "otherwise": "none"
+          }
+        ]
+      }
+    },
+    "Placing": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:18+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "hand",
+          "object",
+          "support"
+        ],
+        "variables": [
+          {
+            "name": "object ends up",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "in place",
+              "tipped over",
+              "fallen off"
+            ],
+            "usual": "in place",
+            "wanted": [
+              "in place"
+            ]
+          },
+          {
+            "name": "object broken",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "impact",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "soft",
+              "hard"
+            ],
+            "usual": "soft",
+            "wanted": []
+          },
+          {
+            "name": "set down spot",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "well on",
+              "past edge"
+            ],
+            "usual": "well on",
+            "wanted": []
+          },
+          {
+            "name": "release height",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "near",
+              "high"
+            ],
+            "usual": "near",
+            "wanted": []
+          },
+          {
+            "name": "lowering speed",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "slow",
+              "fast"
+            ],
+            "usual": "slow",
+            "wanted": []
+          },
+          {
+            "name": "release tilt",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "straight",
+              "tilted"
+            ],
+            "usual": "straight",
+            "wanted": []
+          },
+          {
+            "name": "object shape",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "wide base",
+              "narrow base",
+              "round"
+            ],
+            "usual": "wide base",
+            "wanted": []
+          },
+          {
+            "name": "support slope",
+            "about": "support",
+            "role": "given",
+            "values": [
+              "level",
+              "sloped"
+            ],
+            "usual": "level",
+            "wanted": []
+          },
+          {
+            "name": "object fragility",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "sturdy",
+              "fragile"
+            ],
+            "usual": "sturdy",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "object ends up",
+            "how": "After release, gravity pulls the object, and it stays only if the support holds it under its weight and it does not roll or topple.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "set down spot",
+                    "is": [
+                      "past edge"
+                    ]
+                  }
+                ],
+                "then": "fallen off"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object shape",
+                    "is": [
+                      "round"
+                    ]
+                  },
+                  {
+                    "variable": "support slope",
+                    "is": [
+                      "sloped"
+                    ]
+                  }
+                ],
+                "then": "fallen off"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object shape",
+                    "is": [
+                      "narrow base"
+                    ]
+                  },
+                  {
+                    "variable": "release tilt",
+                    "is": [
+                      "tilted"
+                    ]
+                  }
+                ],
+                "then": "tipped over"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object shape",
+                    "is": [
+                      "narrow base"
+                    ]
+                  },
+                  {
+                    "variable": "support slope",
+                    "is": [
+                      "sloped"
+                    ]
+                  }
+                ],
+                "then": "tipped over"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object shape",
+                    "is": [
+                      "narrow base"
+                    ]
+                  },
+                  {
+                    "variable": "impact",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "tipped over"
+              }
+            ],
+            "otherwise": "in place"
+          },
+          {
+            "effect": "object broken",
+            "how": "A fragile object cracks when it takes a sharp knock from landing, toppling or falling.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "object fragility",
+                    "is": [
+                      "fragile"
+                    ]
+                  },
+                  {
+                    "variable": "object ends up",
+                    "is": [
+                      "tipped over",
+                      "fallen off"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object fragility",
+                    "is": [
+                      "fragile"
+                    ]
+                  },
+                  {
+                    "variable": "impact",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "impact",
+            "how": "The faster the object is moving when it meets the support, the harder it strikes, whether it was dropped or pushed down quickly.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "release height",
+                    "is": [
+                      "high"
+                    ]
+                  }
+                ],
+                "then": "hard"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "lowering speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "hard"
+              }
+            ],
+            "otherwise": "soft"
+          }
+        ]
+      }
+    },
+    "Carrying": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:18+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "hand",
+          "object",
+          "place",
+          "other place"
+        ],
+        "variables": [
+          {
+            "name": "object dropped",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "object damaged",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "contents spilled",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "object bumped",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "grip force",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "light",
+              "firm",
+              "hard"
+            ],
+            "usual": "firm",
+            "wanted": []
+          },
+          {
+            "name": "move speed",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "slow",
+              "medium",
+              "fast"
+            ],
+            "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "object tilt",
+            "about": "object",
+            "role": "chosen",
+            "values": [
+              "level",
+              "tipped"
+            ],
+            "usual": "level",
+            "wanted": []
+          },
+          {
+            "name": "way cluttered",
+            "about": "none",
+            "role": "given",
+            "values": [
+              "clear",
+              "cluttered"
+            ],
+            "usual": "clear",
+            "wanted": []
+          },
+          {
+            "name": "object weight",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "light",
+              "medium",
+              "heavy"
+            ],
+            "usual": "light",
+            "wanted": []
+          },
+          {
+            "name": "grip slippery",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "object fragile",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "open contents",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "object bumped",
+            "how": "Moving quickly through a crowded way leaves too little room and time to steer the object around things.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "way cluttered",
+                    "is": [
+                      "cluttered"
+                    ]
+                  },
+                  {
+                    "variable": "move speed",
+                    "is": [
+                      "medium",
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "object dropped",
+            "how": "The object slips out when its weight, jolts or swinging are more than the friction of the grip can hold.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "variable": "object weight",
+                    "is": [
+                      "medium",
+                      "heavy"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "variable": "grip slippery",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "variable": "move speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "variable": "object bumped",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "firm"
+                    ]
+                  },
+                  {
+                    "variable": "grip slippery",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "object weight",
+                    "is": [
+                      "heavy"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "object damaged",
+            "how": "A fall, a knock or too much squeezing puts more force on a fragile object than it can bear.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "object fragile",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "object dropped",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object fragile",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "object bumped",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object fragile",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "contents spilled",
+            "how": "Loose contents leave an open object when it falls, tips, gets knocked or sloshes from fast movement.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "open contents",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "object dropped",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "open contents",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "object tilt",
+                    "is": [
+                      "tipped"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "open contents",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "object bumped",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "open contents",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "move speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          }
+        ]
+      }
+    },
+    "Transporting": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:18+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "hand",
+          "object",
+          "support",
+          "other support"
+        ],
+        "variables": [
+          {
+            "name": "object arrives",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "yes",
+            "wanted": [
+              "yes"
+            ]
+          },
+          {
+            "name": "object standing",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "tipped",
+              "upright"
+            ],
+            "usual": "upright",
+            "wanted": [
+              "upright"
+            ]
+          },
+          {
+            "name": "object condition",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "broken",
+              "whole"
+            ],
+            "usual": "whole",
+            "wanted": [
+              "whole"
+            ]
+          },
+          {
+            "name": "object held",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "dropped",
+              "held"
+            ],
+            "usual": "held",
+            "wanted": []
+          },
+          {
+            "name": "grip force",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "weak",
+              "firm",
+              "crushing"
+            ],
+            "usual": "firm",
+            "wanted": []
+          },
+          {
+            "name": "object weight",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "light",
+              "heavy"
+            ],
+            "usual": "light",
+            "wanted": []
+          },
+          {
+            "name": "object slippery",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "release height",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "touching",
+              "just above",
+              "high"
+            ],
+            "usual": "touching",
+            "wanted": []
+          },
+          {
+            "name": "placement",
+            "about": "object",
+            "role": "chosen",
+            "values": [
+              "over edge",
+              "near edge",
+              "well inside"
+            ],
+            "usual": "well inside",
+            "wanted": []
+          },
+          {
+            "name": "object shape",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "narrow",
+              "broad"
+            ],
+            "usual": "broad",
+            "wanted": []
+          },
+          {
+            "name": "surface level",
+            "about": "other support",
+            "role": "given",
+            "values": [
+              "tilted",
+              "level"
+            ],
+            "usual": "level",
+            "wanted": []
+          },
+          {
+            "name": "object fragile",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "object held",
+            "how": "Friction from the grip must carry the object's weight, or it slips out of the hand on the way.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "weak"
+                    ]
+                  },
+                  {
+                    "variable": "object weight",
+                    "is": [
+                      "heavy"
+                    ]
+                  }
+                ],
+                "then": "dropped"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "weak"
+                    ]
+                  },
+                  {
+                    "variable": "object slippery",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "dropped"
+              }
+            ],
+            "otherwise": "held"
+          },
+          {
+            "effect": "object arrives",
+            "how": "The object stays on the other support only if it gets there in the hand and is let go where the surface can hold it.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "object held",
+                    "is": [
+                      "dropped"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "placement",
+                    "is": [
+                      "over edge"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "placement",
+                    "is": [
+                      "near edge"
+                    ]
+                  },
+                  {
+                    "variable": "release height",
+                    "is": [
+                      "high"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
+          },
+          {
+            "effect": "object standing",
+            "how": "A fall, a hard landing or a slope can push the object's weight past its base so that it topples.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "object arrives",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "tipped"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "release height",
+                    "is": [
+                      "high"
+                    ]
+                  }
+                ],
+                "then": "tipped"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object shape",
+                    "is": [
+                      "narrow"
+                    ]
+                  },
+                  {
+                    "variable": "release height",
+                    "is": [
+                      "just above"
+                    ]
+                  }
+                ],
+                "then": "tipped"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object shape",
+                    "is": [
+                      "narrow"
+                    ]
+                  },
+                  {
+                    "variable": "surface level",
+                    "is": [
+                      "tilted"
+                    ]
+                  }
+                ],
+                "then": "tipped"
+              }
+            ],
+            "otherwise": "upright"
+          },
+          {
+            "effect": "object condition",
+            "how": "A fragile object breaks when squeezed too hard or when it hits a surface after a fall.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "object fragile",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "crushing"
+                    ]
+                  }
+                ],
+                "then": "broken"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object fragile",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "object arrives",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "broken"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object fragile",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "release height",
+                    "is": [
+                      "high"
+                    ]
+                  }
+                ],
+                "then": "broken"
+              }
+            ],
+            "otherwise": "whole"
+          }
+        ]
+      }
+    },
+    "Opening": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:20+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "hand",
+          "door",
+          "container"
+        ],
+        "variables": [
+          {
+            "name": "door position",
+            "about": "door",
+            "role": "follows",
+            "values": [
+              "shut",
+              "partly open",
+              "open"
+            ],
+            "usual": "open",
+            "wanted": [
+              "open"
+            ]
+          },
+          {
+            "name": "door bangs",
+            "about": "door",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "things fall out",
+            "about": "container",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "container shifts",
+            "about": "container",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "swing speed",
+            "about": "door",
+            "role": "follows",
+            "values": [
+              "none",
+              "slow",
+              "fast"
+            ],
+            "usual": "slow",
+            "wanted": []
+          },
+          {
+            "name": "door comes free",
+            "about": "door",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "yes",
+            "wanted": []
+          },
+          {
+            "name": "pull force",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "gentle",
+              "firm",
+              "hard"
+            ],
+            "usual": "firm",
+            "wanted": []
+          },
+          {
+            "name": "release point",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "early",
+              "far"
+            ],
+            "usual": "far",
+            "wanted": []
+          },
+          {
+            "name": "catch hold",
+            "about": "door",
+            "role": "given",
+            "values": [
+              "light",
+              "stiff"
+            ],
+            "usual": "light",
+            "wanted": []
+          },
+          {
+            "name": "door tendency",
+            "about": "door",
+            "role": "given",
+            "values": [
+              "swings shut",
+              "stays put",
+              "falls open"
+            ],
+            "usual": "stays put",
+            "wanted": []
+          },
+          {
+            "name": "container weight",
+            "about": "container",
+            "role": "given",
+            "values": [
+              "light",
+              "heavy or fixed"
+            ],
+            "usual": "heavy or fixed",
+            "wanted": []
+          },
+          {
+            "name": "contents placement",
+            "about": "container",
+            "role": "given",
+            "values": [
+              "settled",
+              "wobbly",
+              "leaning on door"
+            ],
+            "usual": "settled",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "door comes free",
+            "how": "The door opens only if the pull overcomes the latch, magnet or seal holding it shut.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "pull force",
+                    "is": [
+                      "gentle"
+                    ]
+                  },
+                  {
+                    "variable": "catch hold",
+                    "is": [
+                      "stiff"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
+          },
+          {
+            "effect": "swing speed",
+            "how": "Once free, the door picks up more speed the harder it is pulled.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "door comes free",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "none"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "pull force",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "fast"
+              }
+            ],
+            "otherwise": "slow"
+          },
+          {
+            "effect": "door position",
+            "how": "After the hand lets go, the door's momentum, weight, hinges or spring decide where it ends up.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "swing speed",
+                    "is": [
+                      "none"
+                    ]
+                  }
+                ],
+                "then": "shut"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "door tendency",
+                    "is": [
+                      "swings shut"
+                    ]
+                  }
+                ],
+                "then": "shut"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "door tendency",
+                    "is": [
+                      "falls open"
+                    ]
+                  }
+                ],
+                "then": "open"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "release point",
+                    "is": [
+                      "far"
+                    ]
+                  }
+                ],
+                "then": "open"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "swing speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "open"
+              }
+            ],
+            "otherwise": "partly open"
+          },
+          {
+            "effect": "door bangs",
+            "how": "A door that is moving fast when it reaches the end of its swing hits its stop or something nearby.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "swing speed",
+                    "is": [
+                      "fast"
+                    ]
+                  },
+                  {
+                    "variable": "door tendency",
+                    "is": [
+                      "stays put",
+                      "falls open"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "swing speed",
+                    "is": [
+                      "slow"
+                    ]
+                  },
+                  {
+                    "variable": "door tendency",
+                    "is": [
+                      "falls open"
+                    ]
+                  },
+                  {
+                    "variable": "release point",
+                    "is": [
+                      "early"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "things fall out",
+            "how": "Things resting on the door lose their support when it opens, and a fast swing shakes wobbly things over.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "swing speed",
+                    "is": [
+                      "none"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "contents placement",
+                    "is": [
+                      "leaning on door"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "contents placement",
+                    "is": [
+                      "wobbly"
+                    ]
+                  },
+                  {
+                    "variable": "swing speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "container shifts",
+            "how": "With no hand holding it, a light container is dragged along when the pull on the door is strong.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "container weight",
+                    "is": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "variable": "pull force",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "container weight",
+                    "is": [
+                      "light"
+                    ]
+                  },
+                  {
+                    "variable": "pull force",
+                    "is": [
+                      "firm"
+                    ]
+                  },
+                  {
+                    "variable": "catch hold",
+                    "is": [
+                      "stiff"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          }
+        ]
+      }
+    },
+    "Closing": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:20+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "hand",
+          "door",
+          "container"
+        ],
+        "variables": [
+          {
+            "name": "door position",
+            "about": "door",
+            "role": "follows",
+            "values": [
+              "open",
+              "ajar",
+              "shut"
+            ],
+            "usual": "shut",
+            "wanted": [
+              "shut"
+            ]
+          },
+          {
+            "name": "noise",
+            "about": "door",
+            "role": "follows",
+            "values": [
+              "quiet",
+              "bang"
+            ],
+            "usual": "quiet",
+            "wanted": [
+              "quiet"
+            ]
+          },
+          {
+            "name": "items fallen",
+            "about": "container",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "arrival speed",
+            "about": "door",
+            "role": "follows",
+            "values": [
+              "stops short",
+              "gentle",
+              "hard"
+            ],
+            "usual": "gentle",
+            "wanted": []
+          },
+          {
+            "name": "push speed",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "slow",
+              "medium",
+              "fast"
+            ],
+            "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "release point",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "wide open",
+              "nearly shut",
+              "fully shut"
+            ],
+            "usual": "fully shut",
+            "wanted": []
+          },
+          {
+            "name": "way blocked",
+            "about": "container",
+            "role": "given",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "door tendency",
+            "about": "container",
+            "role": "given",
+            "values": [
+              "swings shut",
+              "stays put",
+              "swings open"
+            ],
+            "usual": "stays put",
+            "wanted": []
+          },
+          {
+            "name": "soft closer",
+            "about": "container",
+            "role": "given",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "door catch",
+            "about": "container",
+            "role": "given",
+            "values": [
+              "none",
+              "present"
+            ],
+            "usual": "present",
+            "wanted": []
+          },
+          {
+            "name": "loose items",
+            "about": "container",
+            "role": "given",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "door position",
+            "how": "The door stays shut if it reaches the frame and neither bounce nor its own swing carries it back past what the catch can hold.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "arrival speed",
+                    "is": [
+                      "stops short"
+                    ]
+                  },
+                  {
+                    "variable": "release point",
+                    "is": [
+                      "wide open"
+                    ]
+                  }
+                ],
+                "then": "open"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "arrival speed",
+                    "is": [
+                      "stops short"
+                    ]
+                  }
+                ],
+                "then": "ajar"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "door catch",
+                    "is": [
+                      "none"
+                    ]
+                  },
+                  {
+                    "variable": "door tendency",
+                    "is": [
+                      "swings open"
+                    ]
+                  }
+                ],
+                "then": "ajar"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "door catch",
+                    "is": [
+                      "none"
+                    ]
+                  },
+                  {
+                    "variable": "arrival speed",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "ajar"
+              }
+            ],
+            "otherwise": "shut"
+          },
+          {
+            "effect": "noise",
+            "how": "A door that hits the frame fast makes a bang.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "arrival speed",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "bang"
+              }
+            ],
+            "otherwise": "quiet"
+          },
+          {
+            "effect": "items fallen",
+            "how": "The jolt of a hard stop tips over or throws loose things in the door or container.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "arrival speed",
+                    "is": [
+                      "hard"
+                    ]
+                  },
+                  {
+                    "variable": "loose items",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "arrival speed",
+            "how": "The hand's push carries the door toward the frame, while hinge drag, its own swing, a soft closer or something in the way changes how fast it gets there.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "way blocked",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "stops short"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "release point",
+                    "is": [
+                      "fully shut"
+                    ]
+                  },
+                  {
+                    "variable": "push speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "hard"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "release point",
+                    "is": [
+                      "fully shut"
+                    ]
+                  }
+                ],
+                "then": "gentle"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "push speed",
+                    "is": [
+                      "slow"
+                    ]
+                  },
+                  {
+                    "variable": "door tendency",
+                    "is": [
+                      "stays put",
+                      "swings open"
+                    ]
+                  }
+                ],
+                "then": "stops short"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "release point",
+                    "is": [
+                      "wide open"
+                    ]
+                  },
+                  {
+                    "variable": "push speed",
+                    "is": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "variable": "door tendency",
+                    "is": [
+                      "stays put",
+                      "swings open"
+                    ]
+                  }
+                ],
+                "then": "stops short"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "soft closer",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "gentle"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "push speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "hard"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "release point",
+                    "is": [
+                      "wide open"
+                    ]
+                  },
+                  {
+                    "variable": "door tendency",
+                    "is": [
+                      "swings shut"
+                    ]
+                  }
+                ],
+                "then": "hard"
+              }
+            ],
+            "otherwise": "gentle"
+          }
+        ]
+      }
+    },
+    "stack a bowl on another bowl": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:20+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "top bowl",
+          "lower bowl",
+          "surface"
+        ],
+        "variables": [
+          {
+            "name": "stack state",
+            "about": "top bowl",
+            "role": "follows",
+            "values": [
+              "falls",
+              "wobbly",
+              "steady"
+            ],
+            "usual": "steady",
+            "wanted": [
+              "steady"
+            ]
+          },
+          {
+            "name": "damage",
+            "about": "none",
+            "role": "follows",
+            "values": [
+              "none",
+              "chipped",
+              "broken"
+            ],
+            "usual": "none",
+            "wanted": [
+              "none"
+            ]
+          },
+          {
+            "name": "impact",
+            "about": "top bowl",
+            "role": "follows",
+            "values": [
+              "soft",
+              "hard"
+            ],
+            "usual": "soft",
+            "wanted": []
+          },
+          {
+            "name": "placement",
+            "about": "top bowl",
+            "role": "chosen",
+            "values": [
+              "centered",
+              "off center",
+              "far off"
+            ],
+            "usual": "centered",
+            "wanted": []
+          },
+          {
+            "name": "size compared",
+            "about": "top bowl",
+            "role": "given",
+            "values": [
+              "smaller",
+              "same",
+              "larger"
+            ],
+            "usual": "same",
+            "wanted": []
+          },
+          {
+            "name": "inside contents",
+            "about": "lower bowl",
+            "role": "chosen",
+            "values": [
+              "empty",
+              "object inside"
+            ],
+            "usual": "empty",
+            "wanted": []
+          },
+          {
+            "name": "base tilt",
+            "about": "surface",
+            "role": "chosen",
+            "values": [
+              "level",
+              "tilted"
+            ],
+            "usual": "level",
+            "wanted": []
+          },
+          {
+            "name": "lowering speed",
+            "about": "top bowl",
+            "role": "chosen",
+            "values": [
+              "slow",
+              "fast"
+            ],
+            "usual": "slow",
+            "wanted": []
+          },
+          {
+            "name": "release height",
+            "about": "top bowl",
+            "role": "chosen",
+            "values": [
+              "touching",
+              "above"
+            ],
+            "usual": "touching",
+            "wanted": []
+          },
+          {
+            "name": "material",
+            "about": "none",
+            "role": "given",
+            "values": [
+              "sturdy",
+              "fragile"
+            ],
+            "usual": "fragile",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "stack state",
+            "how": "The top bowl stays put only if its weight rests evenly and well inside the support of the lower bowl.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "placement",
+                    "is": [
+                      "far off"
+                    ]
+                  }
+                ],
+                "then": "falls"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "placement",
+                    "is": [
+                      "off center"
+                    ]
+                  },
+                  {
+                    "variable": "base tilt",
+                    "is": [
+                      "tilted"
+                    ]
+                  }
+                ],
+                "then": "falls"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "placement",
+                    "is": [
+                      "off center"
+                    ]
+                  }
+                ],
+                "then": "wobbly"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "inside contents",
+                    "is": [
+                      "object inside"
+                    ]
+                  }
+                ],
+                "then": "wobbly"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "size compared",
+                    "is": [
+                      "larger"
+                    ]
+                  }
+                ],
+                "then": "wobbly"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "base tilt",
+                    "is": [
+                      "tilted"
+                    ]
+                  }
+                ],
+                "then": "wobbly"
+              }
+            ],
+            "otherwise": "steady"
+          },
+          {
+            "effect": "impact",
+            "how": "A bowl that is moved fast or dropped from above hits the lower bowl with more force.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "lowering speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "hard"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "release height",
+                    "is": [
+                      "above"
+                    ]
+                  }
+                ],
+                "then": "hard"
+              }
+            ],
+            "otherwise": "soft"
+          },
+          {
+            "effect": "damage",
+            "how": "A fall or a hard knock puts a sudden load on the bowls, which can chip or break them.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "stack state",
+                    "is": [
+                      "falls"
+                    ]
+                  },
+                  {
+                    "variable": "material",
+                    "is": [
+                      "fragile"
+                    ]
+                  }
+                ],
+                "then": "broken"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "impact",
+                    "is": [
+                      "hard"
+                    ]
+                  },
+                  {
+                    "variable": "material",
+                    "is": [
+                      "fragile"
+                    ]
+                  }
+                ],
+                "then": "chipped"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "stack state",
+                    "is": [
+                      "falls"
+                    ]
+                  },
+                  {
+                    "variable": "impact",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "chipped"
+              }
+            ],
+            "otherwise": "none"
+          }
+        ]
+      }
+    },
+    "cut a loaf of bread with a knife": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:31+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "loaf",
+          "knife",
+          "cutter"
+        ],
+        "variables": [
+          {
+            "name": "cut through",
+            "about": "loaf",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "yes",
+            "wanted": [
+              "yes"
+            ]
+          },
+          {
+            "name": "loaf squashed",
+            "about": "loaf",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "finger cut",
+            "about": "cutter",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "blade type",
+            "about": "knife",
+            "role": "chosen",
+            "values": [
+              "smooth",
+              "serrated"
+            ],
+            "usual": "serrated",
+            "wanted": []
+          },
+          {
+            "name": "blade sharpness",
+            "about": "knife",
+            "role": "given",
+            "values": [
+              "dull",
+              "sharp"
+            ],
+            "usual": "sharp",
+            "wanted": []
+          },
+          {
+            "name": "blade grip",
+            "about": "knife",
+            "role": "follows",
+            "values": [
+              "poor",
+              "good"
+            ],
+            "usual": "good",
+            "wanted": []
+          },
+          {
+            "name": "stroke",
+            "about": "cutter",
+            "role": "chosen",
+            "values": [
+              "pushing",
+              "sawing"
+            ],
+            "usual": "sawing",
+            "wanted": []
+          },
+          {
+            "name": "press force",
+            "about": "cutter",
+            "role": "chosen",
+            "values": [
+              "light",
+              "medium",
+              "hard"
+            ],
+            "usual": "light",
+            "wanted": []
+          },
+          {
+            "name": "crumb firmness",
+            "about": "loaf",
+            "role": "given",
+            "values": [
+              "soft",
+              "firm"
+            ],
+            "usual": "firm",
+            "wanted": []
+          },
+          {
+            "name": "knife slips",
+            "about": "knife",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "finger place",
+            "about": "cutter",
+            "role": "chosen",
+            "values": [
+              "well clear",
+              "close by",
+              "in blade path"
+            ],
+            "usual": "well clear",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "blade grip",
+            "how": "Teeth or a keen edge catch the crust and start to part it instead of skating over it.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "blade type",
+                    "is": [
+                      "serrated"
+                    ]
+                  }
+                ],
+                "then": "good"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "blade sharpness",
+                    "is": [
+                      "sharp"
+                    ]
+                  }
+                ],
+                "then": "good"
+              }
+            ],
+            "otherwise": "poor"
+          },
+          {
+            "effect": "cut through",
+            "how": "The edge parts the bread when it is drawn across it or pushed into it strongly enough.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "stroke",
+                    "is": [
+                      "pushing"
+                    ]
+                  },
+                  {
+                    "variable": "press force",
+                    "is": [
+                      "light"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "blade grip",
+                    "is": [
+                      "poor"
+                    ]
+                  },
+                  {
+                    "variable": "press force",
+                    "is": [
+                      "light"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
+          },
+          {
+            "effect": "loaf squashed",
+            "how": "Downward force that is not used up in cutting crushes the crust and crumb.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "press force",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "press force",
+                    "is": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "variable": "stroke",
+                    "is": [
+                      "pushing"
+                    ]
+                  },
+                  {
+                    "variable": "crumb firmness",
+                    "is": [
+                      "soft"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "press force",
+                    "is": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "variable": "stroke",
+                    "is": [
+                      "pushing"
+                    ]
+                  },
+                  {
+                    "variable": "blade grip",
+                    "is": [
+                      "poor"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "knife slips",
+            "how": "An edge that does not catch the crust can slide sideways off it when pressed.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "blade grip",
+                    "is": [
+                      "poor"
+                    ]
+                  },
+                  {
+                    "variable": "press force",
+                    "is": [
+                      "medium",
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "finger cut",
+            "how": "The blade cuts a finger that lies in its path or is close enough to be reached when it slips.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "finger place",
+                    "is": [
+                      "in blade path"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "finger place",
+                    "is": [
+                      "close by"
+                    ]
+                  },
+                  {
+                    "variable": "knife slips",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          }
+        ]
+      }
+    },
+    "warm milk in a pot on the stove": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:31+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "milk",
+          "pot",
+          "stove",
+          "cook"
+        ],
+        "variables": [
+          {
+            "name": "milk temperature",
+            "about": "milk",
+            "role": "follows",
+            "values": [
+              "cold",
+              "warm",
+              "boiling"
+            ],
+            "usual": "warm",
+            "wanted": [
+              "warm"
+            ]
+          },
+          {
+            "name": "boiled over",
+            "about": "milk",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "bottom scorched",
+            "about": "milk",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "burner heat",
+            "about": "stove",
+            "role": "chosen",
+            "values": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "usual": "low",
+            "wanted": []
+          },
+          {
+            "name": "heating time",
+            "about": "cook",
+            "role": "chosen",
+            "values": [
+              "short",
+              "medium",
+              "long"
+            ],
+            "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "milk amount",
+            "about": "pot",
+            "role": "chosen",
+            "values": [
+              "small",
+              "medium",
+              "large"
+            ],
+            "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "stirring",
+            "about": "cook",
+            "role": "chosen",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "yes",
+            "wanted": []
+          },
+          {
+            "name": "pot base",
+            "about": "pot",
+            "role": "given",
+            "values": [
+              "thin",
+              "thick"
+            ],
+            "usual": "thick",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "milk temperature",
+            "how": "Heat flows from the burner into the milk over time, and more milk takes longer to heat.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "heating time",
+                    "is": [
+                      "short"
+                    ]
+                  },
+                  {
+                    "variable": "burner heat",
+                    "is": [
+                      "low",
+                      "medium"
+                    ]
+                  }
+                ],
+                "then": "cold"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "heating time",
+                    "is": [
+                      "short"
+                    ]
+                  },
+                  {
+                    "variable": "milk amount",
+                    "is": [
+                      "large"
+                    ]
+                  }
+                ],
+                "then": "cold"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "heating time",
+                    "is": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "variable": "burner heat",
+                    "is": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "variable": "milk amount",
+                    "is": [
+                      "large"
+                    ]
+                  }
+                ],
+                "then": "cold"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "heating time",
+                    "is": [
+                      "long"
+                    ]
+                  },
+                  {
+                    "variable": "burner heat",
+                    "is": [
+                      "low"
+                    ]
+                  },
+                  {
+                    "variable": "milk amount",
+                    "is": [
+                      "large"
+                    ]
+                  }
+                ],
+                "then": "warm"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "heating time",
+                    "is": [
+                      "long"
+                    ]
+                  }
+                ],
+                "then": "boiling"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "heating time",
+                    "is": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "variable": "burner heat",
+                    "is": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "variable": "milk amount",
+                    "is": [
+                      "small",
+                      "medium"
+                    ]
+                  }
+                ],
+                "then": "boiling"
+              }
+            ],
+            "otherwise": "warm"
+          },
+          {
+            "effect": "boiled over",
+            "how": "Boiling milk traps steam under its skin and foams up, past the rim if there is too little room or too much heat.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "milk temperature",
+                    "is": [
+                      "boiling"
+                    ]
+                  },
+                  {
+                    "variable": "milk amount",
+                    "is": [
+                      "large"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "milk temperature",
+                    "is": [
+                      "boiling"
+                    ]
+                  },
+                  {
+                    "variable": "burner heat",
+                    "is": [
+                      "medium",
+                      "high"
+                    ]
+                  },
+                  {
+                    "variable": "stirring",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "bottom scorched",
+            "how": "Milk solids settle on the hot bottom of the pot and burn if it gets too hot there or they are not stirred away.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "burner heat",
+                    "is": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "variable": "stirring",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "burner heat",
+                    "is": [
+                      "high"
+                    ]
+                  },
+                  {
+                    "variable": "pot base",
+                    "is": [
+                      "thin"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "burner heat",
+                    "is": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "variable": "pot base",
+                    "is": [
+                      "thin"
+                    ]
+                  },
+                  {
+                    "variable": "stirring",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "heating time",
+                    "is": [
+                      "long"
+                    ]
+                  },
+                  {
+                    "variable": "stirring",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          }
+        ]
+      }
+    },
+    "wipe a wet table with a sponge": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:31+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "wiper",
+          "sponge",
+          "table",
+          "water",
+          "floor"
+        ],
+        "variables": [
+          {
+            "name": "water left on table",
+            "about": "table",
+            "role": "follows",
+            "values": [
+              "damp film",
+              "wet patches",
+              "puddles"
+            ],
+            "usual": "damp film",
+            "wanted": [
+              "damp film"
+            ]
+          },
+          {
+            "name": "water on floor",
+            "about": "floor",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "sponge full",
+            "about": "sponge",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "water amount",
+            "about": "water",
+            "role": "given",
+            "values": [
+              "little",
+              "much"
+            ],
+            "usual": "little",
+            "wanted": []
+          },
+          {
+            "name": "sponge at start",
+            "about": "sponge",
+            "role": "chosen",
+            "values": [
+              "not dripping",
+              "dripping"
+            ],
+            "usual": "not dripping",
+            "wanted": []
+          },
+          {
+            "name": "wringing as needed",
+            "about": "wiper",
+            "role": "chosen",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "area wiped",
+            "about": "wiper",
+            "role": "chosen",
+            "values": [
+              "part",
+              "all wet area"
+            ],
+            "usual": "all wet area",
+            "wanted": []
+          },
+          {
+            "name": "wipe direction",
+            "about": "wiper",
+            "role": "chosen",
+            "values": [
+              "away from edge",
+              "toward edge"
+            ],
+            "usual": "away from edge",
+            "wanted": []
+          },
+          {
+            "name": "wipe speed",
+            "about": "wiper",
+            "role": "chosen",
+            "values": [
+              "slow",
+              "medium",
+              "fast"
+            ],
+            "usual": "medium",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "sponge full",
+            "how": "A sponge holds only so much water, and once full it stops soaking up more unless it is squeezed out into a sink or bowl.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "wringing as needed",
+                    "is": [
+                      "no"
+                    ]
+                  },
+                  {
+                    "variable": "sponge at start",
+                    "is": [
+                      "dripping"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "wringing as needed",
+                    "is": [
+                      "no"
+                    ]
+                  },
+                  {
+                    "variable": "water amount",
+                    "is": [
+                      "much"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "water left on table",
+            "how": "The sponge soaks up water where it passes while it has room, but a full sponge only spreads water around and missed spots stay wet.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "area wiped",
+                    "is": [
+                      "part"
+                    ]
+                  },
+                  {
+                    "variable": "water amount",
+                    "is": [
+                      "much"
+                    ]
+                  }
+                ],
+                "then": "puddles"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "sponge full",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "water amount",
+                    "is": [
+                      "much"
+                    ]
+                  }
+                ],
+                "then": "puddles"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "area wiped",
+                    "is": [
+                      "part"
+                    ]
+                  }
+                ],
+                "then": "wet patches"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "sponge full",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "wet patches"
+              }
+            ],
+            "otherwise": "damp film"
+          },
+          {
+            "effect": "water on floor",
+            "how": "Water that the sponge does not soak up is pushed ahead of it and can go over the table edge.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "wipe direction",
+                    "is": [
+                      "toward edge"
+                    ]
+                  },
+                  {
+                    "variable": "sponge full",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "wipe direction",
+                    "is": [
+                      "toward edge"
+                    ]
+                  },
+                  {
+                    "variable": "water amount",
+                    "is": [
+                      "much"
+                    ]
+                  },
+                  {
+                    "variable": "wipe speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          }
+        ]
+      }
+    },
+    "a mug standing near the edge of a table is bumped": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T08:55:31+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "mug",
+          "drink",
+          "table",
+          "floor",
+          "bumper"
+        ],
+        "variables": [
+          {
+            "name": "bump strength",
+            "about": "bumper",
+            "role": "chosen",
+            "values": [
+              "light",
+              "medium",
+              "hard"
+            ],
+            "usual": "light",
+            "wanted": []
+          },
+          {
+            "name": "bump height",
+            "about": "bumper",
+            "role": "chosen",
+            "values": [
+              "low",
+              "high"
+            ],
+            "usual": "low",
+            "wanted": []
+          },
+          {
+            "name": "bump direction",
+            "about": "bumper",
+            "role": "chosen",
+            "values": [
+              "away from edge",
+              "along edge",
+              "toward edge"
+            ],
+            "usual": "toward edge",
+            "wanted": []
+          },
+          {
+            "name": "gap to edge",
+            "about": "mug",
+            "role": "given",
+            "values": [
+              "overhanging",
+              "close",
+              "some room"
+            ],
+            "usual": "close",
+            "wanted": []
+          },
+          {
+            "name": "drink level",
+            "about": "drink",
+            "role": "given",
+            "values": [
+              "empty",
+              "partly full",
+              "brim full"
+            ],
+            "usual": "partly full",
+            "wanted": []
+          },
+          {
+            "name": "floor surface",
+            "about": "floor",
+            "role": "given",
+            "values": [
+              "soft",
+              "hard"
+            ],
+            "usual": "hard",
+            "wanted": []
+          },
+          {
+            "name": "mug slide",
+            "about": "mug",
+            "role": "follows",
+            "values": [
+              "none",
+              "short",
+              "long"
+            ],
+            "usual": "none",
+            "wanted": []
+          },
+          {
+            "name": "mug tips",
+            "about": "mug",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "mug falls",
+            "about": "mug",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "drink spilled",
+            "about": "drink",
+            "role": "follows",
+            "values": [
+              "none",
+              "some",
+              "most"
+            ],
+            "usual": "none",
+            "wanted": [
+              "none"
+            ]
+          },
+          {
+            "name": "mug broken",
+            "about": "mug",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "mug slide",
+            "how": "A strong enough push overcomes friction with the table and moves the mug, farthest when the hit is hard.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "bump strength",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "long"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "bump strength",
+                    "is": [
+                      "medium"
+                    ]
+                  },
+                  {
+                    "variable": "bump height",
+                    "is": [
+                      "low"
+                    ]
+                  }
+                ],
+                "then": "short"
+              }
+            ],
+            "otherwise": "none"
+          },
+          {
+            "effect": "mug tips",
+            "how": "A firm push high on the mug turns it over its bottom rim instead of only moving it.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "bump strength",
+                    "is": [
+                      "medium",
+                      "hard"
+                    ]
+                  },
+                  {
+                    "variable": "bump height",
+                    "is": [
+                      "high"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "mug falls",
+            "how": "The mug drops when the push carries or topples its weight past the table edge.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "bump direction",
+                    "is": [
+                      "toward edge"
+                    ]
+                  },
+                  {
+                    "variable": "gap to edge",
+                    "is": [
+                      "overhanging"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "bump direction",
+                    "is": [
+                      "toward edge"
+                    ]
+                  },
+                  {
+                    "variable": "mug slide",
+                    "is": [
+                      "long"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "bump direction",
+                    "is": [
+                      "toward edge"
+                    ]
+                  },
+                  {
+                    "variable": "gap to edge",
+                    "is": [
+                      "close"
+                    ]
+                  },
+                  {
+                    "variable": "mug slide",
+                    "is": [
+                      "short"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "bump direction",
+                    "is": [
+                      "toward edge"
+                    ]
+                  },
+                  {
+                    "variable": "gap to edge",
+                    "is": [
+                      "close"
+                    ]
+                  },
+                  {
+                    "variable": "mug tips",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "drink spilled",
+            "how": "Drink pours out when the mug tips or falls, and a brim full mug slops over when jolted.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "drink level",
+                    "is": [
+                      "empty"
+                    ]
+                  }
+                ],
+                "then": "none"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "mug falls",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "most"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "mug tips",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "most"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "drink level",
+                    "is": [
+                      "brim full"
+                    ]
+                  },
+                  {
+                    "variable": "bump strength",
+                    "is": [
+                      "medium",
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "some"
+              }
+            ],
+            "otherwise": "none"
+          },
+          {
+            "effect": "mug broken",
+            "how": "A fall onto a hard floor gives a sharp impact that cracks or shatters the mug.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "mug falls",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "floor surface",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          }
+        ]
+      }
+    }
+  }
+}

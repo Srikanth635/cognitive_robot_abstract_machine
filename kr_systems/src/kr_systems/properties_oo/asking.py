@@ -1,0 +1,352 @@
+"""
+Asking for everything that the properties know, in KRROOD's entity query language (EQL) and like a world of CRAM.  :attr:`Properties.stored`
+holds what is usual of every kind of thing, and all actions, and variables stand for those of a class::
+
+    properties = Properties()
+    vessel, thing = variable(Vessel, properties.stored), variable(Thing, properties.stored)
+    action = variable(Action, properties.stored)
+
+    entity(vessel).where(vessel.weight < 0.1)                                   # light vessels
+    entity(thing).where(IsFragile(thing=thing))                                 # what breaks
+    set_of(action, thing).where(CanHarm(action=action, thing=thing))            # what can go wrong with what
+
+All of this only reads.  Only inside of :meth:`Properties.asking` is a language model asked about what nobody has laid down here.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import typing
+from pathlib import Path
+
+from kr_systems.knowledge_core import BasicFacts, Claim, Evidence, GoesByBasicFacts, InUse, KnowledgeSystem, Learned, Statement
+from krrood.entity_query_language.factories import variable
+from krrood.entity_query_language.predicate import symbolic_function
+
+from .actions import ACTIONS, Action, action_called
+from .advice import Advice, advise
+from .dispositions import Affordance, Disposition
+from .learning import (
+    WORTH_ASKING,
+    AboutThing,
+    Hint,
+    MaterialContract,
+    ThingContract,
+    alike,
+    class_name,
+    material_from,
+    material_word,
+    thing_from,
+)
+from .materials import Material, materials
+from .property import Property
+from .telling import claims_of, usual_from
+from .things import LAID_OUT, Thing, kind_called, kinds, meant_by, plain
+from .values import NoSuchName, NotKnown, PropertyError
+
+
+class Properties(KnowledgeSystem, GoesByBasicFacts):
+    """What is usual of the things in a household, and what the actions have to do with that."""
+
+    def __init__(self, kinds: typing.Iterable[type[Thing]] = LAID_OUT, learned: Path | str | None = None):
+        """
+        :param kinds: the kinds of things to store what is usual of.
+        :param learned: a file for what is learned with :meth:`asking`.  What is in it already is known from the start.  Without one it is
+            forgotten with this object.
+        :raises PropertyError: if that file is damaged.
+        """
+        self._things: dict[type[Thing], Thing] = {kind: kind(name=kind.__name__) for kind in kinds}
+        self._actions: list[Action] = [action_called(kind) for kind in ACTIONS]
+        self._materials: dict[str, Material] = {}
+        """Those that were learned."""
+        self._observed: dict[tuple[str, str, str], list[tuple[typing.Any, Evidence]]] = {}
+        """By kind, thing and property: what the property was said to be at that time, and what was observed."""
+        self._learned = Learned(learned, sorts=("things", "materials"), needs=("found",), error=PropertyError)
+        for word, entry in self._learned["materials"].items():
+            if entry["answer"]["found"] == "material" and word not in materials():
+                self._materials[word] = material_from(word, entry["answer"], entry["model"])[0]
+        self._own: dict[str, Thing] = {}
+        """What was learned here, by the name of the kind, without what others say of it."""
+        for name, entry in self._learned["things"].items():
+            if entry["answer"]["found"] == "thing" and self._kind_named(name) is None:
+                self._add_learned(name, entry["answer"], entry["model"])
+
+    # One thing ------------------------------------------------------------------------------------
+
+    def of(self, thing: typing.Any) -> Thing:
+        """
+        What is known of something: by the name of its kind, which can also be written like "milk carton", by its class, or for whatever
+        else is recognised.  With ``properties_sdt`` that is also an annotation of the semantic digital twin, and then what the world says
+        of it is taken into account.  With a variable it is a part of the query, like every symbolic function of EQL:
+        ``properties.of(mug).fragile == True``.
+
+        :raises NoSuchName: if there is no kind of that name, and nothing could be learned of it either.
+        """
+        return _of(self, thing)
+
+    def observe(self, thing: typing.Any, name: str, value: typing.Any, source: str) -> Property:
+        """
+        Holds something that was observed against what is known of a thing, and against what is usual for its kind::
+
+            properties.observe(milk, "fill_level", 0.5, source="simulation").standing     # "disagreed", if it was said to be 0.9
+
+        That changes the standing of these statements, and never what they say.  It counts only as long as they say the same: once the world
+        tells something else, that is a new statement and nobody has looked yet.  It is kept as long as this object.
+
+        :param value: a number in the unit of the property, a word, or whether it is so.
+        :raises NoSuchName: if there is no such thing or property.
+        """
+        found = self.of(thing)
+        if isinstance(found, NotKnown):
+            raise NoSuchName(f"Nothing is known of {thing!r}, so nothing can be held against it.")
+        stated = found.details(name)
+        usual = self._things.get(type(found))
+        for each in (found, *([usual] if usual is not None and usual.name != found.name else [])):
+            if (said := each.details(name)).is_known:
+                evidence = Evidence(agrees=said.agrees_with(value), what=f"{name} {value} of {found.name}", source=source)
+                self._observed.setdefault((each.kind, each.name, name), []).append((said.value, evidence))
+                self._with_evidence(each)
+        return found.details(stated.name)
+
+    def basic_facts(self) -> list[Claim]:
+        return [claim for thing in self._things.values() for claim in claims_of(self._own.get(thing.kind, thing))]
+
+    def go_by(self, shared: BasicFacts) -> None:
+        super().go_by(shared)
+        for kind in [each for each in self._things if each.__name__ in self._own]:
+            del self._things[kind]
+            entry = self._learned["things"][kind.__name__]
+            self._add_learned(kind.__name__, entry["answer"], entry["model"])
+
+    def _add_learned(self, name: str, answer: typing.Any, model: str) -> type[Thing]:
+        """Makes a kind of what a model said and others know."""
+        own, _ = thing_from(name, answer, model, self._known_materials)
+        self._own[name] = own(name=name, further_materials=self._materials)
+        kind, _ = thing_from(name, answer, model, self._known_materials, usual_from(self.told_by_others(name)))
+        self._add(kind)
+        return kind
+
+    def _with_evidence(self, thing: Thing) -> Thing:
+        for (kind, name, about), seen in self._observed.items():
+            if (kind, name) == (thing.kind, thing.name):
+                said = thing.properties[about]
+                evidence = tuple(each for value, each in seen if type(value) is type(said.value) and value == said.value)
+                thing.properties[about] = dataclasses.replace(said, evidence=evidence)
+        return thing
+
+    def _find(self, thing: typing.Any) -> Thing:
+        found = self._look_up(thing)
+        return self._with_evidence(found) if isinstance(found, Thing) and self._observed else found
+
+    def _look_up(self, thing: typing.Any) -> Thing:
+        if isinstance(thing, Thing):
+            return thing
+        if isinstance(thing, str):
+            return self._of_kind(self._kind_named(thing) or self._learn(thing) or self._no_kind(thing))
+        if isinstance(thing, type) and issubclass(thing, Thing):
+            return self._of_kind(thing)
+        return self._recognise(thing)
+
+    def _of_kind(self, kind: type[Thing]) -> Thing:
+        """Of a general kind, such as Vessel, only little is usual, so it is not among what is stored."""
+        return self._things.get(kind) or kind(name=kind.__name__, further_materials=self._materials)
+
+    def _kind_named(self, name: str) -> type[Thing] | None:
+        """One that is laid down or was learned."""
+        return next(
+            (kind for kind in (*self._things, *kinds().values()) if plain(kind.__name__) == meant_by(name)), None
+        )
+
+    def _no_kind(self, name: str) -> typing.NoReturn:
+        reason = next(
+            (
+                why
+                for subject, why in (self._asking.problems if self._asking else {}).items()
+                if plain(subject) == plain(f"thing {name}")
+            ),
+            None,
+        )
+        if reason:
+            raise NoSuchName(f"There is no kind of thing {name!r}, and nothing was learned of it: {reason}")
+        kind_called(name)
+        raise NoSuchName(f"There is no kind of thing {name!r}.")
+
+    def _recognise(self, thing: typing.Any) -> Thing:
+        """
+        What is known of something that is not of this system.  Whoever has a world of its own can say here what is in it.
+
+        :raises TypeError: if it is nothing that has properties.
+        """
+        raise TypeError(f"{thing!r} is neither a kind of thing nor the name of one.")
+
+    def kind(self, name: str) -> type[Thing]:
+        """
+        The class for a name, to be used like those that can be imported: ``variable(properties.kind("Mug"), properties.stored)``.  It is the
+        only way to one that was learned.
+        """
+        return self._kind_named(name) or self._no_kind(name)
+
+    def action(self, name: typing.Any) -> Action:
+        """An action by its class, or by its name, also as CRAM calls it, such as PickUpAction."""
+        return action_called(name)
+
+    # What nobody has laid down ------------------------------------------------------------------------
+
+    def forget(self, name: str) -> None:
+        """
+        Drops what was learned of a thing or material, so that it can be asked about again.
+
+        :raises NoSuchName: if nothing was learned under that name.
+        """
+        words = [word for word in self._learned["materials"] if plain(word) == plain(name)]
+        names = [each for each in self._learned["things"] if plain(each) == plain(name)]
+        if not words and not names:
+            raise NoSuchName(f"Nothing was learned of {name!r}.")
+        for word in words:
+            self._learned.forget("materials", word)
+            self._materials.pop(word, None)
+        for each in names:
+            self._learned.forget("things", each)
+            self._things = {kind: thing for kind, thing in self._things.items() if kind.__name__ != each}
+        if words:
+            self._work_out_again()
+
+    @property
+    def _known_materials(self) -> dict[str, Material]:
+        return {**self._materials, **materials()}
+
+    def _add(self, kind: type[Thing]) -> None:
+        self._things[kind] = self._with_evidence(kind(name=kind.__name__, further_materials=self._materials))
+
+    def _work_out_again(self) -> None:
+        for kind in self._things:
+            self._add(kind)
+
+    def _learn(self, name: str, hint: Hint | None = None) -> type[Thing] | None:
+        """The kind of that name after asking for it, or None if nobody can be asked or there is no such thing."""
+        if self._asking is None:
+            return None
+        if hint is None:  # somebody typed it
+            known = {*kinds(), *(kind.__name__ for kind in self._things)}
+            if alike(name, known):
+                return None
+            hint = Hint()
+        try:
+            name = class_name(name)
+        except PropertyError:
+            return None
+        subject, model = f"thing {name}", self._asking.model.name
+        entry = next((each for key, each in self._learned["things"].items() if plain(key) == plain(name)), None)
+        if entry is not None:  # it was asked about before, and there is no such thing
+            self._asking.problems[subject] = f"{entry['model']} says that this is {entry['answer']['found']}."
+            return None
+
+        about = AboutThing(name=name, hint=hint, known=self._known_materials, told=usual_from(self.told_by_others(name)))
+        answer = self._asking.put(ThingContract(), about)
+        if answer is None:
+            return None
+        self._learned.note("things", name, answer, model)
+        if answer["found"] != "thing":
+            self._asking.problems[subject] = f"{model} says that this is {answer['found']}."
+            return None
+        kind, _ = thing_from(name, answer, model, self._known_materials)
+        for word, share in kind.usual("material").chances.items():
+            if share >= WORTH_ASKING:
+                self._learn_material(word)
+        kind = self._add_learned(name, answer, model)
+        self._asking.learned.append(name)
+        return kind
+
+    def _learn_material(self, word: str) -> None:
+        """Asks for a material that is not known yet, if anybody can be asked."""
+        word = material_word(word)
+        if self._asking is None or word in self._known_materials or word in self._learned["materials"]:
+            return
+        model = self._asking.model.name
+        answer = self._asking.put(MaterialContract(), word)
+        if answer is None:
+            return
+        self._learned.note("materials", word, answer, model)
+        if answer["found"] == "material":
+            self._materials[word] = material_from(word, answer, model)[0]
+            self._asking.learned.append(word)
+            self._work_out_again()
+
+    # Everything, as domains and variables of EQL --------------------------------------------------------
+
+    @property
+    def stored(self) -> list[Thing | Action]:
+        """What is usual of every kind of thing, and every action, as the domain of a variable."""
+        return [*self._things.values(), *self._actions]
+
+    @property
+    def statements(self) -> list[Statement]:
+        """Every single property of every kind of thing.  Those that rest on the word of a model are among the ``hypotheses``."""
+        return [each for thing in self._things.values() for each in thing.properties.values()]
+
+    def things(self) -> Thing:
+        """Each call gives a variable of its own, so that two things can be compared in one query."""
+        return variable(Thing, list(self._things.values()))
+
+    def actions(self) -> Action:
+        return variable(Action, self._actions)
+
+    def materials(self) -> Material:
+        return variable(Material, list(self._known_materials.values()))
+
+    def all_properties(self) -> Property:
+        """Every single property of every kind of thing, with how sure it is and where it comes from."""
+        return variable(Property, self.statements)
+
+    def dispositions(self) -> Disposition:
+        return variable(Disposition, [each for thing in self._things.values() for each in thing.dispositions])
+
+    def affordances(self) -> Affordance:
+        return variable(Affordance, [each for thing in self._things.values() for each in thing.affordances])
+
+    # Advice ---------------------------------------------------------------------------------------------
+
+    def advice(self, action: typing.Any, **things: typing.Any) -> list[Advice]:
+        """
+        What to look out for when something is done with certain things::
+
+            properties.advice("PickingUp", target="Mug")
+            properties.advice(MovingAndPlacing, target=mug, destination=table)
+
+        It is no more than advice.  Whoever does it decides.
+
+        :param things: what plays each role: anything that :meth:`of` takes.  Roles can be left out.
+        """
+        return advise(action, {role: self.of(thing) for role, thing in things.items()})
+
+
+_in_use: InUse[Properties] = InUse(Properties)
+Properties.in_use = _in_use
+
+
+def use(properties: Properties) -> Properties:
+    """
+    From now on the predicates, such as ``IsFragile(thing=...)``, go by this.  It is only needed for one with a file of learned things or
+    with other kinds, since without it they go by ``Properties()``.
+    """
+    return _in_use.use(properties)
+
+
+def use_otherwise(kind: type[Properties]) -> None:
+    """What to make if nobody says what to use.  ``properties_sdt`` puts its own here, which can also read a world."""
+    _in_use.use_otherwise(kind)
+
+
+def in_use() -> Properties:
+    """What the predicates go by."""
+    return _in_use()
+
+
+def known_of(thing: typing.Any) -> typing.Any:
+    """What a predicate goes by for whatever it was given.  Actions are already what they are, and so is what is not known."""
+    return thing if isinstance(thing, (Thing, Action, NotKnown)) else in_use().of(thing)
+
+
+@symbolic_function
+def _of(properties: Properties, thing: typing.Any) -> Thing:
+    return properties._find(thing)

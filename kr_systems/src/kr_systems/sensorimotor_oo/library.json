@@ -1,0 +1,937 @@
+{
+  "actions": {
+    "PickingUp": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T06:47:48+00:00",
+      "answer": {
+        "found": "done with the hand",
+        "parts": {
+          "object": "the thing",
+          "support": "the surface",
+          "tool": "none",
+          "goal": "none",
+          "contents": "none"
+        },
+        "touching_at_start": [
+          {
+            "first": "object",
+            "second": "support"
+          }
+        ],
+        "phases": [
+          {
+            "name": "Reach",
+            "needs": [
+              {
+                "first": "object",
+                "relation": "rests on",
+                "second": "support",
+                "state": ""
+              },
+              {
+                "first": "hand",
+                "relation": "does not touch",
+                "second": "object",
+                "state": ""
+              }
+            ],
+            "motion": {
+              "moves": "hand",
+              "way": "towards",
+              "words": "hand goes to the thing, fingers opening around it"
+            },
+            "ends_with": {
+              "happens": "begin to touch",
+              "first": "hand",
+              "second": "object"
+            },
+            "subgoal": {
+              "first": "hand",
+              "relation": "touches",
+              "second": "object",
+              "state": ""
+            },
+            "grip": {
+              "during": "none",
+              "at_the_end": "starts"
+            },
+            "load": {
+              "during": "none",
+              "at_the_end": "none"
+            },
+            "signals": [
+              {
+                "sense": "touch",
+                "what": "fingertips meet the thing"
+              },
+              {
+                "sense": "sight",
+                "what": "fingers arrive at the thing"
+              }
+            ],
+            "rests_on": [
+              "position",
+              "shape"
+            ],
+            "tells": [
+              "position",
+              "shape"
+            ],
+            "if_it_does_not_come": {
+              "means": "the thing is not where it was thought to be",
+              "response": "look again and move the hand to it",
+              "corrects": "position"
+            },
+            "if_it_comes_too_early": {
+              "means": "the thing is wider or nearer than thought",
+              "response": "open the fingers more and adjust the hand",
+              "corrects": "shape"
+            }
+          },
+          {
+            "name": "Grasp",
+            "needs": [
+              {
+                "first": "hand",
+                "relation": "touches",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "object",
+                "relation": "rests on",
+                "second": "support",
+                "state": ""
+              }
+            ],
+            "motion": {
+              "moves": "hand",
+              "way": "closes",
+              "words": "fingers close and press on the thing"
+            },
+            "ends_with": {
+              "happens": "goal state is reached",
+              "first": "hand",
+              "second": "none"
+            },
+            "subgoal": {
+              "first": "hand",
+              "relation": "is",
+              "second": "none",
+              "state": "gripping firmly enough to lift without slip"
+            },
+            "grip": {
+              "during": "rises",
+              "at_the_end": "stays the same"
+            },
+            "load": {
+              "during": "none",
+              "at_the_end": "none"
+            },
+            "signals": [
+              {
+                "sense": "touch",
+                "what": "firm, steady pressure on the fingers"
+              }
+            ],
+            "rests_on": [
+              "shape",
+              "stiffness",
+              "friction"
+            ],
+            "tells": [
+              "shape",
+              "stiffness",
+              "friction"
+            ],
+            "if_it_does_not_come": {
+              "means": "the thing gives way or is narrower than thought",
+              "response": "close further, gently, until the hold is firm",
+              "corrects": "stiffness"
+            },
+            "if_it_comes_too_early": {
+              "means": "the thing is wider than thought at the grip points",
+              "response": "stop closing and reset the finger opening",
+              "corrects": "shape"
+            }
+          },
+          {
+            "name": "Lift",
+            "needs": [
+              {
+                "first": "hand",
+                "relation": "is",
+                "second": "none",
+                "state": "gripping firmly enough to lift without slip"
+              },
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "object",
+                "relation": "rests on",
+                "second": "support",
+                "state": ""
+              }
+            ],
+            "motion": {
+              "moves": "object",
+              "way": "up",
+              "words": "hand pulls up until the thing comes free"
+            },
+            "ends_with": {
+              "happens": "stop touching",
+              "first": "object",
+              "second": "support"
+            },
+            "subgoal": {
+              "first": "object",
+              "relation": "does not touch",
+              "second": "support",
+              "state": ""
+            },
+            "grip": {
+              "during": "follows the load",
+              "at_the_end": "follows the load"
+            },
+            "load": {
+              "during": "rises",
+              "at_the_end": "reaches the weight"
+            },
+            "signals": [
+              {
+                "sense": "touch",
+                "what": "load stops building and the thing moves freely"
+              }
+            ],
+            "rests_on": [
+              "weight",
+              "friction"
+            ],
+            "tells": [
+              "weight"
+            ],
+            "if_it_does_not_come": {
+              "means": "the thing is heavier than thought or stuck",
+              "response": "pull and grip harder in small steps",
+              "corrects": "weight"
+            },
+            "if_it_comes_too_early": {
+              "means": "the thing is lighter than thought",
+              "response": "ease the pull and grip, and slow the rise",
+              "corrects": "weight"
+            }
+          },
+          {
+            "name": "Raise",
+            "needs": [
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "object",
+                "relation": "does not touch",
+                "second": "support",
+                "state": ""
+              }
+            ],
+            "motion": {
+              "moves": "object",
+              "way": "up",
+              "words": "arm carries the thing up and stops"
+            },
+            "ends_with": {
+              "happens": "goal state is reached",
+              "first": "object",
+              "second": "none"
+            },
+            "subgoal": {
+              "first": "object",
+              "relation": "is",
+              "second": "none",
+              "state": "at the height at which it is carried"
+            },
+            "grip": {
+              "during": "follows the load",
+              "at_the_end": "stays the same"
+            },
+            "load": {
+              "during": "follows the load",
+              "at_the_end": "stays the same"
+            },
+            "signals": [
+              {
+                "sense": "touch",
+                "what": "load settles as the thing stops"
+              },
+              {
+                "sense": "sight",
+                "what": "thing stops at carrying height"
+              }
+            ],
+            "rests_on": [
+              "weight",
+              "position"
+            ],
+            "tells": [],
+            "if_it_does_not_come": {
+              "means": "the thing is slipping or catching on something",
+              "response": "grip harder, or steer clear of what catches it",
+              "corrects": "friction"
+            },
+            "if_it_comes_too_early": {
+              "means": "the thing is lighter than thought and rose too fast",
+              "response": "brake the arm and settle at the right height",
+              "corrects": "weight"
+            }
+          }
+        ]
+      }
+    },
+    "Placing": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T06:47:48+00:00",
+      "answer": {
+        "found": "done with the hand",
+        "parts": {
+          "object": "held thing",
+          "support": "surface",
+          "tool": "none",
+          "goal": "none",
+          "contents": "none"
+        },
+        "touching_at_start": [
+          {
+            "first": "hand",
+            "second": "object"
+          }
+        ],
+        "phases": [
+          {
+            "name": "Transport",
+            "needs": [
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "object",
+                "relation": "does not touch",
+                "second": "support",
+                "state": ""
+              }
+            ],
+            "motion": {
+              "moves": "object",
+              "way": "down",
+              "words": "carry the object down onto the surface"
+            },
+            "ends_with": {
+              "happens": "begin to touch",
+              "first": "object",
+              "second": "support"
+            },
+            "subgoal": {
+              "first": "object",
+              "relation": "touches",
+              "second": "support",
+              "state": ""
+            },
+            "grip": {
+              "during": "stays the same",
+              "at_the_end": "follows the load"
+            },
+            "load": {
+              "during": "stays the same",
+              "at_the_end": "passes to what is touched"
+            },
+            "signals": [
+              {
+                "sense": "touch",
+                "what": "a small knock through the object"
+              },
+              {
+                "sense": "sight",
+                "what": "the object meets the surface"
+              },
+              {
+                "sense": "sound",
+                "what": "a soft tap"
+              }
+            ],
+            "rests_on": [
+              "position",
+              "shape"
+            ],
+            "tells": [
+              "position",
+              "stiffness"
+            ],
+            "if_it_does_not_come": {
+              "means": "the surface is lower or farther than believed",
+              "response": "look and keep lowering slowly until it touches",
+              "corrects": "position"
+            },
+            "if_it_comes_too_early": {
+              "means": "the surface is higher, or something is in the way",
+              "response": "stop moving down, check what was touched, then set down or move aside",
+              "corrects": "position"
+            }
+          },
+          {
+            "name": "Unload",
+            "needs": [
+              {
+                "first": "object",
+                "relation": "touches",
+                "second": "support",
+                "state": ""
+              },
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              }
+            ],
+            "motion": {
+              "moves": "hand",
+              "way": "down",
+              "words": "ease the weight onto the surface"
+            },
+            "ends_with": {
+              "happens": "goal state is reached",
+              "first": "object",
+              "second": "none"
+            },
+            "subgoal": {
+              "first": "object",
+              "relation": "is",
+              "second": "none",
+              "state": "carried wholly by the surface"
+            },
+            "grip": {
+              "during": "falls",
+              "at_the_end": "follows the load"
+            },
+            "load": {
+              "during": "passes to what is touched",
+              "at_the_end": "ends"
+            },
+            "signals": [
+              {
+                "sense": "touch",
+                "what": "the weight has left the fingers and the object sits steady"
+              }
+            ],
+            "rests_on": [
+              "weight",
+              "shape",
+              "stiffness"
+            ],
+            "tells": [
+              "weight",
+              "shape",
+              "stiffness"
+            ],
+            "if_it_does_not_come": {
+              "means": "the object is tilted or only partly on the surface",
+              "response": "keep holding, level it or move it fully onto the surface",
+              "corrects": "position"
+            },
+            "if_it_comes_too_early": {
+              "means": "the object is lighter than believed",
+              "response": "stop pressing down and ease the grip sooner",
+              "corrects": "weight"
+            }
+          },
+          {
+            "name": "Release",
+            "needs": [
+              {
+                "first": "object",
+                "relation": "is",
+                "second": "none",
+                "state": "carried wholly by the surface"
+              },
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              }
+            ],
+            "motion": {
+              "moves": "hand",
+              "way": "opens",
+              "words": "open the fingers off the object"
+            },
+            "ends_with": {
+              "happens": "stop touching",
+              "first": "hand",
+              "second": "object"
+            },
+            "subgoal": {
+              "first": "hand",
+              "relation": "does not touch",
+              "second": "object",
+              "state": ""
+            },
+            "grip": {
+              "during": "falls",
+              "at_the_end": "ends"
+            },
+            "load": {
+              "during": "none",
+              "at_the_end": "none"
+            },
+            "signals": [
+              {
+                "sense": "touch",
+                "what": "the fingertips come free of the object"
+              }
+            ],
+            "rests_on": [
+              "shape",
+              "friction"
+            ],
+            "tells": [
+              "friction",
+              "shape"
+            ],
+            "if_it_does_not_come": {
+              "means": "the object sticks to a finger or the fingers are not open enough",
+              "response": "open wider and draw the fingers straight off while watching the object",
+              "corrects": "friction"
+            },
+            "if_it_comes_too_early": {
+              "means": "the object is narrower than believed, or it moved away",
+              "response": "check that it still stands steady, and catch it if it tips",
+              "corrects": "shape"
+            }
+          }
+        ]
+      }
+    },
+    "Pouring": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T06:47:48+00:00",
+      "answer": {
+        "found": "done with the hand",
+        "parts": {
+          "object": "full drink vessel",
+          "support": "none",
+          "tool": "none",
+          "goal": "receiving vessel",
+          "contents": "drink"
+        },
+        "touching_at_start": [
+          {
+            "first": "hand",
+            "second": "object"
+          },
+          {
+            "first": "contents",
+            "second": "object"
+          }
+        ],
+        "phases": [
+          {
+            "name": "Position",
+            "needs": [
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "contents",
+                "relation": "is in",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "goal",
+                "relation": "is",
+                "second": "none",
+                "state": "standing upright and open"
+              }
+            ],
+            "motion": {
+              "moves": "object",
+              "way": "towards",
+              "words": "Carry the vessel's mouth over the receiving vessel."
+            },
+            "ends_with": {
+              "happens": "goal state is reached",
+              "first": "object",
+              "second": "none"
+            },
+            "subgoal": {
+              "first": "object",
+              "relation": "is above",
+              "second": "goal",
+              "state": ""
+            },
+            "grip": {
+              "during": "follows the load",
+              "at_the_end": "stays the same"
+            },
+            "load": {
+              "during": "follows the load",
+              "at_the_end": "stays the same"
+            },
+            "signals": [
+              {
+                "sense": "sight",
+                "what": "The mouth is just over the opening."
+              }
+            ],
+            "rests_on": [
+              "position",
+              "shape"
+            ],
+            "tells": [
+              "position"
+            ],
+            "if_it_does_not_come": {
+              "means": "The receiving vessel is not where it was thought to be.",
+              "response": "Look again and steer the mouth over the opening.",
+              "corrects": "position"
+            },
+            "if_it_comes_too_early": {
+              "means": "The receiving vessel is nearer than thought.",
+              "response": "Stop the movement and check the mouth is clear of the rim.",
+              "corrects": "position"
+            }
+          },
+          {
+            "name": "Tilt",
+            "needs": [
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "contents",
+                "relation": "is in",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "object",
+                "relation": "is above",
+                "second": "goal",
+                "state": ""
+              },
+              {
+                "first": "goal",
+                "relation": "is",
+                "second": "none",
+                "state": "standing upright and open"
+              }
+            ],
+            "motion": {
+              "moves": "object",
+              "way": "tilts",
+              "words": "Tip the mouth down slowly toward the opening."
+            },
+            "ends_with": {
+              "happens": "begins to run into",
+              "first": "contents",
+              "second": "goal"
+            },
+            "subgoal": {
+              "first": "contents",
+              "relation": "is in",
+              "second": "goal",
+              "state": ""
+            },
+            "grip": {
+              "during": "follows the load",
+              "at_the_end": "follows the load"
+            },
+            "load": {
+              "during": "stays the same",
+              "at_the_end": "falls"
+            },
+            "signals": [
+              {
+                "sense": "sight",
+                "what": "A stream leaves the mouth and enters the vessel."
+              },
+              {
+                "sense": "sound",
+                "what": "The drink splashes on the bottom."
+              }
+            ],
+            "rests_on": [
+              "fill level",
+              "shape",
+              "position"
+            ],
+            "tells": [
+              "fill level",
+              "shape"
+            ],
+            "if_it_does_not_come": {
+              "means": "The vessel holds less than thought, or its mouth is closed.",
+              "response": "Tilt further; if still nothing, check the opening.",
+              "corrects": "fill level"
+            },
+            "if_it_comes_too_early": {
+              "means": "The vessel is fuller than thought.",
+              "response": "Ease the tilt back and check the stream lands inside.",
+              "corrects": "fill level"
+            }
+          },
+          {
+            "name": "Fill",
+            "needs": [
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "object",
+                "relation": "is above",
+                "second": "goal",
+                "state": ""
+              },
+              {
+                "first": "contents",
+                "relation": "is in",
+                "second": "goal",
+                "state": ""
+              }
+            ],
+            "motion": {
+              "moves": "object",
+              "way": "tilts",
+              "words": "Keep a steady stream, tipping further as the vessel empties."
+            },
+            "ends_with": {
+              "happens": "goal state is reached",
+              "first": "contents",
+              "second": "none"
+            },
+            "subgoal": {
+              "first": "contents",
+              "relation": "is",
+              "second": "none",
+              "state": "at the wanted level in the receiving vessel"
+            },
+            "grip": {
+              "during": "follows the load",
+              "at_the_end": "follows the load"
+            },
+            "load": {
+              "during": "falls",
+              "at_the_end": "falls"
+            },
+            "signals": [
+              {
+                "sense": "sight",
+                "what": "The drink reaches the wanted height."
+              },
+              {
+                "sense": "sound",
+                "what": "The filling sound has risen in pitch."
+              }
+            ],
+            "rests_on": [
+              "fill level",
+              "shape"
+            ],
+            "tells": [
+              "fill level",
+              "shape"
+            ],
+            "if_it_does_not_come": {
+              "means": "The receiving vessel is bigger than thought, or the stream is weak.",
+              "response": "Keep pouring and tip a little further.",
+              "corrects": "shape"
+            },
+            "if_it_comes_too_early": {
+              "means": "The receiving vessel is smaller or narrower than thought.",
+              "response": "Tip back at once.",
+              "corrects": "shape"
+            }
+          },
+          {
+            "name": "Pour",
+            "needs": [
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              },
+              {
+                "first": "contents",
+                "relation": "is",
+                "second": "none",
+                "state": "at the wanted level in the receiving vessel"
+              }
+            ],
+            "motion": {
+              "moves": "object",
+              "way": "tilts",
+              "words": "Tip the vessel back up to cut off the stream."
+            },
+            "ends_with": {
+              "happens": "stops running out of",
+              "first": "contents",
+              "second": "object"
+            },
+            "subgoal": {
+              "first": "contents",
+              "relation": "is",
+              "second": "none",
+              "state": "no longer running, with enough in the receiving vessel"
+            },
+            "grip": {
+              "during": "follows the load",
+              "at_the_end": "stays the same"
+            },
+            "load": {
+              "during": "falls",
+              "at_the_end": "stays the same"
+            },
+            "signals": [
+              {
+                "sense": "sight",
+                "what": "The stream thins and breaks off."
+              },
+              {
+                "sense": "sound",
+                "what": "The splashing stops."
+              },
+              {
+                "sense": "touch",
+                "what": "The weight stops getting less."
+              }
+            ],
+            "rests_on": [
+              "shape",
+              "fill level"
+            ],
+            "tells": [
+              "shape",
+              "fill level",
+              "weight"
+            ],
+            "if_it_does_not_come": {
+              "means": "The vessel was not tipped back far enough for how full it is.",
+              "response": "Tip further back, quickly.",
+              "corrects": "fill level"
+            },
+            "if_it_comes_too_early": {
+              "means": "Less drink was left in the vessel than thought.",
+              "response": "Check the level; tip again if more is needed.",
+              "corrects": "fill level"
+            }
+          }
+        ]
+      }
+    },
+    "Carrying": {
+      "model": "claude-sonnet-5-6",
+      "when": "2026-12-27T06:47:48+00:00",
+      "answer": {
+        "found": "done with the hand",
+        "parts": {
+          "object": "carried thing",
+          "support": "none",
+          "tool": "none",
+          "goal": "none",
+          "contents": "none"
+        },
+        "touching_at_start": [
+          {
+            "first": "hand",
+            "second": "object"
+          }
+        ],
+        "phases": [
+          {
+            "name": "Transport",
+            "needs": [
+              {
+                "first": "hand",
+                "relation": "holds",
+                "second": "object",
+                "state": ""
+              }
+            ],
+            "motion": {
+              "moves": "object",
+              "way": "towards",
+              "words": "carry it to the other place and stop"
+            },
+            "ends_with": {
+              "happens": "goal state is reached",
+              "first": "object",
+              "second": "none"
+            },
+            "subgoal": {
+              "first": "object",
+              "relation": "is",
+              "second": "none",
+              "state": "held still at the other place"
+            },
+            "grip": {
+              "during": "follows the load",
+              "at_the_end": "follows the load"
+            },
+            "load": {
+              "during": "rises",
+              "at_the_end": "falls"
+            },
+            "signals": [
+              {
+                "sense": "sight",
+                "what": "thing arrives at the place and stops"
+              },
+              {
+                "sense": "touch",
+                "what": "pull settles to the plain weight"
+              }
+            ],
+            "rests_on": [
+              "position",
+              "weight"
+            ],
+            "tells": [
+              "weight",
+              "position"
+            ],
+            "if_it_does_not_come": {
+              "means": "the place is farther than believed, or something is in the way",
+              "response": "look again, then move farther or go around",
+              "corrects": "position"
+            },
+            "if_it_comes_too_early": {
+              "means": "the place is nearer than believed",
+              "response": "slow down sooner and stop there, keeping hold",
+              "corrects": "position"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
