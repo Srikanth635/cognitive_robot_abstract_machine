@@ -19,20 +19,19 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
-from segmind.datastructures.events import (
+from kr_systems.cram_interface.detectors import (
     ContactEvent,
     DetectionEvent,
+    GraspDetector,
     GraspEvent,
     LossOfContactEvent,
     LossOfGraspEvent,
     LossOfSupportEvent,
+    Segmind,
+    SupportDetector,
     SupportEvent,
 )
-from segmind.detectors.agent_event_detector_nodes import GraspDetector
-from segmind.detectors.spatial_relation_detector_nodes import SupportDetector
-from segmind.event_segmentation import Segmind
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.world import Body, World
 
 from kr_systems.knowledge_systems.sensorimotor import Observation
 

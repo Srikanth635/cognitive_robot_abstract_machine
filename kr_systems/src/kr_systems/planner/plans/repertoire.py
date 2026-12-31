@@ -12,19 +12,15 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from itertools import product
 
-from coraplex.querying.predicates import GripperHolds
+from kr_systems.cram_interface.plans import GripperHolds
+from kr_systems.cram_interface.robots import EndEffector
+from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody, IsGraspable
 from kr_systems import Standing
 from krrood.entity_query_language.factories import entity, variable
 from krrood.planning.state import State
 from kr_systems.knowledge_systems.frames.asking.known import KnownAction, KnownRole
 from kr_systems.knowledge_systems.frames.frame_classes.expressions import SlotOf
 from kr_systems.knowledge_systems.frames.frame_classes.generated import Goal
-from semantic_digital_twin.robots.robot_parts import EndEffector
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-    IsGraspable,
-)
 from typing_extensions import Any
 from kr_systems.world.world_agent import DoorsOf
 

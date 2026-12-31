@@ -12,18 +12,16 @@ from dataclasses import dataclass, fields
 import numpy as np
 from kr_systems import NOT_KNOWN, FactSource, TellsItsSource, ValueOf
 from krrood.patterns.classproperty import classproperty
-from semantic_digital_twin.semantic_annotations import (
+from kr_systems.cram_interface.things import (
+    HasFillLevel,
+    HasMassDensity,
+    HasParts,
+    HasRootBody,
+    MassDensity,
     semantic_annotations as annotations_of_cram,
 )
-from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel, HasRootBody
-from semantic_digital_twin.semantic_annotations.part_whole.relationship import HasParts
-from semantic_digital_twin.semantic_annotations.qualities.mixins import HasMassDensity
-from semantic_digital_twin.semantic_annotations.qualities.quality import MassDensity
-from semantic_digital_twin.world_description.geometry import Color
-from semantic_digital_twin.world_description.world_entity import (
-    KinematicStructureEntity,
-    SemanticAnnotation,
-)
+from kr_systems.cram_interface.world import KinematicStructureEntity, SemanticAnnotation
+from krrood_image.color import Color
 from typing_extensions import Any
 
 

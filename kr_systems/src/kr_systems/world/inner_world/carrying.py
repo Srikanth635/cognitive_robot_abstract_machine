@@ -16,9 +16,8 @@ import numpy as np
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
-from semantic_digital_twin.adapters.multi_sim import MujocoSim
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.connections import Connection6DoF
+from kr_systems.cram_interface.simulation import MujocoSim
+from kr_systems.cram_interface.world import Connection6DoF, World
 
 from kr_systems.world.inner_world.trial import PutDownTrial
 

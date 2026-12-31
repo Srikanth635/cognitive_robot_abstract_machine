@@ -23,23 +23,17 @@ from dataclasses import MISSING, dataclass, field, fields, is_dataclass
 from functools import cache
 from pathlib import Path
 
-import coraplex.robot_plans.actions as cram_actions
-from coraplex.robot_plans.actions.base import Action
+from kr_systems.cram_interface.actions import cram_actions
+from kr_systems.cram_interface.actions import Action
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.robots import AbstractRobot, AbstractRobotPart, Camera
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import KinematicStructureEntity
 from kr_systems import Contract, Model, settle
 from krrood.symbol_graph.symbol_graph import Symbol
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from kr_systems.knowledge_systems.frames.asking.known import KnownAction
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.robots.robot_parts import (
-    AbstractRobot,
-    AbstractRobotPart,
-    Camera,
-)
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world_description.world_entity import (
-    KinematicStructureEntity,
-)
 from typing_extensions import Any
 
 # %% what CRAM can do

@@ -13,14 +13,26 @@ from dataclasses import dataclass, field
 from itertools import chain, islice
 
 import numpy as np
-from coraplex.locations.locations import ReachabilityLocation
-from coraplex.plans.context_extensions import RobotAccess
-from coraplex.robot_plans.actions.composite.carrying import CarryAction
-from coraplex.robot_plans.actions.composite.facing import FaceAndLookAtAction
-from coraplex.robot_plans.actions.composite.transporting import MoveAndPlaceAction
-from coraplex.robot_plans.actions.core.navigation import FaceAtAction, LookAtAction, NavigateAction
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from cramph.context import StatechartContext
+from kr_systems.cram_interface.actions import (
+    CarryAction,
+    FaceAndLookAtAction,
+    FaceAtAction,
+    LookAtAction,
+    MoveAndPlaceAction,
+    NavigateAction,
+    PlaceAction,
+)
+from kr_systems.cram_interface.collisions import RayTracer
+from kr_systems.cram_interface.plans import ReachabilityLocation, RobotAccess
+from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.statecharts import StatechartContext
+from kr_systems.cram_interface.things import (
+    Door,
+    HasDoors,
+    HasRootBody,
+    IsGraspable,
+    ShelfLayer,
+)
 from kr_systems.careful_execution.free_places import FreePlaces, box_of
 from krrood.entity_query_language.factories import a, variable, variable_from
 from krrood.entity_query_language.predicate import RenderedFields, SymbolicFunction
@@ -29,11 +41,6 @@ from krrood.entity_query_language.verbalization.fragments.base import Verbalizat
 from krrood.entity_query_language.verbalization.vocabulary.parts_of_speech import FunctionVerbalizationTemplates
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import HasDoors
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Door, ShelfLayer
-from semantic_digital_twin.spatial_computations.raytracer import RayTracer
 
 from kr_systems.knowledge_systems.frames.coraplex import Advice, DesignatorAdvisor
 

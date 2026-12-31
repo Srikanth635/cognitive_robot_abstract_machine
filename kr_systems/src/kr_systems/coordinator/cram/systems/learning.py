@@ -7,9 +7,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from coraplex.robot_plans.actions.base import Action
-from cramph.data_types import LifeCycleValue
-from cramph.executor import TickingExecutorExtension
+from kr_systems.cram_interface.actions import Action
+from kr_systems.cram_interface.statecharts import (
+    LifeCycleValue,
+    TickingExecutorExtension,
+)
 from kr_systems.knowledge_systems.image_schemas import Following, ImageSchemas, ImageSchemaError
 from kr_systems.knowledge_systems.image_schemas.actions import action_called
 from kr_systems.knowledge_systems.image_schemas.digital_twin.watching import SceneWatcher

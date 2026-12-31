@@ -10,9 +10,8 @@ from __future__ import annotations
 
 import typing
 
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import SemanticAnnotation
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import SemanticAnnotation, World
 
 from kr_systems.knowledge_systems import properties as property_system
 from kr_systems.knowledge_systems.properties import NOT_KNOWN, Action, Thing

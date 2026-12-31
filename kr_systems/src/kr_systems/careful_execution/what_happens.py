@@ -16,15 +16,18 @@ from functools import cache
 from pathlib import Path
 from types import UnionType
 
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.mixins import HasGraspableParameter, HasToolParameter
+from kr_systems.cram_interface.actions import (
+    Action,
+    HasGraspableParameter,
+    HasToolParameter,
+)
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.robots import AbstractRobot, AbstractRobotPart, Camera
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import KinematicStructureEntity
 from kr_systems import Contract, Happening, Learned, Model, contradictions, settle
 from krrood.class_diagrams.utils import get_type_hints_of_object
 from krrood.symbol_graph.symbol_graph import Symbol
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, AbstractRobotPart, Camera
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world_description.world_entity import KinematicStructureEntity
 
 from kr_systems.careful_execution.what_cram_says import described, summary
 

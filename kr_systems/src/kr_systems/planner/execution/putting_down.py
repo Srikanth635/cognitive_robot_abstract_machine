@@ -10,7 +10,16 @@ from dataclasses import dataclass
 from itertools import zip_longest
 
 import numpy as np
-from coraplex.querying.grasp_closeness import GraspCloseness
+from kr_systems.cram_interface.grasps import (
+    draw_grasps,
+    GraspCandidate,
+    GraspFromAnySide,
+    NoGraspGeometry,
+    PinchTheTopOfAWall,
+)
+from kr_systems.cram_interface.plans import GraspCloseness
+from kr_systems.cram_interface.robots import Arm, HasTwoFingers
+from kr_systems.cram_interface.things import IsGraspable
 from krrood.bounds import Bounds
 from krrood.entity_query_language.predicate import (
     RenderedFields,
@@ -27,16 +36,6 @@ from krrood_spatial_math.spatial_types import (
     Pose3Dimensional,
 )
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.exceptions import NoGraspGeometry
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.grasping.grasp_strategies import (
-    GraspFromAnySide,
-    PinchTheTopOfAWall,
-)
-from semantic_digital_twin.grasping.object_relative_grasp import draw_grasps
-from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
 from kr_systems.world.world_agent import (
     LEVEL_BELOW_THE_TOP,
     ROOM_UNDER_THE_HAND,

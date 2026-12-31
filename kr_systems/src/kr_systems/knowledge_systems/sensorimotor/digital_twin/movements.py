@@ -9,16 +9,15 @@ import typing
 from collections.abc import Iterator
 
 import numpy as np
-from coraplex.robot_plans.actions.composite.tool_based import PouringAction
-from coraplex.robot_plans.actions.core.pick_up import PickUpAction
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from cramph.data_types import LifeCycleValue
-from cramph.node import StatechartNode
-from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianPose, DistanceAlongAxis
-from giskardpy.motion_statechart.tasks.gripper import MoveGripper
-from semantic_digital_twin.datastructures.definitions import GripperState
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.actions import PickUpAction, PlaceAction, PouringAction
+from kr_systems.cram_interface.motions import (
+    CartesianPose,
+    DistanceAlongAxis,
+    MoveGripper,
+)
+from kr_systems.cram_interface.robots import GripperState
+from kr_systems.cram_interface.statecharts import LifeCycleValue, StatechartNode
+from kr_systems.cram_interface.world import Body, World
 
 from kr_systems.knowledge_systems.sensorimotor import (
     Action,

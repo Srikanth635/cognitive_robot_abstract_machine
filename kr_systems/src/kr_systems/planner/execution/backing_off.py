@@ -10,15 +10,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from coraplex.robot_plans.actions.core.robot_body import MoveManipulatorAction
+from kr_systems.cram_interface.actions import MoveManipulatorAction
+from kr_systems.cram_interface.collisions import CollisionCheck, CollisionMatrix
+from kr_systems.cram_interface.robots import AbstractRobot, Arm
+from kr_systems.cram_interface.world import Body
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from scipy.spatial.transform import Rotation
-from semantic_digital_twin.collision_checking.collision_matrix import (
-    CollisionCheck,
-    CollisionMatrix,
-)
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm
-from semantic_digital_twin.world_description.world_entity import Body
 
 
 @dataclass(kw_only=True)

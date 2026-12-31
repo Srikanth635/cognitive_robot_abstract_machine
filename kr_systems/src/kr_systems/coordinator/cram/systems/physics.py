@@ -24,9 +24,9 @@ from kr_systems.knowledge_systems.physics.forecasts import (
 )
 from kr_systems.knowledge_systems.physics.digital_twin import HasOpenTop, PhysicsInWorld
 from scipy.constants import g as standard_gravity
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world_description.inertial_properties import Inertial
+from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import Inertial
 from typing_extensions import Any, Iterable, Iterator, Self, Sequence
 from kr_systems.world.world_agent import agent_for
 from kr_systems.world.world_agent.things import BoxAround

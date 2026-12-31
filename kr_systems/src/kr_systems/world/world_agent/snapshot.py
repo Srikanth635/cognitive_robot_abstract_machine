@@ -8,9 +8,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from kr_systems import Moment
-from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel, HasRootBody
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.things import HasFillLevel, HasRootBody
+from kr_systems.cram_interface.world import Body, World
 from typing_extensions import Self
 
 from kr_systems.world.world_agent.exceptions import NotThereBefore

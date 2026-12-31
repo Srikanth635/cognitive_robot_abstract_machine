@@ -14,18 +14,14 @@ from dataclasses import dataclass, fields
 from kr_systems import NOT_KNOWN, FactSource, WorldFact
 from krrood.entity_query_language.factories import entity, variable
 from krrood.patterns.classproperty import classproperty
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.things import (
+    Handle,
+    HasDoors,
     HasFillLevel,
     HasMovableJoint,
     HasRootBody,
     HasSupportingSurface,
     IsGraspable,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import (
-    HasDoors,
-)
-from semantic_digital_twin.semantic_annotations.semantic_annotations import (
-    Handle,
     Room,
     ShelfLayer,
 )

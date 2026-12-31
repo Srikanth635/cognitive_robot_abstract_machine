@@ -7,10 +7,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world_description.world_modification import (
-    synchronized_attribute_modification,
-)
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import synchronized_attribute_modification
 
 
 @dataclass(eq=False, kw_only=True)

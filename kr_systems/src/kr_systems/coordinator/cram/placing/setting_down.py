@@ -11,25 +11,31 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from coraplex.plans.plan_transformation import PlanRewriting, PlanTransformation
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from coraplex.robot_plans.mixins import HasArmParameter, MovesToolCenterPoint
-from cramph.context import StatechartContext
-from cramph.data_types import LifeCycleValue, ObservationStateValue
-from cramph.node import (
-    EndedByOwner,
-    FailsOnObservingFalse,
-    NodeArtifacts,
-    StatechartNode,
-    SucceedsOnObservingTrue,
+from kr_systems.cram_interface.actions import (
+    Action,
+    HasArmParameter,
+    MovesToolCenterPoint,
+    PlaceAction,
 )
-from giskardpy.motion_statechart.graph_node import MotionStatechartNode
-from giskardpy.motion_statechart.tasks.cartesian_tasks import (
+from kr_systems.cram_interface.motions import (
     CartesianPose,
     DistanceAlongAxis,
     HoldOrientation,
+    MotionStatechartNode,
 )
+from kr_systems.cram_interface.plans import PlanRewriting, PlanTransformation
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.statecharts import (
+    EndedByOwner,
+    FailsOnObservingFalse,
+    LifeCycleValue,
+    NodeArtifacts,
+    ObservationStateValue,
+    StatechartContext,
+    StatechartNode,
+    SucceedsOnObservingTrue,
+)
+from kr_systems.cram_interface.world import Body, KinematicChain, World
 from krrood.entity_query_language.factories import entity, not_, variable
 from krrood.symbolic_math.symbolic_math import Scalar, trinary_if_cases
 from krrood_spatial_math.spatial_types import (
@@ -38,10 +44,6 @@ from krrood_spatial_math.spatial_types import (
     Vector3Dimensional,
 )
 from kr_systems.careful_execution.release_on_contact import contact_before_letting_go
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.kinematic_chain import KinematicChain
-from semantic_digital_twin.world_description.world_entity import Body
 from kr_systems.knowledge_systems.sensorimotor import Action as ExpectedAction
 from kr_systems.knowledge_systems.sensorimotor import (
     Movement,

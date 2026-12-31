@@ -11,13 +11,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from cramph.node import StatechartNode
-from giskardpy.motion_statechart.tasks.align_planes import KeepHeldBodyUpright
-from giskardpy.motion_statechart.tasks.cartesian_tasks import DistanceAlongAxis
-from coraplex.robot_plans.actions.base import ParallelAction
+from kr_systems.cram_interface.actions import ParallelAction
+from kr_systems.cram_interface.motions import DistanceAlongAxis, KeepHeldBodyUpright
+from kr_systems.cram_interface.robots import Arm, StaticJointState
+from kr_systems.cram_interface.statecharts import StatechartNode
 from krrood_spatial_math.spatial_types import Point3Dimensional, Vector3Dimensional
-from semantic_digital_twin.datastructures.definitions import StaticJointState
-from semantic_digital_twin.robots.robot_parts import Arm
 
 
 @dataclass(eq=False, repr=False, kw_only=True)

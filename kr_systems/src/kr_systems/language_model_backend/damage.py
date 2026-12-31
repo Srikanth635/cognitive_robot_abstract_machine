@@ -7,13 +7,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from krrood.entity_query_language.factories import entity, or_, variable
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasFillLevel,
-    HasRootBody,
-    IsGraspable,
-)
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.things import HasFillLevel, HasRootBody, IsGraspable
+from kr_systems.cram_interface.world import Body
 from typing_extensions import Self
 
 

@@ -9,16 +9,13 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 import numpy as np
-from coraplex.querying.predicates import GripperHolds
+from kr_systems.cram_interface.plans import GripperHolds
+from kr_systems.cram_interface.robots import AbstractRobot, Arm
+from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody
 from kr_systems import NOT_KNOWN, NotKnown
 from kr_systems.happenings import Happening
 from krrood.entity_query_language.factories import entity, variable
 from krrood.patterns.called_positionally import called_positionally
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-)
 from typing_extensions import Any, Callable, Sequence
 from kr_systems.world.world_agent import (
     FillLevelGainSince,

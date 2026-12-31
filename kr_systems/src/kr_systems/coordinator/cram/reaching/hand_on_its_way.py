@@ -14,17 +14,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from coraplex.plans.context_extensions import RobotAccess
-from coraplex.plans.failures import PlanFailure
-from coraplex.plans.plan_transformation import PlanRewriting
-from coraplex.robot_plans.actions.base import Action
-from cramph.context import StatechartContext
-from cramph.statechart import Statechart
+from kr_systems.cram_interface.actions import Action
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.plans import PlanFailure, PlanRewriting, RobotAccess
+from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.statecharts import Statechart, StatechartContext
+from kr_systems.cram_interface.world import Body
 from krrood.entity_query_language.predicate import symbolic_function
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Any
 
 from kr_systems.coordinator.cram.reaching.reach_before_trying import (

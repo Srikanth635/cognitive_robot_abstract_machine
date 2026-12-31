@@ -8,8 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from kr_systems.coordinator.cram.action.ways import WayName
-from coraplex.plans.executors import PlanExecutor
-from cramph.composites import Sequence
+from kr_systems.cram_interface.plans import PlanExecutor
+from kr_systems.cram_interface.statecharts import Sequence
 from krrood.entity_query_language.query.match import Match
 from kr_systems.language_model_backend import LanguageModelBackend, Stop
 from kr_systems.careful_execution.when_there_is_no_way import CarefulChooser

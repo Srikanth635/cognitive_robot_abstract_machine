@@ -37,8 +37,8 @@ from kr_systems.knowledge_systems.frames.frame_classes.states import RoomState, 
 from kr_systems.knowledge_systems.frames.language.models import steady
 from kr_systems.knowledge_systems.frames.writing.describers import ModelDescriber
 from kr_systems.knowledge_systems.frames.digital_twin import AnnotationDescriber, Frames
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world import World
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import World
 from typing_extensions import Any
 from kr_systems.world.world_agent import NotedOf
 

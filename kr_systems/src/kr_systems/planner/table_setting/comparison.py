@@ -18,12 +18,9 @@ from krrood.entity_query_language.factories import (
 from krrood.entity_query_language.predicate import HasType
 from krrood.planning.state import State
 from kr_systems.knowledge_systems.frames.digital_twin import Frames, NamedSpot
-from semantic_digital_twin.reasoning.predicates import (
-    InsideRegion,
-    SupportedBy,
-)
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
-from semantic_digital_twin.world import World
+from kr_systems.cram_interface.relations import InsideRegion, SupportedBy
+from kr_systems.cram_interface.things import HasRootBody, IsGraspable
+from kr_systems.cram_interface.world import World
 
 from kr_systems.planner.goals.aims import GoalInWorld, Option
 from kr_systems.planner.table_setting.goals import NotKnownHere, SetTable, Wanted

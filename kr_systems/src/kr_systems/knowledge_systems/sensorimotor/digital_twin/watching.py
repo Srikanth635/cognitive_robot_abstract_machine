@@ -6,15 +6,20 @@ import typing
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 
-from coraplex.robot_plans.actions.base import Action as CoraplexAction
-from coraplex.robot_plans.actions.composite.tool_based import PouringAction
-from coraplex.robot_plans.actions.core.pick_up import PickUpAction
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from cramph.data_types import LifeCycleValue
-from cramph.executor import StatechartExecutor, TickingExecutorExtension
-from cramph.node import StatechartNode
-from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.actions import (
+    Action as CoraplexAction,
+    PickUpAction,
+    PlaceAction,
+    PouringAction,
+)
+from kr_systems.cram_interface.statecharts import (
+    LifeCycleValue,
+    StatechartExecutor,
+    StatechartNode,
+    TickingExecutorExtension,
+)
+from kr_systems.cram_interface.things import HasFillLevel
+from kr_systems.cram_interface.world import Body
 
 from kr_systems.knowledge_systems.sensorimotor import (
     Action,

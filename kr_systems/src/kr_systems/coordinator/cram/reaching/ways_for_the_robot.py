@@ -22,10 +22,9 @@ from scipy.signal import fftconvolve
 from scipy.sparse import coo_matrix, csr_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import ConvexHull
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
-from semantic_digital_twin.world_description.connections import OmniDrive
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.things import Floor
+from kr_systems.cram_interface.world import Body, OmniDrive
 
 Placement = tuple[float, float, float]
 """

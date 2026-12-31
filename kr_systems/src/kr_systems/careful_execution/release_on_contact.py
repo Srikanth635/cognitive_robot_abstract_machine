@@ -20,36 +20,33 @@ import typing
 from dataclasses import dataclass, field, replace
 
 import krrood.entity_query_language.factories as eql
-from coraplex.datastructures.enums import InsertionPosition
-from coraplex.plans.plan_transformation import SequentialInsertion
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from coraplex.robot_plans.mixins import (
+from kr_systems.cram_interface.actions import (
+    Action,
     HasArmParameter,
     HasGraspableParameter,
     HasVariablePoses,
     MovesToolCenterPoint,
+    PlaceAction,
 )
-from cramph.data_types import LifeCycleValue, ObservationStateValue
-from cramph.node import (
+from kr_systems.cram_interface.collisions import AvoidCollisionBetweenGroups
+from kr_systems.cram_interface.motions import CartesianPose
+from kr_systems.cram_interface.plans import InsertionPosition, SequentialInsertion
+from kr_systems.cram_interface.relations import SupportedBy
+from kr_systems.cram_interface.statecharts import (
     EndedByOwner,
     FailsOnObservingFalse,
+    LifeCycleValue,
     NodeArtifacts,
+    ObservationStateValue,
     StatechartNode,
     SucceedsOnObservingTrue,
 )
-from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianPose
+from kr_systems.cram_interface.world import Body, World
 from krrood.symbolic_math.symbolic_math import Scalar, trinary_if_cases
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
     Pose3Dimensional,
 )
-from semantic_digital_twin.collision_checking.collision_rules import (
-    AvoidCollisionBetweenGroups,
-)
-from semantic_digital_twin.reasoning.predicates import SupportedBy
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
 from kr_systems.knowledge_systems.sensorimotor import (
     LettingGo,
     MakesContact,

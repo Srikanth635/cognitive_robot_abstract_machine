@@ -9,7 +9,7 @@ from enum import StrEnum
 
 from kr_systems.coordinator import By, Decision
 from kr_systems.coordinator.parts import Reading
-from coraplex.robot_plans.actions.base import Action
+from kr_systems.cram_interface.actions import Action
 from kr_systems import Standing, Statement
 from typing_extensions import Any, Self
 

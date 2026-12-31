@@ -21,22 +21,29 @@ from dataclasses import dataclass, field
 import numpy as np
 import trimesh
 
-from coraplex.datastructures.enums import PouringSide
-from coraplex.plans.plan_transformation import ConfigurationTransformation, PlanTransformation
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.composite.tool_based import PouringAction
-from coraplex.robot_plans.actions.composite.transporting import TransportAction
-from coraplex.robot_plans.actions.core.robot_body import ParkArmsAction
-from coraplex.robot_plans.mixins import OperatesGripper
-from cramph.composites import Parallel
-from cramph.node import StatechartNode
-from giskardpy.motion_statechart.tasks.gripper import MovesGripperToConfiguration
-from giskardpy.motion_statechart.tasks.align_planes import KeepHeldBodyUpright
-from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianOrientation, CartesianPose
-from giskardpy.motion_statechart.weights import DefaultWeights
-from semantic_digital_twin.collision_checking.collision_rules import AvoidCollisionBetweenGroups
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.actions import (
+    Action,
+    OperatesGripper,
+    ParkArmsAction,
+    PouringAction,
+    TransportAction,
+)
+from kr_systems.cram_interface.collisions import AvoidCollisionBetweenGroups
+from kr_systems.cram_interface.motions import (
+    CartesianOrientation,
+    CartesianPose,
+    DefaultWeights,
+    KeepHeldBodyUpright,
+    MovesGripperToConfiguration,
+)
+from kr_systems.cram_interface.plans import (
+    ConfigurationTransformation,
+    PlanTransformation,
+    PouringSide,
+)
+from kr_systems.cram_interface.statecharts import Parallel, StatechartNode
+from kr_systems.cram_interface.things import HasRootBody, IsGraspable
+from kr_systems.cram_interface.world import Body
 
 from kr_systems.knowledge_systems.frames.coraplex.designators import Designator
 from kr_systems.careful_execution.leeway import Leeway

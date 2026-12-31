@@ -15,16 +15,9 @@ from kr_systems import FactSource, Moment, TellsItsSource, WorldFacts, YesOrNo
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language.core.variable import InstantiatedVariable, Variable
 from krrood.entity_query_language.predicate import SymbolicCallable
-from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasRootBody,
-    HasSupportingSurface,
-)
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import (
-    Body,
-    WorldEntity,
-)
+from kr_systems.cram_interface.robots import HasTwoFingers
+from kr_systems.cram_interface.things import HasRootBody, HasSupportingSurface
+from kr_systems.cram_interface.world import Body, World, WorldEntity
 from typing_extensions import Any, ClassVar
 
 from kr_systems.world.world_agent.exceptions import (

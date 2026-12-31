@@ -279,7 +279,7 @@ def test_starting_frames_are_saved(tmp_path):
 
 
 OTHERS = (
-    r"^\s*(from|import) (semantic_digital_twin|coraplex|giskardpy|cramph|robokudo|segmind|kr_systems\.knowledge_systems\.frames\.(digital_twin|coraplex))\b"
+    r"^\s*(from|import) (semantic_digital_twin|coraplex|giskardpy|cramph|robokudo|segmind|kr_systems\.cram_interface|kr_systems\.knowledge_systems\.frames\.(digital_twin|coraplex))\b"
 )
 ONLY_OURS = {**os.environ, "PYTHONPATH": str(pathlib.Path(kr_systems.__file__).parents[1])}
 

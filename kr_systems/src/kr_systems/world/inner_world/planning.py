@@ -12,13 +12,15 @@ import time
 from dataclasses import dataclass, field
 
 import numpy as np
-from coraplex.plans.context_extensions import RobotAccess
-from coraplex.plans.executors import PlanExecutor
-from coraplex.plans.underspecified import ActionTrial, TrialBuilder
-from cramph.composites import StatementNode
-from cramph.executor import StatechartExecutor
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.world import World
+from kr_systems.cram_interface.plans import (
+    ActionTrial,
+    PlanExecutor,
+    RobotAccess,
+    TrialBuilder,
+)
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.statecharts import StatechartExecutor, StatementNode
+from kr_systems.cram_interface.world import World
 from typing_extensions import Protocol
 
 from kr_systems.world.inner_world.motion import MotionRecorder

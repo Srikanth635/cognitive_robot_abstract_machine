@@ -18,9 +18,9 @@ from krrood.entity_query_language.verbalization.vocabulary.parts_of_speech impor
 )
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
-from semantic_digital_twin.world import World
+from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.things import IsGraspable
+from kr_systems.cram_interface.world import World
 from typing_extensions import Iterable
 
 

@@ -10,10 +10,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from cramph.data_types import LifeCycleValue
-from cramph.executor import Executor, TickingExecutorExtension
+from kr_systems.cram_interface.simulation import MujocoSim
+from kr_systems.cram_interface.statecharts import (
+    Executor,
+    LifeCycleValue,
+    TickingExecutorExtension,
+)
 from kr_systems.knowledge_systems.physics.mujoco.hand import SimulatedHand
-from semantic_digital_twin.adapters.multi_sim import MujocoSim
 from typing_extensions import TYPE_CHECKING
 
 from kr_systems.coordinator.cram.systems.physics import SettingName

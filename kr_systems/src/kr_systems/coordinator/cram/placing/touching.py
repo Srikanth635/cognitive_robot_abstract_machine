@@ -11,8 +11,8 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 from krrood.entity_query_language.factories import entity, variable
-from semantic_digital_twin.reasoning.predicates import SupportedBy
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.relations import SupportedBy
+from kr_systems.cram_interface.world import Body
 from typing_extensions import Self
 
 

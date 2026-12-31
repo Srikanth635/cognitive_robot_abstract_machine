@@ -9,19 +9,14 @@ from dataclasses import dataclass
 import numpy as np
 from kr_systems import DOES_NOT_APPLY, NOT_KNOWN, NotKnown, ValueOf, YesOrNo
 from krrood.patterns.classproperty import classproperty
-from semantic_digital_twin.reasoning.predicates import Above, InContactWith
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.relations import Above, InContactWith
+from kr_systems.cram_interface.things import (
+    HasDoors,
     HasMovableJoint,
     HasRootBody,
+    Room,
 )
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import (
-    HasDoors,
-)
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Room
-from semantic_digital_twin.world_description.world_entity import (
-    Body,
-    KinematicStructureEntity,
-)
+from kr_systems.cram_interface.world import Body, KinematicStructureEntity
 
 from kr_systems.world.world_agent.predicates import IsOpen, RestsOn
 from kr_systems.world.world_agent.things import AnnotationsOf, BoxAround, HangsFrom, body_of

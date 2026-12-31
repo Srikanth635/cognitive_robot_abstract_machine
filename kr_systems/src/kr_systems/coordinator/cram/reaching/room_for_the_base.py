@@ -13,13 +13,12 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import trimesh
-from coraplex.plans.context_extensions import RobotAccess
-from cramph.context import StatechartContext
+from kr_systems.cram_interface.plans import RobotAccess
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.statecharts import StatechartContext
+from kr_systems.cram_interface.world import ActiveConnection1DOF, Body
 from krrood.entity_query_language.predicate import symbolic_function
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
-from semantic_digital_twin.world_description.world_entity import Body
 
 from kr_systems.coordinator.cram.reaching.reach_before_trying import is_below
 from kr_systems.coordinator.cram.reaching.ways_for_the_robot import WaysForTheRobot

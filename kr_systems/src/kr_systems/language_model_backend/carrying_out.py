@@ -11,17 +11,21 @@ from dataclasses import dataclass, field
 from kr_systems.coordinator.cram.grasping.closing import CloseToWidthAsFastAsDecided
 from kr_systems.coordinator.cram.grasping.pressing import PressesAsDecided
 from kr_systems.coordinator.cram.action.why_it_failed import WatchedTry
-from coraplex.plans.executors import PhysicallySimulatedPlanExecutor, PlanExecutor
-from coraplex.plans.plan_transformation import (
+from kr_systems.cram_interface.plans import (
     ConfigurationTransformation,
+    PhysicallySimulatedPlanExecutor,
+    PlanExecutor,
     PlanRewriting,
     PlanTransformation,
 )
-from cramph.data_types import LifeCycleValue
-from cramph.executor import Executor, TickingExecutorExtension
-from cramph.node import StatechartNode
+from kr_systems.cram_interface.simulation import MujocoSim
+from kr_systems.cram_interface.statecharts import (
+    Executor,
+    LifeCycleValue,
+    StatechartNode,
+    TickingExecutorExtension,
+)
 from kr_systems import Happening
-from semantic_digital_twin.adapters.multi_sim import MujocoSim
 from typing_extensions import TYPE_CHECKING, ClassVar, Self
 
 if TYPE_CHECKING:

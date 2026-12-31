@@ -8,9 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from physics_simulators.mujoco_simulator import MujocoSimulator
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.simulation import MujocoSimulator
+from kr_systems.cram_interface.world import Body, World
 
 from kr_systems.coordinator.cram.placing.touching import SeenInTheTwin, SenseOfTouch
 

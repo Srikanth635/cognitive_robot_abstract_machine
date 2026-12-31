@@ -398,7 +398,7 @@ def test_nobody_imports_coraplex():
     package = pathlib.Path(coraplex.__file__).parent
     for path in package.rglob("*.py"):
         code = path.read_text()
-        assert not re.search(r"^\s*(from|import) coraplex", code, re.MULTILINE), path
+        assert not re.search(r"^\s*(from|import) (coraplex|kr_systems\.cram_interface\.(actions|plans))", code, re.MULTILINE), path
         assert set(re.findall(r"from kr_systems\.knowledge_systems\.(frames(?!\.coraplex)[\w.]*) import", code)) <= {"frames", "frames.digital_twin"}, path
     for path in package.parent.rglob("*.py"):
         if package not in path.parents:

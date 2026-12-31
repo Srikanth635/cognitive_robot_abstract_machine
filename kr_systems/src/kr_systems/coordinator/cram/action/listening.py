@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from coraplex.plans.executors import PlanExecutor
+from kr_systems.cram_interface.plans import PlanExecutor
 from kr_systems.world.inner_world import ActionTrialWithForces, InnerWorld, Verdict
 from typing_extensions import Self
 

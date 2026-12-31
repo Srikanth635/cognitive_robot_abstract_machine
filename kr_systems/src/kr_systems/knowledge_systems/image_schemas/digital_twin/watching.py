@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from cramph.executor import StatechartExecutor, TickingExecutorExtension
+from kr_systems.cram_interface.statecharts import (
+    StatechartExecutor,
+    TickingExecutorExtension,
+)
 
 from kr_systems.knowledge_systems.image_schemas import Event, Following, ImageSchema
 

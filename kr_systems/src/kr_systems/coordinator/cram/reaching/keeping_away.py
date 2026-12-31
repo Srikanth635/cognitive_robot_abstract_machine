@@ -10,13 +10,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from kr_systems.careful_execution.care_settings import HAND_AWAY, Applied, KeepAwayFromOthers, in_the_hand
-from coraplex.robot_plans.actions.base import Action
+from kr_systems.cram_interface.actions import Action
+from kr_systems.cram_interface.things import HasRootBody, HasSupportingSurface
+from kr_systems.cram_interface.world import Body
 from kr_systems import Happening
 from krrood.entity_query_language.factories import entity, variable
 from krrood.entity_query_language.predicate import symbolic_function
-from semantic_digital_twin.semantic_annotations.mixins import HasSupportingSurface
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world_description.world_entity import Body
 from kr_systems.careful_execution.what_happens import BOOK
 
 

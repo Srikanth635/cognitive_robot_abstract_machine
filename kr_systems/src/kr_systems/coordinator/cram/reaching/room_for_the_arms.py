@@ -13,9 +13,9 @@ from dataclasses import dataclass
 import numpy as np
 import trimesh
 from krrood_spatial_math.spatial_types_2_dimensional import Point2Dimensional
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.things import Floor
+from kr_systems.cram_interface.world import Body
 from trimesh.collision import CollisionManager
 from typing_extensions import Iterable, Sequence
 

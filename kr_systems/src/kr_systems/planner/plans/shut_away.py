@@ -12,15 +12,13 @@ from dataclasses import dataclass, field
 import numpy as np
 import trimesh
 from scipy.linalg import expm
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.things import (
+    Drawer,
+    HasDoors,
     HasMovableJoint,
     HasRootBody,
 )
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import (
-    HasDoors,
-)
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Drawer
-from semantic_digital_twin.world import World
+from kr_systems.cram_interface.world import World
 from kr_systems.world.world_agent import DoorsOf, IsOpen, ShutDoorBefore, StandsOn
 
 

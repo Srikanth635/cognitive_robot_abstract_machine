@@ -27,15 +27,14 @@ from krrood.bounds import Bounds
 from krrood.patterns.classproperty import classproperty
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from scipy.spatial.transform import Rotation
-from semantic_digital_twin.datastructures.definitions import GripperState
-from semantic_digital_twin.grasping.axial_grasp import AxialGrasp
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.grasping.grasp_strategies import PinchTheTopOfAWall
-from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
-from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
-from semantic_digital_twin.semantic_annotations.part_whole.relationship import HasParts
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Handle
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.grasps import (
+    AxialGrasp,
+    GraspCandidate,
+    PinchTheTopOfAWall,
+)
+from kr_systems.cram_interface.robots import GripperState, HasTwoFingers
+from kr_systems.cram_interface.things import Handle, HasParts, IsGraspable
+from kr_systems.cram_interface.world import Body
 from trimesh.collision import CollisionManager
 from trimesh.ray.ray_triangle import RayMeshIntersector
 

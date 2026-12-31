@@ -7,16 +7,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 
 import numpy as np
-from cramph.executor import StatechartExecutor, TickingExecutorExtension
-from semantic_digital_twin.robots.robot_parts import (
-    AbstractRobot,
-    AbstractRobotPart,
-    Sensor,
+from kr_systems.cram_interface.robots import AbstractRobot, AbstractRobotPart, Sensor
+from kr_systems.cram_interface.statecharts import (
+    StatechartExecutor,
+    TickingExecutorExtension,
 )
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.connections import Connection6DoF
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import Body, Connection6DoF, World
 from typing_extensions import Callable, Self
 
 

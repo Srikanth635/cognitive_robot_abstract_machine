@@ -23,17 +23,20 @@ from dataclasses import dataclass, field
 
 import mujoco
 import numpy as np
-from coraplex.plans.executors import PhysicallySimulatedPlanExecutor
-from coraplex.plans.failures import MotionMadeNoProgress, ObjectNotHeld
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.core.navigation import DrivesBase
-from cramph.data_types import LifeCycleValue
-from cramph.executor import TickingExecutorExtension
-from cramph.node import StatechartNode
-from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianOrientation
-from semantic_digital_twin.adapters.multi_sim import MujocoSim
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
+from kr_systems.cram_interface.actions import Action, DrivesBase
+from kr_systems.cram_interface.motions import CartesianOrientation
+from kr_systems.cram_interface.plans import (
+    MotionMadeNoProgress,
+    ObjectNotHeld,
+    PhysicallySimulatedPlanExecutor,
+)
+from kr_systems.cram_interface.simulation import MujocoSim
+from kr_systems.cram_interface.statecharts import (
+    LifeCycleValue,
+    StatechartNode,
+    TickingExecutorExtension,
+)
+from kr_systems.cram_interface.things import Floor, HasRootBody
 from typing_extensions import TYPE_CHECKING, Any, Iterator, Self
 
 from kr_systems.coordinator import Cause, Decision, Open, OpenNumber, Rather, Source, Trouble

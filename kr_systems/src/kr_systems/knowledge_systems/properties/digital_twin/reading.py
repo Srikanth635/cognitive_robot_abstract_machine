@@ -9,17 +9,17 @@ import typing
 from dataclasses import dataclass
 
 from kr_systems import NotKnown, WorldFacts
-from semantic_digital_twin.semantic_annotations import semantic_annotations as twin
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.things import (
     HasCaseAsRootBody,
+    HasHandle,
     HasRootBody,
     HasSupportingSurface,
     IsGraspable,
+    MassDensity,
+    semantic_annotations as twin,
 )
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import HasHandle
-from semantic_digital_twin.semantic_annotations.qualities.quality import MassDensity
-from semantic_digital_twin.world_description.geometry import Color
-from semantic_digital_twin.world_description.world_entity import SemanticAnnotation
+from kr_systems.cram_interface.world import SemanticAnnotation
+from krrood_image.color import Color
 
 from kr_systems.world.world_agent import (
     BoxAround,

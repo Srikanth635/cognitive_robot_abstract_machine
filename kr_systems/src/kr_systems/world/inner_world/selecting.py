@@ -15,10 +15,8 @@ import trimesh
 from kr_systems import YesOrNo
 from krrood.entity_query_language.factories import entity, or_, variable
 from krrood.patterns.classproperty import classproperty
-from semantic_digital_twin.reasoning.predicates import SupportedBy
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.connections import Connection6DoF
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.relations import SupportedBy
+from kr_systems.cram_interface.world import Body, Connection6DoF, World
 
 from kr_systems.world.inner_world.motion import RecordedMotion
 

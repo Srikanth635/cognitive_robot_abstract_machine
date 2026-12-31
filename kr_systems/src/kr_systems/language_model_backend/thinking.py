@@ -20,9 +20,9 @@ from kr_systems.coordinator import (
 from kr_systems.coordinator.cram import Helpers, ImageSchemasExpert, OneAction
 from kr_systems.coordinator.cram.action.one_action import AsDecided
 from kr_systems.coordinator.cram.action.ways import transformations
-from coraplex.plans.plan_transformation import PlanTransformation
-from coraplex.robot_plans.actions.base import Action
-from cramph.executor import TickingExecutorExtension
+from kr_systems.cram_interface.actions import Action
+from kr_systems.cram_interface.plans import PlanTransformation
+from kr_systems.cram_interface.statecharts import TickingExecutorExtension
 from typing_extensions import TYPE_CHECKING, Sequence
 
 from kr_systems.language_model_backend.filling import Filling

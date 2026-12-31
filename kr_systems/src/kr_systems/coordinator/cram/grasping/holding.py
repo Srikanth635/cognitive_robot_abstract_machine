@@ -11,10 +11,13 @@ from dataclasses import dataclass, field
 from functools import partial
 
 import numpy as np
-from coraplex.querying.grasp_closeness import GraspCloseness
-from coraplex.robot_plans.actions.composite.transporting import MoveAndPickUpAction
-from coraplex.robot_plans.actions.core.pick_up import PickUpAction
-from cramph.context import StatechartContext
+from kr_systems.cram_interface.actions import MoveAndPickUpAction, PickUpAction
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.plans import GraspCloseness
+from kr_systems.cram_interface.robots import Arm, HasTwoFingers
+from kr_systems.cram_interface.statecharts import StatechartContext
+from kr_systems.cram_interface.things import Handle, IsGraspable
+from kr_systems.cram_interface.world import Body
 from kr_systems import DOES_NOT_APPLY, Happening, Moment, NOT_KNOWN, ValueOf
 from krrood.entity_query_language.factories import (
     a,
@@ -27,12 +30,6 @@ from krrood.entity_query_language.query.match import Match
 from krrood.patterns.classproperty import classproperty
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Handle
-from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import TYPE_CHECKING, Any, Iterator
 from kr_systems.world.world_agent import (
     Approach,

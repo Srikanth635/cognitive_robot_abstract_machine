@@ -15,17 +15,15 @@ import numpy as np
 from kr_systems import NOT_KNOWN
 from krrood.entity_query_language.factories import entity, variable
 from krrood_spatial_math.spatial_types import Point3Dimensional, Pose3Dimensional
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.things import (
+    Door,
     HasMovableJoint,
     HasRootBody,
     HasSupportingSurface,
     IsGraspable,
-)
-from semantic_digital_twin.semantic_annotations.semantic_annotations import (
-    Door,
     ShelfLayer,
 )
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.world import Body
 from typing_extensions import Any, Iterable, Iterator, Sequence
 from kr_systems.world.world_agent import FreePlacesOn, IsHousingOf, IsOpen, ShutDoorBefore, WorldAgent
 

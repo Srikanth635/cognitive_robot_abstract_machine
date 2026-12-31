@@ -11,10 +11,7 @@ from kr_systems import Model
 from krrood.entity_query_language.factories import entity, variable
 from kr_systems.knowledge_systems.frames.frame_classes import scenarios
 from kr_systems.knowledge_systems.frames.digital_twin import Correspondence, Frames, KnownSlot
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.semantic_annotations.semantic_annotations import (
-    DrinkingContainer,
-)
+from kr_systems.cram_interface.things import DrinkingContainer, HasRootBody
 from typing_extensions import Self
 
 from kr_systems.planner.exceptions import PositionNotKnown

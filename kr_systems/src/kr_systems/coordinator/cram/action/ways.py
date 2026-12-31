@@ -12,27 +12,25 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from kr_systems.careful_execution import care_settings
-from coraplex.plans.plan_transformation import PlanTransformation
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.composite.tool_based import PouringAction
-from coraplex.robot_plans.actions.composite.facing import FaceAndLookAtAction
-from coraplex.robot_plans.actions.composite.transporting import TransportAction
-from coraplex.robot_plans.actions.core.navigation import PathPlanningNavigateAction
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from cramph.composites import Parallel
+from kr_systems.cram_interface.actions import (
+    Action,
+    FaceAndLookAtAction,
+    PathPlanningNavigateAction,
+    PlaceAction,
+    PouringAction,
+    TransportAction,
+)
+from kr_systems.cram_interface.motions import DefaultCruiseVelocity, DefaultWeights
+from kr_systems.cram_interface.plans import PlanTransformation
+from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.statecharts import Parallel
+from kr_systems.cram_interface.things import HasFillLevel, IsGraspable
 from kr_systems.careful_execution.fill_to_level import FULL
-from giskardpy.motion_statechart.cruise_velocities import DefaultCruiseVelocity
-from giskardpy.motion_statechart.weights import DefaultWeights
 from kr_systems import Happening
 from krrood.patterns.called_positionally import called_positionally
 from kr_systems.careful_execution.leeway import MARGINS, Leeway
 from kr_systems.knowledge_systems.properties.digital_twin import Properties
 from kr_systems.careful_execution.release_on_contact import contact_before_letting_go
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasFillLevel,
-    IsGraspable,
-)
 from kr_systems.knowledge_systems.sensorimotor import SensorimotorSystem
 from typing_extensions import TYPE_CHECKING, Any, Mapping, Self, Sequence
 from kr_systems.careful_execution.what_happens import steps_in

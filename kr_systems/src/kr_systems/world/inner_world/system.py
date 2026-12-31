@@ -12,9 +12,8 @@ from pathlib import Path
 import numpy as np
 import trimesh
 from kr_systems import InUse, KnowledgeSystem
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.world import Body, World
 from typing_extensions import Any
 
 from kr_systems.world.inner_world.facts import Facts

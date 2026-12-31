@@ -22,26 +22,27 @@ import dataclasses
 from dataclasses import dataclass, field
 
 import numpy as np
-from coraplex.plans.plan_transformation import PlanTransformation
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.composite.tool_based import PouringAction
-from coraplex.robot_plans.mixins import (
+from kr_systems.cram_interface.actions import (
+    Action,
     HasArmParameter,
     HasVariablePoses,
     MovesToolCenterPoint,
+    PouringAction,
 )
-from cramph.data_types import LifeCycleValue, ObservationStateValue
-from cramph.node import (
+from kr_systems.cram_interface.plans import PlanTransformation
+from kr_systems.cram_interface.statecharts import (
     EndedByOwner,
     FailsOnObservingFalse,
+    LifeCycleValue,
     NodeArtifacts,
+    ObservationStateValue,
     StatechartNode,
     SucceedsOnObservingTrue,
 )
+from kr_systems.cram_interface.things import HasFillLevel
+from kr_systems.cram_interface.world import World
 from krrood.symbolic_math.symbolic_math import Scalar, trinary_if_cases
 from krrood_spatial_math.spatial_types import Pose3Dimensional
-from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel
-from semantic_digital_twin.world import World
 from kr_systems.knowledge_systems.sensorimotor import Action as SensorimotorAction
 from kr_systems.knowledge_systems.sensorimotor import (
     FlowBegins,

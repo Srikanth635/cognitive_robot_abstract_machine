@@ -17,8 +17,8 @@ from kr_systems import ValueOf
 from krrood.patterns.classproperty import classproperty
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.world import Body
 
 
 @dataclass(kw_only=True, eq=False)

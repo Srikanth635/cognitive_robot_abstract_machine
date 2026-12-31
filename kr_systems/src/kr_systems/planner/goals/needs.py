@@ -11,7 +11,10 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
-from coraplex.querying.predicates import GripperHolds
+from kr_systems.cram_interface.plans import GripperHolds
+from kr_systems.cram_interface.relations import InsideRegion, SupportedBy
+from kr_systems.cram_interface.robots import EndEffector
+from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody
 from kr_systems import Evidence, NotKnown, Statement, YesOrNo
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language.core.variable import InstantiatedVariable
@@ -28,12 +31,6 @@ from krrood.entity_query_language.operators.core_logical_operators import Not
 from krrood.planning.state import State
 from krrood.symbol_graph.symbol_graph import Symbol
 from kr_systems.knowledge_systems.frames.digital_twin import NamedSpot
-from semantic_digital_twin.reasoning.predicates import InsideRegion, SupportedBy
-from semantic_digital_twin.robots.robot_parts import EndEffector
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-)
 from typing_extensions import Any
 from kr_systems.world.world_agent import IsOpen, NotedOf
 

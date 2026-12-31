@@ -13,23 +13,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from kr_systems import NotKnown, WorldFacts
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, Agent
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasFillLevel,
-    HasMovableJoint,
-    HasRootBody,
-    HasSupportingSurface,
-    IsGraspable,
-)
-from semantic_digital_twin.semantic_annotations.natural_language import (
-    NaturalLanguageDescription,
-    NaturalLanguageWithTypeDescription,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import (
-    HasDoors,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.relationship import HasParts
-from semantic_digital_twin.semantic_annotations.semantic_annotations import (
+from kr_systems.cram_interface.robots import AbstractRobot, Agent
+from kr_systems.cram_interface.things import (
     BottleCap,
     Container,
     Cooktop,
@@ -38,22 +23,27 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Floor,
     Furniture,
     Handle,
+    HasDoors,
+    HasFillLevel,
+    HasMovableJoint,
+    HasParts,
+    HasRootBody,
+    HasSupportingSurface,
     Human,
+    IsGraspable,
     KitchenIsland,
     Lid,
     Microwave,
+    NaturalLanguageDescription,
+    NaturalLanguageWithTypeDescription,
     Oven,
     Rim,
     Room,
     Sink,
     UnknownObject,
 )
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.geometry import Color
-from semantic_digital_twin.world_description.world_entity import (
-    Body,
-    SemanticAnnotation,
-)
+from kr_systems.cram_interface.world import Body, SemanticAnnotation, World
+from krrood_image.color import Color
 
 from kr_systems.world.world_agent import (
     AnnotationsOf,

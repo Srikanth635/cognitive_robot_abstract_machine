@@ -28,8 +28,8 @@ from kr_systems.knowledge_systems.frames import (
     RoleChoice,
 )
 from kr_systems.knowledge_systems.frames.digital_twin import WorldReader
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import Body
 
 from kr_systems.knowledge_systems.frames.coraplex.advice import Advice, FieldAdvice
 from kr_systems.knowledge_systems.frames.coraplex.correspondence import TRANSLATIONS, Composite, RoleField, Translation, steps_of

@@ -7,11 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import cached_property, partial
 
-from semantic_digital_twin.semantic_annotations.semantic_annotations import (
-    DiningTable,
-    Table,
-)
-from semantic_digital_twin.world import World
+from kr_systems.cram_interface.things import DiningTable, Table
+from kr_systems.cram_interface.world import World
 
 from kr_systems.planner.table_setting.goals import BreakfastTable, SetTable
 from kr_systems.planner.table_setting.settings import SettingsFromFrames

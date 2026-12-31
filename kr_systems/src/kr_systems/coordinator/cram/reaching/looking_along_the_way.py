@@ -14,23 +14,24 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import trimesh
-from coraplex.datastructures.enums import InsertionPosition
-from coraplex.plans.executors import PlanExecutor
-from coraplex.plans.plan_transformation import PlanRewriting, SequentialInsertion
-from coraplex.robot_plans.actions.core.navigation import DrivesBase
-from cramph.data_types import ObservationStateValue
-from cramph.node import (
+from kr_systems.cram_interface.actions import DrivesBase
+from kr_systems.cram_interface.motions import DefaultCruiseVelocity, SetOdometry
+from kr_systems.cram_interface.plans import (
+    InsertionPosition,
+    PlanExecutor,
+    PlanRewriting,
+    SequentialInsertion,
+)
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.statecharts import (
     FailsOnObservingFalse,
+    ObservationStateValue,
     StatechartNode,
     SucceedsOnObservingTrue,
 )
-from giskardpy.motion_statechart.cruise_velocities import DefaultCruiseVelocity
-from giskardpy.motion_statechart.monitors.overwrite_state_monitors import SetOdometry
+from kr_systems.cram_interface.things import Floor, IsGraspable
+from kr_systems.cram_interface.world import Body
 from krrood_spatial_math.spatial_types import Pose3Dimensional
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Floor
-from semantic_digital_twin.world_description.world_entity import Body
 from trimesh.collision import CollisionManager
 from typing_extensions import Self
 

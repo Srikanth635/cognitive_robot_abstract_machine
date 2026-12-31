@@ -13,21 +13,24 @@ import numpy as np
 from kr_systems.coordinator import Coordinator
 from kr_systems.coordinator.cram import Helpers, OneAction
 from kr_systems.coordinator.cram.action.ways import WayName
-from coraplex.plans.executors import PlanExecutor
-from cramph.data_types import LifeCycleValue
-from cramph.executor import Executor, TickingExecutorExtension
-from kr_systems import Model
-from krrood.entity_query_language.factories import entity, not_, variable
-from krrood.entity_query_language.predicate import HasTypes
-from krrood.symbol_graph.symbol_graph import Symbol
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.plans import PlanExecutor
+from kr_systems.cram_interface.statecharts import (
+    Executor,
+    LifeCycleValue,
+    TickingExecutorExtension,
+)
+from kr_systems.cram_interface.things import (
+    Handle,
     HasMovableJoint,
     HasRootBody,
     HasSupportingSurface,
     IsGraspable,
 )
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Handle
+from kr_systems import Model
+from krrood.entity_query_language.factories import entity, not_, variable
+from krrood.entity_query_language.predicate import HasTypes
+from krrood.symbol_graph.symbol_graph import Symbol
 from kr_systems.careful_execution.when_there_is_no_way import CarefulChooser
 from kr_systems.world.world_agent import WorldAgent
 

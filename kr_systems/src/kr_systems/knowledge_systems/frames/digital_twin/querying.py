@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from kr_systems.cram_interface.things import HasRootBody
 
 from kr_systems.knowledge_systems import frames as frame_system
 from kr_systems.knowledge_systems.frames import (

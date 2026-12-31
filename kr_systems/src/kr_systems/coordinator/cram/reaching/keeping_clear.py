@@ -9,12 +9,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from coraplex.plans.context_extensions import RobotAccess
-from coraplex.robot_plans.actions.core.navigation import PathPlanningNavigateAction
-from coraplex.robot_plans.actions.core.exceptions import (
+from kr_systems.cram_interface.actions import (
     NavigationGoalOutsideFreeSpace,
+    PathPlanningNavigateAction,
 )
-from cramph.context import StatechartContext
+from kr_systems.cram_interface.plans import RobotAccess
+from kr_systems.cram_interface.robots import is_pose_free_for_robot
+from kr_systems.cram_interface.statecharts import StatechartContext
 from krrood.entity_query_language.factories import a, variable_from
 from krrood.entity_query_language.predicate import (
     RenderedFields,
@@ -29,7 +30,6 @@ from krrood.entity_query_language.verbalization.vocabulary.parts_of_speech impor
     FunctionVerbalizationTemplates,
 )
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.reasoning.robot_predicates import is_pose_free_for_robot
 
 from kr_systems.coordinator.cram.reaching.ways_for_the_robot import WaysForTheRobot
 

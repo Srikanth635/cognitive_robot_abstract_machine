@@ -25,26 +25,30 @@ import weakref
 from dataclasses import dataclass, field
 
 import numpy as np
-from coraplex.plans.context_extensions import RobotAccess
-from coraplex.plans.executors import PhysicallySimulatedPlanExecutor, PlanExecutor
-from coraplex.plans.plan_transformation import (
-    ConfigurationTransformation,
-    PlanRewriting,
+from kr_systems.cram_interface.actions import (
+    Action,
+    PathPlanningNavigateAction,
+    PlaceAction,
 )
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.core.navigation import PathPlanningNavigateAction
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from cramph.context import StatechartContext
-from cramph.data_types import LifeCycleValue
-from cramph.executor import TickingExecutorExtension
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.plans import (
+    ConfigurationTransformation,
+    PhysicallySimulatedPlanExecutor,
+    PlanExecutor,
+    PlanRewriting,
+    RobotAccess,
+)
+from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.statecharts import (
+    LifeCycleValue,
+    StatechartContext,
+    TickingExecutorExtension,
+)
+from kr_systems.cram_interface.things import Door, HasRootBody, IsGraspable
+from kr_systems.cram_interface.world import Body
 from kr_systems import Happening
 from krrood.entity_query_language.factories import a, variable, variable_from
 from krrood.entity_query_language.query.match import Match
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody, IsGraspable
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Door
-from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Any, Callable, Mapping, MutableMapping, Self, Sequence
 from kr_systems.careful_execution.what_happens import BOOK, thing_behind
 from kr_systems.world.world_agent import WorldAgent

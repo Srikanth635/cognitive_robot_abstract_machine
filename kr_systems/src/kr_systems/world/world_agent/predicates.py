@@ -23,21 +23,17 @@ from kr_systems import (
 )
 from krrood.patterns.classproperty import classproperty
 from krrood_spatial_math.spatial_types import Point3Dimensional
-from semantic_digital_twin.reasoning.predicates import SupportedBy
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.relations import SupportedBy
+from kr_systems.cram_interface.things import (
+    Door,
+    HasDoors,
     HasMovableJoint,
+    HasParts,
     HasRootBody,
     HasSupportingSurface,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import (
-    HasDoors,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.relationship import HasParts
-from semantic_digital_twin.semantic_annotations.semantic_annotations import (
-    Door,
     ShelfLayer,
 )
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.world import Body
 
 from kr_systems.world.world_agent.footing import can_stand
 from kr_systems.world.world_agent.snapshot import Snapshot

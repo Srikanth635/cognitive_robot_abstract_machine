@@ -12,14 +12,11 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
-from coraplex.querying.predicates import GripperHolds
+from kr_systems.cram_interface.plans import GripperHolds
+from kr_systems.cram_interface.relations import SupportedBy
+from kr_systems.cram_interface.robots import EndEffector
+from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody
 from krrood.entity_query_language.factories import ConditionType, not_
-from semantic_digital_twin.reasoning.predicates import SupportedBy
-from semantic_digital_twin.robots.robot_parts import EndEffector
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-)
 from typing_extensions import Any
 from kr_systems.world.world_agent import DoorsOf, IsOpen, StandsOn
 

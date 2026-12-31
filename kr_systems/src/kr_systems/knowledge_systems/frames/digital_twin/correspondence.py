@@ -10,9 +10,11 @@ import typing
 from dataclasses import dataclass, field
 
 from krrood.utils import recursive_subclasses
-from semantic_digital_twin.semantic_annotations import semantic_annotations as twin
-from semantic_digital_twin.semantic_annotations.mixins import HasSupportingSurface
-from semantic_digital_twin.world_description.world_entity import SemanticAnnotation
+from kr_systems.cram_interface.things import (
+    HasSupportingSurface,
+    semantic_annotations as twin,
+)
+from kr_systems.cram_interface.world import SemanticAnnotation
 
 from kr_systems.knowledge_systems.frames import general_name
 

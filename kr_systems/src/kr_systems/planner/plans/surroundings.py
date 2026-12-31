@@ -9,17 +9,14 @@ from functools import cached_property
 
 from krrood.entity_query_language.factories import ConditionType, entity, not_, variable
 from kr_systems.knowledge_systems.frames.digital_twin import Frames, NamedSpot
-from semantic_digital_twin.robots.robot_parts import Arm, EndEffector
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.robots import Arm, EndEffector
+from kr_systems.cram_interface.things import (
     HasMovableJoint,
     HasRootBody,
     HasSupportingSurface,
     IsGraspable,
 )
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import (
-    KinematicStructureEntity,
-)
+from kr_systems.cram_interface.world import KinematicStructureEntity, World
 from typing_extensions import Any
 from kr_systems.world.world_agent import RestsOn, StandsOn
 

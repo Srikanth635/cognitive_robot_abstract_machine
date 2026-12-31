@@ -11,33 +11,47 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from coraplex.datastructures.enums import ReachFraction
-from coraplex.locations.locations import ReachabilityLocation
-from coraplex.plans.context_extensions import RobotAccess
-from coraplex.plans.executors import PlanExecutor
-from coraplex.plans.underspecified import ActionTrial, TrialBuilder
-from coraplex.querying.grasp_closeness import GraspsByCloseness
-from coraplex.querying.predicates import GripperHolds
-from coraplex.robot_plans.actions.base import Action, SequentialAction
-from coraplex.robot_plans.actions.composite.carrying import CarryAction
-from coraplex.robot_plans.actions.composite.facing import FaceAndLookAtAction
-from coraplex.robot_plans.actions.composite.tool_based import PouringAction
-from coraplex.robot_plans.actions.composite.transporting import (
+from kr_systems.cram_interface.actions import (
+    Action,
+    CarryAction,
+    FaceAndLookAtAction,
+    FaceAtAction,
+    LookAtAction,
     MoveAndOpenAction,
     MoveAndPickUpAction,
     MoveAndPlaceAction,
+    OpenAction,
+    ParkArmsAction,
+    PickUpAction,
+    PlaceAction,
+    PouringAction,
+    SequentialAction,
 )
-from coraplex.robot_plans.actions.core.container import OpenAction
-from coraplex.robot_plans.actions.core.navigation import (
-    FaceAtAction,
-    LookAtAction,
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.plans import (
+    ActionTrial,
+    GraspsByCloseness,
+    GripperHolds,
+    PlanExecutor,
+    ReachabilityLocation,
+    ReachFraction,
+    RobotAccess,
+    TrialBuilder,
 )
-from coraplex.robot_plans.actions.core.pick_up import PickUpAction
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from coraplex.robot_plans.actions.core.robot_body import ParkArmsAction
-from cramph.composites import Sequence
-from cramph.context import StatechartContext
-from cramph.node import StatechartNode
+from kr_systems.cram_interface.relations import SupportedBy
+from kr_systems.cram_interface.robots import Arm, is_gripper_holding_something
+from kr_systems.cram_interface.statecharts import (
+    Sequence,
+    StatechartContext,
+    StatechartNode,
+)
+from kr_systems.cram_interface.things import (
+    Handle,
+    HasRootBody,
+    HasSupportingSurface,
+    IsGraspable,
+)
+from kr_systems.cram_interface.world import Body, KinematicStructureEntity, World
 from krrood.entity_query_language.factories import (
     a,
     entity,
@@ -58,23 +72,6 @@ from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from more_itertools import roundrobin
 from scipy.spatial.transform import Rotation
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.reasoning.predicates import SupportedBy
-from semantic_digital_twin.reasoning.robot_predicates import (
-    is_gripper_holding_something,
-)
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasRootBody,
-    HasSupportingSurface,
-    IsGraspable,
-)
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Handle
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import (
-    Body,
-    KinematicStructureEntity,
-)
 from typing_extensions import Any, Callable, ClassVar, Iterable, Self
 
 from kr_systems.coordinator.cram.exceptions import StandsOnNothingKnown

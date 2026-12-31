@@ -14,28 +14,18 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from krrood.random_events.interval import SimpleInterval
-from semantic_digital_twin.semantic_annotations import semantic_annotations as twin
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.things import (
+    HasBottleCap,
+    HasHandle,
     HasSupportingSurface,
     IsGraspable,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.container_parts import (
-    HasBottleCap,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import (
-    HasHandle,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.relationship import (
     IsPartWholeRelationship,
-)
-from semantic_digital_twin.semantic_annotations.qualities.quality import (
+    IsQualityRelationship,
     MassDensity,
     PhysicalThickness,
     Quality,
     Ripeness,
-)
-from semantic_digital_twin.semantic_annotations.qualities.relationship import (
-    IsQualityRelationship,
+    semantic_annotations as twin,
 )
 
 from kr_systems.knowledge_systems.frames import (

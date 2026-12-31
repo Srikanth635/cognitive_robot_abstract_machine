@@ -37,27 +37,32 @@ from kr_systems.coordinator.cram.action.left_to_coraplex import (
     facing,
 )
 from kr_systems.coordinator.cram.grasping.lifting_out import HighEnough, WallsAround
-from coraplex.datastructures.enums import ReachFraction
-from coraplex.plans.context_extensions import RobotAccess, StatementGrounding
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.composite.carrying import CarryAction
-from coraplex.robot_plans.actions.composite.facing import FaceAndLookAtAction
-from coraplex.robot_plans.mixins import HasPlanarGoalPoseParameter
-from cramph.context import StatechartContext
+from kr_systems.cram_interface.actions import (
+    Action,
+    CarryAction,
+    FaceAndLookAtAction,
+    HasPlanarGoalPoseParameter,
+)
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.plans import (
+    ReachFraction,
+    RobotAccess,
+    StatementGrounding,
+)
+from kr_systems.cram_interface.robots import AbstractRobot, Arm
+from kr_systems.cram_interface.statecharts import StatechartContext
+from kr_systems.cram_interface.things import (
+    Handle,
+    HasMovableJoint,
+    HasRootBody,
+    IsGraspable,
+)
+from kr_systems.cram_interface.world import Body
 from kr_systems import Happening
 from krrood.entity_query_language.factories import a, entity, variable, variable_from
 from krrood.entity_query_language.query.match import Match
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-    IsGraspable,
-)
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Handle
-from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Any, Self, Sequence
 from kr_systems.careful_execution.what_happens import BOOK, fields_with_things, steps_in
 

@@ -12,11 +12,8 @@ from krrood.random_events.interval import SimpleInterval
 from kr_systems.knowledge_systems.physics.system import Description, PhysicsSystem
 from kr_systems.knowledge_systems.physics.things import Origin, Trait, TraitName
 from scipy.spatial import ConvexHull
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import (
-    HasRim,
-)
-from semantic_digital_twin.world_description.inertial_properties import Inertial
+from kr_systems.cram_interface.things import HasRim, HasRootBody
+from kr_systems.cram_interface.world import Inertial
 from typing_extensions import Any
 from kr_systems.world.world_agent import FillLevelOf, IsUpright, MassOf, NotedOf, agent_for
 

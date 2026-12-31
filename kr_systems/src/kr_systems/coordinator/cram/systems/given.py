@@ -7,7 +7,10 @@ from __future__ import annotations
 import functools
 from dataclasses import dataclass
 
-from coraplex.robot_plans.actions.base import Action
+from kr_systems.cram_interface.actions import Action
+from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import Body
 from kr_systems.knowledge_systems.image_schemas.actions import action_called
 from kr_systems import Happening
 from krrood.entity_query_language.query.match import Match
@@ -15,9 +18,6 @@ from krrood_spatial_math.spatial_types import Pose3Dimensional
 from kr_systems.knowledge_systems.frames.coraplex.correspondence import steps_of
 from kr_systems.knowledge_systems.properties.actions import Action as ActionOfProperties
 from kr_systems.knowledge_systems.properties.actions import action_with
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Any, Callable, Iterable, Mapping, Sequence
 from kr_systems.careful_execution.what_happens import BOOK
 

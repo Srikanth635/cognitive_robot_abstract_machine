@@ -18,15 +18,11 @@ from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
 from kr_systems.knowledge_systems.frames.digital_twin import NamedSpot
-from semantic_digital_twin.datastructures.variables import SpatialVariables
-from semantic_digital_twin.specifications.kinematic_structure_entities import (
+from kr_systems.cram_interface.world import (
     RegionSpecification,
-)
-from semantic_digital_twin.specifications.semantic_annotations import (
-    SemanticAnnotationWithRootSpecification,
-)
-from semantic_digital_twin.world_description.geometry import (
     Scale,
+    SemanticAnnotationWithRootSpecification,
+    SpatialVariables,
     VolumetricBoundingBox,
 )
 

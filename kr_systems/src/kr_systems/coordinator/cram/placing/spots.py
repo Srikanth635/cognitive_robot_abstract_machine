@@ -18,15 +18,15 @@ from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
     Point3Dimensional,
 )
-from semantic_digital_twin.reasoning.predicates import (
+from kr_systems.cram_interface.relations import (
     Behind,
     InFrontOf,
     LeftOf,
     RightOf,
     ViewDependentSpatialRelation,
 )
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.things import HasRootBody
 from typing_extensions import Self, Sequence
 
 from kr_systems.coordinator.cram.exceptions import NobodyLooksThere, NoPredicateForThat

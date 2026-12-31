@@ -10,7 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 from kr_systems import YesOrNo
 from scipy.spatial import ConvexHull, QhullError
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from kr_systems.cram_interface.things import HasRootBody
 
 FOOT = 0.005
 """

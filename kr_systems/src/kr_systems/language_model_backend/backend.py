@@ -20,12 +20,15 @@ from inspect import isclass
 
 from kr_systems.coordinator import Cause, Coordinator, FailedValue, Source
 from kr_systems.coordinator.cram import Helpers
-from coraplex.plans.context_extensions import StatementGrounding
-from coraplex.plans.executors import PlanExecutor
-from coraplex.robot_plans.actions.base import Action
-from cramph.composites import StatementNode
-from cramph.data_types import LifeCycleValue
-from cramph.node import StatechartNode
+from kr_systems.cram_interface.actions import Action
+from kr_systems.cram_interface.plans import PlanExecutor, StatementGrounding
+from kr_systems.cram_interface.robots import AbstractRobot
+from kr_systems.cram_interface.statecharts import (
+    LifeCycleValue,
+    StatechartNode,
+    StatementNode,
+)
+from kr_systems.cram_interface.world import World
 from kr_systems import Model
 from krrood.class_diagrams.factory_parameter import FactoryParameter
 from krrood.entity_query_language.backends import (
@@ -37,8 +40,6 @@ from krrood.entity_query_language.query.unstated_fields import UnstatedFieldTrea
 from krrood.parametrization.model_registries import FullyFactorizedRegistry
 from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
 from krrood.patterns.classproperty import classproperty
-from semantic_digital_twin.robots.robot_parts import AbstractRobot
-from semantic_digital_twin.world import World
 from typing_extensions import Any, Iterable, Iterator, Sequence
 from kr_systems.world.world_agent import WorldAgent
 

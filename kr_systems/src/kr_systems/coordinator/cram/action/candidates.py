@@ -10,15 +10,15 @@ from functools import partial
 
 from kr_systems import NOT_KNOWN, FactSource, WorldFact
 from krrood.entity_query_language.factories import entity, variable
-from semantic_digital_twin.reasoning.predicates import SupportedBy
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.relations import SupportedBy
+from kr_systems.cram_interface.things import (
+    Handle,
     HasMovableJoint,
     HasRootBody,
     HasSupportingSurface,
     IsGraspable,
 )
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Handle
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.world import Body
 from typing_extensions import TYPE_CHECKING, Any, Iterator
 from kr_systems.world.world_agent import FillLevelOf
 

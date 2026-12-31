@@ -12,16 +12,16 @@ import re
 import types
 from enum import Enum
 
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.mixins import MovesToolCenterPoint
-from giskardpy.motion_statechart.cruise_velocities import DefaultCruiseVelocity
-from giskardpy.motion_statechart.mixins import HasPositionThresholdParameter
+from kr_systems.cram_interface.actions import Action, MovesToolCenterPoint
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.motions import (
+    DefaultCruiseVelocity,
+    HasPositionThresholdParameter,
+)
+from kr_systems.cram_interface.robots import Arm, GripperState
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import Body
 from krrood.class_diagrams.utils import get_type_hints_of_object
-from semantic_digital_twin.datastructures.definitions import GripperState
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world_description.world_entity import Body
 from typing_extensions import Any, Union, get_args, get_origin
 from kr_systems.careful_execution.what_cram_says import described, summary
 

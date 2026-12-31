@@ -13,7 +13,11 @@ from dataclasses import dataclass, field
 from functools import cached_property
 
 import numpy as np
-from coraplex.querying.predicates import GripperHolds
+from kr_systems.cram_interface.plans import GripperHolds
+from kr_systems.cram_interface.relations import InsideRegion, SupportedBy
+from kr_systems.cram_interface.robots import EndEffector
+from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody
+from kr_systems.cram_interface.world import KinematicStructureEntity, World
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language.core.mapped_variable import Attribute
 from krrood.entity_query_language.core.variable import InstantiatedVariable, Literal
@@ -24,16 +28,6 @@ from krrood.entity_query_language.operators.logical_quantifiers import Exists, F
 from krrood.planning.state import State
 from krrood.symbol_graph.symbol_graph import Symbol
 from kr_systems.knowledge_systems.frames.digital_twin import Frames, NamedSpot, SeenThing
-from semantic_digital_twin.reasoning.predicates import InsideRegion, SupportedBy
-from semantic_digital_twin.robots.robot_parts import EndEffector
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-)
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import (
-    KinematicStructureEntity,
-)
 from typing_extensions import Any
 from kr_systems.world.world_agent import DoorsOf, IsOpen, RestsOn, StandsOn
 

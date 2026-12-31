@@ -16,33 +16,30 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import trimesh
-from coraplex.plans.executors import PlanExecutor
-from coraplex.plans.failures import PlanFailure
-from coraplex.plans.plan_transformation import (
+from kr_systems.cram_interface.actions import (
+    Action,
+    DrivesBase,
+    HasGraspApproach,
+    MovesContainerByItsHandle,
+)
+from kr_systems.cram_interface.collisions import AvoidCollisionBetweenGroups
+from kr_systems.cram_interface.motions import ArticulateGraspedMechanism, CartesianPose
+from kr_systems.cram_interface.plans import (
     ConfigurationTransformation,
+    PlanExecutor,
+    PlanFailure,
     PlanRewriting,
     PlanTransformation,
 )
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.core.container import MovesContainerByItsHandle
-from coraplex.robot_plans.actions.core.navigation import DrivesBase
-from coraplex.robot_plans.mixins import HasGraspApproach
-from cramph.node import StatechartNode
-from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianPose
-from giskardpy.motion_statechart.tasks.grasped_mechanism import (
-    ArticulateGraspedMechanism,
-)
-from krrood_spatial_math.spatial_types import Pose3Dimensional
-from semantic_digital_twin.collision_checking.collision_rules import (
-    AvoidCollisionBetweenGroups,
-)
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm
-from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
-from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
-from semantic_digital_twin.world_description.world_entity import (
+from kr_systems.cram_interface.robots import AbstractRobot, Arm
+from kr_systems.cram_interface.statecharts import StatechartNode
+from kr_systems.cram_interface.things import IsGraspable
+from kr_systems.cram_interface.world import (
+    ActiveConnection1DOF,
     Body,
     KinematicStructureEntity,
 )
+from krrood_spatial_math.spatial_types import Pose3Dimensional
 from typing_extensions import Self
 
 from kr_systems.coordinator.cram.reaching.reach_of_an_arm import ReachOfAnArm, moved_by

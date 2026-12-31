@@ -19,29 +19,29 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
-from coraplex.plans.plan_transformation import PlanTransformation
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from coraplex.robot_plans.mixins import (
+from kr_systems.cram_interface.actions import (
+    Action,
     HasArmParameter,
     HasGraspableParameter,
     MovesToolCenterPoint,
+    PlaceAction,
 )
-from cramph.data_types import LifeCycleValue, ObservationStateValue
-from cramph.node import (
+from kr_systems.cram_interface.motions import CartesianPose
+from kr_systems.cram_interface.plans import PlanTransformation
+from kr_systems.cram_interface.statecharts import (
     EndedByOwner,
     FailsOnObservingFalse,
+    LifeCycleValue,
     NodeArtifacts,
+    ObservationStateValue,
     StatechartNode,
     SucceedsOnObservingTrue,
 )
-from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianPose
+from kr_systems.cram_interface.world import Body, World
 from krrood.symbolic_math.symbolic_math import Scalar, trinary_if_cases
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
 from kr_systems.knowledge_systems.sensorimotor import Action as SensorimotorAction
 from kr_systems.knowledge_systems.sensorimotor import (
     Movement,

@@ -27,13 +27,16 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from kr_systems import NotKnown, WorldFacts, YesOrNo
-from semantic_digital_twin.reasoning import predicates as cram
-from semantic_digital_twin.robots.robot_parts import EndEffector
-from semantic_digital_twin.semantic_annotations.mixins import HasMovableJoint, HasRootBody
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import HasDoors
-from semantic_digital_twin.semantic_annotations.part_whole.relationship import HasParts
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Drawer
-from semantic_digital_twin.world_description.world_entity import Body, SemanticAnnotation
+from kr_systems.cram_interface.relations import predicates as cram
+from kr_systems.cram_interface.robots import EndEffector
+from kr_systems.cram_interface.things import (
+    Drawer,
+    HasDoors,
+    HasMovableJoint,
+    HasParts,
+    HasRootBody,
+)
+from kr_systems.cram_interface.world import Body, SemanticAnnotation
 from kr_systems.world.world_agent import IsOpen, IsStraightAbove, IsUpright, StandsOn, StandsOpen, WholesOf, agent_for
 
 from kr_systems.knowledge_systems import image_schemas as schemas
@@ -133,7 +136,7 @@ def _is_linked(looks: WorldLooks, first: typing.Any, second: typing.Any) -> bool
     body = _body(thing)
     if not isinstance(hand, EndEffector) or body is None:
         return None
-    from coraplex.querying.predicates import GripperHolds  # it takes long to load, and only this needs it
+    from kr_systems.cram_interface.plans import GripperHolds  # it takes long to load, and only this needs it
 
     if looks.ask(GripperHolds(end_effector=hand, body=body), about=body):
         return True

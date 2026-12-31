@@ -9,37 +9,33 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from coraplex.plans.context_extensions import RobotAccess, StatementGrounding
-from coraplex.plans.executors import (
+from kr_systems.cram_interface.actions import MoveTorsoAction, ParkArmsAction
+from kr_systems.cram_interface.motions import KeepHeldBodyUpright
+from kr_systems.cram_interface.plans import (
+    GripperHolds,
     KinematicallySimulatedPlanExecutor,
     PlanExecutor,
+    RobotAccess,
     SimulatedPlanExecutor,
+    StatementGrounding,
 )
-from coraplex.querying.predicates import GripperHolds
-from coraplex.robot_plans.actions.core.robot_body import (
-    MoveTorsoAction,
-    ParkArmsAction,
+from kr_systems.cram_interface.robots import AbstractRobot, Arm, TorsoState
+from kr_systems.cram_interface.statecharts import (
+    ExecutorExtension,
+    Parallel,
+    Sequence,
+    Statechart,
+    StatechartContext,
+    StatechartNode,
 )
-from cramph.composites import Parallel, Sequence
-from cramph.context import StatechartContext
-from cramph.executor import ExecutorExtension
-from cramph.node import StatechartNode
-from cramph.statechart import Statechart
-from giskardpy.motion_statechart.tasks.align_planes import KeepHeldBodyUpright
+from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody, IsGraspable
+from kr_systems.cram_interface.world import World
 from kr_systems import Model
 from krrood.entity_query_language.factories import ConditionType, entity, variable
 from krrood.entity_query_language.query.match import Match
 from krrood.planning.state import State
 from kr_systems.knowledge_systems.frames.asking.known import KnownAction
 from kr_systems.knowledge_systems.frames.digital_twin import Frames, NamedSpot
-from semantic_digital_twin.datastructures.definitions import TorsoState
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-    IsGraspable,
-)
-from semantic_digital_twin.world import World
 from typing_extensions import Any, Self
 
 from kr_systems.planner.execution.backing_off import BackingOff

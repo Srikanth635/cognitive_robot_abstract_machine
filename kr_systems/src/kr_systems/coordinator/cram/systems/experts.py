@@ -39,8 +39,8 @@ from kr_systems.knowledge_systems.properties.actions import action_with
 from kr_systems.knowledge_systems.properties.advice import Advice as PieceOfAdvice
 from kr_systems.knowledge_systems.properties.values import NoSuchName, Quantity
 from kr_systems.knowledge_systems.properties.digital_twin import Properties
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world import World
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import World
 from kr_systems.knowledge_systems.sensorimotor import SensorimotorSystem
 from kr_systems.knowledge_systems.sensorimotor.events import FlowEnds
 from kr_systems.knowledge_systems.sensorimotor.memory import KEPT

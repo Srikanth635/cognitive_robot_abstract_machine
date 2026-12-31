@@ -16,11 +16,7 @@ from krrood.planning.state import State
 from krrood.symbol_graph.symbol_graph import Symbol
 from kr_systems.knowledge_systems.frames.asking.known import KnownAction, KnownCondition
 from kr_systems.knowledge_systems.frames.digital_twin import NamedSpot
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-    IsGraspable,
-)
+from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody, IsGraspable
 from typing_extensions import Any
 
 from kr_systems.planner.goals.aims import GoalInWorld, Option

@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from kr_systems.knowledge_systems.frames import FrameNode, Representation, RoleChoice
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from kr_systems.cram_interface.things import HasRootBody
 
 from kr_systems.knowledge_systems.frames.coraplex.designators import DesignatorField, State
 from kr_systems.knowledge_systems.frames.coraplex.outcome import Expected

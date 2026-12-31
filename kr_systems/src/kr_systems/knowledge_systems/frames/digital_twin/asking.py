@@ -14,9 +14,8 @@ import typing
 from dataclasses import dataclass
 
 from krrood.entity_query_language.factories import variable
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import SemanticAnnotation
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import SemanticAnnotation, World
 
 from kr_systems.knowledge_systems import frames as frame_system
 from kr_systems.knowledge_systems.frames import (

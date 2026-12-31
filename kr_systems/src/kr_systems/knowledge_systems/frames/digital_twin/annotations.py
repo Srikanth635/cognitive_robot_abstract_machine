@@ -7,28 +7,20 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasFillLevel,
-    HasRootBody,
-    HasRootRegion,
-    HasSupportingSurface,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.container_parts import (
-    HasBottleCap,
-)
-from semantic_digital_twin.semantic_annotations.part_whole.furniture_parts import (
-    HasHandle,
-    HasRim,
-)
-from semantic_digital_twin.semantic_annotations.semantic_annotations import (
+from kr_systems.cram_interface.things import (
     Container,
     DrinkingContainer,
     Furniture,
+    HasBottleCap,
+    HasFillLevel,
+    HasHandle,
+    HasRim,
+    HasRootBody,
+    HasRootRegion,
+    HasSupportingSurface,
     Tableware,
 )
-from semantic_digital_twin.world_description.world_modification import (
-    synchronized_attribute_modification,
-)
+from kr_systems.cram_interface.world import synchronized_attribute_modification
 
 # Things ------------------------------------------------------------------------------
 

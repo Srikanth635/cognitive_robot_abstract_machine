@@ -13,8 +13,8 @@ import math
 from dataclasses import dataclass, field
 
 from kr_systems.knowledge_systems.physics import Origin, PhysicsSystem, Trait
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.world import Body
 from typing_extensions import Self
 
 try:

@@ -21,15 +21,15 @@ from krrood.probabilistic_models.probabilistic_circuit.rx.helper import (
 from krrood.random_events.product_algebra import Event
 from krrood_spatial_math.spatial_types import Point3Dimensional, Pose3Dimensional
 from kr_systems.knowledge_systems.frames.digital_twin import NamedSpot
-from semantic_digital_twin.datastructures.variables import SpatialVariables
-from semantic_digital_twin.semantic_annotations.mixins import (
+from kr_systems.cram_interface.things import (
     HasRootBody,
     HasSupportingSurface,
     IsGraspable,
 )
-from semantic_digital_twin.world_description.geometry import VolumetricBoundingBox
-from semantic_digital_twin.world_description.world_entity import (
+from kr_systems.cram_interface.world import (
     KinematicStructureEntity,
+    SpatialVariables,
+    VolumetricBoundingBox,
 )
 from kr_systems.world.world_agent import FreePlacesOn, HasWholeFootOn, ShelvesOf
 

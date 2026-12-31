@@ -20,36 +20,32 @@ from kr_systems.coordinator.cram.action.left_to_coraplex import (
     StandingToReach,
     facing,
 )
-from coraplex.datastructures.enums import ReachFraction
-from coraplex.plans.context_extensions import RobotAccess
-from coraplex.querying.grasp_closeness import GraspsByCloseness
-from coraplex.robot_plans.actions.base import Action, SequentialAction
-from coraplex.robot_plans.actions.composite.carrying import CarryAction
-from coraplex.robot_plans.actions.composite.facing import FaceAndLookAtAction
-from coraplex.robot_plans.actions.core.navigation import (
+from kr_systems.cram_interface.actions import (
+    Action,
+    CarryAction,
+    FaceAndLookAtAction,
     NavigateAction,
+    ParkArmsAction,
     PathPlanningNavigateAction,
+    SequentialAction,
 )
-from coraplex.robot_plans.actions.core.robot_body import ParkArmsAction
-from cramph.context import StatechartContext
-from giskardpy.motion_statechart.mixins import HasPositionThresholdParameter
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.motions import HasPositionThresholdParameter
+from kr_systems.cram_interface.plans import (
+    GraspsByCloseness,
+    ReachFraction,
+    RobotAccess,
+)
+from kr_systems.cram_interface.relations import SupportedBy
+from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.statecharts import StatechartContext
+from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody, IsGraspable
+from kr_systems.cram_interface.world import Body, KinematicStructureEntity
 from krrood.entity_query_language.factories import a, variable, variable_from
 from krrood.entity_query_language.query.match import Match
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from kr_systems.knowledge_systems.frames.digital_twin import NamedSpot
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.reasoning.predicates import SupportedBy
-from semantic_digital_twin.robots.robot_parts import Arm
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-    IsGraspable,
-)
-from semantic_digital_twin.world_description.world_entity import (
-    Body,
-    KinematicStructureEntity,
-)
 from typing_extensions import Any
 
 from kr_systems.planner.exceptions import CannotBeStated

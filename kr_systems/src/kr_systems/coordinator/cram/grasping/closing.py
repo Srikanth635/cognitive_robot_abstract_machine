@@ -9,15 +9,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from coraplex.plans.executors import PhysicallySimulatedPlanExecutor
-from coraplex.plans.plan_transformation import PlanRewriting
-from coraplex.robot_plans.actions.core.pick_up import GraspingAction
-from coraplex.robot_plans.actions.core.robot_body import MoveFingersToWidthAction
-from coraplex.robot_plans.plan_transformations import CloseFingersToObjectWidth
-from cramph.node import StatechartNode
-from giskardpy.motion_statechart.graph_node import MotionNodeArtifacts
-from giskardpy.motion_statechart.tasks.gripper import MoveGripper
-from giskardpy.motion_statechart.tasks.joint_tasks import JointVelocityLimit
+from kr_systems.cram_interface.actions import GraspingAction, MoveFingersToWidthAction
+from kr_systems.cram_interface.motions import (
+    JointVelocityLimit,
+    MotionNodeArtifacts,
+    MoveGripper,
+)
+from kr_systems.cram_interface.plans import (
+    CloseFingersToObjectWidth,
+    PhysicallySimulatedPlanExecutor,
+    PlanRewriting,
+)
+from kr_systems.cram_interface.statecharts import StatechartNode
 from krrood.symbolic_math.symbolic_math import Scalar
 
 

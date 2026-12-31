@@ -13,10 +13,9 @@ from dataclasses import dataclass
 
 import mujoco
 import numpy as np
-from semantic_digital_twin.adapters.multi_sim import MujocoSim
-from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
-from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.robots import HasTwoFingers
+from kr_systems.cram_interface.simulation import MujocoSim
+from kr_systems.cram_interface.world import ActiveConnection1DOF, Body
 
 from kr_systems.knowledge_systems.physics.exceptions import NoSingleMotor
 

@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.things import HasFillLevel
+from kr_systems.cram_interface.world import Body
 
 from kr_systems.knowledge_systems.sensorimotor import Observation
 

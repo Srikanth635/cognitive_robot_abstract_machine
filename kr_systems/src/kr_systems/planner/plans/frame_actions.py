@@ -16,11 +16,8 @@ from krrood.entity_query_language.factories import ConditionType, and_, literal
 from krrood.planning.assertive_knowledge_action import AssertiveKnowledgeAction
 from krrood.planning.effect import Assignment, Effect
 from kr_systems.knowledge_systems.frames.asking.known import KnownAction, KnownCondition
-from semantic_digital_twin.robots.robot_parts import EndEffector
-from semantic_digital_twin.semantic_annotations.mixins import (
-    HasMovableJoint,
-    HasRootBody,
-)
+from kr_systems.cram_interface.robots import EndEffector
+from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody
 from typing_extensions import Any, Self
 
 from kr_systems.planner.goals.needs import Need, SlotValue, SpotOn

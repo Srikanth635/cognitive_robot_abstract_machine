@@ -11,8 +11,7 @@ from dataclasses import dataclass, field
 
 from krrood.symbol_graph.symbol_graph import Symbol
 from kr_systems.knowledge_systems.frames.digital_twin import NamedSpot
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Table
+from kr_systems.cram_interface.things import HasRootBody, Table
 
 # %% goals
 

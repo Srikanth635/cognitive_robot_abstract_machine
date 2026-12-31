@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from kr_systems import NOT_KNOWN, BasicFact, Claim, Extent, Rank
 from kr_systems.knowledge_systems.physics.digital_twin.reading import KnownMassOf
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
+from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.world.world_agent import BoxAround
 
 

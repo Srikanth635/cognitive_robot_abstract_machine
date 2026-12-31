@@ -19,18 +19,28 @@ import typing
 from collections import Counter
 from dataclasses import dataclass, field
 
-from coraplex.locations.locations import ReachabilityLocation
-from coraplex.plans.context_extensions import StatementGrounding
-from coraplex.plans.executors import PlanExecutor
-from coraplex.plans.underspecified import FailedTrial, SubtreeRebuild, UnderspecifiedChildChooser
-from coraplex.robot_plans.actions.base import Action
-from coraplex.robot_plans.actions.composite.tool_based import PouringAction
-from coraplex.robot_plans.actions.core.navigation import NavigateAction
-from coraplex.robot_plans.actions.core.pick_up import PickUpAction
-from coraplex.robot_plans.actions.core.placing import PlaceAction
-from cramph.composites import ChildChooserAccess, Sequence, StatementNode
-from cramph.data_types import LifeCycleValue
-from cramph.node import StatechartNode
+from kr_systems.cram_interface.actions import (
+    Action,
+    NavigateAction,
+    PickUpAction,
+    PlaceAction,
+    PouringAction,
+)
+from kr_systems.cram_interface.plans import (
+    FailedTrial,
+    PlanExecutor,
+    ReachabilityLocation,
+    StatementGrounding,
+    SubtreeRebuild,
+    UnderspecifiedChildChooser,
+)
+from kr_systems.cram_interface.statecharts import (
+    ChildChooserAccess,
+    LifeCycleValue,
+    Sequence,
+    StatechartNode,
+    StatementNode,
+)
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 

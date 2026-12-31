@@ -12,7 +12,7 @@ import mujoco
 import numpy as np
 import trimesh
 from scipy.constants import g as standard_gravity
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.world import Body
 from typing_extensions import Self
 
 from kr_systems.world.inner_world.facts import Facts, LikelyValue

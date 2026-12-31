@@ -9,11 +9,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 import numpy as np
-from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
-from semantic_digital_twin.semantic_annotations.semantic_annotations import ShelfLayer
-from semantic_digital_twin.spatial_computations.raytracer import RayTracer
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
+from kr_systems.cram_interface.collisions import RayTracer
+from kr_systems.cram_interface.things import HasRootBody, ShelfLayer
+from kr_systems.cram_interface.world import Body, World
 
 LEVEL = 0.005
 """In m.  How far the ground under an object may be from flat."""

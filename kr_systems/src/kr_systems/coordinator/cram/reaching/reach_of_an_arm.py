@@ -17,9 +17,9 @@ from typing import Sequence
 import numpy as np
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm
+from kr_systems.cram_interface.robots import AbstractRobot, Arm
+from kr_systems.cram_interface.world import ScrewAxisConnection
 from scipy.spatial.transform import Rotation
-from semantic_digital_twin.world_description.connections import ScrewAxisConnection
 
 Frames = np.ndarray
 """

@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from krrood.symbol_graph.symbol_graph import Symbol
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from kr_systems.knowledge_systems.frames.digital_twin import NamedSpot
-from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
-from semantic_digital_twin.robots.robot_parts import Arm
+from kr_systems.cram_interface.grasps import GraspCandidate
+from kr_systems.cram_interface.robots import Arm
 from typing_extensions import Any
 
 from kr_systems.planner.exceptions import CannotBeStated
