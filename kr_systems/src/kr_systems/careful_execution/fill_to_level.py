@@ -29,6 +29,7 @@ from kr_systems.cram_interface.actions import (
     MovesToolCenterPoint,
     PouringAction,
 )
+from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.motions import CartesianPose
 from kr_systems.cram_interface.plans import (
     ConfigurationTransformation,
@@ -199,7 +200,7 @@ class Pourer(EndedByOwner, StatechartNode):
                 self.result.ran_at = tilt_of(self.result.source)
                 each.measured = {"fill level": self.result.seems}
         vessel = self.result.receiver
-        flow, missing = vessel.fill_connection.current_fill_velocity(), self.result.wanted - vessel.fill_level
+        flow, missing = MeasuredFilling(vessel=vessel).rise, self.result.wanted - vessel.fill_level
         if not self.enough and not self.fell_short:
             self.enough = missing <= flow * LAG
             self._nothing_for = self._nothing_for + dt if self.angle >= TILT_AT_MOST and flow < STOPPED else 0.0
@@ -341,7 +342,7 @@ class FillTo(PlanTransformation[PouringAction]):
         said = None if self.said_level is None else self.said_level(plan_node)
         pouring = self.system.expect(
             type(plan_node).__name__, kind=type(source).__name__, cues=None if said is None else {"fill level": said},
-            object=source.root, goal=receiver.root, contents=source.fill_connection.child, hand=plan_node.arm.end_effector.tool_frame,
+            object=source.root, goal=receiver.root, contents=MeasuredFilling(vessel=source).contents, hand=plan_node.arm.end_effector.tool_frame,
         )  # fmt: skip
         begins = next(each for each in pouring.events if isinstance(each, FlowBegins))
         result = Filled(source=source, receiver=receiver, world=plan_node.world, event=begins, pouring=pouring, wanted=self._wanted(plan_node))

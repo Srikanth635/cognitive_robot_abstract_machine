@@ -7,8 +7,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from krrood.entity_query_language.factories import entity, or_, variable
+from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.robots import AbstractRobot
-from kr_systems.cram_interface.things import HasFillLevel, HasRootBody, IsGraspable
+from kr_systems.cram_interface.things import HasRootBody, IsGraspable
 from kr_systems.cram_interface.world import Body
 from typing_extensions import Self
 
@@ -183,9 +184,8 @@ def _fill_level(*, thing: HasRootBody) -> float | None:
     """
     :return: How full something is; none if nobody measures that.
     """
-    if not isinstance(thing, HasFillLevel) or thing.fill_connection is None:
-        return None
-    return thing.fill_level
+    filling = MeasuredFilling.from_thing(thing=thing)
+    return None if filling is None else filling.level
 
 
 def _is_loose(*, body: Body) -> bool:

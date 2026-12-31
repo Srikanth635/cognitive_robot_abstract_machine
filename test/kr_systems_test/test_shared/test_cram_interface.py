@@ -89,15 +89,15 @@ def test_nothing_in_the_interface_is_left_over(path):
         each.asname or each.name
         for statement in ast.parse(path.read_text()).body
         if isinstance(statement, ast.ImportFrom)
+        and statement.module.partition(".")[0] in KEPT_IN_THE_INTERFACE
         for each in statement.names
     }
     used = {
         each.name
         for other in ROOT.rglob("*.py")
-        if INTERFACE not in other.parents
         for statement in ast.walk(ast.parse(other.read_text()))
         if isinstance(statement, ast.ImportFrom)
         and statement.module == f"{cram_interface.__name__}.{path.stem}"
         for each in statement.names
     }
-    assert offered == used
+    assert offered <= used

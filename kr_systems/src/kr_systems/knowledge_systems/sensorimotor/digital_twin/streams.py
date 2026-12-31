@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.things import HasFillLevel
 from kr_systems.cram_interface.world import Body
 
@@ -31,12 +32,12 @@ class StreamObserver:
 
     @staticmethod
     def can_watch(source: object, receiver: object) -> bool:
-        return all(isinstance(each, HasFillLevel) and each.fill_connection is not None for each in (source, receiver))
+        return all(MeasuredFilling.from_thing(thing=each) is not None for each in (source, receiver))
 
     @property
     def contents(self) -> Body:
         """What stands for the contents of the source in CRAM."""
-        return self.source.fill_connection.child
+        return MeasuredFilling(vessel=self.source).contents
 
     def touch(self, one: Body, other: Body) -> bool | None:
         """Whether the contents are in one of the two vessels, or None if this is about something else."""
@@ -47,7 +48,7 @@ class StreamObserver:
 
     def look(self, at: float) -> list[Observation]:
         """What has changed since the last time."""
-        runs = self.receiver.fill_connection.current_fill_velocity() > RUNS
+        runs = MeasuredFilling(vessel=self.receiver).rise > RUNS
         if runs is self._runs:
             return []
         self._runs = runs

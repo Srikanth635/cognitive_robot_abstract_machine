@@ -12,8 +12,8 @@ from dataclasses import dataclass, fields
 import numpy as np
 from kr_systems import NOT_KNOWN, FactSource, TellsItsSource, ValueOf
 from krrood.patterns.classproperty import classproperty
+from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.things import (
-    HasFillLevel,
     HasMassDensity,
     HasParts,
     HasRootBody,
@@ -185,8 +185,8 @@ class FillLevelOf(ValueOf, TellsItsSource):
         What the digital twin has as its level, if it has one.
         """
         for each in AnnotationsOf(thing=self.thing)():
-            if isinstance(each, HasFillLevel) and each.fill_connection is not None:
-                return each.fill_level
+            if (filling := MeasuredFilling.from_thing(thing=each)) is not None:
+                return filling.level
         return None
 
 
@@ -208,7 +208,7 @@ class RoomInside(ValueOf):
 
     def __call__(self) -> float:
         for each in AnnotationsOf(thing=self.thing)():
-            if not isinstance(each, HasFillLevel) or each.fill_connection is None:
+            if MeasuredFilling.from_thing(thing=each) is None:
                 continue
             if each.measured_capacity is not None or self.from_outside:
                 return float(each.capacity)

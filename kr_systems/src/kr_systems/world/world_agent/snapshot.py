@@ -8,7 +8,8 @@ from dataclasses import dataclass
 
 import numpy as np
 from kr_systems import Moment
-from kr_systems.cram_interface.things import HasFillLevel, HasRootBody
+from kr_systems.cram_interface.filling import MeasuredFilling
+from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import Body, World
 from typing_extensions import Self
 
@@ -69,10 +70,8 @@ class Snapshot:
         """
         :return: How full a thing is now, if the digital twin has a level for it.
         """
-        is_measured = (
-            isinstance(thing, HasFillLevel) and thing.fill_connection is not None
-        )
-        return thing.fill_level if is_measured else None
+        filling = MeasuredFilling.from_thing(thing=thing)
+        return None if filling is None else filling.level
 
     def position_then(self, *, thing: HasRootBody) -> np.ndarray:
         """

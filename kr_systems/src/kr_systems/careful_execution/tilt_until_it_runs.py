@@ -29,6 +29,7 @@ from kr_systems.cram_interface.actions import (
     MovesToolCenterPoint,
     PouringAction,
 )
+from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.plans import PlanTransformation
 from kr_systems.cram_interface.statecharts import (
     EndedByOwner,
@@ -135,7 +136,7 @@ class HasRun(EndedByOwner, StatechartNode):
 
     def on_tick(self) -> ObservationStateValue:
         self.ticks += 1
-        flow = self.noted.receiver.fill_connection.current_fill_velocity()
+        flow = MeasuredFilling(vessel=self.noted.receiver).rise
         self.runs = flow > RUNS or self.noted.arrived > RUNS  # as much as runs in a second
         return ObservationStateValue.TRUE if self.runs else ObservationStateValue.FALSE
 
@@ -153,7 +154,7 @@ class HasStopped(EndedByOwner, StatechartNode):
 
     def on_tick(self) -> ObservationStateValue:
         self.ticks += 1
-        self.runs = self.receiver.fill_connection.current_fill_velocity() > STOPPED
+        self.runs = MeasuredFilling(vessel=self.receiver).rise > STOPPED
         too_long = self.ticks * self.context.require_tick_duration() > WAIT_AT_MOST
         return ObservationStateValue.FALSE if self.runs and not too_long else ObservationStateValue.TRUE
 
@@ -276,7 +277,7 @@ class TiltUntilItRuns(PlanTransformation[PouringAction]):
         source, receiver = plan_node.source_container, vessel_of(plan_node)
         pouring = self.system.expect(
             type(plan_node).__name__,
-            object=source.root, goal=receiver.root, contents=source.fill_connection.child, hand=plan_node.arm.end_effector.tool_frame,
+            object=source.root, goal=receiver.root, contents=MeasuredFilling(vessel=source).contents, hand=plan_node.arm.end_effector.tool_frame,
         )  # fmt: skip
         begins = next(each for each in pouring.events if isinstance(each, FlowBegins))
         if not any(each.outcome is Outcome.MISSING for each in begins.corrections):

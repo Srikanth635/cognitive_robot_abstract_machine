@@ -15,6 +15,7 @@ from kr_systems.cram_interface.actions import (
     MovesToolCenterPoint,
     PouringAction,
 )
+from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.motions import (
     CartesianOrientation,
     CartesianPose,
@@ -140,7 +141,7 @@ class WatchesTheVessel(EndedByOwner, StatechartNode):
         """
         How much runs now, in parts of the vessel per second.
         """
-        return self.result.receiver.fill_connection.current_fill_velocity()
+        return MeasuredFilling(vessel=self.result.receiver).rise
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
@@ -556,7 +557,7 @@ class StopTiltingAtTheLevel(PlanTransformation[PouringAction]):
             cues=None if said is None else {"fill level": said},
             object=source.root,
             goal=receiver.root,
-            contents=source.fill_connection.child,
+            contents=MeasuredFilling(vessel=source).contents,
             hand=pour.arm.end_effector.tool_frame,
         )
         begins = next(each for each in pouring.events if isinstance(each, FlowBegins))
