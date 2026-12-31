@@ -20,8 +20,8 @@ from kr_systems.coordinator import By, Coordinator, Decision, Ended, Grade, Mist
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
 from kr_systems.coordinator import cram  # noqa: E402
-from kr_systems.coordinator.cram.one_action import AsDecided  # noqa: E402
-from kr_systems.coordinator.cram.ways import Helpers, open_ways, transformations  # noqa: E402
+from kr_systems.coordinator.cram.action.one_action import AsDecided  # noqa: E402
+from kr_systems.coordinator.cram.action.ways import Helpers, open_ways, transformations  # noqa: E402
 from kr_systems.world.world_agent import DoorsOf, WorldAgent  # noqa: E402
 
 RECORDED = Path(__file__).with_name("recorded")

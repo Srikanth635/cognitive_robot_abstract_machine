@@ -10,7 +10,7 @@ from krrood.exceptions import DataclassException
 from typing_extensions import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from kr_systems.planner.goals import SetTable
+    from kr_systems.planner.table_setting.goals import SetTable
 
 
 # %% what the frames say

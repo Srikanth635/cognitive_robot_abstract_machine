@@ -31,12 +31,12 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Table,
 )
 
-from kr_systems.planner.carrying_out import CoraplexCarrier, Reacher
-from kr_systems.planner.comparison import Comparison
-from kr_systems.planner.goals import NotKnownHere, SetTable
-from kr_systems.planner.goals_from_frames import RoomStateInWorld
-from kr_systems.planner.planning import Planner
-from kr_systems.planner.settings import Position, SettingsFromFrames
+from kr_systems.planner.execution.carrying_out import CoraplexCarrier, Reacher
+from kr_systems.planner.table_setting.comparison import Comparison
+from kr_systems.planner.table_setting.goals import NotKnownHere, SetTable
+from kr_systems.planner.goals.goals_from_frames import RoomStateInWorld
+from kr_systems.planner.plans.planning import Planner
+from kr_systems.planner.table_setting.settings import Position, SettingsFromFrames
 
 from .test_reaching_any_goal import LinkingCarrier
 

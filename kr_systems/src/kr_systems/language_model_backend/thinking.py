@@ -18,8 +18,8 @@ from kr_systems.coordinator import (
     Source,
 )
 from kr_systems.coordinator.cram import Helpers, ImageSchemasExpert, OneAction
-from kr_systems.coordinator.cram.one_action import AsDecided
-from kr_systems.coordinator.cram.ways import transformations
+from kr_systems.coordinator.cram.action.one_action import AsDecided
+from kr_systems.coordinator.cram.action.ways import transformations
 from coraplex.plans.plan_transformation import PlanTransformation
 from coraplex.robot_plans.actions.base import Action
 from cramph.executor import TickingExecutorExtension
@@ -29,7 +29,7 @@ from kr_systems.language_model_backend.filling import Filling
 from kr_systems.language_model_backend.values import StopReason
 
 if TYPE_CHECKING:
-    from kr_systems.coordinator.cram.why_it_failed import WatchedTry
+    from kr_systems.coordinator.cram.action.why_it_failed import WatchedTry
 
 
 @dataclass(kw_only=True, eq=False)

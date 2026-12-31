@@ -9,8 +9,8 @@ import pytest
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
-from kr_systems.coordinator.cram.keeping_clear import ObstacleClearance, driving  # noqa: E402
-from kr_systems.coordinator.cram.left_to_coraplex import (  # noqa: E402
+from kr_systems.coordinator.cram.reaching.keeping_clear import ObstacleClearance, driving  # noqa: E402
+from kr_systems.coordinator.cram.action.left_to_coraplex import (  # noqa: E402
     SampledStanding,
     WhereItStood,
     arms_that_hold,

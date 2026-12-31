@@ -38,11 +38,11 @@ from set_table_with_pr2 import (  # noqa: E402
 from watching import Watcher  # noqa: E402
 from kr_systems.world.world_agent import HasWholeFootOn  # noqa: E402
 
-from kr_systems.planner.carrying_out import TableSetter  # noqa: E402
-from kr_systems.planner.comparison import Comparison  # noqa: E402
-from kr_systems.planner.goals import BreakfastTable, SetTable  # noqa: E402
-from kr_systems.planner.possible_tables import PossibleTables  # noqa: E402
-from kr_systems.planner.settings import SettingsFromFrames  # noqa: E402
+from kr_systems.planner.execution.carrying_out import TableSetter  # noqa: E402
+from kr_systems.planner.table_setting.comparison import Comparison  # noqa: E402
+from kr_systems.planner.table_setting.goals import BreakfastTable, SetTable  # noqa: E402
+from kr_systems.planner.table_setting.possible_tables import PossibleTables  # noqa: E402
+from kr_systems.planner.table_setting.settings import SettingsFromFrames  # noqa: E402
 
 GOALS = {"dinner": SetTable, "breakfast": BreakfastTable}
 

@@ -32,11 +32,11 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
 )
 from kr_systems.world.world_agent import IsOpen
 
-from kr_systems.planner.carrying_out import CoraplexCarrier
-from kr_systems.planner.aims import ConditionInWorld
-from kr_systems.planner.needs import IsNoted
-from kr_systems.planner.shut_away import PartsBefore
-from kr_systems.planner.planning import Plan, Planner
+from kr_systems.planner.execution.carrying_out import CoraplexCarrier
+from kr_systems.planner.goals.aims import ConditionInWorld
+from kr_systems.planner.goals.needs import IsNoted
+from kr_systems.planner.plans.shut_away import PartsBefore
+from kr_systems.planner.plans.planning import Plan, Planner
 
 from .carriers import set_open
 

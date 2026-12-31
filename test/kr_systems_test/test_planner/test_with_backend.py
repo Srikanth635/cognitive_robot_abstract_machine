@@ -18,8 +18,8 @@ from krrood.entity_query_language.factories import entity, variable
 from kr_systems.language_model_backend import Basis, LanguageModelBackend, ResolvedValue
 from semantic_digital_twin.robots.pr2 import PR2
 
-from kr_systems.planner.backend_carrying import BackendCarrier, DoneErrand
-from kr_systems.planner.planning import Planner
+from kr_systems.planner.execution.backend_carrying import BackendCarrier, DoneErrand
+from kr_systems.planner.plans.planning import Planner
 
 from .carriers import put_in_hand
 from .test_advised_carrying import Silent

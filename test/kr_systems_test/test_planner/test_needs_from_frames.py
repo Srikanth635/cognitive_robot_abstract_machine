@@ -17,14 +17,14 @@ from kr_systems.knowledge_systems.frames.digital_twin import Frames
 from semantic_digital_twin.semantic_annotations.semantic_annotations import MilkCarton
 from typing_extensions import Any
 
-from kr_systems.planner.backwards import BackwardSearch, Way
-from kr_systems.planner.carrying_out import TableSetter
-from kr_systems.planner.goals import BreakfastTable
-from kr_systems.planner.needs import IsHeld, Need
-from kr_systems.planner.needs_from_frames import NeedsFromFrames
-from kr_systems.planner.repertoire import Repertoire
-from kr_systems.planner.shut_away import PartsBefore
-from kr_systems.planner.surroundings import Surroundings
+from kr_systems.planner.plans.backwards import BackwardSearch, Way
+from kr_systems.planner.execution.carrying_out import TableSetter
+from kr_systems.planner.table_setting.goals import BreakfastTable
+from kr_systems.planner.goals.needs import IsHeld, Need
+from kr_systems.planner.goals.needs_from_frames import NeedsFromFrames
+from kr_systems.planner.plans.repertoire import Repertoire
+from kr_systems.planner.plans.shut_away import PartsBefore
+from kr_systems.planner.plans.surroundings import Surroundings
 
 from .carriers import InstantCarrier
 

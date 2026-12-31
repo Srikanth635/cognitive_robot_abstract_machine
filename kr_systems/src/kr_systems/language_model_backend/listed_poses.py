@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-from kr_systems.coordinator.cram.left_to_coraplex import ReachOfTheHand
+from kr_systems.coordinator.cram.action.left_to_coraplex import ReachOfTheHand
 from krrood.entity_query_language.predicate import RenderedFields, SymbolicFunction
 from krrood.entity_query_language.verbalization.fragments.base import (
     VerbalizationFragment,

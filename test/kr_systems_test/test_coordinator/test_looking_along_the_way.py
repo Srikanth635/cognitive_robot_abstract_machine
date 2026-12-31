@@ -8,7 +8,7 @@ import trimesh
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
-from kr_systems.coordinator.cram.looking_along_the_way import (  # noqa: E402
+from kr_systems.coordinator.cram.reaching.looking_along_the_way import (  # noqa: E402
     AlongTheWay,
     BasePlacement,
     DrivingStyle,

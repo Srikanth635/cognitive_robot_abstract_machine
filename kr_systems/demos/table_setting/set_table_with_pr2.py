@@ -62,16 +62,16 @@ from semantic_digital_twin.world_description.geometry import Scale
 from watching import Handling, Watcher
 from kr_systems.world.world_agent import OpeningOf
 
-from kr_systems.planner.advised_carrying import AdvisedCarrier, AdvisedErrand
-from kr_systems.planner.backend_carrying import BackendCarrier, DoneErrand
-from kr_systems.planner.carrying_out import CoraplexCarrier, Report, TableSetter
-from kr_systems.planner.comparison import Comparison
-from kr_systems.planner.frame_actions import FrameAction
-from kr_systems.planner.goals import BreakfastTable, SetTable
-from kr_systems.planner.planning import Planner
-from kr_systems.planner.possible_tables import PossibleTables
-from kr_systems.planner.settings import SettingsFromFrames
-from kr_systems.planner.skills import SkillBook
+from kr_systems.planner.execution.advised_carrying import AdvisedCarrier, AdvisedErrand
+from kr_systems.planner.execution.backend_carrying import BackendCarrier, DoneErrand
+from kr_systems.planner.execution.carrying_out import CoraplexCarrier, Report, TableSetter
+from kr_systems.planner.table_setting.comparison import Comparison
+from kr_systems.planner.plans.frame_actions import FrameAction
+from kr_systems.planner.table_setting.goals import BreakfastTable, SetTable
+from kr_systems.planner.plans.planning import Planner
+from kr_systems.planner.table_setting.possible_tables import PossibleTables
+from kr_systems.planner.table_setting.settings import SettingsFromFrames
+from kr_systems.planner.execution.skills import SkillBook
 
 FRIDGE = """
 <robot name="fridge">

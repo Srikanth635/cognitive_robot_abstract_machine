@@ -16,11 +16,11 @@ from semantic_digital_twin.semantic_annotations.mixins import (
     IsGraspable,
 )
 
-from kr_systems.planner.aims import GoalInWorld
-from kr_systems.planner.carrying_out import Carrier, CoraplexCarrier, Errand
-from kr_systems.planner.frame_actions import FrameAction
-from kr_systems.planner.places import Places
-from kr_systems.planner.planning import Bring
+from kr_systems.planner.goals.aims import GoalInWorld
+from kr_systems.planner.execution.carrying_out import Carrier, CoraplexCarrier, Errand
+from kr_systems.planner.plans.frame_actions import FrameAction
+from kr_systems.planner.execution.places import Places
+from kr_systems.planner.plans.planning import Bring
 
 
 @dataclass(kw_only=True)

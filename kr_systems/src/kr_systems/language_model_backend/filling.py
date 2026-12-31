@@ -17,17 +17,17 @@ from dataclasses import dataclass, field
 import numpy as np
 from kr_systems.coordinator import Decision
 from kr_systems.coordinator.cram import OneAction
-from kr_systems.coordinator.cram.describing import field_type
-from kr_systems.coordinator.cram.hand_on_its_way import HandOnItsWay
-from kr_systems.coordinator.cram.holding import (
+from kr_systems.coordinator.cram.action.describing import field_type
+from kr_systems.coordinator.cram.reaching.hand_on_its_way import HandOnItsWay
+from kr_systems.coordinator.cram.grasping.holding import (
     ArmsWithRoom,
     ClosestGrasps,
     StandingToGrasp,
     TurnsFor,
     WayOfHolding,
 )
-from kr_systems.coordinator.cram.keeping_clear import driving
-from kr_systems.coordinator.cram.left_to_coraplex import (
+from kr_systems.coordinator.cram.reaching.keeping_clear import driving
+from kr_systems.coordinator.cram.action.left_to_coraplex import (
     SampledStanding,
     StandingToPutDown,
     StandingToReach,
@@ -36,7 +36,7 @@ from kr_systems.coordinator.cram.left_to_coraplex import (
     arms_that_hold,
     facing,
 )
-from kr_systems.coordinator.cram.lifting_out import HighEnough, WallsAround
+from kr_systems.coordinator.cram.grasping.lifting_out import HighEnough, WallsAround
 from coraplex.datastructures.enums import ReachFraction
 from coraplex.plans.context_extensions import RobotAccess, StatementGrounding
 from coraplex.robot_plans.actions.base import Action

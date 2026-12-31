@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import pytest
 
 pytest.importorskip("coraplex")
-from kr_systems.coordinator.cram import keeping_away  # noqa: E402
-from kr_systems.coordinator.cram.keeping_away import KeepApart, LetTheArmDown  # noqa: E402
+from kr_systems.coordinator.cram.reaching import keeping_away  # noqa: E402
+from kr_systems.coordinator.cram.reaching.keeping_away import KeepApart, LetTheArmDown  # noqa: E402
 
 ASKED = 0.05
 

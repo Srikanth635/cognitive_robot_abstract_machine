@@ -7,9 +7,9 @@ import pytest
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
-from kr_systems.coordinator.cram.hand_on_its_way import HandOnItsWay  # noqa: E402
-from kr_systems.coordinator.cram.left_to_coraplex import SampledStanding  # noqa: E402
-from kr_systems.coordinator.cram.reach_of_an_arm import ReachOfAnArm  # noqa: E402
+from kr_systems.coordinator.cram.reaching.hand_on_its_way import HandOnItsWay  # noqa: E402
+from kr_systems.coordinator.cram.action.left_to_coraplex import SampledStanding  # noqa: E402
+from kr_systems.coordinator.cram.reaching.reach_of_an_arm import ReachOfAnArm  # noqa: E402
 from coraplex.datastructures.enums import ReachFraction  # noqa: E402
 from coraplex.plans.context_extensions import (  # noqa: E402
     RobotAccess,

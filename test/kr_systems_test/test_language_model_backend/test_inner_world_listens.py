@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from kr_systems.coordinator import Coordinator
 from kr_systems.coordinator.cram import PropertiesExpert
-from kr_systems.coordinator.cram.listening import InnerWorldListener, PutDownNote
+from kr_systems.coordinator.cram.action.listening import InnerWorldListener, PutDownNote
 from kr_systems.world.inner_world import ActionTrialWithForces, InnerWorld
 from krrood.entity_query_language.factories import entity, variable
 from kr_systems.language_model_backend import LanguageModelBackend

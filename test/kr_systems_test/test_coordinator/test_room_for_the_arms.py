@@ -8,7 +8,7 @@ import trimesh
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
-from kr_systems.coordinator.cram.ways_for_the_robot import WaysForTheRobot  # noqa: E402
+from kr_systems.coordinator.cram.reaching.ways_for_the_robot import WaysForTheRobot  # noqa: E402
 from krrood_spatial_math.spatial_types import (  # noqa: E402
     HomogeneousTransformationMatrix3Dimensional as Placement,
 )

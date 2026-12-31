@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from kr_systems.coordinator.cram.left_to_coraplex import StandingToPutDown
+from kr_systems.coordinator.cram.action.left_to_coraplex import StandingToPutDown
 from krrood.entity_query_language.factories import literal
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
@@ -19,13 +19,13 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
 )
 from semantic_digital_twin.world_description.geometry import Scale
 
-from kr_systems.planner.backing_off import BackingOff
-from kr_systems.planner.carrying_out import CoraplexCarrier, Reacher, TableSetter
-from kr_systems.planner.goals import BreakfastTable
-from kr_systems.planner.planning import Planner, hand_actions
-from kr_systems.planner.putting_down import FittingGrasps
-from kr_systems.planner.skills import Skill
-from kr_systems.planner.statements import LinkedAction
+from kr_systems.planner.execution.backing_off import BackingOff
+from kr_systems.planner.execution.carrying_out import CoraplexCarrier, Reacher, TableSetter
+from kr_systems.planner.table_setting.goals import BreakfastTable
+from kr_systems.planner.plans.planning import Planner, hand_actions
+from kr_systems.planner.execution.putting_down import FittingGrasps
+from kr_systems.planner.execution.skills import Skill
+from kr_systems.planner.execution.statements import LinkedAction
 
 from .carriers import ClumsyCarrier, put_in_hand
 

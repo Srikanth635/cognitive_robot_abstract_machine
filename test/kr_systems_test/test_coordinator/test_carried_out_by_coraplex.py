@@ -12,20 +12,20 @@ import pytest
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
-from kr_systems.coordinator.cram.left_to_coraplex import (  # noqa: E402
+from kr_systems.coordinator.cram.action.left_to_coraplex import (  # noqa: E402
     WhereItStood,
     pick_up_with_arm,
     pick_up_with_any_arm,
     pour_with_arm,
     put_down,
 )
-from kr_systems.coordinator.cram.pouring import (  # noqa: E402
+from kr_systems.coordinator.cram.placing.pouring import (  # noqa: E402
     Flow,
     PourUntilThereIsEnough,
     StopTiltingAtTheLevel,
 )
-from kr_systems.coordinator.cram.setting_down import OpenOnlyIfItStands  # noqa: E402
-from kr_systems.coordinator.cram.touching import SeenInTheTwin  # noqa: E402
+from kr_systems.coordinator.cram.placing.setting_down import OpenOnlyIfItStands  # noqa: E402
+from kr_systems.coordinator.cram.placing.touching import SeenInTheTwin  # noqa: E402
 from coraplex.plans.context_extensions import (  # noqa: E402
     RobotAccess,
     StatementGrounding,

@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import pytest
 from kr_systems.coordinator import By, Coordinator, Decision
 from kr_systems.coordinator.cram import SettingName
-from kr_systems.coordinator.cram import pressing as pressing_module
-from kr_systems.coordinator.cram.closing import CloseToWidthAsFastAsDecided
+from kr_systems.coordinator.cram.grasping import pressing as pressing_module
+from kr_systems.coordinator.cram.grasping.closing import CloseToWidthAsFastAsDecided
 from coraplex.plans.executors import (
     KinematicallySimulatedPlanExecutor,
     PhysicallySimulatedPlanExecutor,

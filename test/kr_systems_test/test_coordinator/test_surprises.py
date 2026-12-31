@@ -184,7 +184,7 @@ def test_a_doubted_statement_counts_as_wrong_for_its_reading(kitchen):
 
 
 def test_the_digital_twin_says_how_large_things_are_from_outside():
-    from kr_systems.coordinator.cram.sizes import sizes_of
+    from kr_systems.coordinator.cram.systems.sizes import sizes_of
 
     from . import small_scene
 

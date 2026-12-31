@@ -18,8 +18,8 @@ from krrood.entity_query_language.factories import entity, variable
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Plate
 
-from kr_systems.planner.advised_carrying import AdvisedCarrier, AdvisedErrand
-from kr_systems.planner.planning import Planner
+from kr_systems.planner.execution.advised_carrying import AdvisedCarrier, AdvisedErrand
+from kr_systems.planner.plans.planning import Planner
 
 from .carriers import put_in_hand
 

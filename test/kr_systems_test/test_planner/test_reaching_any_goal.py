@@ -19,8 +19,8 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
 )
 from kr_systems.world.world_agent import IsOpen
 
-from kr_systems.planner.carrying_out import CoraplexCarrier, Reacher, Report
-from kr_systems.planner.needs import IsNoted
+from kr_systems.planner.execution.carrying_out import CoraplexCarrier, Reacher, Report
+from kr_systems.planner.goals.needs import IsNoted
 
 from .carriers import InstantCarrier
 

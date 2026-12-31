@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
-from kr_systems.coordinator.cram.reach_before_trying import (  # noqa: E402
+from kr_systems.coordinator.cram.reaching.reach_before_trying import (  # noqa: E402
     BackOffPastTheHandle,
     HandInsideOfSomething,
     OutOfReach,
@@ -15,7 +15,7 @@ from kr_systems.coordinator.cram.reach_before_trying import (  # noqa: E402
     Stop,
     links_behind_the_hand,
 )
-from kr_systems.coordinator.cram.reach_of_an_arm import ReachOfAnArm  # noqa: E402
+from kr_systems.coordinator.cram.reaching.reach_of_an_arm import ReachOfAnArm  # noqa: E402
 from coraplex.plans.executors import (  # noqa: E402
     KinematicallySimulatedPlanExecutor,
 )

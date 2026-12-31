@@ -11,9 +11,9 @@ from coraplex.robot_plans.actions.core.container import OpenAction
 from kr_systems import Prepared
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 
-from kr_systems.planner.carrying_out import KNOWN_SKILLS
-from kr_systems.planner.skills import CramAction, Skill, SkillBook, actions_of_cram, misfits
-from kr_systems.planner.statements import action_that_goes_there
+from kr_systems.planner.execution.carrying_out import KNOWN_SKILLS
+from kr_systems.planner.execution.skills import CramAction, Skill, SkillBook, actions_of_cram, misfits
+from kr_systems.planner.execution.statements import action_that_goes_there
 
 
 @pytest.fixture

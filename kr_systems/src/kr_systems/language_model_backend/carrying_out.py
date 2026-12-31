@@ -8,9 +8,9 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass, field
 
-from kr_systems.coordinator.cram.closing import CloseToWidthAsFastAsDecided
-from kr_systems.coordinator.cram.pressing import PressesAsDecided
-from kr_systems.coordinator.cram.why_it_failed import WatchedTry
+from kr_systems.coordinator.cram.grasping.closing import CloseToWidthAsFastAsDecided
+from kr_systems.coordinator.cram.grasping.pressing import PressesAsDecided
+from kr_systems.coordinator.cram.action.why_it_failed import WatchedTry
 from coraplex.plans.executors import PhysicallySimulatedPlanExecutor, PlanExecutor
 from coraplex.plans.plan_transformation import (
     ConfigurationTransformation,

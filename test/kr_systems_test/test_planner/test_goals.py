@@ -16,11 +16,11 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Table,
 )
 
-from kr_systems.planner.comparison import Comparison
+from kr_systems.planner.table_setting.comparison import Comparison
 from kr_systems.planner.exceptions import PositionNotKnown, TableDoesNotSuit
-from kr_systems.planner.goals import BreakfastTable, NotKnownHere, SetTable, Wanted
-from kr_systems.planner.possible_tables import PossibleTables
-from kr_systems.planner.settings import Position, SettingItem, TableSetting
+from kr_systems.planner.table_setting.goals import BreakfastTable, NotKnownHere, SetTable, Wanted
+from kr_systems.planner.table_setting.possible_tables import PossibleTables
+from kr_systems.planner.table_setting.settings import Position, SettingItem, TableSetting
 
 
 def kinds(wants: list[Wanted]) -> list[tuple[int | None, str]]:

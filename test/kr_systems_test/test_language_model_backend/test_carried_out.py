@@ -22,8 +22,8 @@ from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug, Table
 
-from kr_systems.coordinator.cram.left_to_coraplex import CarryAndPour
-from kr_systems.coordinator.cram.ways import FULL, WayName
+from kr_systems.coordinator.cram.action.left_to_coraplex import CarryAndPour
+from kr_systems.coordinator.cram.action.ways import FULL, WayName
 from coraplex.robot_plans.actions.composite.tool_based import PouringAction
 from ..test_coordinator import small_scene
 from ..test_coordinator.test_carried_out_by_coraplex import CartonWithLevel, MugWithLevel

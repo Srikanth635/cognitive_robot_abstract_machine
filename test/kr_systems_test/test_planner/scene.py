@@ -48,7 +48,7 @@ from semantic_digital_twin.specifications.worlds import WorldSpecification
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import Scale
 
-from kr_systems.planner.goals import Wanted
+from kr_systems.planner.table_setting.goals import Wanted
 
 FRIDGE = """
 <robot name="{name}">

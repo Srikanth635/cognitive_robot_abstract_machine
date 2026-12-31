@@ -9,7 +9,7 @@ from kr_systems import Learned, Model, NoAnswer
 from kr_systems.contracts import Call, Question
 from krrood.entity_query_language.factories import entity, variable
 from kr_systems.knowledge_systems.image_schemas import ImageSchemaError
-from kr_systems.coordinator.cram.learning import SceneFollower
+from kr_systems.coordinator.cram.systems.learning import SceneFollower
 
 from kr_systems.coordinator import (
     Check,

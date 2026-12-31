@@ -8,7 +8,7 @@ from krrood.entity_query_language.factories import entity, variable
 
 from kr_systems.coordinator import Coordinator, Grade
 from kr_systems.coordinator.cram import PuttingAway
-from kr_systems.coordinator.cram.known_questions import KnownQuestion, known_questions
+from kr_systems.coordinator.cram.action.known_questions import KnownQuestion, known_questions
 
 
 @pytest.fixture(scope="module")

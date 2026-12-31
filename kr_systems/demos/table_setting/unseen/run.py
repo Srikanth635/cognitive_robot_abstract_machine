@@ -42,8 +42,8 @@ from set_table_with_pr2 import (  # noqa: E402
 from watching import Watcher  # noqa: E402
 from kr_systems.world.world_agent import IsOpen, OpeningOf  # noqa: E402
 
-from kr_systems.planner.carrying_out import Reacher  # noqa: E402
-from kr_systems.planner.needs import IsNoted  # noqa: E402
+from kr_systems.planner.execution.carrying_out import Reacher  # noqa: E402
+from kr_systems.planner.goals.needs import IsNoted  # noqa: E402
 
 
 MINUTES = 25
@@ -149,7 +149,7 @@ def written_by_hand(*, task: dict, start: dict, room: Room, things: dict, watche
         MoveTorsoAction,
         ParkArmsAction,
     )
-    from kr_systems.planner import carrying_out as ours
+    from kr_systems.planner.execution import carrying_out as ours
 
     robot = room.robot
     said = []

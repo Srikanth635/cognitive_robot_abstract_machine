@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 
 pytest.importorskip("coraplex")
-from kr_systems.coordinator.cram.left_to_coraplex import SampledStanding  # noqa: E402
-from kr_systems.coordinator.cram.room_for_the_base import RoomForTheBase  # noqa: E402
+from kr_systems.coordinator.cram.action.left_to_coraplex import SampledStanding  # noqa: E402
+from kr_systems.coordinator.cram.reaching.room_for_the_base import RoomForTheBase  # noqa: E402
 from krrood_spatial_math.spatial_types import Pose3Dimensional  # noqa: E402
 from krrood_spatial_math.spatial_types_2_dimensional import (  # noqa: E402
     Pose2Dimensional,

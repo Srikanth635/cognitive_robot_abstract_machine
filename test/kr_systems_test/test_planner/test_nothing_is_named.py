@@ -20,9 +20,9 @@ import semantic_digital_twin.semantic_annotations.semantic_annotations as things
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 
 from kr_systems import planner
-from kr_systems.planner.skills import actions_of_cram
+from kr_systems.planner.execution.skills import actions_of_cram
 
-SOURCES = sorted(Path(planner.__file__).parent.glob("*.py"))
+SOURCES = sorted(Path(planner.__file__).parent.rglob("*.py"))
 
 LINKS_TO_CRAM = {"skills.py", "statements.py", "carrying_out.py", "backing_off.py"}
 """

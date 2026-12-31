@@ -17,9 +17,9 @@ from cramph.data_types import LifeCycleValue  # noqa: E402
 
 from kr_systems.coordinator import By, Decision  # noqa: E402
 from kr_systems.coordinator.cram import SettingName  # noqa: E402
-from kr_systems.coordinator.cram import pressing as module  # noqa: E402
-from kr_systems.coordinator.cram.closing import CloseToWidthAsFastAsDecided  # noqa: E402
-from kr_systems.coordinator.cram.pressing import PressesAsDecided  # noqa: E402
+from kr_systems.coordinator.cram.grasping import pressing as module  # noqa: E402
+from kr_systems.coordinator.cram.grasping.closing import CloseToWidthAsFastAsDecided  # noqa: E402
+from kr_systems.coordinator.cram.grasping.pressing import PressesAsDecided  # noqa: E402
 
 
 @pytest.fixture

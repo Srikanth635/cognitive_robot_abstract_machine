@@ -209,8 +209,13 @@ SIMPLE = {
     [
         *Path(language_model_backend.__file__).parent.glob("*.py"),
         *(
-            Path(cram.__file__).with_name(name)
-            for name in ("physics.py", "keeping_away.py", "given.py", "experts.py")
+            Path(cram.__file__).parent / name
+            for name in (
+                "systems/physics.py",
+                "reaching/keeping_away.py",
+                "systems/given.py",
+                "systems/experts.py",
+            )
         ),
     ],
     ids=lambda file: file.name,

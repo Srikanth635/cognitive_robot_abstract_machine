@@ -15,8 +15,8 @@ mujoco = pytest.importorskip("mujoco")
 from coraplex.plans.failures import MotionMadeNoProgress  # noqa: E402
 
 from kr_systems.coordinator import By, Decision, OpenNumber, Rather, Trouble  # noqa: E402
-from kr_systems.coordinator.cram import why_it_failed as module  # noqa: E402
-from kr_systems.coordinator.cram.why_it_failed import SeenTouch, WatchedTry  # noqa: E402
+from kr_systems.coordinator.cram.action import why_it_failed as module  # noqa: E402
+from kr_systems.coordinator.cram.action.why_it_failed import SeenTouch, WatchedTry  # noqa: E402
 
 RELEASE, PLACING = "max_release_opening_velocity", "placing_cruise_linear_velocity"
 CLEARANCE = "obstacle_clearance"

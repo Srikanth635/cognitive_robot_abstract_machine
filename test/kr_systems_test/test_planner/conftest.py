@@ -19,9 +19,9 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
 from semantic_digital_twin.specifications.robots import RobotSpecification
 from semantic_digital_twin.world import World
 
-from kr_systems.planner.comparison import Comparison
-from kr_systems.planner.goals import BreakfastTable
-from kr_systems.planner.settings import SettingsFromFrames
+from kr_systems.planner.table_setting.comparison import Comparison
+from kr_systems.planner.table_setting.goals import BreakfastTable
+from kr_systems.planner.table_setting.settings import SettingsFromFrames
 
 from .scene import Scene
 

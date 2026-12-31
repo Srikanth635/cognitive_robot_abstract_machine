@@ -7,7 +7,7 @@ import pytest
 from kr_systems.coordinator import By, Cause, Coordinator, Rather, Trouble
 from kr_systems.coordinator.structure import WentWrong
 from kr_systems.coordinator.cram import PropertiesExpert
-from kr_systems.coordinator.cram.why_it_failed import simulation_with_forces
+from kr_systems.coordinator.cram.action.why_it_failed import simulation_with_forces
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from krrood.entity_query_language.factories import a
 from kr_systems.language_model_backend import LanguageModelBackend

@@ -14,9 +14,9 @@ from kr_systems.coordinator.cram.exceptions import (  # noqa: E402
     NobodyLooksThere,
     NoPredicateForThat,
 )
-from kr_systems.coordinator.cram.left_to_coraplex import WhereItStood  # noqa: E402
-from kr_systems.coordinator.cram.places import PlacesFromCoordinator, free_places  # noqa: E402
-from kr_systems.coordinator.cram.spots import Side, SpotInWords  # noqa: E402
+from kr_systems.coordinator.cram.action.left_to_coraplex import WhereItStood  # noqa: E402
+from kr_systems.coordinator.cram.placing.places import PlacesFromCoordinator, free_places  # noqa: E402
+from kr_systems.coordinator.cram.placing.spots import Side, SpotInWords  # noqa: E402
 from kr_systems.world.world_agent import WorldAgent  # noqa: E402
 
 
