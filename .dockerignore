@@ -1,0 +1,12 @@
+# What the image of the Dockerfile beside this file does not need from a checkout.
+.git
+**/__pycache__
+**/*.egg-info
+**/.pytest_cache
+**/.venv
+**/venv
+**/build
+**/dist
+**/ormatic_interface.py
+.idea
+.vscode
