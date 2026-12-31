@@ -10,21 +10,42 @@ single action ──────────────────────
 
 ## What is in it
 
-| Package in `kr_systems` | What it is for | More |
+What all parts share lies at the root of `kr_systems`, and everything else is in folders by purpose.
+
+```
+kr_systems/
+├── *.py                      what all systems share: asking a model, hypotheses, predicates, facts
+├── knowledge_systems/
+│   ├── frames/               digital_twin/, coraplex/
+│   ├── properties/           digital_twin/
+│   ├── sensorimotor/         digital_twin/
+│   ├── image_schemas/        digital_twin/
+│   ├── causal/
+│   └── physics/              digital_twin/, mujoco/
+├── world/                    world_agent/, inner_world/
+├── coordinator/              cram/ (action, systems, grasping, placing, reaching)
+├── language_model_backend/
+├── planner/                  goals/, table_setting/, plans/, execution/
+└── careful_execution/
+```
+
+| Folder | What it is for | More |
 |---|---|---|
-| `knowledge_core` | what all systems have in common: asking a model, keeping what it says as a hypothesis, querying in EQL | [doc](doc/knowledge_core.md) |
-| `minsky_oo`, `minsky_sdt`, `minsky_coraplex` | frames: what is usual for things, places and actions; with the digital twin; with Coraplex | [doc](doc/minsky_oo.md) |
-| `properties_oo`, `properties_sdt` | properties, dispositions and affordances of things | [doc](doc/properties_oo.md) |
-| `sensorimotor_oo`, `sensorimotor_sdt` | an action as a chain of motion phases, after Flanagan | [doc](doc/sensorimotor_oo.md) |
-| `image_schemas_oo`, `image_schemas_sdt` | events as scenes of image schemas | [doc](doc/image_schemas_oo.md) |
-| `causal_oo`, `causal_krrood` | causal models: what if, why, and what to change | [doc](doc/causal_oo.md) |
-| `physics_oo`, `physics_sdt`, `physics_mujoco` | whether something slips, tips, spills or lands too hard | [doc](doc/physics_oo.md) |
-| `world_agent` | answers every question about the digital twin as it is now | [doc](doc/world_agent.md) |
-| `inner_world` | tries the end of an action in a small MuJoCo copy of the world | [doc](doc/inner_world.md) |
-| `coordinator_oo`, `coordinator_sdt` | brings the systems together for one step of a plan | [doc](doc/coordinator_oo.md) |
+| root | asking a model, keeping what it says as a hypothesis, querying in EQL. A new system builds on `KnowledgeSystem` | [doc](doc/shared.md) |
+| `knowledge_systems/frames` | what is usual for things, places and actions | [doc](doc/frames.md) |
+| `knowledge_systems/properties` | properties, dispositions and affordances of things | [doc](doc/properties.md) |
+| `knowledge_systems/sensorimotor` | an action as a chain of motion phases, after Flanagan | [doc](doc/sensorimotor.md) |
+| `knowledge_systems/image_schemas` | events as scenes of image schemas | [doc](doc/image_schemas.md) |
+| `knowledge_systems/causal` | causal models: what if, why, and what to change | [doc](doc/causal.md) |
+| `knowledge_systems/physics` | whether something slips, tips, spills or lands too hard | [doc](doc/physics.md) |
+| `world/world_agent` | answers every question about the digital twin as it is now | [doc](doc/world_agent.md) |
+| `world/inner_world` | tries the end of an action in a small MuJoCo copy of the world | [doc](doc/inner_world.md) |
+| `coordinator` | brings the systems together for one step of a plan. `cram` connects it to them and to CRAM | [doc](doc/coordinator.md) |
 | `language_model_backend` | the backend of KRROOD | [doc](doc/language_model_backend.md) |
-| `planner_sdt` | from a goal to a plan that the robot carries out | [doc](doc/planner_sdt.md) |
-| `coraplex_care`, `coraplex_flanagan` | turn the advice into settings and actions of Coraplex | |
+| `planner` | from a goal to a plan that the robot carries out | [doc](doc/planner.md) |
+| `careful_execution` | turns the advice into settings and actions of Coraplex | |
+
+No knowledge system imports another one. Its folder `digital_twin` connects it to a world, and is only loaded when it is imported. The tests in `test/kr_systems_test` have the same folders.
 
 The pages in `doc` were written when each system was a folder of its own. They still name some experiments, results and folders that are not in this repository.
 
@@ -33,8 +54,8 @@ The pages in `doc` were written when each system was a folder of its own. They s
 It is a member of the workspace, so `uv sync --active` in the root of the repository installs it with everything else. To ask Claude, it also needs the extra `claude`, which `uv sync --extra dev --active` brings along.
 
 ```python
-from kr_systems.planner_sdt.carrying_out import Reacher
-from kr_systems.minsky_sdt import Frames
+from kr_systems.planner.execution.carrying_out import Reacher
+from kr_systems.knowledge_systems.frames.digital_twin import Frames
 ```
 
 What the frames learned can be kept in the database of CRAM. Its tables are generated, together with those of all other packages, by `python scripts/regenerate_all_orm.py`.
@@ -48,7 +69,7 @@ The demos are in `demos`. Most need neither a robot nor a key, such as `python d
 From the root of the repository, one system at a time:
 
 ```bash
-pytest -n 4 --dist worksteal test/kr_systems_test/test_planner_sdt
+pytest -n 4 --dist worksteal test/kr_systems_test/test_planner
 ```
 
 No test asks a language model.

@@ -5,7 +5,7 @@ knowledge, and needs none of the others. The core makes sure that they are all b
 query language (EQL), and changes nothing in CRAM.
 
 ```
-                              knowledge_core
+                           root of kr_systems
      KnowledgeSystem   Contract   Statement   YesOrNo, ValueOf   Learned   Model
             |              |           |              |
    +--------+--------+-----+-----------+---------+----+-----------------+
@@ -44,7 +44,7 @@ Flanagan system expects to happen counts as a hypothesis too, whoever it is from
 is added as `Evidence`, and `standing` follows from that: `open`, `agreed`, `disagreed` or `mixed`. Nobody can set it. All systems can be asked in one query:
 
 ```python
-from kr_systems.knowledge_core import SaidBy, StandingOf, Statement
+from kr_systems import SaidBy, StandingOf, Statement
 
 said = variable(Statement, [*frames.hypotheses, *properties.hypotheses])
 entity(said).where(SaidBy(statement=said) == "claude-haiku-5-5", StandingOf(statement=said) == "disagreed")
@@ -93,7 +93,7 @@ Each system names the core as something that it depends on, so it has to be inst
 
 ## Facts about the world
 
-`world_facts.py` has the one place where a system asks for facts about the world, without knowing any world. In a program that is the agent in [world-agent](../world-agent/README.md). In a test it is `GivenFacts`, which only knows what the test gives it, and raises an error for anything else:
+`world_facts.py` has the one place where a system asks for facts about the world, without knowing any world. In a program that is the agent in [world-agent](world_agent.md). In a test it is `GivenFacts`, which only knows what the test gives it, and raises an error for anything else:
 
 ```python
 world = GivenFacts()

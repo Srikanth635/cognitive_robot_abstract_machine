@@ -24,7 +24,7 @@ Lifting a mug, as the model described it:
 ```python
 from krrood.entity_query_language.factories import entity, not_, set_of, variable, variable_from
 from semantic_digital_twin.reasoning.predicates import SupportedBy
-from kr_systems.sensorimotor_oo import *
+from kr_systems.knowledge_systems.sensorimotor import *
 
 system = SensorimotorSystem()
 placing = system.expect("Placing", object=mug.root, support=table.root, hand=arm.end_effector.tool_frame)
@@ -296,4 +296,4 @@ python examples/lift_and_remember.py felt.json 0.3   # and again with 0.45
 python examples/pour_milk.py 0.5 1.2          # how full the carton is, and how far it is tilted
 ```
 
-`sensorimotor_oo` needs only KRROOD and the common core of the systems, `../knowledge-core`, which has to be installed too. `sensorimotor_sdt` also needs CRAM.
+`knowledge_systems/sensorimotor` needs only KRROOD and what all systems share, see [shared](shared.md). `knowledge_systems/sensorimotor/digital_twin` also needs CRAM.

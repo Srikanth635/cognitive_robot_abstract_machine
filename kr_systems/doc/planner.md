@@ -284,7 +284,7 @@ The same two tables with `BackendCarrier` and Claude Haiku, one run each on 30 D
 
 ### With physics
 
-The same again with the [physics system](../physics-system/README.md) connected to the coordinator, one run each on 30 December 2026. It is on
+The same again with the [physics system](physics.md) connected to the coordinator, one run each on 30 December 2026. It is on
 unless `--physics off` or `--physics listening` is given. The files are in `simulation/results/with_physics`.
 
 | | Breakfast, before | Breakfast, with physics | Dinner, before | Dinner, with physics |

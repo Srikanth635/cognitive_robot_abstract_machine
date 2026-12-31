@@ -4,7 +4,7 @@ It says what an everyday event is made of in space: which **image schemas** hold
 each of them requires. It is a draft. It stands on its own: it is not connected to the other systems, and no
 robot uses it yet. It can watch a plan of Coraplex. What a connection would need is in [LATER.md](LATER.md), and what the audit against the research changed in [AUDIT.md](AUDIT.md).
 
-It is built, asked and queried like the other systems, from [the common core](../knowledge-core/README.md), which has to be installed too. It needs none of the others,
+It is built, asked and queried like the other systems, from [the common core](shared.md), which has to be installed too. It needs none of the others,
 and changes nothing in CRAM. It only gives advice: whoever carries out an action decides.
 
 Milk is taken out of the fridge, the example of Hedblom et al. 2021, as Claude Sonnet 5.6 described it (`python examples/fetch_milk.py`):
@@ -27,7 +27,7 @@ Milk is taken out of the fridge, the example of Hedblom et al. 2021, as Claude S
 ```python
 from krrood.entity_query_language.factories import entity, not_, set_of, variable
 from semantic_digital_twin.reasoning.predicates import SupportedBy
-from kr_systems.image_schemas_oo import *
+from kr_systems.knowledge_systems.image_schemas import *
 
 system = ImageSchemas()
 fetching = system.imagine("take the milk out of the closed fridge and put it on the table", carton=carton.root, table=table.root)
@@ -113,11 +113,11 @@ over regions and movements. That is not done here: CRAM's predicates say whether
 
 ## With a world
 
-`image_schemas_sdt` asks the [world agent](../world-agent/README.md) for all of this, as the table in `looking.py` says, so every system gets the same answer. It changes nothing there.
+`knowledge_systems/image_schemas/digital_twin` asks the [world agent](world_agent.md) for all of this, as the table in `looking.py` says, so every system gets the same answer. It changes nothing there.
 `WorldLooks(world=...)` takes whom to ask. Without that it is the world agent for the world that the participants are in.
 
 ```python
-from kr_systems.image_schemas_sdt import HoldsNow, WorldLooks
+from kr_systems.knowledge_systems.image_schemas.digital_twin import HoldsNow, WorldLooks
 
 scenes_like_now(fetching, WorldLooks())                                      # which scenes could this be?
 compare(fetching.scenes[-1], WorldLooks(), source="semantic digital twin")   # what is not so, kept as evidence
@@ -141,7 +141,7 @@ position where the door is mounted (`OpeningOf`).
 `SceneWatcher` goes along with a plan of Coraplex and says at every tick which scene the world could be in. It only watches, and none of the other systems is needed.
 
 ```python
-from kr_systems.image_schemas_sdt.watching import SceneWatcher
+from kr_systems.knowledge_systems.image_schemas.digital_twin.watching import SceneWatcher
 
 watcher = SceneWatcher(event=system.imagine("TransportAction", hand=arm.end_effector, object=mug, support=island, other_support=table))
 executor.extensions.append(watcher)          # before executor.execute()

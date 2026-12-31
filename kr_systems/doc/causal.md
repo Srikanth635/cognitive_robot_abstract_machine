@@ -4,7 +4,7 @@ It says what makes an everyday action turn out as it does: which **variables** m
 done differently, why something went wrong this time, and what to change. It keeps what really happened, and has its model revised by that. It is a draft. It stands on its own: it is not connected to the other systems, and no robot uses it yet. What a
 connection would need is in [LATER.md](LATER.md).
 
-It is built, asked and queried like the other systems, from [the common core](../knowledge-core/README.md), which has to be installed too. It needs none of the others, and changes nothing
+It is built, asked and queried like the other systems, from [the common core](shared.md), which has to be installed too. It needs none of the others, and changes nothing
 in CRAM. It only gives advice: whoever carries out an action decides.
 
 Some milk was spilled, and it is known that the carton was tilted fast and held high (`python examples/pour_and_spill.py`):
@@ -22,7 +22,7 @@ Which variables matter and what acts on what comes from a language model, for an
 
 ```python
 from krrood.entity_query_language.factories import a, cause, entity, set_of, variable
-from kr_systems.causal_oo import *
+from kr_systems.knowledge_systems.causal import *
 
 system = CausalSystem()
 pouring = system.model_of("PouringAction", object=carton.root, goal=mug.root)
@@ -81,7 +81,7 @@ entity(change).where(Prevents(change=change, effect=time.fact("spilled_amount"))
 **CRAM's own causal queries** run on it too, with `cause` and `causes_effect` of KRROOD, worked out by KRROOD:
 
 ```python
-from kr_systems.causal_krrood import backend_for, class_for
+from kr_systems.knowledge_systems.causal.circuits import backend_for, class_for
 
 lifting = system.model_of("PickUpAction")
 tried = a(class_for(lifting))(grip_force=cause, object_weight=cause)
@@ -169,7 +169,7 @@ how a model is revised, what is worth finding out, and to tie the models of seve
 
 | in CRAM | what it does | here |
 |---|---|---|
-| `cause`, `confounder`, `causes_effect` in KRROOD | works out from a learned distribution which value of a field explains an outcome best | says what acts on what before there is any data. `causal_krrood` hands that over |
+| `cause`, `confounder`, `causes_effect` in KRROOD | works out from a learned distribution which value of a field explains an outcome best | says what acts on what before there is any data. `knowledge_systems/causal` hands that over |
 | causal structure learning in KRROOD | finds a graph in data | |
 | `causal_relations` of `GraspingAction` and the gripper actions | written by hand: mass, friction, closing speed and others act on whether the object is held. It does not say how | said by a model for any action, with how |
 | `failure_diagnosis` in Coraplex | finds which step of a plan that ran led to a failure, by trying it again | says which circumstance or way of acting did, and why |

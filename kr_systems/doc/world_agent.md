@@ -4,7 +4,7 @@ Answers questions about CRAM's digital twin as it is now, in one place for all s
 
 ```python
 from semantic_digital_twin.reasoning.predicates import SupportedBy
-from kr_systems.world_agent import FillLevelOf, IsOpen, WorldAgent
+from kr_systems.world.world_agent import FillLevelOf, IsOpen, WorldAgent
 
 world = WorldAgent(world=twin)
 before = world.prepare()                 # when a step begins
@@ -108,5 +108,5 @@ PYTHONPATH=/tmp/old/coordinator-system/src:$PYTHONPATH python comparison/with_th
 # for the second one, unpack the backups of the three systems and the old with_level.py there as well, and run it with each code
 python comparison/what_the_systems_read.py apartment new.json        # and lab
 python comparison/what_the_systems_read.py --compare old.json new.json
-basstler code-rules check --all-lines src/world_agent/*.py
+basstler code-rules check --all-lines src/kr_systems/world/world_agent/*.py
 ```

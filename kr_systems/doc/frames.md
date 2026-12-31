@@ -1,4 +1,4 @@
-# minsky-oo
+# Frames
 
 A provider of stereotypical background knowledge, in the form of Minsky frames. It is given an instruction, a scenario
 or an event, or nothing but the world as somebody else believes it to be. It answers with the frames that belong to it: the
@@ -6,7 +6,7 @@ kitchen, the things, the actions, what usually comes before and after them, and 
 fillers, and every slot that nobody said anything about has a default that gives way to what is observed.
 
 ```python
-from kr_systems.minsky_oo import Beliefs, FrameGenerator, KnowledgeBase, household
+from kr_systems.knowledge_systems.frames import Beliefs, FrameGenerator, KnowledgeBase, household
 
 generator = FrameGenerator(knowledge=KnowledgeBase(describer=household()))
 understanding = generator.understand("pour the milk into the bowl", Beliefs.from_data(world))
@@ -17,7 +17,7 @@ understanding.ground("Bowl", "bowl_5")  # if another bowl was meant
 ```
 
 How it is built, how it asks a model and how it is queried is the same as in the other systems, and comes from
-[the common core](../knowledge-core/README.md), which has to be installed too. What a model said is a hypothesis and stays one: `Frames().hypotheses` has all of
+[the common core](shared.md), which has to be installed too. What a model said is a hypothesis and stays one: `Frames().hypotheses` has all of
 these, with `said_by`, what was observed of them (`evidence`) and what that says (`standing`).
 
 ## What it does, and what it leaves to others
@@ -43,31 +43,31 @@ description that gives a force, an angle or a speed is refused, whoever wrote it
 
 ## Run it
 
-`minsky_oo` needs Python 3.12 and three packages of KRROOD that `pip` gets from PyPI: its query language, its actions, and `krrood-ontomatic`, which the
+`knowledge_systems/frames` needs Python 3.12 and three packages of KRROOD that `pip` gets from PyPI: its query language, its actions, and `krrood-ontomatic`, which the
 other two import. It needs nothing else of CRAM, and a test checks that nothing else is loaded.
 
 ```bash
 pip install -e ../knowledge-core -e .
 # without --world it assumes an ordinary kitchen
-python -m kr_systems.minsky_oo "pour the milk into the bowl"
-python -m kr_systems.minsky_oo --world example_world.json "the cup fell off the table"
-python -m kr_systems.minsky_oo "the table is dirty. two people want breakfast" --json
+python -m kr_systems.knowledge_systems.frames "pour the milk into the bowl"
+python -m kr_systems.knowledge_systems.frames --world example_world.json "the cup fell off the table"
+python -m kr_systems.knowledge_systems.frames "the table is dirty. two people want breakfast" --json
 # nothing is said: what is going on in this room?
-python -m kr_systems.minsky_oo --world example_morning.json --as world
+python -m kr_systems.knowledge_systems.frames --world example_morning.json --as world
 # everything in view as one network of frames
-python -m kr_systems.minsky_oo --world example_world.json --as world --network
+python -m kr_systems.knowledge_systems.frames --world example_world.json --as world --network
 # keeping what was learned (.json, or .db for a database), and asking what is known and where it comes from
-python -m kr_systems.minsky_oo --store learned.db --explain Pouring "pour the milk into the bowl"
-python -m kr_systems.minsky_oo --store learned.db --find "Vessel where width < 80" --history --look-after
+python -m kr_systems.knowledge_systems.frames --store learned.db --explain Pouring "pour the milk into the bowl"
+python -m kr_systems.knowledge_systems.frames --store learned.db --find "Vessel where width < 80" --history --look-after
 # what a person should look at, because it is unlike similar things
-python -m kr_systems.minsky_oo --store learned.db --doubts
+python -m kr_systems.knowledge_systems.frames --store learned.db --doubts
 # Claude is asked for what is in no list (needs `pip install -e ".[claude]"` and ANTHROPIC_API_KEY)
-python -m kr_systems.minsky_oo --describer claude --reader both --store learned.db --log calls.jsonl "polish the samovar"
+python -m kr_systems.knowledge_systems.frames --describer claude --reader both --store learned.db --log calls.jsonl "polish the samovar"
 ```
 
 `example_pour.txt`, `example_table.txt`, `example_fall.txt` and `example_breakfast.txt` show whole answers.
 
-`minsky_sdt` and its tests also need the rest of KRROOD and the semantic digital twin from a clone of CRAM (tried with commit `2907c671` of 23
+`knowledge_systems/frames/digital_twin` and its tests also need the rest of KRROOD and the semantic digital twin from a clone of CRAM (tried with commit `2907c671` of 23
 December 2026):
 
 ```bash
@@ -114,10 +114,10 @@ like the others. Things, rooms, events, situations, stories, table settings and 
 
 | | written as | is |
 |---|---|---|
-| a condition | `target.weight <= robot.payload` | a `Comparison` of two `SlotOf` (`frames/expressions.py`) |
+| a condition | `target.weight <= robot.payload` | a `Comparison` of two `SlotOf` (`frame_classes/expressions.py`) |
 | the frames before and after | `target.clean`: `False`, then `True` | an `Aspect` for each slot, and a `Change` where they differ |
 | a step | `Tilting(target=source, over=target)` | a `Step`: an action or movement, who plays its roles, until when, and whether it repeats |
-| a number | `0.3`, unit `kg`, 0.15 to 0.7 | `Mass(0.3, low=0.15, high=0.7)` (`frames/values.py`) |
+| a number | `0.3`, unit `kg`, 0.15 to 0.7 | `Mass(0.3, low=0.15, high=0.7)` (`frame_classes/values.py`) |
 | a word from a list | `white` | `Colour.WHITE`; also for form, finish, texture and the side on which something is open |
 | a word that has a frame | `glass`, `carton` | a word that leads to the frames `GlassMaterial` and `Carton` |
 
@@ -126,14 +126,14 @@ of different sorts cannot be compared, `Duration(2, unit="min") < Duration(1, un
 digital twin has them. Files, language models and callers still use the plain number or word. A new frame has to choose its words from the lists. What
 somebody *sees* is never refused: a lilac cup is lilac.
 
-**States only where they make sense.** Which states apply to a thing is said by small classes that are added to it (`frames/applicable_states.py`), like `HasDoors` in
+**States only where they make sense.** Which states apply to a thing is said by small classes that are added to it (`frame_classes/applicable_states.py`), like `HasDoors` in
 the digital twin: `class Apple(Item, HasCutState, HasPeeledState, …)`, or `"applicable_states": ["HasOpenState"]` in a description. Only such a thing has the slot `open`.
 The classes are called like their states, and say nothing about what a robot can do with the thing: that a jar is open or closed is in here, whether somebody can
 open it now is not. Files that were saved with the former names, such as `Openable`, still load.
 Being held, hot, wet, covered, moved or broken can happen to anything. If somebody cuts a cup all the same, the answer has the slot for that cup, and what
 is told or asked about a kind is remembered for the kind (`learned_applicable_states`). Claude chose the 23 states and what they apply to, so they are worth a look.
 
-A step is an action with a frame of its own, such as `Pouring`, or one of 27 movements, such as `Tilting` (`frames/movements.py`). These are names with
+A step is an action with a frame of its own, such as `Pouring`, or one of 27 movements, such as `Tilting` (`frame_classes/movements.py`). These are names with
 a meaning and say nothing about how a body moves. Claude put the steps of the library, which were sentences before, into this form, and went through them one by one afterwards. Tests check that all of them
 refer to something that exists. A few have no action of their own and are words only, such as "see that the target is closed". No person has gone through them yet.
 
@@ -203,7 +203,7 @@ the lists.
 
 ## Where the knowledge comes from
 
-* **Written by hand:** the classes in `frames/`, and in `writing/` a library of 217 things, places, substances and parts, and 83 actions of a household. It
+* **Written by hand:** the classes in `frame_classes/`, and in `writing/` a library of 217 things, places, substances and parts, and 83 actions of a household. It
   is asked before any language model. It has frames for general sorts of things and none for a brand or a single product: a `TunaCan` or a `MustardBottle` in the
   digital twin, in what a camera says or in an older file leads to `Can` or `Bottle` (`knowledge/specific.py`). Ordinary words for a sort of
   container, such as milk carton, are frames, since such things are kept and handled in a way of their own.
@@ -217,8 +217,8 @@ the lists.
   in the Claude app and not through the API: it was given the questions of this package, several at a time, and 8 of its 227 answers went
   back to it once with what was wrong. Nobody has checked them since. Frames show them with the origin `model`, they never replace what a
   person wrote, and if the file is deleted nothing of them is left.
-* **Taken from CRAM:** `minsky_sdt` asks the [world agent](../world-agent/README.md) and gives the answers as `Beliefs`, and its annotation classes as starting frames. Nothing
-  in CRAM is changed, and `minsky_oo` does not know that there is a CRAM. Everything goes by its full name in the twin, prefix included, and by the id of its body as
+* **Taken from CRAM:** `knowledge_systems/frames/digital_twin` asks the [world agent](world_agent.md) and gives the answers as `Beliefs`, and its annotation classes as starting frames. Nothing
+  in CRAM is changed, and `knowledge_systems/frames` does not know that there is a CRAM. Everything goes by its full name in the twin, prefix included, and by the id of its body as
   well if two share that. `WorldReader.find(name)` leads back from a name in an answer to the annotation. It has been tried on CRAM's own `KitchenEnvironment`.
 * **Seen:** sizes, weights and places of things that were observed change the defaults, first for that kitchen, and for all of them once
   several kitchens agree. What a person says is not outvoted, but asked about again if it is contradicted often.
@@ -278,20 +278,20 @@ After [A Framework for Representing Knowledge](https://web.mit.edu/dxh/www/marvi
 | Minsky | Here |
 |---|---|
 | A frame is selected, and its terminals ask to be filled | the answer lists what is `unknown`, and which expectations rest on a default |
-| The top levels are fixed, and say what is always true | the class, such as that a bottle is a vessel, and the facts in `frames/fixed.py` |
-| Procedures are attached to frames, and run when a value is needed, when something is added or when a frame fails | `frames/attached.py`, carried out by `knowledge/procedures.py` |
+| The top levels are fixed, and say what is always true | the class, such as that a bottle is a vessel, and the facts in `frame_classes/fixed.py` |
+| Procedures are attached to frames, and run when a value is needed, when something is added or when a frame fails | `frame_classes/attached.py`, carried out by `knowledge/procedures.py` |
 | Defaults are attached loosely | every default has a confidence and gives way to anything observed or stated |
 | Terminals are filled by smaller sub-frames | parts, such as the cap of a carton |
 | A system of frames shares its terminals | all frames of an answer share one instance for each thing |
 | One enters a room with a frame for such rooms | `Kitchen`, `DiningRoom`, ..., matched against the surfaces that are there |
 | Frames before and after an action are compared to see what changed | `BeforePouring`, `AfterPouring` |
 | Purposes and functions can be terminals of a thing | `serves`, such as drinking for a cup |
-| Different views of an object are frames that share terminals | `SideView` in `frames/sides.py` |
+| Different views of an object are frames that share terminals | `SideView` in `frame_classes/sides.py` |
 | A situation is recognised from clues, and another frame is tried if it fits badly | `going_on`, with what was tried |
 | Matching, excuses, a similarity network | `knowledge/matching.py`, `excusing.py`, `similarity.py` |
 | If nothing fits, the nearest frame is adapted and remembered | `knowledge/adapting.py` |
 | Skeleton forms for typical stories | `Breakfast`, `Mishap` |
-| Questions to ask, and advice on what is mixed up | `Enquiry` and `Advice` in `frames/hints.py` |
+| Questions to ask, and advice on what is mixed up | `Enquiry` and `Advice` in `frame_classes/hints.py` |
 
 Frames for materials, for the robot, for persons and for states of a room are ours, made in the same way. Class inheritance, numeric confidences and learning by averaging are not in his paper.
 
@@ -299,11 +299,11 @@ Frames for materials, for the robot, for persons and for states of a room are ou
 
 ## Where things are
 
-The folders of `minsky_oo` build on each other in this order, and a test checks that none uses a later one:
+The folders of `knowledge_systems/frames` build on each other in this order, and a test checks that none uses a later one:
 
 | Folder | What is in it |
 |---|---|
-| `frames` | the frames themselves, their slots, expectations, and frames before and after |
+| `frame_classes` | the frames themselves, their slots, expectations, and frames before and after |
 | `boundary` | what goes in and what comes out |
 | `language` | how a language model is asked |
 | `knowledge` | the knowledge base: what is so in general, how it is checked, learned, explained and saved |
@@ -315,7 +315,7 @@ The folders of `minsky_oo` build on each other in this order, and a test checks 
 On top is `generator.py`. The knowledge base knows of no single kitchen or task, is saved, and may be shared. The mind is thrown
 away after each input.
 
-`minsky_sdt` and `minsky_coraplex` stand beside it, each for one package of CRAM. `minsky_oo` knows of neither, only of KRROOD.
+`knowledge_systems/frames/digital_twin` and `knowledge_systems/frames/coraplex` lie in it too, each for one package of CRAM. The folders above know of neither, only of KRROOD.
 
 **What is in the code and what is not.** Certain things and actions are only named in the frames, in the library and in files: what else they are called, idioms such as taking
 out the trash, and what a verb means with certain things are in `knowledge/words.json`. `test/test_nothing_built_in.py` fails if the code that works with the frames names one
@@ -327,7 +327,7 @@ is a description as well, or a dataclass in `entities.py`. Another way to read t
 ## Actions are actions of KRROOD
 
 Every `Action` is an `AssertiveKnowledgeAction` of `krrood.planning`. What it expects and what it changes are written once, as before, and
-`precondition()` and `effects()` give them in KRROOD's query language (`frames/symbolic.py`). So KRROOD can tell what would be so afterwards:
+`precondition()` and `effects()` give them in KRROOD's query language (`frame_classes/symbolic.py`). So KRROOD can tell what would be so afterwards:
 
 ```python
 robot, cup, shelf = Robot(location=table), Cup(location=table), Shelf()
@@ -350,7 +350,7 @@ What was learned can also go into the tables of KRROOD's ORMatic, in the same da
 
 ```python
 from krrood.ormatic.utils import create_engine
-from kr_systems.minsky_sdt.orm.saving import create_tables, load_knowledge, save_knowledge  # after `python scripts/generate_orm.py`, once
+from kr_systems.knowledge_systems.frames.digital_twin.orm.saving import create_tables, load_knowledge, save_knowledge  # after `python scripts/generate_orm.py`, once
 
 engine = create_engine("sqlite:///cram.db")
 create_tables(engine)
@@ -368,7 +368,7 @@ with Session(engine) as session:
 | Somebody else saved in the meantime | refused | not noticed, the last one counts |
 
 As in CRAM, the generated tables are not part of the code. ORMatic leaves out fields that can hold a number, a word or a truth value without saying so, and
-cannot save a field called `is_part`. `minsky_sdt/orm/model.py` takes care of both.
+cannot save a field called `is_part`. `knowledge_systems/frames/digital_twin/orm/model.py` takes care of both.
 
 Our own database stays the default until this is a part of CRAM. Both are made from the same dataclasses, beginning with `Store`, so there is one format
 to look after. A test fills every field of every section and has ORMatic save and load it, so a new field that does not fit is noticed at once. To move:
@@ -384,8 +384,8 @@ Nothing is worked out until a query is evaluated.
 
 ```python
 from krrood.entity_query_language.factories import entity, not_, set_of, variable, variable_from
-from kr_systems.minsky_oo import BelongsIn, Causes, Enables, Frames, Involves, KnownAction, KnownFrame, KnownThing, Requires  # or Frames from minsky_sdt
-from kr_systems.minsky_oo.frames.entities import Plate, Surface, Vessel
+from kr_systems.knowledge_systems.frames import BelongsIn, Causes, Enables, Frames, Involves, KnownAction, KnownFrame, KnownThing, Requires  # or Frames from the folder digital_twin
+from kr_systems.knowledge_systems.frames.frame_classes.entities import Plate, Surface, Vessel
 
 frames = Frames()  # an ordinary household, or Frames(knowledge) with what was learned
 vessel, plate, place = variable(Vessel, frames.stored), variable(Plate, frames.stored), variable(Surface, frames.stored)
@@ -417,7 +417,7 @@ frames of a sort. `frames.states()` stands for everything that some frame requir
 **Attributes** are the slots, such as `vessel.weight`, and for what is done or happens there are the frames `before` and `after` it. What nobody has said is found by `== None`
 and left out by `!= None`, like a field of CRAM that is not set.
 
-**Predicates** (`minsky_oo/asking/verbs.py`) are those of KRROOD, written like `SupportedBy` of the digital twin. There are fourteen for what is between two of them, none belongs to a certain action or thing, and
+**Predicates** (`knowledge_systems/frames/asking/verbs.py`) are those of KRROOD, written like `SupportedBy` of the digital twin. There are fourteen for what is between two of them, none belongs to a certain action or thing, and
 KRROOD can say them in English (`verbalize_expression`):
 
 | predicate | short form | asks |
@@ -456,7 +456,7 @@ set_of(action, other).where(action.enables(other))
 ```python
 from semantic_digital_twin.reasoning.predicates import SupportedBy
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug, Table
-from kr_systems.minsky_sdt import BelongsIn, IsSingleUse, LocationOf, frames_in_use
+from kr_systems.knowledge_systems.frames.digital_twin import BelongsIn, IsSingleUse, LocationOf, frames_in_use
 
 mug, table = variable(Mug, world.semantic_annotations), variable(Table, world.semantic_annotations)
 entity(mug).where(
@@ -478,7 +478,7 @@ entity(mug).where(
   that a mug is of steel, its material is steel, and `WashingCareOf(thing=mug)` follows from that. Size, colour, weight and whether it is open, held or clean are taken from the world too, if it has
   them. The frames read the world by themselves, without the property system. What the world does not say is filled with what is usual of such things. `BelongsIn(thing=mug, place=...)` stays
   about where such things are kept, and `ChanceOf(frame=mug, state="material", value="plastic") > 0.1` says how often something is so in general.
-* **There is one for nearly every slot** (`minsky_oo/asking/predicates.py`): `Is` and the slot for yes or no, the slot and `Of` for a value, and a verb stays as it is (`LeavesWaste`). They are made
+* **There is one for nearly every slot** (`knowledge_systems/frames/asking/predicates.py`): `Is` and the slot for yes or no, the slot and `Of` for a value, and a verb stays as it is (`LeavesWaste`). They are made
   from the frames that people wrote, so a new slot has one at once. A slot that was only learned has no class of its own, and `SlotValueOf(frame=mug, slot="insulated")` asks for it.
 * **Plain facts about a thing have none here** (`GENERIC`): material, weight, height, width, length, capacity, colour, finish, form, opening, whether it has a handle and whether it is hard. The property
   system has `MaterialOf`, `WeightOf` and so on for them, so everything can be imported from both and no name is there twice. The frames keep values of their own, since they need them to recognise
@@ -532,7 +532,7 @@ answer the roles are filled, and `enables`, `causes` and `requires` say whether 
 * `thing.has_slot("open")` finds what is open or closed, and `thing.open == True` what is usually open. A state that a thing cannot be in is `does not apply`:
   `mug.peeled`. In a query that is passed over like what is not known.
 * `IsFixed(frame=thing, slot="material")` finds what is always of the same material: a wooden spoon is of wood, or it would be something else. A `Glass` is not
-  among them, since some are of plastic. The few such facts are listed in `frames/fixed.py`, and only a person adds to them. They are inherited, and neither a
+  among them, since some are of plastic. The few such facts are listed in `frame_classes/fixed.py`, and only a person adds to them. They are inherited, and neither a
   description, an observation nor an answer changes them. If something is clearly seen to be otherwise, it is another kind of thing: a "paper cup" of ceramic with
   the size of a mug is held against the other frames, taken for the one that fits, and nothing is learned from it. That a thing `IsA` vessel is always so as well,
   and `change.is_certain` says the same of what an action brings about.
@@ -560,7 +560,7 @@ answer the roles are filled, and `enables`, `causes` and `requires` say whether 
 
 ### When something is missing
 
-As in Minsky's paper, procedures are attached to the frames (`frames/attached.py`). A more special frame inherits them, or has its own instead, and
+As in Minsky's paper, procedures are attached to the frames (`frame_classes/attached.py`). A more special frame inherits them, or has its own instead, and
 `frames.frame("Cup").attached` shows them:
 
 | Trigger | When | What is done |
@@ -607,11 +607,11 @@ While an instruction is worked on, the last two triggers run by themselves:
 * A thing that a model describes on the way is linked to the actions that use it. What was not linked before is linked by `--fill`, when there is time.
 
 `frames.frame("Pouring")` is a single frame, with all that is stored as plain attributes (`needs`, `steps`, `changes`, `roles`), as described in
-`minsky_oo/asking/known.py`. `example_asking.py` asks these questions and more, and prints the answers.
+`knowledge_systems/frames/asking/known.py`. `example_asking.py` asks these questions and more, and prints the answers.
 
 ### Slot by slot
 
-Answers and stored frames can be queried like everything else in CRAM (`minsky_sdt/querying.py`), and in one query with the digital twin:
+Answers and stored frames can be queried like everything else in CRAM (`knowledge_systems/frames/digital_twin/querying.py`), and in one query with the digital twin:
 
 ```python
 frame = variable(FrameNode, answer.frames)  # an answer, as it is
@@ -634,11 +634,11 @@ since `eql_to_sql` then pairs everything with everything. `example_queries.py` a
 
 ## Action designators of Coraplex
 
-Coraplex describes an action by a class with fields, and an underspecified designator leaves some of them open. `minsky_coraplex` takes
+Coraplex describes an action by a class with fields, and an underspecified designator leaves some of them open. `knowledge_systems/frames/coraplex` takes
 such a designator and says what the frames know about it:
 
 ```python
-from kr_systems.minsky_coraplex import DesignatorAdvisor
+from kr_systems.knowledge_systems.frames.coraplex import DesignatorAdvisor
 
 advisor = DesignatorAdvisor(generator=generator, reader=WorldReader(world=world, context="kitchen"))
 (advice,) = advisor.advise(a(PouringAction)(target_container=bowl.root, arm=arm), substance="Milk")
@@ -692,7 +692,7 @@ Each of `outcome.findings` is a `Statement` of the common core and a hypothesis,
 the fridge because the frames said so is no evidence that milk is usually kept there.
 
 It covers `NavigateAction`, `PickUpAction`, `PlaceAction`, `PouringAction`, `MoveAndPickUpAction`, `MoveAndPlaceAction` and
-`PickAndPlaceAction`. Which field belongs to which role is written down as names in `minsky_coraplex/correspondence.py`, and Coraplex is never
+`PickAndPlaceAction`. Which field belongs to which role is written down as names in `knowledge_systems/frames/coraplex/correspondence.py`, and Coraplex is never
 imported. If something is renamed there, `check_against(classes)` says what, and only that file has to change.
 
 * Sets of things to be put away and of substances to be poured. Claude wrote down what counts as right before the first run on each. In the first three

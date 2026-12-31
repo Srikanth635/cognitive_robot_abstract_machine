@@ -74,7 +74,7 @@ In MuJoCo, the hand closes as fast and presses as hard as was decided, also if t
 
 ## Limits
 
-- No action has a filling of its own any more. An action of which nobody has written down what happens to the things (`knowledge_core.happenings`, `coraplex-comparison/what_happens.json`) is filled by its fields alone. If a field stays open, the step stops with the reason.
+- No action has a filling of its own any more. An action of which nobody has written down what happens to the things (`happenings.py`, `careful_execution/what_happens.json`) is filled by its fields alone. If a field stays open, the step stops with the reason.
 - CRAM looks one step ahead only. A thing can be picked up with an arm that cannot reach the next place well.
 - The physics system gives the coordinator fixed bounds for speeds and distances, see its README. How hard the fingers press has no parameter in
   CRAM's actions. It is decided as well, but only has an effect in MuJoCo, and not on a real robot. If no press can hold the thing without

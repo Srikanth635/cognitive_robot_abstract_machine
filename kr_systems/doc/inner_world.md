@@ -1,11 +1,11 @@
 # The inner world
 
 Before the robot puts something down, this system copies the few things around it into MuJoCo, lets the end of the action happen there, and
-says what was touched, pushed, tipped over or dropped. It builds on the [physics system](../physics-system/README.md), whose formulas stay the
+says what was touched, pushed, tipped over or dropped. It builds on the [physics system](physics.md), whose formulas stay the
 quick first check. It never changes the digital twin.
 
 ```python
-from kr_systems.inner_world import ActionTrialWithForces, InnerWorld
+from kr_systems.world.inner_world import ActionTrialWithForces, InnerWorld
 
 inner_world = InnerWorld(folder=Path("trials"))
 found = ActionTrialWithForces.join(executor=executor, inner_world=inner_world)   # before executor.compile
@@ -85,7 +85,7 @@ got its own small copy with the whole robot in it. That is a test beside this pa
 - Nothing breaks and there is no liquid. A cup counts as solid (`is_filled`), so nothing can be put into it. A cupboard of boards stays hollow.
 - A result is only as certain as weight and friction are.
 - The physics system still uses its own estimate of the weight for its formulas. Only the inner world takes it from the property system.
-- In the coordinator and the language model backend it only listens, see "The inner world looks on" in the [coordinator's README](../coordinator-system/README.md).
+- In the coordinator and the language model backend it only listens, see "The inner world looks on" in the [coordinator's README](coordinator.md).
   `ActionTrialWithForces.join(..., tell=...)` does that: the verdict is told and does not count.
 
 ## Try it

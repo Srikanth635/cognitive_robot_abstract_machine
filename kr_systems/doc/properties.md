@@ -3,7 +3,7 @@
 It says what is usual of the things in a household: how they look, what shape they have, what they consist of, what they are disposed
 to, and what they afford. It is the second of four systems that read the same semantic digital twin (SDT). It does not need the others,
 and it only gives advice: whoever carries out an action decides. How it is built, how it asks a model and how it is queried is the same as in the other systems, and
-comes from [the common core](../knowledge-core/README.md), which has to be installed too.
+comes from [the common core](shared.md), which has to be installed too.
 
 **What is usual gives way to the world.** An apple is usually red. If the SDT says that this one is green, it is green. What follows
 from that is worked out again too: a mug that the world says is made of steel is no longer fragile, and gets hot.
@@ -12,7 +12,7 @@ from that is worked out again too: a mug that the world says is made of steel is
 from krrood.entity_query_language.factories import entity, not_, variable
 from semantic_digital_twin.reasoning.predicates import SupportedBy
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Apple, Table
-from kr_systems.properties_sdt import ColourOf, IsFragile, WeightOf
+from kr_systems.knowledge_systems.properties.digital_twin import ColourOf, IsFragile, WeightOf
 
 apple, table = variable(Apple, world.semantic_annotations), variable(Table, world.semantic_annotations)
 entity(apple).where(
@@ -51,8 +51,8 @@ The list above is only the start. For a salt container or a whisk, Claude can be
 
 ```python
 import anthropic
-from kr_systems.properties_oo import Claude
-from kr_systems.properties_sdt import IsFragile, Properties, use
+from kr_systems.knowledge_systems.properties import Claude
+from kr_systems.knowledge_systems.properties.digital_twin import IsFragile, Properties, use
 
 properties = use(Properties(learned="learned.json"))     # what is learned is kept in this file
 salt = variable(SaltContainer, world.semantic_annotations)
@@ -181,7 +181,7 @@ These are written and work as in CRAM too, and as in the frame generator: `prope
 `world.semantic_annotations` and `frames.stored` are.
 
 ```python
-from kr_systems.properties_oo import *
+from kr_systems.knowledge_systems.properties import *
 
 properties = Properties()
 vessel, thing = variable(Vessel, properties.stored), variable(Thing, properties.stored)
@@ -238,7 +238,7 @@ words, such as `gently` or `upright`, and never in newtons or degrees.
 
 ## What is read from the world
 
-`properties_sdt` asks the [world agent](../world-agent/README.md), with `asked_by="properties"`, and puts the answers in its own words.
+`knowledge_systems/properties/digital_twin` asks the [world agent](world_agent.md), with `asked_by="properties"`, and puts the answers in its own words.
 
 | In the SDT | Here |
 |---|---|
@@ -280,13 +280,13 @@ python -m pytest                      # needs anthropic, but no key
 
 | | |
 |---|---|
-| `src/properties_oo/things.py` | the kinds of things. To add one, write a class and add it to `LAID_OUT` |
-| `src/properties_oo/materials.py` | what things are made of |
-| `src/properties_oo/dispositions.py` | the model of the paper, the dispositions and their rules |
-| `src/properties_oo/actions.py`, `advice.py` | the actions, and the advice for them |
-| `src/properties_oo/deriving.py` | what follows from what, and that the world comes first |
-| `src/properties_oo/learning.py` | the questions to a model, and the checks of its answers |
-| `src/properties_oo/models.py` | Claude, and prepared answers, both from the core |
-| `src/properties_oo/asking.py`, `verbs.py` | `Properties`, and the predicates between two |
-| `src/properties_oo/predicates.py` | the predicates for each property, and `predicates.pyi` for editors |
-| `src/properties_sdt/` | the bridge to the semantic digital twin |
+| `knowledge_systems/properties/things.py` | the kinds of things. To add one, write a class and add it to `LAID_OUT` |
+| `knowledge_systems/properties/materials.py` | what things are made of |
+| `knowledge_systems/properties/dispositions.py` | the model of the paper, the dispositions and their rules |
+| `knowledge_systems/properties/actions.py`, `advice.py` | the actions, and the advice for them |
+| `knowledge_systems/properties/deriving.py` | what follows from what, and that the world comes first |
+| `knowledge_systems/properties/learning.py` | the questions to a model, and the checks of its answers |
+| `knowledge_systems/properties/models.py` | Claude, and prepared answers, both from the core |
+| `knowledge_systems/properties/asking.py`, `verbs.py` | `Properties`, and the predicates between two |
+| `knowledge_systems/properties/predicates.py` | the predicates for each property, and `predicates.pyi` for editors |
+| `knowledge_systems/properties/digital_twin/` | the bridge to the semantic digital twin |

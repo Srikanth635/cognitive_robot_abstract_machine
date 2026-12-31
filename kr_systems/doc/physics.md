@@ -2,8 +2,8 @@
 
 It says what will physically happen to a thing, and how much is enough: whether it slips out of the hand, breaks under the fingers, tips
 over when something runs into it, lands too hard, or keeps its contents. It is a system of its own beside frames, properties, image schemas
-and causes. It needs none of them, and none of them knows it. The [common core](../knowledge-core/README.md) and, for things in the digital
-twin, the [world agent](../world-agent/README.md) have to be installed.
+and causes. It needs none of them, and none of them knows it. The [common core](shared.md) and, for things in the digital
+twin, the [world agent](world_agent.md) have to be installed.
 
 It only gives advice, in newtons and metres per second. Positions and movements stay with Coraplex and Giskard.
 
@@ -11,8 +11,8 @@ It only gives advice, in newtons and metres per second. Positions and movements 
 from krrood.entity_query_language.factories import entity, not_, variable
 from semantic_digital_twin.reasoning.predicates import SupportedBy
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug, Table
-from kr_systems.physics_oo import KeepsItsContents, PressNeededOf, SlidesWhenPushed
-from kr_systems import physics_sdt  # for things in the digital twin
+from kr_systems.knowledge_systems.physics import KeepsItsContents, PressNeededOf, SlidesWhenPushed
+from kr_systems.knowledge_systems.physics import digital_twin  # for things in the digital twin
 
 mug, table = variable(Mug, world.semantic_annotations), variable(Table, world.semantic_annotations)
 entity(mug).where(
@@ -46,7 +46,7 @@ Everything else is as in the other systems: contracts with fixed checks, asking 
 predicates and values for EQL, `stored` as the domain of variables, and forecasts that are hypotheses until something was seen.
 
 **Why not simply simulate?** MuJoCo needs the same friction and mass that nobody knows, and knows neither breaking nor liquid. A robot run
-takes about 40 seconds and a calculation next to nothing. So MuJoCo is the referee: `physics_mujoco` tries a forecast out in a small scene
+takes about 40 seconds and a calculation next to nothing. So MuJoCo is the referee: `knowledge_systems/physics/mujoco` tries a forecast out in a small scene
 and adds what it saw to its evidence.
 
 ## What can be asked
@@ -122,7 +122,7 @@ times the rise of one sudden start, which is why a margin of 2 is needed. Puttin
 
 ## What the coordinator uses of it
 
-The coordinator asks it through `PhysicsGuard`, see "Fixed bounds from physics" in the [coordinator's README](../coordinator-system/README.md).
+The coordinator asks it through `PhysicsGuard`, see "Fixed bounds from physics" in the [coordinator's README](coordinator.md).
 This system does not know the coordinator, and works alone as before.
 
 | When the coordinator decides about | It uses | State |
@@ -130,7 +130,7 @@ This system does not know the coordinator, and works alone as before.
 | How fast to put a thing down, and whether it may fall the last bit | `LandingForecast` | connected |
 | How far to stay away from what stands around | `PushForecast` | connected |
 | How fast to lift and carry an open vessel | `SpillForecast`, with a margin of 2 | connected |
-| How strongly to grip | `GripForecast`, `CrushForecast` | connected. Coraplex has no parameter for a press in newtons, so it only has an effect in MuJoCo, as the limit of the hand's motor (`physics_mujoco/hand.py`). A hand that holds gently never quite reaches the width that Coraplex closes it to, so CRAM tells its motor to go further and further. It is kept from running ahead, since the hand could not open in time otherwise. `touch_with_pads` lets the simulated fingers touch with a small patch (5 mm, our estimate) instead of points, since points do not keep a thing from turning between them |
+| How strongly to grip | `GripForecast`, `CrushForecast` | connected. Coraplex has no parameter for a press in newtons, so it only has an effect in MuJoCo, as the limit of the hand's motor (`knowledge_systems/physics/mujoco/hand.py`). A hand that holds gently never quite reaches the width that Coraplex closes it to, so CRAM tells its motor to go further and further. It is kept from running ahead, since the hand could not open in time otherwise. `touch_with_pads` lets the simulated fingers touch with a small patch (5 mm, our estimate) instead of points, since points do not keep a thing from turning between them |
 | Whether to pick it up with one hand at all | the same two, in the best case | connected |
 | What was learned from a run in MuJoCo | `physics.observe`, `forecast.compare` | not yet |
 
@@ -145,6 +145,6 @@ python comparison/with_robot_runs.py /mnt/project-files    # the earlier runs
 
 | Package | |
 |---|---|
-| `physics_oo` | the laws, the question for the model, the system, the predicates |
-| `physics_sdt` | the same for things in the digital twin |
-| `physics_mujoco` | small scenes that try a forecast out, and how hard a simulated hand presses |
+| `knowledge_systems/physics` | the laws, the question for the model, the system, the predicates |
+| `knowledge_systems/physics/digital_twin` | the same for things in the digital twin |
+| `knowledge_systems/physics/mujoco` | small scenes that try a forecast out, and how hard a simulated hand presses |

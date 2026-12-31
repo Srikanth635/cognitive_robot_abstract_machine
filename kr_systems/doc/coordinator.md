@@ -21,7 +21,7 @@ The coordinator knows nothing about households. It only knows what each system s
 
 ## When the model would have to know more
 
-If the model has to choose between what is left (step 3.4) and would have to know something about the world for it, it picks from a list of known questions instead of guessing. It names the question and what to ask it of, one thing or every option, and writes nothing itself. The [world agent](../world-agent/README.md) answers at once, and the model is asked once more with the answers:
+If the model has to choose between what is left (step 3.4) and would have to know something about the world for it, it picks from a list of known questions instead of guessing. It names the question and what to ask it of, one thing or every option, and writes nothing itself. The [world agent](world_agent.md) answers at once, and the model is asked once more with the answers:
 
 | It can pick | Answered by |
 |---|---|
@@ -37,7 +37,7 @@ If the model has to choose between what is left (step 3.4) and would have to kno
 * Right before the robot moves, the answers are looked up again. If one that the choice rests on has changed, it is chosen anew.
 * The weight is not on the list: CRAM gives every body 1 kg of which nobody said anything.
 
-Another question is another subclass of `KnownQuestion` in `src/coordinator_sdt/known_questions.py`, and nothing else is needed.
+Another question is another subclass of `KnownQuestion` in `coordinator/cram/action/known_questions.py`, and nothing else is needed.
 
 ```python
 question = variable(LookedUp, step.looked_up)
@@ -72,11 +72,11 @@ pick_up_with_any_arm(milk, context, take.obstacle_clearance)     # and the same 
 entity(decision).where(decision.is_added == True, RestsOn(decision=decision, statement=said))     # what was added, and who asked for it
 ```
 
-`away.join(executor=executor)` puts them into the plan of Coraplex. Another way is another subclass of `Way` in `src/coordinator_sdt/ways.py`, and nothing else is needed. The milk plan with all of it is `with_care/combined.py`, and how it did is in `with_care/RESULTS.md`.
+`away.join(executor=executor)` puts them into the plan of Coraplex. Another way is another subclass of `Way` in `coordinator/cram/action/ways.py`, and nothing else is needed. The milk plan with all of it is `with_care/combined.py`, and how it did is in `with_care/RESULTS.md`.
 
 ### Fixed bounds from physics
 
-A model reads "it is fragile" and chooses a speed, and may choose another one next time. The [physics system](../physics-system/README.md) works
+A model reads "it is fragile" and chooses a speed, and may choose another one next time. The [physics system](physics.md) works
 out a number instead, and that holds in the code, whatever the model chose or an earlier step remembered:
 
 ```python
@@ -108,7 +108,7 @@ The milk plan (`with_care/combined.py --physics on`) succeeded with it: the mug 
 fridge. A first try had stopped before the last part, because Haiku said once that no distance was enough. That was no decision of physics. One
 such answer out of three does not stop the robot any more, two do.
 
-Another system that works out bounds is another subclass of `Guard` in `src/coordinator_oo/guarding.py`.
+Another system that works out bounds is another subclass of `Guard` in `coordinator/guarding.py`.
 
 ### If a system breaks that could have warned
 
@@ -129,7 +129,7 @@ carefully as it can, and everything that the broken system could have said somet
 - If physics breaks, only what it bounds is concerned. If properties or causes break, that is everything.
 - A step that a working system would have forbidden goes on too. To have the robot stop instead, make the coordinator with
   `if_a_system_breaks=IfSystemBreaks.HOLD_STILL`.
-- The two speeds are `CarefulSpeed` in `src/coordinator_sdt/describing.py`. What broke is in `Step.broken` and in `coordinator.stored`.
+- The two speeds are `CarefulSpeed` in `coordinator/cram/action/describing.py`. What broke is in `Step.broken` and in `coordinator.stored`.
 
 ### Right before each step
 
@@ -139,11 +139,11 @@ careful values are taken besides. In the kitchen of the tests it takes about 0.2
 
 ### The inner world looks on
 
-The [inner world](../inner-world/README.md) tries in MuJoCo, with forces, whether a thing can be put down where CRAM wants to put it. Here it only
+The [inner world](inner_world.md) tries in MuJoCo, with forces, whether a thing can be put down where CRAM wants to put it. Here it only
 listens: it writes down what it would have changed, and CRAM decides as if it were not there.
 
 ```python
-from kr_systems.coordinator_sdt.listening import InnerWorldListener, PutDownNote
+from kr_systems.coordinator.cram.action.listening import InnerWorldListener, PutDownNote
 
 listener = InnerWorldListener.keeping_in(folder="memory")
 coordinator = Coordinator(experts=experts, guards=[guard], listeners=[listener], memory="memory/coordinator.json")
@@ -167,7 +167,7 @@ time it had no objection. Before it may decide, more runs should show how often 
 `with_care/results/inner_world_listens`.
 
 Notes are kept in `coordinator.stored` while the coordinator lives, and not in its memory file. Another system that looks on is another subclass of
-`Listener` in `src/coordinator_oo/listening.py`.
+`Listener` in `coordinator/listening.py`.
 
 ### How firmly it is held
 
@@ -223,7 +223,7 @@ CRAM tries every candidate in a copy of the world without forces. Whoever tries 
 coordinator how that went, while the step still goes on:
 
 ```python
-watch = WatchedTry.join(one=one, executor=executor)          # coordinator_sdt/why_it_failed.py: sees what touches what
+watch = WatchedTry.join(one=one, executor=executor)          # coordinator/cram/action/why_it_failed.py: sees what touches what
 ...                                                          # the try, which ends with a failure or not
 step.learn_from_try(worked=False, source=watch.source, causes=watch.causes(failure=failure))
 ```
@@ -432,7 +432,7 @@ entity(point).where(RightOf(point=point, other=there, point_of_view=seen_from)) 
 
 Results: `with_care/NAMED_ONLY.md`, and in another kitchen `with_care/SECOND_KITCHEN.md`.
 
-`src/coordinator_oo` is the coordinator itself and knows neither CRAM's robot plans nor the five systems. `src/coordinator_sdt` connects it to them. What it wants to know of the world for a step, it asks the [world agent](../world-agent/README.md). `OneAction` makes one for each step, or takes the one given as `world`, so that all steps share it. What moves the robot, watches it or rehearses in a copy of the world still uses CRAM directly. `cram-env/install_systems.sh` installs it together with all that it uses.
+`coordinator` is the coordinator itself and knows neither CRAM's robot plans nor the five systems. `coordinator/cram` connects it to them. What it wants to know of the world for a step, it asks the [world agent](world_agent.md). `OneAction` makes one for each step, or takes the one given as `world`, so that all steps share it. What moves the robot, watches it or rehearses in a copy of the world still uses CRAM directly. `cram-env/install_systems.sh` installs it together with all that it uses.
 
 Tests: `python -m pytest`, 256 of them in about eight minutes, or a third of that with `-n 4`. No language model is asked in them; what Claude Haiku said to exactly these questions is in `test/recorded`. 13 of them are skipped unless `sensorimotor-for-coraplex/three-systems` is on the `PYTHONPATH`.
 
