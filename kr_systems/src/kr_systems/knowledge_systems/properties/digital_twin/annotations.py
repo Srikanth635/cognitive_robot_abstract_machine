@@ -15,6 +15,7 @@ from kr_systems.cram_interface.world import synchronized_attribute_modification
 class SeenProperties(HasRootBody):
     """
     What was seen of something, or what somebody said of it.  Annotates the same body as whatever it is.  None says that nobody has looked.
+    What the digital twin itself says of this very body counts more.
     Numbers are in the units of the SI, as everything in the semantic digital twin.
     """
 

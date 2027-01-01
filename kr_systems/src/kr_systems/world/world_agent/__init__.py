@@ -74,6 +74,7 @@ from kr_systems.world.world_agent.things import (
     HeightOfTopOf,
     MassDensityOf,
     MassOf,
+    MaterialElasticityOf,
     NamesNotedOf,
     NotedOf,
     NotesOn,

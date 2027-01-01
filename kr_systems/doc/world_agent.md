@@ -36,7 +36,7 @@ fact.holds, fact.source                                                    # 0.5
 | Who holds it, and which hand is free? | Coraplex's `GripperHolds`, CRAM's `is_gripper_holding_something` |
 | Is it upright? | `IsUpright`, `TiltOf` |
 | What is it part of? | `ShelvesOf`, `DoorsOf`, `IsHousingOf`, `PartsOf`, `WholesOf`, `HangsFrom`, `AnnotationsOf` |
-| How large, heavy and full is it, and which colour has it? | `BoxAround`, `HeightOfTopOf`, `MassOf`, `MassDensityOf`, `RoomInside`, `ShownColor` |
+| How large, heavy and full is it, and which colour has it? | `BoxAround`, `HeightOfTopOf`, `MassOf`, `MassDensityOf`, `MaterialElasticityOf`, `RoomInside`, `ShownColor` |
 | What did somebody note of it? | `NamesNotedOf`, `NotedOf`, `NotesOn` |
 | On which of these surfaces is it? | `CarrierOf`, `RestsOn` |
 | Does one have to open something to get at it? | `StandsOpen`, `IsShutAway` |

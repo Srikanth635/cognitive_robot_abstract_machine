@@ -10,6 +10,7 @@ from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.reasoning.predicates import SupportedBy
 from semantic_digital_twin.semantic_annotations import semantic_annotations as twin
 from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel, HasRootBody
+from semantic_digital_twin.semantic_annotations.qualities.quality import MaterialElasticity
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import Color, Scale
 from semantic_digital_twin.world_description.inertial_properties import Inertial
@@ -133,6 +134,40 @@ def test_what_is_measured(at, properties):
 def test_what_a_body_weighs(world, at, properties):
     at["mug_1"].root.inertial = Inertial(mass=0.41)
     assert properties.of(at["mug_1"]).weight == 0.41
+
+
+def test_the_digital_twin_counts_more_than_a_note(world, at, properties):
+    mug = at["mug_1"]
+    mug.root.inertial = Inertial(mass=0.41)
+    paint(mug, red=0.1, green=0.2, blue=0.9)
+    add(world, SeenProperties(name=PrefixedName(name="seen"), root=mug.root, colour="red", weight=0.3, sharp=True))
+    found = properties.of(mug)
+    assert (found.weight, found.colour) == (0.41, "blue")
+    assert found.sharp is True, "the digital twin has no place for that"
+
+
+def test_the_material_can_be_told_from_how_stiff_it_is(world, at, properties):
+    bottle = add(world, twin.WineBottle(name=PrefixedName(name="wine"), root=at["mug_1"].root))
+    assert said_of(bottle)["material"] == "glass" and properties.of(bottle).details("material").origin == Origin.WORLD
+    bottle = add(
+        world,
+        twin.WineBottle(
+            name=PrefixedName(name="flask"), root=at["mug_2"].root, material_elasticity=MaterialElasticity.steel
+        ),
+    )
+    assert properties.of(bottle).material == "steel" and properties.of(bottle).fragile is False
+    assert "material" not in said_of(at["apple_1"]), "nothing here is as stiff as an apple"
+
+
+def test_a_note_counts_more_than_what_the_digital_twin_says_of_every_such_thing(world, at, properties):
+    fork = add(world, twin.Fork(name=PrefixedName(name="fork"), root=at["mug_1"].root))
+    assert said_of(fork)["material"] == "steel" and "density" in said_of(fork)
+    add(world, SeenProperties(name=PrefixedName(name="seen"), root=fork.root, material="plastic"))
+    assert said_of(fork)["material"] == "plastic" and "density" not in said_of(fork)
+    other = twin.Fork(
+        name=PrefixedName(name="other"), root=fork.root, material_elasticity=MaterialElasticity.glass
+    )
+    assert said_of(add(world, other))["material"] == "glass", "that was said of this one"
 
 
 def test_white_that_nobody_chose_says_nothing(world, at, properties):

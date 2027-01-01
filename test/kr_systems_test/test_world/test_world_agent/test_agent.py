@@ -25,6 +25,7 @@ from kr_systems.world.world_agent import (
     IsStraightAbove,
     MassDensityOf,
     MassOf,
+    MaterialElasticityOf,
     MovesWith,
     NamesNotedOf,
     NotedOf,
@@ -93,7 +94,7 @@ def questions(kitchen, before):
         FillLevelGainSince(thing=kitchen.mug, before=before),
         # of single things
         *(each(thing=kitchen.mug) for each in (
-            AnnotationsOf, NotesOn, NamesNotedOf, RoomInside, BoxAround, HeightOfTopOf, MassOf, MassDensityOf, ShownColor, HangsFrom, PositionOf, RoomOf,
+            AnnotationsOf, NotesOn, NamesNotedOf, RoomInside, BoxAround, HeightOfTopOf, MassOf, MassDensityOf, MaterialElasticityOf, ShownColor, HangsFrom, PositionOf, RoomOf,
         )),
         NotedOf(thing=kitchen.mug, name="material"), PartsOf(whole=kitchen.cupboard), WholesOf(part=kitchen.left_door),
         # of where they are

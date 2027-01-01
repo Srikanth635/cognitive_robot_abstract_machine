@@ -245,12 +245,15 @@ words, such as `gently` or `upright`, and never in newtons or degrees.
 | the size of the body | `length`, `width`, `height`; for tables and the like the height of the top above z = 0 |
 | the colour of its shapes | `colour`, as a word |
 | `mass_density`, the mass of the body, a handle, the fill level | `density`, `weight`, `has_handle`, `fill_level` |
+| `material_elasticity`, if it is that of steel, glass or paperboard in the SDT | `material` |
 | any annotation of the same body with a field of the same name, such as `SeenProperties(material="steel")` | that property |
 
 * A body that the SDT calls after a substance, such as `Milk` or `Salt`, is taken for what that is usually kept in: a milk carton or a shaker. `thing.contents` is the substance.
   It is both for `IsA`, and for pouring it is the source as well as the substance. The class `Milk` itself still stands for the substance.
-* What was noted on purpose counts more than what was measured. Only for the fill level it is the other way around, as for all systems: a level
-  that the SDT has counts more than a note.
+* What the SDT says of this very thing counts first: its size, colour, mass, fill level, and a density or elasticity that somebody gave it. Then comes what was noted,
+  such as `SeenProperties(material="steel")`, and then the density and elasticity that every such annotation has from the start. So a wine bottle is of glass, as the SDT says of
+  all of them, unless it was noted that this one is of steel. What is laid down here comes last.
+* The density of a vessel is not used, since in the SDT that can be about the vessel, as for a wine bottle, or about what is in it, as for a milk carton.
 * The SDT has no place for the material yet, so `SeenProperties` adds one, without changing CRAM.
 * Every shape in the SDT is plain white until somebody gives it a colour, so plain white counts as not said. For a thing that is
   really white, use `SeenProperties(colour="white")`.

@@ -6,7 +6,7 @@ what is really said there.  What is not said is left out, so that what is usual 
 from __future__ import annotations
 
 import typing
-from dataclasses import dataclass
+from dataclasses import MISSING, dataclass, fields
 
 from kr_systems import NotKnown, WorldFacts
 from kr_systems.cram_interface.things import (
@@ -16,6 +16,7 @@ from kr_systems.cram_interface.things import (
     HasSupportingSurface,
     IsGraspable,
     MassDensity,
+    MaterialElasticity,
     semantic_annotations as twin,
 )
 from kr_systems.cram_interface.world import SemanticAnnotation
@@ -27,6 +28,7 @@ from kr_systems.world.world_agent import (
     HeightOfTopOf,
     MassDensityOf,
     MassOf,
+    MaterialElasticityOf,
     NamesNotedOf,
     NotedOf,
     PartsOf,
@@ -38,6 +40,7 @@ from kr_systems.world.world_agent import (
 from kr_systems.knowledge_systems.properties import Colour, Item, Substance, Surface, Thing, Vessel
 from kr_systems.knowledge_systems.properties.deriving import QUANTITIES, WORDS
 from kr_systems.knowledge_systems.properties.learning import GENERAL_KINDS, Hint
+from kr_systems.knowledge_systems.properties.materials import CardboardMaterial, GlassMaterial, SteelMaterial
 from kr_systems.knowledge_systems.properties.things import kinds, plain, property_names
 
 SAME: dict[type[SemanticAnnotation], str] = {
@@ -103,8 +106,8 @@ def said_of(
     annotation: HasRootBody, kind: type[Thing] | None = None, *, world: WorldFacts | None = None
 ) -> dict[str, typing.Any]:
     """
-    Everything that the world says of a thing, by the names of the properties.  The later ones here count more: what was noted down on purpose
-    more than what was measured.  Only the fill level goes by what was measured first, as for all systems.
+    Everything that the world says of a thing, by the names of the properties.  The later ones here count more: what the digital twin says of
+    every such thing, then what somebody noted of this one, and then what the digital twin says of this one.
 
     :param kind: what sort of thing it is, if that is more than :func:`kind_of` can tell.
     :param world: whom to ask.  Without one it is the world agent for the world that the thing is in.
@@ -116,6 +119,11 @@ def said_of(
     if issubclass(kind, Substance):
         kind = kind.usual_vessel  # the body of milk is that of its carton
     ask = _Asking(world=world or agent_for(annotation._world))
+    noted, own = _noted(annotation, ask), _qualities(annotation=annotation, kind=kind, ask=ask, is_of_its_class=False)
+    if not {"material", "density"} & {*noted, *own}:
+        said.update(_qualities(annotation=annotation, kind=kind, ask=ask, is_of_its_class=True))
+    said.update(noted)
+    said.update(own)
     said.update(_shape(annotation, kind, ask))
     if (color := ask(ShownColor(thing=annotation))) is not None:
         said["colour"] = word_for(color)
@@ -123,11 +131,8 @@ def said_of(
         said["has_handle"] = True  # a missing one only says that none was found yet
     if issubclass(kind, Item) and (mass := ask(MassOf(thing=annotation))) is not None:
         said["weight"] = mass
-    if not issubclass(kind, Vessel) and (density := ask(MassDensityOf(thing=annotation))) is not None:
-        said["density"] = _density(density)  # for a vessel, that is about vessel and contents together
     if (capacity := ask(RoomInside(thing=annotation))) is not None:
         said["capacity"] = _from_si("capacity", capacity)
-    said.update(_noted(annotation, ask))
     if (level := ask(FillLevelOf(thing=annotation))) is not None:
         said["fill_level"] = level
     return said
@@ -179,6 +184,47 @@ def word_for(color: Color) -> Colour:
         (300, Colour.PURPLE), (345, Colour.PINK), (360, Colour.RED),
     )  # fmt: skip
     return next(colour for end, colour in ends if hue <= end)
+
+
+def _qualities(
+    *, annotation: HasRootBody, kind: type[Thing], ask: _Asking, is_of_its_class: bool
+) -> dict[str, typing.Any]:
+    """
+    How dense something is, and its material as far as that can be told from how stiff it is.
+
+    :param is_of_its_class: whether to give what every such annotation has from the start, or what was said of this one.
+    """
+    said, density = {}, ask(MassDensityOf(thing=annotation))
+    if (
+        density is not None
+        and not issubclass(kind, Vessel)  # for a vessel, that can be about what is in it
+        and _has_from_its_class(annotation=annotation, field_name="mass_density") is is_of_its_class
+    ):
+        said["density"] = _density(density)
+    elasticity = ask(MaterialElasticityOf(thing=annotation))
+    if (
+        elasticity is not None
+        and (material := _material_as_stiff_as(elasticity=elasticity)) is not None
+        and _has_from_its_class(annotation=annotation, field_name="material_elasticity") is is_of_its_class
+    ):
+        said["material"] = material
+    return said
+
+
+def _has_from_its_class(*, annotation: HasRootBody, field_name: str) -> bool:
+    """Whether the value of a field is what every annotation of that class starts with."""
+    [found] = [each for each in fields(annotation) if each.name == field_name]
+    return found.default_factory is not MISSING and found.default_factory() == vars(annotation)[field_name]
+
+
+def _material_as_stiff_as(*, elasticity: MaterialElasticity) -> str | None:
+    """The word for one of the materials that the digital twin has the elasticity of, or None for any other."""
+    known = {
+        SteelMaterial.word: MaterialElasticity.steel,
+        GlassMaterial.word: MaterialElasticity.glass,
+        CardboardMaterial.word: MaterialElasticity.paperboard,
+    }
+    return next((word for word, each in known.items() if each == elasticity), None)
 
 
 def _density(density: MassDensity) -> typing.Any:

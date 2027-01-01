@@ -15,9 +15,11 @@ from krrood.patterns.classproperty import classproperty
 from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.things import (
     HasMassDensity,
+    HasMaterialElasticity,
     HasParts,
     HasRootBody,
     MassDensity,
+    MaterialElasticity,
     semantic_annotations as annotations_of_cram,
 )
 from kr_systems.cram_interface.world import KinematicStructureEntity, SemanticAnnotation
@@ -312,6 +314,24 @@ class MassDensityOf(ValueOf):
             return NOT_KNOWN
         density = self.thing.mass_density
         return NOT_KNOWN if density is None else density
+
+
+@dataclass(eq=False, kw_only=True)
+class MaterialElasticityOf(ValueOf):
+    """
+    How stiff the material of something is, as the digital twin has it.
+    """
+
+    thing: HasRootBody
+    """
+    The thing.
+    """
+
+    def __call__(self) -> MaterialElasticity:
+        if not isinstance(self.thing, HasMaterialElasticity):
+            return NOT_KNOWN
+        elasticity = self.thing.material_elasticity
+        return NOT_KNOWN if elasticity is None else elasticity
 
 
 # %% how it looks

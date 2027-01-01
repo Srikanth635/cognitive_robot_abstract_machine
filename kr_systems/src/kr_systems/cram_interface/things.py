@@ -28,9 +28,13 @@ from semantic_digital_twin.semantic_annotations.part_whole.relationship import (
     HasParts,
     IsPartWholeRelationship,
 )
-from semantic_digital_twin.semantic_annotations.qualities.mixins import HasMassDensity
+from semantic_digital_twin.semantic_annotations.qualities.mixins import (
+    HasMassDensity,
+    HasMaterialElasticity,
+)
 from semantic_digital_twin.semantic_annotations.qualities.quality import (
     MassDensity,
+    MaterialElasticity,
     PhysicalThickness,
     Quality,
     Ripeness,
