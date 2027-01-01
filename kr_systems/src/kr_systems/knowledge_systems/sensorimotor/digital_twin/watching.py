@@ -30,6 +30,7 @@ from kr_systems.knowledge_systems.sensorimotor import (
     Observation,
     Outcome,
     Relation,
+    Remembered,
     SensorimotorEvent,
     SurfaceContact,
     advice,
@@ -96,6 +97,10 @@ class EventWatcher(TickingExecutorExtension):
     """Whatever did not come as predicted, as soon as it was clear, so before the plan goes on to do something about it."""
     not_ready: list[tuple[Action, Condition]] = field(default_factory=list)
     """What an action needed from before it and was not so in the world when it began.  It is only noted."""
+    only_in: CoraplexAction | None = None
+    """The action to go along with, with all that is done in it.  Without one it is the whole plan."""
+    learned: list[Remembered] = field(default_factory=list, init=False)
+    """What the system has remembered from it."""
     observer: SegmindObserver | None = field(default=None, init=False)
     _streams: list[StreamObserver] = field(default_factory=list, init=False)
     _begun: dict[int, Action] = field(default_factory=dict, init=False)
@@ -109,7 +114,7 @@ class EventWatcher(TickingExecutorExtension):
     """For each action the movements that bring about its events."""
     _there: set[tuple[int, str]] = field(default_factory=set, init=False)
     """Which goal states were seen to be reached, by action and phase."""
-    _learned: set[int] = field(default_factory=set, init=False)
+    _over: set[int] = field(default_factory=set, init=False)
     _ticks: int = field(default=0, init=False)
 
     def after_tick(self, *, executor: StatechartExecutor) -> None:
@@ -126,9 +131,9 @@ class EventWatcher(TickingExecutorExtension):
                     self._compare(action, is_over, executor.time)
                 self._note(action, executor.time)
                 self._note_how_far(action, executor)
-                if is_over and id(action) not in self._learned:
-                    self._learned.add(id(action))
-                    self.system.learn_from(action)
+                if is_over and id(action) not in self._over:
+                    self._over.add(id(action))
+                    self.learned += self.system.learn_from(action)
 
     def _compare(self, action: Action, is_over: bool, now: float) -> None:
         compare(action, self.observer.seen[self._first[id(action)] :], is_over=is_over, now=now, watched=self._watched)
@@ -222,7 +227,7 @@ class EventWatcher(TickingExecutorExtension):
         """Notes which actions have begun or ended."""
         changed = False
         for node in executor.statechart.nodes:
-            if not isinstance(node, (PickUpAction, PlaceAction, PouringAction)):
+            if not isinstance(node, (PickUpAction, PlaceAction, PouringAction)) or not self._is_followed(node):
                 continue
             if isinstance(node, PouringAction) and not _can_be_watched(node):
                 continue
@@ -237,6 +242,11 @@ class EventWatcher(TickingExecutorExtension):
                     self._open[body] = (action, True)
                     changed = True
         return changed
+
+    def _is_followed(self, node: StatechartNode | None) -> bool:
+        while node is not None and node is not self.only_in:
+            node = node.parent_node
+        return node is self.only_in
 
     def _begin(self, node: CoraplexAction) -> None:
         body, support, more = _body_of(node), None, {}

@@ -5,15 +5,17 @@ and knowing what can be looked up afterwards means in the words of the causes.
 
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
+from kr_systems.careful_execution.fill_to_level import level_when_it_runs_at, tilt_of
 from kr_systems.cram_interface.actions import Action
 from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.statecharts import (
     LifeCycleValue,
     TickingExecutorExtension,
 )
-from kr_systems.cram_interface.things import HasSupportingSurface
+from kr_systems.cram_interface.things import HasRootBody, HasSupportingSurface
 from kr_systems.knowledge_systems.image_schemas import (
     Following,
     ImageSchemas,
@@ -22,6 +24,12 @@ from kr_systems.knowledge_systems.image_schemas import (
 from kr_systems.knowledge_systems.image_schemas.actions import action_called
 from kr_systems.knowledge_systems.image_schemas.digital_twin.watching import (
     SceneWatcher,
+)
+from kr_systems.knowledge_systems.sensorimotor import Action as PredictedAction
+from kr_systems.knowledge_systems.sensorimotor import Observation, Property, Remembered
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import (
+    EventWatcher,
+    SensorimotorSystem,
 )
 from kr_systems import TEXT, Contract, list_of, one_of, record
 from kr_systems.world.world_agent import AnnotationsOf, CarrierOf
@@ -36,21 +44,28 @@ if TYPE_CHECKING:
     from kr_systems.coordinator.cram.action.one_action import OneAction
 
 
-# %% seeing which scenes come
+# %% what is in a thing
+
+
+def measured_filling(*, thing: HasRootBody) -> MeasuredFilling | None:
+    """
+    :return: What is in a thing, if the digital twin measures its level.
+    """
+    annotations = AnnotationsOf(thing=thing)()
+    fillings = (MeasuredFilling.from_thing(thing=each) for each in annotations)
+    return next((each for each in fillings if each is not None), None)
+
+
+# %% going along with an action
 
 
 @dataclass(kw_only=True)
-class SceneFollower(TickingExecutorExtension):
+class GoesAlong(TickingExecutorExtension, ABC):
     """
-    Follows the scenes of one action of a plan, from when it begins until it is over.
+    Goes along with one action of a plan, from when it begins until it is over.
 
-    What takes part is only known then, such as which mug it is, so the scenes are
-    imagined anew with the things themselves.
-    """
-
-    system: ImageSchemas
-    """
-    The system that imagines the scenes.
+    What takes part is only known then, such as which mug it is, so whatever watches is
+    only made then.
     """
 
     one: OneAction
@@ -58,14 +73,14 @@ class SceneFollower(TickingExecutorExtension):
     The action.
     """
 
-    watcher: SceneWatcher | None = field(default=None, init=False)
+    watcher: TickingExecutorExtension | None = field(default=None, init=False)
     """
     Whoever looks at the world, once the action has begun.
     """
 
     _is_over: bool = field(default=False, init=False)
     """
-    Whether the action has ended.
+    Whether the action has ended, or nobody can say anything of it.
     """
 
     def __deepcopy__(self, memo: dict) -> Self:
@@ -74,12 +89,13 @@ class SceneFollower(TickingExecutorExtension):
         """
         return self
 
-    @property
-    def following(self) -> Following | None:
+    @abstractmethod
+    def make_watcher(self, *, node: Action) -> TickingExecutorExtension | None:
         """
-        What was seen of the scenes so far.
+        :param node: The action in the plan.
+        :return: Whoever looks at the world while it goes on, and none if the system
+            knows nothing of such an action.
         """
-        return None if self.watcher is None else self.watcher.following
 
     def after_tick(self, *, executor: Any) -> None:
         """
@@ -89,18 +105,56 @@ class SceneFollower(TickingExecutorExtension):
         if node is None or self._is_over:
             return
         if self.watcher is None:
-            try:
-                event = self.system.imagine(self.one.action, **self._things(node=node))
-            except ImageSchemaError:  # nobody has described it, so nothing is learned
-                self._is_over = True
-                return
-            self.watcher = SceneWatcher(
-                event=event, is_simulation=self.one.source.is_simulation
-            )
+            self.watcher = self.make_watcher(node=node)
+        if self.watcher is None:
+            self._is_over = True
+            return
         self.watcher.after_tick(executor=executor)
         if node.life_cycle_state is not LifeCycleValue.RUNNING:
             self._is_over = True
-            self.watcher.finish(executor)
+            self.finish(executor=executor)
+
+    def finish(self, *, executor: Any) -> None:
+        """
+        Is called once, after the last look.
+        """
+
+
+# %% seeing which scenes come
+
+
+@dataclass(kw_only=True)
+class SceneFollower(GoesAlong):
+    """
+    Follows the scenes of one action of a plan.
+    """
+
+    system: ImageSchemas
+    """
+    The system that imagines the scenes.
+    """
+
+    watcher: SceneWatcher | None = field(default=None, init=False)
+    """
+    Whoever looks which scene it is, once the action has begun.
+    """
+
+    @property
+    def following(self) -> Following | None:
+        """
+        What was seen of the scenes so far.
+        """
+        return None if self.watcher is None else self.watcher.following
+
+    def make_watcher(self, *, node: Action) -> SceneWatcher | None:
+        try:
+            event = self.system.imagine(self.one.action, **self._things(node=node))
+        except ImageSchemaError:  # nobody has described it, so nothing is learned
+            return None
+        return SceneWatcher(event=event, is_simulation=self.one.source.is_simulation)
+
+    def finish(self, *, executor: Any) -> None:
+        self.watcher.finish(executor)
 
     def _things(self, *, node: Action) -> Mapping[str, Any]:
         """
@@ -118,7 +172,7 @@ class SceneFollower(TickingExecutorExtension):
             found["goal"] = body_behind(vars(node)[one.open])
         if known is None:
             return found
-        if (filling := self._filling()) is not None:
+        if (filling := measured_filling(thing=self.one.thing)) is not None:
             found["contents"] = filling.contents
         found |= self._surfaces(node=node, roles=roles)
         return {role: each for role, each in found.items() if role in roles}
@@ -138,14 +192,6 @@ class SceneFollower(TickingExecutorExtension):
             found[is_put_on] = None if option is None else option.thing
         return {role: each for role, each in found.items() if each is not None}
 
-    def _filling(self) -> MeasuredFilling | None:
-        """
-        :return: What is in the thing, if the digital twin measures its level.
-        """
-        annotations = AnnotationsOf(thing=self.one.thing)()
-        fillings = (MeasuredFilling.from_thing(thing=each) for each in annotations)
-        return next((each for each in fillings if each is not None), None)
-
     def _carrier(self) -> HasSupportingSurface | None:
         """
         :return: What the thing stands on now.
@@ -159,6 +205,74 @@ class SceneFollower(TickingExecutorExtension):
         ]
         question = CarrierOf(thing=thing, among=surfaces)
         return self.one.world.ask(question, asked_by="image schemas").holds
+
+
+# %% comparing the phases of a movement
+
+
+@dataclass(kw_only=True)
+class PhaseFollower(GoesAlong):
+    """
+    Compares every picking up, placing and pouring in one action of a plan with what was
+    predicted of it.
+    """
+
+    system: SensorimotorSystem
+    """
+    The system that predicts the events, and learns from them.
+    """
+
+    watcher: EventWatcher | None = field(default=None, init=False)
+    """
+    Whoever looks which contacts are made and broken, once the action has begun.
+    """
+
+    @property
+    def compared(self) -> Sequence[PredictedAction]:
+        """
+        What was predicted and compared so far, one for each movement that has phases.
+        """
+        return () if self.watcher is None else self.watcher.actions
+
+    @property
+    def learned(self) -> Sequence[Remembered]:
+        """
+        What the system remembers anew from it.
+        """
+        return () if self.watcher is None else self.watcher.learned
+
+    def make_watcher(self, *, node: Action) -> EventWatcher:
+        return EventWatcher(
+            bodies=[self.one.thing.root],
+            system=self.system,
+            only_in=node,
+            cues=self._said_by_others,
+            feel=self._felt,
+        )
+
+    def _said_by_others(self, node: Action) -> Mapping[str, float]:
+        """
+        :return: What the systems take the properties of the thing to be, by the words
+            of the Flanagan system.
+        """
+        told = {
+            each: self.one.reliable_number(property_name=each.replace(" ", "_"))
+            for each in Property
+        }
+        return {each: number for each, number in told.items() if number is not None}
+
+    def _felt(self, seen: Observation) -> Mapping[str, float] | None:
+        """
+        :return: How full a vessel was by how far it is tilted when it begins to run.
+        """
+        filling = measured_filling(thing=self.one.thing)
+        if filling is None or not seen.makes_contact:
+            return None
+        if seen.tracked_object is not filling.contents:
+            return None
+        vessel = filling.vessel
+        level = level_when_it_runs_at(tilt_of(vessel), vessel)
+        return {Property.FILL_LEVEL: level}
 
 
 # %% what a result means for the causes

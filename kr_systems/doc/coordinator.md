@@ -491,6 +491,6 @@ These are single runs, and too few for statistics. The two plans also took diffe
   grip was too weak by how something slipped.
 - **Nothing is known about forces.** This simulation cannot show grip, weight or slipping, so the coordinator says "not known" and learns nothing about speeds. There is a place for that evidence (`Source`, and the measure "something pressed on it harder than it bears"), and nothing is connected to it.
 - **What it keeps is mostly still a hypothesis.** What each system and the coordinator keep from a run, and how it is used again, is in `with_care/RESULTS.md`.
-- **Looking back at their own statements** is something that only the Flanagan system can do in this simulation. The others would need runs that can contradict them.
+- **Looking back at their own statements** is something that only the Flanagan system can do in this simulation. It goes along with every picking up, placing and pouring and compares the contacts with its predictions. The others would need runs that can contradict them.
 - **The speeds are the model's reasoning.** They differ a little when it is asked anew, for example 0.05 or 0.1 m/s for setting down. Where it finds nothing to mind, the current plan's own careful number stays.
 - If a second door had to be opened for the next best place, it is skipped, as in the current plan.

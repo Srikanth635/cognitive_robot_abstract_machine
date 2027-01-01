@@ -13,7 +13,6 @@ from kr_systems.knowledge_systems.physics.system import Description, PhysicsSyst
 from kr_systems.knowledge_systems.physics.things import Origin, Trait, TraitName
 from scipy.spatial import ConvexHull
 from kr_systems.cram_interface.things import HasRim, HasRootBody
-from kr_systems.cram_interface.world import Inertial
 from typing_extensions import Any
 from kr_systems.world.world_agent import (
     FillLevelOf,

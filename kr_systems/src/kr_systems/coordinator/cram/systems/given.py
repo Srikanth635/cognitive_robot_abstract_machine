@@ -18,7 +18,7 @@ from krrood_spatial_math.spatial_types import Pose3Dimensional
 from kr_systems.knowledge_systems.frames.coraplex.correspondence import steps_of
 from kr_systems.knowledge_systems.properties.actions import Action as ActionOfProperties
 from kr_systems.knowledge_systems.properties.actions import action_with
-from typing_extensions import Any, Callable, Iterable, Mapping, Sequence
+from typing_extensions import Iterable, Mapping, Sequence
 from kr_systems.careful_execution.what_happens import BOOK
 
 from kr_systems.coordinator import Source
@@ -87,12 +87,6 @@ class GivenWithStep:
     held_meanwhile: Sequence[HasRootBody] = ()
     """
     What other hands hold while this is done.
-    """
-
-    watched: Callable[[], Any] | None
-    """
-    Gives the predictions of the Flanagan system that were followed while the robot
-    moved.
     """
 
     arm: Arm

@@ -129,7 +129,7 @@ class MovingLooks(WorldLooks):
             return self._moves(body_meant(schema.mover))
         holds = super().__call__(schema)
         if holds is None and type(schema) is schemas.Link:
-            return self._move_together(*map(_body, schema.participants))
+            return self._move_together(*map(body_meant, schema.participants))
         return holds
 
     def holds_contents(self, vessel: Body, came_from: Body) -> bool | None:

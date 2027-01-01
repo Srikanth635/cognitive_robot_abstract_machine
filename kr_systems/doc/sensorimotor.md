@@ -229,6 +229,10 @@ thing is out of the hand, but the contact as soon as it is there. So the contact
 
 `EventWatcher` goes along with a plan. It names what a thing rests on, and for placing the surface below the place that it is brought to. When an action begins it also checks what the action needs from before it, and keeps in `not_ready` what is not so. segmind tells of contacts, and the fill level in CRAM of contents.
 
+With the coordinator nobody has to add the watcher. `FlanaganExpert` goes along with each action that a step is about, and with the pickings up, placings and pourings inside it
+(`only_in`). Afterwards the coordinator hears what did not come as predicted and which value that rested on, and what was felt. What is remembered is kept in `flanagan felt.json`, in the
+folder in which the systems keep what they find out. The cues for a prediction are the values that the coordinator holds for reliable.
+
 When a goal state counts as reached:
 
 | | |

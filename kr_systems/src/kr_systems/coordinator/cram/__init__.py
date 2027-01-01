@@ -9,6 +9,7 @@ from kr_systems.coordinator.cram.action.describing import described, open_speeds
 from kr_systems.coordinator.cram.systems.experts import (
     CausesExpert,
     FlanaganExpert,
+    FollowingExpert,
     FramesExpert,
     ImageSchemasExpert,
     PropertiesExpert,
@@ -60,6 +61,7 @@ __all__ = [
     "FingerInTheContents",
     "FitsBetweenTheFingers",
     "FlanaganExpert",
+    "FollowingExpert",
     "FramesExpert",
     "HandOverTheOpening",
     "HasRoom",

@@ -49,7 +49,7 @@ from kr_systems.cram_interface.world import Body
 from kr_systems import Happening
 from krrood.entity_query_language.factories import a, variable, variable_from
 from krrood.entity_query_language.query.match import Match
-from typing_extensions import Any, Callable, Mapping, MutableMapping, Self, Sequence
+from typing_extensions import Any, Mapping, MutableMapping, Self, Sequence
 from kr_systems.careful_execution.what_happens import BOOK, thing_behind
 from kr_systems.world.world_agent import WorldAgent
 
@@ -84,7 +84,7 @@ from kr_systems.coordinator.cram.action.describing import (
     required_exactness,
     summary,
 )
-from kr_systems.coordinator.cram.systems.experts import ImageSchemasExpert
+from kr_systems.coordinator.cram.systems.experts import FollowingExpert
 from kr_systems.coordinator.cram.systems.given import GivenWithStep, is_place_field
 from kr_systems.coordinator.cram.grasping.holding import WaysOfHolding, pick_up_as_decided
 from kr_systems.coordinator.cram.action.known_questions import known_questions
@@ -280,11 +280,6 @@ class OneAction:
     What stands near the places that it can go to, as long as none of them is chosen.
 
     Only what works out bounds hears of it.
-    """
-
-    watched: Callable[[], Any] | None = None
-    """
-    Gives what the Flanagan system predicted for this step, once it was followed.
     """
 
     source: Source = field(default_factory=simulation_without_forces)
@@ -536,7 +531,6 @@ class OneAction:
                 around=self.around,
                 beside_the_places=self.beside_the_places,
                 held_meanwhile=self._held_meanwhile(),
-                watched=self.watched,
                 arm=self.arm,
                 source=self.source,
             ),
@@ -800,7 +794,7 @@ class OneAction:
         executor.extensions.append(self.follower)
         self._press_as_decided(executor=executor)
         for each in self.coordinator.experts:
-            if isinstance(each, ImageSchemasExpert):
+            if isinstance(each, FollowingExpert):
                 executor.extensions.append(each.follow(one=self))
         for each in self.coordinator.listeners:
             each.join(executor=executor)

@@ -15,6 +15,7 @@ import dataclasses
 import functools
 import itertools
 import json
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -46,6 +47,7 @@ from kr_systems.knowledge_systems.properties.values import NoSuchName, Quantity
 from kr_systems.knowledge_systems.properties.digital_twin import Properties
 from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import World
+from kr_systems.knowledge_systems.sensorimotor import Action as PredictedAction
 from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
 from kr_systems.knowledge_systems.sensorimotor.events import FlowEnds
 from kr_systems.knowledge_systems.sensorimotor.memory import KEPT
@@ -69,6 +71,8 @@ from kr_systems.coordinator import (
 from kr_systems.coordinator.cram.exceptions import FramesCannotSay
 from kr_systems.coordinator.cram.systems.given import GivenWithStep
 from kr_systems.coordinator.cram.systems.learning import (
+    GoesAlong,
+    PhaseFollower,
     SceneFollower,
     Shown,
     ShownVariableReader,
@@ -839,11 +843,42 @@ class ValuesOfThing:
         return f"a note about {body.name.name}" if is_noted else "the digital twin"
 
 
+# %% going along with an action
+
+
+@dataclass(eq=False, kw_only=True)
+class FollowingExpert(Expert, ABC):
+    """
+    A system that also looks while the robot carries out an action.
+    """
+
+    followers: dict[int, GoesAlong] = field(
+        default_factory=dict, init=False, repr=False
+    )
+    """
+    By step, whoever goes along with it, until the system has learned from it.
+    """
+
+    @abstractmethod
+    def make_follower(self, *, one: OneAction) -> GoesAlong:
+        """
+        :return: What goes along with an action and sees what this system needs.
+        """
+
+    def follow(self, *, one: OneAction) -> GoesAlong:
+        """
+        :return: What goes along with an action, and is kept until its step is over.
+        """
+        follower = self.make_follower(one=one)
+        self.followers[id(one.step)] = follower
+        return follower
+
+
 # %% sensorimotor phases
 
 
 @dataclass(eq=False, kw_only=True)
-class FlanaganExpert(Expert):
+class FlanaganExpert(FollowingExpert):
     """
     Asks the Flanagan system.
     """
@@ -901,13 +936,16 @@ class FlanaganExpert(Expert):
             for phase in action.phases
         ]
 
-    @staticmethod
-    def _followed(*, step: Step) -> Any:
+    def make_follower(self, *, one: OneAction) -> PhaseFollower:
+        return PhaseFollower(system=self.system, one=one)
+
+    def _followed(self, *, step: Step) -> Sequence[PredictedAction]:
         """
-        :return: What it predicted for this step and was compared while the robot moved.
+        :return: What it predicted for this step and was compared while the robot moved,
+            one for each movement that has phases.
         """
-        watched = step.given.watched
-        return None if watched is None else watched()
+        follower = self.followers.get(id(step))
+        return () if follower is None else follower.compared
 
     def measured(self, *, step: Step, source: Source) -> list[Measured]:
         """
@@ -916,9 +954,6 @@ class FlanaganExpert(Expert):
 
         Once nothing runs any more, it is less because something has run out.
         """
-        followed = self._followed(step=step)
-        if followed is None:
-            return []
         return [
             Measured(
                 thing=step.given.thing_name,
@@ -926,7 +961,8 @@ class FlanaganExpert(Expert):
                 value=value,
                 how=f"when {event}",
             )
-            for event in followed.events
+            for action in self._followed(step=step)
+            for event in action.events
             if event.observed is not None and not isinstance(event, FlowEnds)
             for name, value in (event.observed.measured or {}).items()
             if name in event.tells
@@ -940,11 +976,9 @@ class FlanaganExpert(Expert):
         of a difference also says which value that would be. So a prediction that did
         not come true leads to that value, and from there to whoever it is from.
         """
-        followed = self._followed(step=step)
-        if followed is None:
-            return []
         found = []
-        for phase in followed.phases:
+        phases = (each for one in self._followed(step=step) for each in one.phases)
+        for phase in phases:
             event = phase.ends_with
             if event.standing is not Standing.DISAGREED:
                 continue
@@ -1018,23 +1052,15 @@ class FlanaganExpert(Expert):
 
         Here it is only said what that was.
         """
-        followed = self._followed(step=step)
-        if followed is None:
-            return []
-        paces = {f"pace of {each.name}" for each in followed.phases}
-        return [
-            f"the {each}"
-            for each in self.system.memory.entries
-            if each.thing == step.given.thing_name
-            and (each.property in paces or each.property in KEPT)
-        ]
+        follower = self.followers.pop(id(step), None)
+        return [] if follower is None else [f"the {each}" for each in follower.learned]
 
 
 # %% image schemas
 
 
 @dataclass(eq=False, kw_only=True)
-class ImageSchemasExpert(Expert):
+class ImageSchemasExpert(FollowingExpert):
     """
     Asks the image schemas.
     """
@@ -1072,20 +1098,8 @@ class ImageSchemasExpert(Expert):
     How things are related in space.
     """
 
-    followers: dict[int, SceneFollower] = field(
-        default_factory=dict, init=False, repr=False
-    )
-    """
-    By step, whoever goes along with it, until it is over.
-    """
-
-    def follow(self, *, one: OneAction) -> SceneFollower:
-        """
-        :return: What goes along with an action and sees which of the scenes come.
-        """
-        follower = SceneFollower(system=self.system, one=one)
-        self.followers[id(one.step)] = follower
-        return follower
+    def make_follower(self, *, one: OneAction) -> SceneFollower:
+        return SceneFollower(system=self.system, one=one)
 
     def answer(self, *, topic: str, step: Step) -> list[Said]:
         action = step.given.action
@@ -1305,7 +1319,11 @@ def all_five(
             system=Properties(learned=file_named("properties")),
             seen=file_named("properties seen"),
         ),
-        FlanaganExpert(system=SensorimotorSystem(learned=file_named("flanagan"))),
+        FlanaganExpert(
+            system=SensorimotorSystem(
+                learned=file_named("flanagan"), remembered=file_named("flanagan felt")
+            )
+        ),
         ImageSchemasExpert(system=schemas),
         CausesExpert(system=CausalSystem(learned=file_named("causes"))),
     ]

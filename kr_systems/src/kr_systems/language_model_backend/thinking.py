@@ -17,7 +17,7 @@ from kr_systems.coordinator import (
     Says,
     Source,
 )
-from kr_systems.coordinator.cram import Helpers, ImageSchemasExpert, OneAction
+from kr_systems.coordinator.cram import FollowingExpert, Helpers, OneAction
 from kr_systems.coordinator.cram.action.one_action import AsDecided
 from kr_systems.coordinator.cram.action.ways import transformations
 from kr_systems.cram_interface.actions import Action
@@ -138,7 +138,7 @@ class Thought:
             *(
                 each.follow(one=self.one)
                 for each in self.coordinator.experts
-                if isinstance(each, ImageSchemasExpert)
+                if isinstance(each, FollowingExpert)
             ),
         ]
 

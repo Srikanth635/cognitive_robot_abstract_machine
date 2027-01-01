@@ -182,8 +182,8 @@ class Prefers(Scripted):
         return super()._left(text)
 
 
-def taking(scene, *order, **more):
-    coordinator = Coordinator(experts=[PropertiesExpert()])
+def taking(scene, *order, experts=(), **more):
+    coordinator = Coordinator(experts=[PropertiesExpert(), *experts])
     one = OneAction(
         coordinator=coordinator,
         context=scene.context,
