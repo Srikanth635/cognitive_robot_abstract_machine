@@ -153,8 +153,8 @@ class CausalModel(Statement):
 
     @property
     def contradicted(self) -> list[Mechanism]:
-        """The mechanisms that some run speaks against."""
-        return [each for each in self.mechanisms if any(not one.agrees for one in each.evidence)]
+        """The mechanisms that some run speaks against.  Once a real run was seen, simulated ones do not count."""
+        return [each for each in self.mechanisms if any(not one.agrees for one in each.counting_evidence)]
 
     @property
     def strategies(self) -> list[Strategy]:

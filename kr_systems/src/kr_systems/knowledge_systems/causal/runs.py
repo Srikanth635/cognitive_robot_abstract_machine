@@ -28,6 +28,25 @@ class Run:
     """Who observed it."""
     noticed: str = ""
     """The same or more in words, if somebody said it so."""
+    is_simulation: bool = True
+    """Whether nothing real was looked at.  Whoever saw a real robot or a person do it has to say so."""
+    rests_on: tuple[str, ...] = ()
+    """The language models whose word went into what was seen, such as for the weight in a simulation."""
+
+    def evidence(self, *, agrees: bool, what: str) -> Evidence:
+        """What the run says to a statement."""
+        return Evidence(agrees=agrees, what=what, source=self.source, is_simulation=self.is_simulation, rests_on=self.rests_on)
+
+    def to_json(self) -> dict[str, typing.Any]:
+        """Everything but the source, which is kept beside it."""
+        return {"observed": dict(self.observed), "noticed": self.noticed, "is_simulation": self.is_simulation, "rests_on": [*self.rests_on]}
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, typing.Any], *, source: str) -> typing.Self:
+        """Runs from before it was kept whether they were simulated count as simulated."""
+        return cls(
+            observed=data["observed"], source=source, noticed=data.get("noticed", ""), is_simulation=data.get("is_simulation", True), rests_on=tuple(data.get("rests_on", ()))
+        )  # fmt: skip
 
 
 @dataclass(eq=False)
@@ -59,10 +78,10 @@ class RunBook:
         """:param also: is told of every new run too."""
         if action not in self._runs:
             entries = [each for each in self._file["runs"].values() if each["answer"]["action"] == action]
-            kept = [Run(observed=each["answer"]["observed"], source=each["model"], noticed=each["answer"].get("noticed", "")) for each in entries]
+            kept = [Run.from_json(each["answer"], source=each["model"]) for each in entries]
 
             def keep(run: Run) -> None:
-                self._file.note("runs", str(uuid.uuid4()), {"action": action, "observed": dict(run.observed), "noticed": run.noticed}, run.source)
+                self._file.note("runs", str(uuid.uuid4()), {"action": action} | run.to_json(), run.source)
                 also(run)
 
             self._runs[action] = Runs(kept, keep)
@@ -83,7 +102,7 @@ def evidence_on(equations: Equations, effect: str, runs: typing.Iterable[Run]) -
         agrees = seen[effect] in possible
         causes = ", ".join(f"{each} was {seen[each]}" for each in equation.causes if each in seen) or "whatever its causes were"
         what = f"{causes}, and {effect} was {seen[effect]}" + ("" if agrees else f", not {' or '.join(sorted(possible))}")
-        found.append(Evidence(agrees=agrees, what=what, source=run.source))
+        found.append(run.evidence(agrees=agrees, what=what))
     return found
 
 
@@ -117,43 +136,62 @@ class Strategy(Statement):
     circumstances: dict[str, str]
     """What was given."""
     worked: int
+    """How often every outcome was seen to be as wanted."""
     failed: int
+    nothing_wrong_seen: int = 0
+    """How often what was seen was as wanted, and nobody saw the rest."""
     said_by: str | None = None
     evidence: Sequence[Evidence] = ()
 
     @property
     def times(self) -> int:
-        return self.worked + self.failed
+        return self.worked + self.failed + self.nothing_wrong_seen
+
+    @property
+    def reliability(self) -> float:
+        """The share of the times in which nothing went wrong, as far as anybody saw."""
+        return 1 - self.failed / self.times
 
     def __str__(self) -> str:
         def told(values: dict[str, str]) -> str:
             return ", ".join(f"{name} {value}" for name, value in values.items()) or "nothing said"
 
-        return f"{told(self.choices)} (with {told(self.circumstances)}): worked {self.worked} of {self.times} times"
+        partly = f", and {self.nothing_wrong_seen} times nothing wrong was seen" if self.nothing_wrong_seen else ""
+        return f"{told(self.choices)} (with {told(self.circumstances)}): worked {self.worked} of {self.times} times{partly}"
 
 
 def strategies_in(model: CausalModel) -> list[Strategy]:
     """What was chosen under which circumstances, those that worked most reliably first.  Only runs that saw an outcome count."""
-    counted: dict[tuple[typing.Any, typing.Any], list[Evidence]] = collections.defaultdict(list)
+    counted: dict[tuple[typing.Any, typing.Any], list[tuple[bool | None, Evidence]]] = collections.defaultdict(list)
     chosen, outcomes = {each.name for each in model.choices}, {each.name: each.wanted for each in model.outcomes}
     roots = set(model.equations.roots)
     for run in model.runs:
         seen = readable(model.equations, run.observed)
-        if (went_well := success_of(seen, outcomes)) is None:
+        if (evidence := how_it_went(run, seen, outcomes)) is None:
             continue
         key = tuple(tuple((name, seen[name]) for name in model.equations.order if name in seen and name in some) for some in (chosen, roots - chosen))
-        counted[key].append(Evidence(agrees=went_well, what="it went well" if went_well else "it went wrong", source=run.source))
+        counted[key].append((success_of(seen, outcomes), evidence))
     found = [
         Strategy(
             choices=dict(choices),
             circumstances=dict(circumstances),
-            worked=sum(each.agrees for each in evidence),
-            failed=sum(not each.agrees for each in evidence),
-            evidence=evidence,
+            worked=[went_well for went_well, _ in went].count(True),
+            failed=[went_well for went_well, _ in went].count(False),
+            nothing_wrong_seen=[went_well for went_well, _ in went].count(None),
+            evidence=[each for _, each in went],
         )
-        for (choices, circumstances), evidence in counted.items()
+        for (choices, circumstances), went in counted.items()
     ]
-    return sorted(found, key=lambda each: (-each.worked / each.times, -each.times))
+    return sorted(found, key=lambda each: (-each.reliability, -each.worked, -each.times))
+
+
+def how_it_went(run: Run, seen: Mapping[str, str], outcomes: Mapping[str, tuple[str, ...]]) -> Evidence | None:
+    """Whether a run speaks for what was done in it.  One in which only good outcomes were seen does too, and says so.  None if no outcome was seen."""
+    if not any(name in seen for name in outcomes):
+        return None
+    went_well = success_of(seen, outcomes)
+    what = {True: "it went well", False: "it went wrong", None: "nothing went wrong, as far as anybody saw"}[went_well]
+    return run.evidence(agrees=went_well is not False, what=what)
 
 
 def success_of(seen: Mapping[str, str], outcomes: Mapping[str, tuple[str, ...]]) -> bool | None:

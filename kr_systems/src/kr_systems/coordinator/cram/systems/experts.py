@@ -1282,7 +1282,13 @@ class CausesExpert(Expert):
         }
         if not observed:
             return []
-        run = Run(observed=observed, source=source.name, noticed=ending.because)
+        run = Run(
+            observed=observed,
+            source=source.name,
+            noticed=ending.because,
+            is_simulation=source.is_simulation,
+            rests_on=source.rests_on,
+        )
         self._model(step=step).runs.add(run)
         words = ", ".join(f"{name} was {value}" for name, value in observed.items())
         return [f"that {words}"]

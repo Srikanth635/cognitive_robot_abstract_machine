@@ -3,6 +3,7 @@
 import copy
 
 import pytest
+from kr_systems import Trust
 
 from kr_systems.knowledge_systems.causal import CausalError, CausalSystem, NoSuchModel, Prepared, Standing, compare
 from kr_systems.knowledge_systems.causal.revising import AskedRevision, RevisedCauses
@@ -172,3 +173,40 @@ def test_what_cannot_tie_steps_together(answer, change, told):
     system = known(answer)
     with system.asking(Prepared(answers={"fill the can": FILLING, BOTH: {"links": [LINK | change]}})), pytest.raises(NoSuchModel, match=told):
         system.sequence(*STEPS)
+
+
+# What only some saw, and where ------------------------------------------------------------------------
+
+
+def test_runs_in_which_nobody_saw_everything_count_too():
+    placing = CausalSystem().model_of("Placing")
+    for _ in range(9):
+        compare(placing, source="a robot", release_height="near", object_ends_up="in place")
+    compare(placing, source="a robot", release_height="near", object_ends_up="tipped over")
+    [near] = placing.strategies
+    assert (near.worked, near.failed, near.nothing_wrong_seen, near.times) == (0, 1, 9, 10)
+    assert near.reliability == pytest.approx(0.9)
+
+
+def test_a_good_run_that_was_partly_seen_speaks_for_a_remedy():
+    placing = CausalSystem().model_of("Placing")
+    compare(placing, source="a robot", release_height="near", object_ends_up="in place")
+    [time] = placing.explain(release_height="high", object_shape="narrow base", object_ends_up="tipped over")
+    [lower] = [each for each in time.remedies if each.settings == {"release height": "near"}]
+    assert lower.standing is Standing.AGREED
+
+
+def test_a_real_robot_counts_more_than_a_simulation(tmp_path):
+    placing = CausalSystem(learned=tmp_path / "learned.json").model_of("Placing")
+    impact = placing.variable("impact").mechanism
+    compare(placing, source="a simulation", release_height="high", impact="soft")
+    assert impact.trust is Trust.DOUBTED and placing.contradicted == [impact]
+    compare(placing, source="a robot", is_simulation=False, release_height="high", impact="hard")
+    again = CausalSystem(learned=tmp_path / "learned.json").model_of("Placing")
+    assert again.variable("impact").mechanism.trust is Trust.SEEN and again.contradicted == []
+
+
+def test_to_see_nothing_is_no_run(watering):
+    with pytest.raises(CausalError, match="Nothing was observed"):
+        compare(watering, source="a robot")
+    assert len(watering.runs) == 0

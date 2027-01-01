@@ -84,12 +84,13 @@ class CausalSystem(KnowledgeSystem):
 
     # Learning from what happened ----------------------------------------------------------------------
 
-    def what_happened(self, action: str, words: str, *, source: str = "a person", **known: str) -> list[Situation]:
+    def what_happened(self, action: str, words: str, *, source: str = "a person", is_simulation: bool = False, **known: str) -> list[Situation]:
         """
         What may have caused what somebody tells in words.  A language model says what the words mean for the variables of the causal model.  If something in them has no variable, or
         cannot come about by the mechanisms, it is asked to revise the model.  The causes themselves are worked out from that, as always.  The run is kept.  Only inside of
         :meth:`asking`.
 
+        :param is_simulation: whether it was only simulated.
         :param known: what is known by the names of variables already.
         :return: as for :meth:`~kr_systems.knowledge_systems.causal.causal_model.CausalModel.explain`.  Empty if nobody could explain it, and ``asked.problems`` says why.
         """
@@ -102,14 +103,14 @@ class CausalSystem(KnowledgeSystem):
             return []
         meant = WhatHappened().read(about, data)
         seen |= meant.observed
-        run = Run(observed=seen, source=source, noticed=words)
+        run = Run(observed=seen, source=source, noticed=words, is_simulation=is_simulation)
         if meant.missing or not can_explain(about.said, seen):
             if self._revise(model.name, run, meant.missing):
                 model = self.model_of(action)
                 about = Happened(action=model.name, words=words, known=seen, said=read(self._entry(model.name)["answer"]))
                 if (data := self._asking.put(WhatHappened(), about)) is not None:  # there may be words for more of it now
                     seen |= WhatHappened().read(about, data).observed
-                    run = Run(observed=seen, source=source, noticed=words)
+                    run = Run(observed=seen, source=source, noticed=words, is_simulation=is_simulation)
         model.runs.add(run)
         return model.explain(**{name: value for name, value in seen.items()})
 
@@ -190,7 +191,7 @@ class CausalSystem(KnowledgeSystem):
         for step in steps:
             names = {step.named(each.name): each.name for each in step.said.variables}
             if seen := {names[name]: value for name, value in run.observed.items() if name in names}:
-                self._runs_of(step.action).add(Run(observed=seen, source=run.source, noticed=run.noticed))
+                self._runs_of(step.action).add(dataclasses.replace(run, observed=seen))
 
     def _runs_of(self, action: str) -> Runs:
         return self._runs.of(action)

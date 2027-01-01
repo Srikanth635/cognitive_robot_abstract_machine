@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
 import math
 import typing
@@ -13,7 +14,7 @@ from kr_systems import NOT_KNOWN, Evidence, NotKnown, Statement
 
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel, CausalVariable, Mechanism
 from kr_systems.knowledge_systems.causal.equations import MOST_CONTEXTS, actual_causes, distance
-from kr_systems.knowledge_systems.causal.runs import readable, success_of
+from kr_systems.knowledge_systems.causal.runs import how_it_went, readable, success_of
 from kr_systems.knowledge_systems.causal.words import CausalError, Known, Role
 
 
@@ -111,8 +112,9 @@ class Change(Statement):
             seen = readable(model.equations, run.observed)
             if any(seen.get(name) != value for name, value in self.settings.items()) or any(then[each] != seen[each] for each in model.equations.roots if each in seen):
                 continue
-            if (went_well := success_of(seen, outcomes)) is not None:
-                found.append(Evidence(agrees=went_well == self.is_enough, what="it went well" if went_well else "it went wrong", source=run.source))
+            if (went := how_it_went(run, seen, outcomes)) is None or (not self.is_enough and success_of(seen, outcomes) is None):
+                continue  # what nobody saw may have gone wrong as it is said here
+            found.append(went if self.is_enough else dataclasses.replace(went, agrees=not went.agrees))
         return found
 
     @property
