@@ -33,7 +33,12 @@ from kr_systems.knowledge_systems.frames.boundary.beliefs import BelievedWorld, 
 from kr_systems.knowledge_systems.frames.knowledge.evidence import Episode
 from kr_systems.knowledge_systems.frames.knowledge.evidence import Source as Observed
 from kr_systems.knowledge_systems.frames.knowledge.placing import GUESSED
-from kr_systems.knowledge_systems.frames.digital_twin import AnnotationDescriber, Frames, WorldReader
+from kr_systems.knowledge_systems.frames.digital_twin import (
+    AnnotationDescriber,
+    Frames,
+    WorldReader,
+    household_knowledge,
+)
 from kr_systems.knowledge_systems.properties import About
 from kr_systems.knowledge_systems.properties.actions import action_with
 from kr_systems.knowledge_systems.properties.advice import Advice as PieceOfAdvice
@@ -175,15 +180,14 @@ class FramesExpert(Expert):
 
     def __post_init__(self) -> None:
         """
-        Has the frames go by what was learned before, if there is any.
+        Has the frames go by all that is written down for households, and by what was
+        learned before, if there is any.
         """
         self.reader = ReaderOfAKnownPlace(world=self.world, context=self.context)
         if self.knowledge is not None:
             self._use(knowledge=self.knowledge)
-        elif self.learned is not None and self.learned.exists():
-            self._read_knowledge()
         else:
-            self._use(knowledge=KnowledgeBase(describer=self._describer))
+            self._use(knowledge=household_knowledge(self.learned))
 
     @property
     def _describer(self) -> AnnotationDescriber:

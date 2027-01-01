@@ -154,7 +154,8 @@ def _built_of(annotation: Annotation) -> Iterator[Trait]:
 class AnnotationDescriber(Describer):
     """
     Describes whatever has an annotation class by that, and lets another describer fill in the rest.  Where both say
-    something, the other one is right about what is usual, and the annotation about what family a thing belongs to.
+    something, the other one is right about what is usual, and about the family of what it has on file.  The annotation tells
+    the family of everything else.
     What has no annotation is described by the other one alone.
     """
 
@@ -209,7 +210,8 @@ class AnnotationDescriber(Describer):
             general = general or self._parent(knowledge, member, parent.__name__)
             said = by_name[called].parent if called in by_name else knowledge.closest(called, parent)
             if said and (
-                self._says_more(knowledge, said, general) or not self._fits(knowledge, by_name.get(called), general)
+                self.other.on_file(called)  # so that it is in the same family whether it is met first or read first
+                or self._says_more(knowledge, said, general) or not self._fits(knowledge, by_name.get(called), general)
             ):
                 general, result = said, []
             result.append(self._description(knowledge, called, general, own, by_name.get(called)))
@@ -331,6 +333,9 @@ class AnnotationDescriber(Describer):
 
     def other_places(self, *asked):
         return self.other.other_places(*asked)
+
+    def place_of_contents(self, *asked):
+        return self.other.place_of_contents(*asked)
 
     def other_vessels(self, *asked):
         return self.other.other_vessels(*asked)

@@ -11,7 +11,7 @@ from kr_systems.knowledge_systems.frames.frame_classes.actions import Action
 from kr_systems.knowledge_systems.frames.frame_classes.applicable_states import APPLICABLE_STATES, NEEDED_FOR
 from kr_systems.knowledge_systems.frames.frame_classes.attached import Trigger
 from kr_systems.knowledge_systems.frames.frame_classes.background import Trait
-from kr_systems.knowledge_systems.frames.frame_classes.entities import Entity, Item, Substance
+from kr_systems.knowledge_systems.frames.frame_classes.entities import Entity
 from kr_systems.knowledge_systems.frames.frame_classes.events import Event, EventDescription
 from kr_systems.knowledge_systems.frames.frame_classes.exceptions import UnknownActionError, UnknownFrameError
 from kr_systems.knowledge_systems.frames.frame_classes.frame import Frame
@@ -68,7 +68,7 @@ class Growth:
     def _family_on_file(self, name: str, parent: type[Entity]) -> type[Entity]:
         """
         The family that a kind has where it is written down, also if somebody expects another one.  Otherwise a model would be asked to
-        make up what is known, such as a door that can be picked up.  A substance that is seen as a thing is one in its package.
+        make up what is known, such as a door or milk that can be picked up.
         """
         above = self._knowledge.describer.parent_of(name)
         while above and not self._classes.knows(above):
@@ -77,8 +77,7 @@ class Growth:
             return parent
         family = self._classes.kind(above)
         is_related = issubclass(parent, family) or issubclass(family, parent)
-        is_packed = issubclass(family, Substance) and issubclass(parent, Item)
-        return parent if is_related or is_packed else family
+        return parent if is_related else family
 
     def closest(self, name: str, parent: type[Entity]) -> str | None:
         """The frame that a name itself points to: a carafe is a jug, and a fish knife a knife."""

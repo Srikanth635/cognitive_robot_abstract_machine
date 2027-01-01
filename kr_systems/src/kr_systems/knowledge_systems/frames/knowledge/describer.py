@@ -95,6 +95,10 @@ class DescribesThings(abc.ABC):
         """Where such a thing is kept if there is none of its usual places, the best first, with how often."""
         return ()
 
+    def place_of_contents(self, knowledge: KnowledgeBase, substance: str) -> Default | None:
+        """Where a thing is kept because of the substance in it, as far as that is written down.  No model is asked."""
+        return None
+
     def other_vessels(
         self, knowledge: KnowledgeBase, substance: str, usual: tuple[str, ...]
     ) -> tuple[tuple[str, float], ...]:

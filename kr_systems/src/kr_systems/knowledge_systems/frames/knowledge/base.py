@@ -70,6 +70,8 @@ SAID_LATER = ("washing_care", "single_use")
 
 WRITTEN_DOWN = Origin.HANDWRITTEN.value
 WRITTEN = {kind.__name__ for kind in ENTITIES}
+MADE_UP = (Origin.BORROWED, Origin.WORLD_MODEL)
+"""Said of what nobody could describe, going by its looks, its name or its annotation."""
 
 
 def _leave_out_what_is_elsewhere(saved: dict[str, typing.Any], describer: Describer) -> None:
@@ -102,7 +104,8 @@ def _is_material(name: str, kinds: dict[str, Description]) -> bool:
 def _correct(saved: dict[str, typing.Any], describer: Describer) -> set[str]:
     """
     What was copied from the library is as the library has it now, with the families that things have got since, and
-    what a person has written down by now takes the place of what a model said.  What was seen of things is kept apart
+    what a person has written down by now takes the place of what a model said.  Anything on file takes the place of a guess, such as
+    milk that was once taken for a fruit by its looks.  What was seen of things is kept apart
     from that, and what somebody put into another family stays there.
 
     :return: the names of those that are to get their background from the library again.
@@ -111,6 +114,14 @@ def _correct(saved: dict[str, typing.Any], describer: Describer) -> set[str]:
     kinds, slots = saved["learned_kinds"], saved["learned_slots"]
     for name, kind in list(kinds.items()):
         written = describer.on_file(name)
+        if written is not None and kind.origin in MADE_UP and not kind.formerly:
+            kinds[name] = written
+            slots[name] = [slot for slot in slots.get(name, ()) if slot.origin != Origin.BORROWED.value]
+            for said in (saved.get("claims", {}), saved.get("trials", {})):
+                said.pop(name, None)
+            renewed.add(name)
+            _add_with_families(kinds, written.parent, describer)
+            continue
         if kind.origin not in (Origin.HANDWRITTEN, Origin.MODEL) or written is None:
             continue
         if written.origin is not Origin.HANDWRITTEN:
@@ -135,6 +146,7 @@ def _correct(saved: dict[str, typing.Any], describer: Describer) -> set[str]:
             formerly=kind.formerly,
             topics=kind.topics,
             defaults=before | written.defaults,
+            parts=(*written.parts, *(part for part in kind.parts if part.name not in {p.name for p in written.parts})),
             traits=(*written.traits, *(trait for trait in kind.traits if trait.name in by_others)),
         )
         renewed.add(name)

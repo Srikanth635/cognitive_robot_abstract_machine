@@ -15,7 +15,7 @@ from dataclasses import dataclass, field, replace
 from kr_systems.knowledge_systems.frames.boundary.inputs import ActionInput, Filler
 from kr_systems.knowledge_systems.frames.boundary.representation import Candidate, RoleChoice
 from kr_systems.knowledge_systems.frames.frame_classes.actions import Action
-from kr_systems.knowledge_systems.frames.frame_classes.designators import Designator
+from kr_systems.knowledge_systems.frames.frame_classes.designators import Designator, Having
 from kr_systems.knowledge_systems.frames.frame_classes.entities import Item, Substance, Surface, Vessel
 from kr_systems.knowledge_systems.frames.frame_classes.naming import class_name
 from kr_systems.knowledge_systems.frames.frame_classes.exceptions import ContractError, DescriberError, UnknownActionError
@@ -125,14 +125,19 @@ class Audition:
         kind = filler.kind if filler.entity is None else self._kind_of(filler.entity)
         if kind is None:
             raise ContractError(f"There is no {filler.entity} in the believed world.")
-        self.mind.resolver.wording.get_to_know(kind)
-        if not self._can_play(kind, role):
+        wording = self.mind.resolver.wording
+        wording.get_to_know(kind)
+        having: Having = ()
+        if filler.entity is None and not issubclass(self.kinds[role], Substance) and wording.substance(category=kind):
+            having = wording.inside(substance=kind, categories=self.mind.world.categories)
+            kind = wording.container_of(kind, self.kinds[role])
+        if not self._can_play(kind, role, filler.entity):
             raise UnknownActionError(
                 f"The {role} of {self.action.__name__} has to be a {self.kinds[role].__name__}, unlike {filler}."
             )
         if why := self._why_unsuited(role, kind):
             self.mind.report.excuses.append(f"I took {filler} for the {role} as I was told, although {why[0]}.")
-        self._cast(role, kind, filler.entity)
+        self._cast(role, kind, filler.entity, having=having)
 
     def _kind_of(self, entity: str) -> str | None:
         """What an entity of the believed world is.  A surface goes by a name of its own, which is a kind as well."""
@@ -141,13 +146,18 @@ class Audition:
         thing = self.mind.scene.things.get(entity)
         return thing.kind if thing else None
 
-    def _can_play(self, kind: str, role: str) -> bool:
+    def _can_play(self, kind: str, role: str, entity: str | None = None) -> bool:
+        """A box is no vessel, but one that is known to have cereal in it does for one."""
+        if self.kinds[role] is Vessel and entity and self.mind.grounder.contents(name=entity):
+            return True
         return self.mind.knowledge.knows(kind) and issubclass(self.mind.knowledge.kind(kind), self.kinds[role])
 
-    def _cast(self, role: str, kind: str, entity: str | None, grounding: Grounding | None = None) -> None:
+    def _cast(
+        self, role: str, kind: str, entity: str | None, grounding: Grounding | None = None, having: Having = ()
+    ) -> None:
         is_surface = issubclass(self.kinds[role], Surface)
         is_namesake = any(other.kind == kind for other in self.roles.values())
-        designator = Designator(kind=kind, tag=role if is_namesake and not is_surface else "", is_fixed=is_surface)
+        designator = Designator(kind=kind, tag=role if is_namesake and not is_surface else "", is_fixed=is_surface, having=having)
         self.roles[role] = designator
         if entity and not is_surface:
             self.mind.grounder.pin(designator, entity)
@@ -265,9 +275,9 @@ class Audition:
             )
         target = self.roles.get("target")
         if target and issubclass(self.kinds[role], Surface) and issubclass(self.kinds["target"], Item):
-            slot = self._usual_place(target.kind)
+            slot = self._usual_place(target)
             places = {slot.typical: slot.confidence} if slot.typical else {}
-            return Usual(kinds=places | dict(slot.alternatives), reason=f"a {target.kind} is usually kept there")
+            return Usual(kinds=places | dict(slot.alternatives), reason=f"a {self._what_is_kept(designator=target)} is usually kept there")
         given = {role: designator.kind for role, designator in self.roles.items()}
         named = self.mind.knowledge.usual_filler(self.action, role, given, self.text)
         return Usual(kinds={named: CONFIDENCE[STANDS_FOR]}, reason="somebody was asked") if named else Usual()
@@ -305,7 +315,7 @@ class Audition:
         target = self.roles.get("target")
         is_place = issubclass(self.kinds[role], Surface)
         if is_place and target and issubclass(self.kinds["target"], Item):
-            if places := self._second_best(target.kind, usual):
+            if places := self._second_best(self._what_is_kept(designator=target), usual):
                 yield Usual(kinds=places, reason=reason, fit=Fit.INSTEAD)
         if similar := self._more_general(role, usual):
             yield Usual(kinds=similar, reason=reason, fit=Fit.INSTEAD)
@@ -325,7 +335,7 @@ class Audition:
             return None
         if not issubclass(self.kinds["target"], Item):
             return None
-        others = self._second_best(target.kind, usual)
+        others = self._second_best(self._what_is_kept(designator=target), usual)
         known = others | {name: max(sure, others.get(name, 0.0)) for name, sure in usual.kinds.items()}
         return Storage(mind=self.mind, usual=usual.kinds, known=known)
 
@@ -371,9 +381,20 @@ class Audition:
                 found.setdefault(general.__name__, sure * CONFIDENCE[STANDS_FOR])
         return found
 
-    def _usual_place(self, kind: str) -> Slot:
+    def _what_is_kept(self, *, designator: Designator) -> str:
+        """
+        What tells where something is kept: with a box of cereal it is the cereal and not the box, but a milk carton is
+        a frame of its own.
+        """
+        entity = self.mind.grounder.grounding(designator).entity
+        inside = self.mind.grounder.contents(name=entity) if entity else None
+        return inside if inside and not self._contents_of(designator.kind) else designator.kind
+
+    def _usual_place(self, designator: Designator) -> Slot:
         """Where such things are kept.  Whoever knows more than the frame is asked once if it does not say."""
-        knowledge = self.mind.knowledge
+        knowledge, kind, kept = self.mind.knowledge, designator.kind, self._what_is_kept(designator=designator)
+        if kept != kind and (said := knowledge.describer.place_of_contents(knowledge, kept)):
+            return said.in_slot(knowledge.slots(knowledge.kind(kind), self.mind.world.context)["location"])
         slot = knowledge.slots(knowledge.kind(kind), self.mind.world.context)["location"]
         if knowledge.lacks(kind, "location") and Topic.BUILD.value not in knowledge.told.get(kind, ()):
             with contextlib.suppress(DescriberError):  # then it stays open
@@ -394,7 +415,12 @@ class Audition:
         return self.mind.world.held is not None and self.mind.world.held.name == entity
 
     def _contents_in(self, entity: str | None, kind: str) -> tuple[str, ...]:
-        """What is usually in this very thing, which the camera may call a MustardBottle if its frame is that of any."""
+        """
+        What is usually in this very thing, which the camera may call a MustardBottle if its frame is that of any, or
+        what it was named after.
+        """
+        if entity and (inside := self.mind.grounder.contents(name=entity)):
+            return (inside,)
         return self._contents_of(kind) or self._contents_of((entity and self.mind.world.called(entity)) or "")
 
     def _contents_of(self, kind: str) -> tuple[str, ...]:
@@ -423,7 +449,7 @@ class Audition:
             kind = self._kind_of(entity)
             if kind is None:
                 raise ContractError(f"There is no {entity} in the believed world.")
-            if self._can_play(kind, role):
+            if self._can_play(kind, role, entity):
                 fit, because = self._fit(role, kind, entity, usual)
                 kind = self.mind.world.kinds.get(kind, kind)
                 yield (fit, Candidate(entity=entity, kind=kind, fit=fit.name.lower(), because=because))

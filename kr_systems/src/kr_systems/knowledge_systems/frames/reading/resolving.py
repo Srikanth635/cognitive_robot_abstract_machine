@@ -53,7 +53,8 @@ class Resolver:
                 kind, having = self._noun(part.kind)
                 value = self._name(part.value) if part.slot == "location" else part.value
                 if part.slot in ("location", "present") and self._is(kind, Substance):
-                    kind, having = self._container(kind), ()  # it is there as long as what it is kept in is
+                    contained = self._contained(substance=Designator(kind=kind))
+                    kind, having = contained.kind, contained.having  # it is there as long as what it is kept in is
                 return dataclasses.replace(part, kind=kind, value=value, having=having)
             case Happened():
                 nouns = {word: self._noun(noun)[0] for word, noun in part.nouns.items() if word == "" or noun != "Hand"}
@@ -160,7 +161,7 @@ class Resolver:
         if destination and self._is_furniture(target.kind) and not is_put_on_top:
             return self._to_be_pushed(target, destination, request.whereto or "to", str(request))
         if destination and self._is(destination.kind, Substance) and not self._is(target.kind, Substance):
-            destination = dataclasses.replace(destination, kind=self._container(destination.kind), having=())
+            destination = self._contained(substance=destination)
         if destination and self._is(destination.kind, Item):
             is_loose = self._is(target.kind, Substance)
             into = self._is(destination.kind, self.knowledge.kind("Vessel"))
@@ -176,8 +177,7 @@ class Resolver:
                 )
             )
         if self._is(target.kind, Substance):
-            contained = dataclasses.replace(target, kind=self._container(target.kind), having=())
-            request = dataclasses.replace(request, roles={**request.roles, "target": contained})
+            request = dataclasses.replace(request, roles={**request.roles, "target": self._contained(substance=target)})
         return self._through_door(request)
 
     def _is_furniture(self, name: str) -> bool:
@@ -236,6 +236,11 @@ class Resolver:
         is_known = of and not self.world.meant_by(noun) and not self.world.has(noun)
         return whole if is_known and last in household_words()["what_is_opened"] and self._has_door(self.wording.thing(whole).frame) else noun
 
+    def _contained(self, *, substance: Designator) -> Designator:
+        """What it is in, and if something in this world is named after it, that very thing."""
+        having = self.wording.inside(substance=substance.kind, categories=self.world.categories)
+        return dataclasses.replace(substance, kind=self._container(substance.kind), having=having)
+
     def _container(self, substance: str, parent: type[Item] = Item) -> str:
         container = self.wording.container_of(substance, parent)
         self.wording.get_to_know(container)
@@ -255,7 +260,7 @@ class Resolver:
                     noun, kind = nouns[word], kinds[role.name]
                     if issubclass(kind, Item) and self._is(noun, Substance):
                         nouns[word] = self._container(noun, kind)
-                        having.pop(word, None)
+                        having[word] = self.wording.inside(substance=noun, categories=self.world.categories)
                     elif issubclass(kind, Surface) and noun in household_words()["rooms"]:
                         nouns[word] = Floor.__name__
                         self.wording.took(noun, Floor.__name__)
@@ -265,7 +270,7 @@ class Resolver:
                         if is_a_mess and not self._is(noun, Surface):  # crumbs are swept off the floor
                             nouns[word] = Floor.__name__
                             self.wording.took(noun, Floor.__name__)
-        return dataclasses.replace(part, nouns=nouns, having=having)
+        return dataclasses.replace(part, nouns=nouns, having={w: h for w, h in having.items() if h})
 
     def _can_be_described(self, part: Unread) -> bool:
         """Whether there is a frame for the action, or somebody who can write one."""

@@ -297,10 +297,16 @@ class BelievedWorld:
             return named
         return [n for n in self._entities if self.kinds[n].endswith(name)]
 
+    @property
+    def categories(self) -> list[str]:
+        """What the things in it are called, each once."""
+        seen = (thing for look in self._views.values() for thing in look.things)
+        named = (thing.category for thing in (*seen, *([self.held] if self.held else [])))
+        return list(dict.fromkeys(category for category in named if category))
+
     def has(self, category: str) -> bool:
         """Whether somebody calls a thing in it by that name."""
-        seen = (thing for look in self._views.values() for thing in look.things)
-        return any(thing.category == category for thing in (*seen, *([self.held] if self.held else [])))
+        return category in self.categories
 
     def called(self, name: str) -> str | None:
         """What the camera calls one of the things in it, which may say more than its frame does."""

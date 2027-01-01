@@ -17,6 +17,7 @@ For most questions ``asking.py`` is simpler.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from kr_systems.cram_interface.things import HasRootBody
 
@@ -46,6 +47,20 @@ class Match:
 def learn_library(knowledge: KnowledgeBase) -> None:
     """Take in everything that was written down for households, and what the annotations say of these things."""
     frame_system.learn_library(knowledge, AnnotationDescriber(other=household()))
+
+
+def household_knowledge(learned: Path | None = None) -> KnowledgeBase:
+    """
+    What to start with: everything that is written down for households, so that nothing depends on what is met first.
+
+    :param learned: a file with what was learned before, if there is one yet.  A guess in it gives way to what is written down.
+    :raises FileError: if that file is damaged, or from another version.
+    """
+    describer = AnnotationDescriber(other=household())
+    is_there = learned is not None and learned.exists()
+    knowledge = KnowledgeBase.load(learned, describer) if is_there else KnowledgeBase(describer=describer)
+    learn_library(knowledge)
+    return knowledge
 
 
 def matches(representation: Representation, reader: WorldReader) -> list[Match]:

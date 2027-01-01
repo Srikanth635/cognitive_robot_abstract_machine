@@ -127,6 +127,12 @@ class Supplement(Describer):
             raise DescriberError(f"What {self.name} said of {frame} is not usable: {' '.join(problems)}")
         return found
 
+    def place_of_contents(self, knowledge: KnowledgeBase, substance: str) -> Default | None:
+        found = self._defaults.get(substance, {}).get("location")
+        if found:
+            get_to_know_places(knowledge, {"location": found})
+        return found
+
     def by_heart(self) -> Describer:
         return self  # it was a model once, and is a file now
 
@@ -226,7 +232,7 @@ def _passed_on(question: str) -> typing.Callable[..., typing.Any]:
 QUESTIONS = (
     "describe_slot", "describe_attribute", "describe_background", "tell_more", "suggest_kind", "describe_action", "name_filler",
     "describe_event", "describe_scene", "describe_scenario", "describe_state", "describe_situation", "describe_story",
-    "tell_value", "tell_uses", "explain_misfit", "other_places", "other_vessels", "are_same", "ask_again", "object_to", "meaning_of",
+    "tell_value", "tell_uses", "explain_misfit", "other_places", "other_vessels", "place_of_contents", "are_same", "ask_again", "object_to", "meaning_of",
 )  # fmt: skip
 """Everything else a describer can be asked.  Each is passed on in the same way."""
 for _question in QUESTIONS:

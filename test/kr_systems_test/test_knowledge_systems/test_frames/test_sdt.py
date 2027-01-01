@@ -25,16 +25,20 @@ from .small_worlds import world_with
 import kr_systems
 from kr_systems.knowledge_systems.frames import digital_twin
 from kr_systems.knowledge_systems.frames import (
+    ActionInput,
+    Beliefs,
     ExampleDescriber,
+    Filler,
     FrameGenerator,
     IsUsedIn,
     KnowledgeBase,
+    Look,
     Lookalike,
     Origin,
+    Sighting,
     Trait,
 )
 from kr_systems.knowledge_systems.frames.knowledge.checks import check_background, check_kinds
-from kr_systems.knowledge_systems.frames.knowledge.topics import Topic
 from kr_systems.knowledge_systems.frames.writing.library import household
 from kr_systems.knowledge_systems.frames.digital_twin import AnnotationDescriber, Correspondence, Frames, WorldReader
 
@@ -157,10 +161,13 @@ def test_a_shelf_or_drawer_is_told_with_the_furniture_that_it_is_a_part_of(cram_
 @pytest.mark.parametrize("before", [(), ("Bread", "Egg"), ("MilkCarton", "Potato")])
 def test_where_cereal_is_kept_does_not_depend_on_what_was_seen_before(before):
     knowledge = with_annotations(household())
-    for name in (*before, "Cereal"):
+    for name in before:
         knowledge.kind_or_new(name, knowledge.kind("Item"))
-    knowledge.fill("Cereal", Topic.BUILD)
-    assert knowledge.slots(knowledge.kind("Cereal"))["location"].typical == "Pantry"
+    seen = Look(things=[Sighting(name="thing_1", category="Cereal")])
+    beliefs = Beliefs(context="kitchen", surfaces={"counter_1": "Countertop"}, robot_at="counter_1", views={"counter_1": seen})
+    given = ActionInput(action="Placing", roles={"target": Filler(entity="thing_1")})
+    shown = FrameGenerator(knowledge=knowledge).understand(given, beliefs).representation()
+    assert next(each for each in shown.choices if each.role == "destination").usual[0] == "Pantry"
 
 
 @pytest.mark.parametrize(

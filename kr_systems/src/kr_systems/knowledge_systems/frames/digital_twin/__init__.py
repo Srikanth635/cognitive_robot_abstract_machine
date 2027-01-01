@@ -24,7 +24,7 @@ from kr_systems.knowledge_systems.frames.digital_twin.annotations import (
 from kr_systems.knowledge_systems.frames.digital_twin.asking import Frames, SeenThing
 from kr_systems.knowledge_systems.frames.digital_twin.correspondence import Correspondence
 from kr_systems.knowledge_systems.frames.digital_twin.describing import AnnotationDescriber
-from kr_systems.knowledge_systems.frames.digital_twin.querying import Match, learn_library, matches, typical_of
+from kr_systems.knowledge_systems.frames.digital_twin.querying import Match, household_knowledge, learn_library, matches, typical_of
 from kr_systems.knowledge_systems.frames.digital_twin.reading import WorldReader
 
 __all__ = [
@@ -54,6 +54,7 @@ __all__ = [
     "WorldReader",
     "known_frames",
     "known_slots",
+    "household_knowledge",
     "learn_library",
     "matches",
     "BelongsIn",

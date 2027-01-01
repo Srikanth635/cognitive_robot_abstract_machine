@@ -15,11 +15,12 @@ from dataclasses import dataclass, field
 
 from kr_systems.knowledge_systems.frames.boundary.beliefs import BelievedWorld
 from kr_systems.knowledge_systems.frames.frame_classes.designators import Bindings, Designator, Having
-from kr_systems.knowledge_systems.frames.frame_classes.entities import Entity, Item
+from kr_systems.knowledge_systems.frames.frame_classes.entities import Entity, Item, Vessel
 from kr_systems.knowledge_systems.frames.frame_classes.naming import is_a_sort_of
 from kr_systems.knowledge_systems.frames.frame_classes.scenes import Scene
+from kr_systems.knowledge_systems.frames.frame_classes.slots import Value
 from kr_systems.knowledge_systems.frames.knowledge.base import KnowledgeBase
-from kr_systems.knowledge_systems.frames.knowledge.wording import HOW_MANY
+from kr_systems.knowledge_systems.frames.knowledge.wording import FILLED_WITH, HOW_MANY, Wording
 from kr_systems.knowledge_systems.frames.mind.memory import Memory
 
 
@@ -139,7 +140,7 @@ class Grounder:
             self.release(known)
         if stated and not self.scene.has_seen(stated):
             return None  # "the cup from the shelf" is not the one that happens to be here
-        suitable = [name for name in self.seen(designator.kind) if not self._bindings.is_taken(name)]
+        suitable = [name for name in self._fitting(designator) if not self._bindings.is_taken(name)]
         suitable = self._as_said(suitable, designator.having)
         if not suitable:
             return None
@@ -147,18 +148,42 @@ class Grounder:
         self._bindings.bind(designator, chosen)
         others = tuple(name for name in suitable if name != chosen)
         found = self._explain(designator, chosen, others, stated)
-        if unseen := [slot for slot, _ in designator.having if slot not in {HOW_MANY, *self.memory.latest(chosen)}]:
+        if unseen := [slot for slot, _ in designator.having if slot not in {HOW_MANY, *self._known_of(name=chosen)}]:
             found = dataclasses.replace(found, reason=f"{found.reason}, but nobody has seen its {' and '.join(unseen)}")
         self.groundings[designator] = found
         return chosen
 
     def _as_said(self, names: list[str], having: Having) -> list[str]:
         """Those that are seen to be as somebody says, or else those of which nothing speaks against it."""
-        seen = {name: self.memory.latest(name) for name in names}
+        wanted = dict(having).get(FILLED_WITH)
+        seen = {name: self._known_of(name=name, wanted=wanted) for name in names}
         having = tuple((slot, value) for slot, value in having if slot != HOW_MANY)
         fitting = [name for name in names if all(seen[name].get(slot, value) == value for slot, value in having)]
         certain = [name for name in fitting if all(slot in seen[name] for slot, _ in having)]
         return certain or fitting
+
+    def _known_of(self, *, name: str, wanted: Value | None = None) -> dict[str, Value]:
+        """
+        What was seen of an individual, and what is in it if it was named after that.
+
+        :param wanted: what somebody says is in it, which is also right if it is less exact: a drink for milk.
+        """
+        if (inside := self.contents(name=name)) is None:
+            return self.memory.latest(name)
+        is_it = wanted is not None and self.knowledge.is_kind_of(inside, wanted)
+        return self.memory.latest(name) | {FILLED_WITH: wanted if is_it else inside}
+
+    def contents(self, *, name: str) -> str | None:
+        """The substance in an individual, if that is what it was named after."""
+        return Wording(knowledge=self.knowledge).substance(category=self.world.called(name))
+
+    def _fitting(self, designator: Designator) -> list[str]:
+        """Those of its kind.  Any vessel with cereal in it is whatever that is in, also if that is a box."""
+        found, wanted = self.seen(designator.kind), dict(designator.having).get(FILLED_WITH)
+        if wanted is None or designator.kind != Vessel.__name__:
+            return found
+        others = (name for name in self.scene.things if name not in found)
+        return found + [name for name in others if self._known_of(name=name, wanted=wanted).get(FILLED_WITH) == wanted]
 
     def grounding(self, designator: Designator) -> Grounding:
         """What was decided about a thing, or that nothing in the world matches it."""
@@ -352,7 +377,7 @@ class Grounder:
     def is_meant(self, name: str, designator: Designator) -> bool:
         if designator.is_fixed or designator in self._pinned:
             return True
-        return name in self.seen(designator.kind) or self.memory.kind_of(name) == designator.kind
+        return name in self._fitting(designator) or self.memory.kind_of(name) == designator.kind
 
     def is_taken(self, name: str) -> bool:
         return self._bindings.is_taken(name)

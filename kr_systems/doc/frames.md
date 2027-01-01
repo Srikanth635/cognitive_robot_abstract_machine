@@ -220,6 +220,11 @@ the lists.
 * **Taken from CRAM:** `knowledge_systems/frames/digital_twin` asks the [world agent](world_agent.md) and gives the answers as `Beliefs`, and its annotation classes as starting frames. Nothing
   in CRAM is changed, and `knowledge_systems/frames` does not know that there is a CRAM. Everything goes by its full name in the twin, prefix included, and by the id of its body as
   well if two share that. `WorldReader.find(name)` leads back from a name in an answer to the annotation. It has been tried on CRAM's own `KitchenEnvironment`.
+* **Named after what is in it:** CRAM has annotations such as `Milk`, `Salt` and `Cereal` for bodies. A substance cannot be picked up, so such a body is taken for what the substance is
+  usually kept in, a carton, a shaker or a box, and that is said as a remark. What is in it is remembered: "the cereal" is the box that was named after it and no other box, it can be
+  poured from, and it goes where cereal is kept. In a query, the annotation itself still has the frame of the substance.
+* **What was met first makes no difference:** `household_knowledge()` starts with all of the library, and `household_knowledge(path)` with that and what was learned before. A
+  thing that the library knows is in the family that the library says, and a guess that was saved earlier gives way to it when the file is read.
 * **Seen:** sizes, weights and places of things that were observed change the defaults, first for that kitchen, and for all of them once
   several kitchens agree. What a person says is not outvoted, but asked about again if it is contradicted often.
 

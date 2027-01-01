@@ -25,13 +25,11 @@ from kr_systems.knowledge_systems.frames import (
     KnowledgeBase,
     KnownThing,
     NotKnown,
-    household,
     use_otherwise,
 )
 
 from kr_systems.knowledge_systems.frames.digital_twin.correspondence import Correspondence
-from kr_systems.knowledge_systems.frames.digital_twin.describing import AnnotationDescriber
-from kr_systems.knowledge_systems.frames.digital_twin.querying import Match, learn_library
+from kr_systems.knowledge_systems.frames.digital_twin.querying import Match, household_knowledge
 from kr_systems.knowledge_systems.frames.digital_twin.reading import WorldReader, kind_of
 
 
@@ -43,9 +41,7 @@ class Frames(frame_system.Frames):
     """Who read the world that was asked about last, and what the hash of that world was."""
 
     def _household(self) -> KnowledgeBase:
-        knowledge = KnowledgeBase(describer=AnnotationDescriber(other=household()))
-        learn_library(knowledge)
-        return knowledge
+        return household_knowledge()
 
     def _recognise(self, anything: typing.Any) -> str | None:
         """The name of the frame for an annotation of the semantic digital twin, or for a class of these."""

@@ -191,7 +191,9 @@ class Interpreter:
             is_needed = role.typical is None
             filler = self.knowledge.usual_filler(action, role.name, given, part.clause, is_needed)
             if filler is None and is_needed and kept_in and role_kinds(action)[role.name] is Vessel:
-                filler = Wording(knowledge=self.knowledge).container_of(kept_in, Vessel)
+                wording = Wording(knowledge=self.knowledge)
+                filler = wording.container_of(kept_in, Vessel)
+                having[role.name] = wording.inside(substance=kept_in, categories=self.world.categories)
                 self._remark(f"I took the {role.name} to be a {filler}, since that is what {kept_in} is kept in.")
             if filler is None and is_needed:
                 raise UnknownActionError(f"{action.__name__} needs a {role.name}, and the instruction names none.")

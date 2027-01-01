@@ -21,7 +21,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from kr_systems.knowledge_systems.frames.frame_classes.designators import Having
-from kr_systems.knowledge_systems.frames.frame_classes.entities import Entity, Item
+from kr_systems.knowledge_systems.frames.frame_classes.entities import Entity, Item, Substance
 from kr_systems.knowledge_systems.frames.frame_classes.naming import class_name
 from kr_systems.knowledge_systems.frames.knowledge.words import household_words
 
@@ -48,6 +48,8 @@ CONFIDENCE = {
 
 HOW_MANY = "how_many"
 """Said of several things at once: two glasses."""
+FILLED_WITH = "filled_with"
+"""Said of what a substance is in: a glass of water."""
 NUMBERS = {
     word: float(number)
     for number, word in enumerate(
@@ -181,7 +183,7 @@ class Wording:
         if not self._can_be(outside.frame, self.knowledge.kind("Vessel")):
             return dataclasses.replace(outside, word=word, how=SORT_OF)  # the leg of a table is not filled with it
         return Found(
-            word=word, frame=outside.frame, how=WITH_ATTRIBUTES, having=(*outside.having, ("filled_with", inside.frame))
+            word=word, frame=outside.frame, how=WITH_ATTRIBUTES, having=(*outside.having, (FILLED_WITH, inside.frame))
         )
 
     def nearest(self, word: str, parent: type[Entity]) -> Found | None:
@@ -202,6 +204,24 @@ class Wording:
             if self._is_known(found.frame) and self._can_be(found.frame, parent):
                 return found.frame
         return "Vessel"
+
+    def substance(self, *, category: str | None) -> str | None:
+        """The frame for what a thing was called if that is no thing, but what is in it: milk for a carton that is called Milk."""
+        if not category:
+            return None
+        name = self.knowledge.canonical(category)
+        self.get_to_know(name)
+        return name if self._is_known(name) and self.knowledge.is_kind_of(name, Substance.__name__) else None
+
+    def inside(self, *, substance: str, categories: Iterable[str]) -> Having:
+        """
+        What tells the thing that a substance is in from others of its kind, if one is there that was named after it.
+
+        :param categories: what the things that are there are called.
+        """
+        inside = (self.substance(category=each) for each in categories)
+        is_there = any(each and self.knowledge.is_kind_of(each, substance) for each in inside)
+        return ((FILLED_WITH, substance),) if is_there else ()
 
     # Actions ---------------------------------------------------------------------------
 

@@ -30,6 +30,7 @@ from kr_systems.knowledge_systems.frames.knowledge.recognition import (
 )
 from kr_systems.knowledge_systems.frames.knowledge.procedures import meant_instead
 from kr_systems.knowledge_systems.frames.knowledge.uses import Misfit
+from kr_systems.knowledge_systems.frames.knowledge.wording import CONFIDENCE, STANDS_FOR, Wording
 from kr_systems.knowledge_systems.frames.mind.memory import Memory
 
 
@@ -59,6 +60,8 @@ class Perception:
     _unnamed: dict[str, Sighting] = field(default_factory=dict)
     _places: dict[str, str] = field(default_factory=dict)
     """Where unnamed things were first seen, which is a hint at what they are."""
+    _supposed: set[str] = field(default_factory=set)
+    """Things of which only what is in them was named, so that what they are is no more than usual."""
     _version: int = -1
     _no_room_for: set[tuple[str, str]] = field(default_factory=set)
     """What was seen of such things, and nobody could say what it is."""
@@ -68,7 +71,20 @@ class Perception:
     def look(self) -> None:
         """Take in everything that is in view, including things nobody asked about."""
         for place, look in self.world.looks():
-            self._take_in(place, look)
+            self._take_in(place, dataclasses.replace(look, things=[self._take_for_container(sighting=each) for each in look.things]))
+
+    def _take_for_container(self, *, sighting: Sighting) -> Sighting:
+        """
+        Something that was named after a substance is what that is usually kept in, since nobody can take hold of milk.  What is
+        in it is not forgotten: the world still says what it was called.
+        """
+        wording = Wording(knowledge=self.knowledge)
+        if (substance := wording.substance(category=sighting.category)) is None:
+            return sighting
+        container = wording.container_of(substance)
+        self._supposed.add(sighting.name)
+        self._remark(f"{sighting.name} was named {substance}, so I take it for {self._article(container)} with that in it.")
+        return dataclasses.replace(sighting, category=container)
 
     def _take_in(self, place: str, look: Look) -> None:
         first_look = not self.scene.has_seen(place)
@@ -80,10 +96,10 @@ class Perception:
             self.memory.find_state(place, slot, value, look.confidence.get(slot, 1.0))
         self._conclude(place, look.surface_state, Surface)
         self._think_again()
-        if held := self.world.held:
+        if held := self.world.held and self._take_for_container(sighting=self.world.held):
             self.scene.things[held.name] = self._whereabouts(held, None)
             if held.category and self._is_hinted(held) is False:
-                self._get_to_know(held)  # milk that is a thing on the table is still one in the hand
+                self._get_to_know(held)
         self.scene.see(
             place,
             look.has_room,
@@ -290,7 +306,8 @@ class Perception:
         if self._is_hinted(sighting):
             return self._judge(sighting, place)
         if sighting.category:
-            self.memory.kind_confidence[sighting.name] = sighting.sure_of("category")
+            supposed = CONFIDENCE[STANDS_FOR] if sighting.name in self._supposed else 1.0
+            self.memory.kind_confidence[sighting.name] = sighting.sure_of("category") * supposed
             kind = self.knowledge.case_of(self.knowledge.canonical(sighting.category), sighting.features)
             if kind in FIXED:  # so that it is known before it is held against what is seen
                 self.knowledge.kind_or_new(kind, Item)
