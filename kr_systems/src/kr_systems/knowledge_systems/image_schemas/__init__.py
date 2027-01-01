@@ -4,7 +4,7 @@ from kr_systems import Claude, Evidence, IsHypothesis, NoAnswer, Prepared, SaidB
 
 from kr_systems.knowledge_systems.image_schemas.actions import ACTIONS, NamedAction
 from kr_systems.knowledge_systems.image_schemas.ahead import Course, Expected, expected_after
-from kr_systems.knowledge_systems.image_schemas.comparing import compare, scenes_like_now
+from kr_systems.knowledge_systems.image_schemas.comparing import cannot_be_told, compare, scenes_like_now
 from kr_systems.knowledge_systems.image_schemas.events import Event, Scene
 from kr_systems.knowledge_systems.image_schemas.following import Change, Following, Glimpse, Run
 from kr_systems.knowledge_systems.image_schemas.likeness import counterparts

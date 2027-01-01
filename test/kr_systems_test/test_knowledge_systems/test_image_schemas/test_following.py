@@ -138,3 +138,48 @@ def test_the_description_of_an_action_of_cram_is_the_question():
     with system.asking(model) as asked:
         assert not system.ask_again(CuttingAction)
     assert asked.calls[0].subject == "cuttingaction"
+
+
+TIPPED, OVER, IN_THE_GOAL = "Tilted(object)", "Above(object, goal)", "Containment(contents, goal)"
+
+
+def pour(*moments, visible=(HELD, TIPPED, OVER)):
+    world = World(*visible)
+    following = Following(event=ImageSchemas().imagine("Pouring"), looks=world, source="a test")
+    for at, holds in enumerate(moments):
+        world.holds = set(holds)
+        following.look(at=at)
+    return following
+
+
+POURED_NOTHING = [{HELD}, {HELD, OVER}, {HELD, OVER, TIPPED}, {HELD, OVER}, {HELD}]
+
+
+def test_what_nobody_can_see_is_not_shown_to_have_come():
+    following = pour(*POURED_NOTHING)
+    assert following.finish(at=9) == []
+    assert IN_THE_GOAL in map(str, following.untold)
+    assert [each.number + 1 for each in following.seen] == [1, 2]
+    assert [each.number + 1 for each in following.undecided] == [3, 4, 5, 6]
+    assert [each.standing for each in following.event.scenes] == [Standing.AGREED] * 2 + [Standing.OPEN] * 4
+
+
+def test_if_it_can_be_seen_that_nothing_came_it_is_missing():
+    following = pour(*POURED_NOTHING, visible=(HELD, TIPPED, OVER, IN_THE_GOAL))
+    assert IN_THE_GOAL in map(str, following.finish(at=9))
+    assert [each.number + 1 for each in following.seen] == [1, 2, 3]
+    assert following.event.scenes[-1].standing is Standing.DISAGREED
+
+
+def test_what_looks_like_the_start_and_the_end_shows_neither():
+    following = pour({HELD})
+    following.finish(at=9)
+    assert following.seen == [] and [each.number + 1 for each in following.undecided] == [1, 6]
+
+
+def test_scenes_that_nobody_could_tell_are_no_evidence_later(tmp_path):
+    system = ImageSchemas(seen=tmp_path / "seen.json")
+    following = pour(*POURED_NOTHING)
+    following.finish(at=9)
+    system.remember(following)
+    assert [each.standing for each in system.imagine("Pouring").scenes] == [Standing.AGREED] * 2 + [Standing.OPEN] * 4

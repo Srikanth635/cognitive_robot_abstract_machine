@@ -173,6 +173,8 @@ def _without_words(answer: typing.Any) -> typing.Any:
 
 def _hold_against(event: Event, run: Run) -> None:
     for scene in event.scenes:
+        if scene.number + 1 in run.undecided:
+            continue
         seen = scene.number + 1 in run.seen
         scene.evidence.append(Evidence(agrees=seen, what=f"the world {'looked' if seen else 'never looked'} like it", source=run.source))
     for schema in event.scenes[-1].relations:

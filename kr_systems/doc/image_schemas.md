@@ -160,6 +160,10 @@ watcher.finish(executor)                     # what should be so at the end and 
 * The scene in which the mug is gripped and still stands lasts one tick of 0.05 s, since the simulation attaches it and lifts at once. So every tick is looked at.
 * A movement can pause, so it never rules a scene out. It only says which one is likelier.
 
+A scene only counts as seen, and only then gets evidence, if at some moment the world could be in no other and everything that is different in it from the beginning
+could be seen. All others that may have come are in `watcher.following.undecided`. `watcher.following.untold` has what should be so at the end and nobody could see, so
+that "nothing is missing" is not taken for more than it is.
+
 `watcher.following.expected` says what has to stay so, what should begin or end next, and what is missing already.
 
 `Following` does the same for any world: it only needs a function that says whether a schema holds.

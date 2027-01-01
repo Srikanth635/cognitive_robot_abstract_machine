@@ -69,7 +69,8 @@ no Opening.
 
 RECONSIDER = """The event was described earlier, and then somebody looked while it happened. Both are under "said_and_seen_before". A run that does not fit can have two reasons: \
 that time something went wrong, or the description is not how the event goes. Decide which it is. Describe the event again as it goes when it succeeds. A run that \
-does not end as described went wrong, and says little about how the event goes. A run that ends as described succeeded. So if something never held in any of the runs that \
+does not end as described went wrong, and says little about how the event goes. A run that ends as described succeeded. If \
+nobody could see whether something came about, the run says nothing of it. So if something never held in any of the runs that \
 succeeded, the event does not need it, even if people would do it like that: leave it out, and say what may have brought the change about in its place. Keep everything else."""
 
 

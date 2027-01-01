@@ -32,7 +32,7 @@ def compare(scene: Scene, looks: Looks, *, source: str) -> list[ImageSchema]:
     Adds what is seen now to every relation of a scene that is taken to go on, as evidence for or against it.
 
     :param source: who looked.
-    :return: the relations that are not so.
+    :return: the relations that are not so.  Those that nobody can see are not among them, see :func:`cannot_be_told`.
     """
     wrong = []
     for schema in scene.relations:
@@ -44,6 +44,11 @@ def compare(scene: Scene, looks: Looks, *, source: str) -> list[ImageSchema]:
         if not holds:
             wrong.append(schema)
     return wrong
+
+
+def cannot_be_told(scene: Scene, looks: Looks) -> list[ImageSchema]:
+    """What is said to hold in a scene, and nobody can see whether it does.  What only follows from something else is left out."""
+    return [each for each in scene.relations if each.follows_from is None and looks(each) is None]
 
 
 def _key(schema: ImageSchema) -> tuple[typing.Any, ...]:
