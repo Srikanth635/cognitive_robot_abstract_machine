@@ -2,7 +2,17 @@
 
 import pytest
 
-from kr_systems.knowledge_systems.image_schemas import Course, Following, ImageSchemaError, ImageSchemas, Prepared, SourcePathGoal, Standing
+from kr_systems import Trust
+
+from kr_systems.knowledge_systems.image_schemas import (
+    Course,
+    Following,
+    ImageSchemaError,
+    ImageSchemas,
+    Prepared,
+    SourcePathGoal,
+    Standing,
+)
 
 ON, HELD, THERE = "Support(object, support)", "Link(object, hand)", "Support(object, other support)"
 
@@ -183,3 +193,58 @@ def test_scenes_that_nobody_could_tell_are_no_evidence_later(tmp_path):
     following.finish(at=9)
     system.remember(following)
     assert [each.standing for each in system.imagine("Pouring").scenes] == [Standing.AGREED] * 2 + [Standing.OPEN] * 4
+
+
+# %% how far it can be relied on
+
+GOOD, DROPPED = [{ON}, {ON, HELD}, {HELD}, {HELD, THERE}, {THERE}], [{ON}, {ON, HELD}, {HELD}, set()]
+
+
+def remember(system, moments, is_simulation=True):
+    following = follow(*moments)
+    following.is_simulation = is_simulation
+    following.finish(at=9)
+    system.remember(following)
+    return following
+
+
+def test_one_run_that_went_wrong_does_not_outweigh_those_that_went_well():
+    system = ImageSchemas()
+    remember(system, DROPPED)
+    assert system.imagine("Transporting").scenes[-1].trust is Trust.DOUBTED
+    for _ in range(2):
+        remember(system, GOOD)
+    assert {each.trust for each in system.imagine("Transporting").scenes} == {Trust.SIMULATED}
+    assert len(system.runs_of("Transporting")) == 3, "the run that went wrong is still known"
+
+
+def test_what_a_real_robot_did_was_seen_and_not_simulated():
+    system = ImageSchemas()
+    following = remember(system, GOOD, is_simulation=False)
+    assert {each.trust for each in following.event.scenes} == {Trust.SEEN}
+    assert {each.trust for each in system.imagine("Transporting").scenes} == {Trust.SEEN}
+    for _ in range(3):
+        remember(system, DROPPED)
+    assert {each.trust for each in system.imagine("Transporting").scenes} == {Trust.SEEN}, "what was only simulated says nothing against it"
+
+
+OVER_IT = "Above(object, support)"
+
+
+def pick_up(*moments):
+    world = World(ON, HELD, OVER_IT)
+    following = Following(event=ImageSchemas().imagine("PickingUp"), looks=world, source="a test")
+    for at, holds in enumerate(moments):
+        world.holds = set(holds)
+        following.look(at=at)
+    return following
+
+
+def test_a_hand_may_go_on_with_what_it_has_picked_up():
+    following = pick_up({ON}, {ON, HELD}, {HELD, OVER_IT}, {HELD})
+    assert following.finish(at=9) == [] and following.surprises == []
+
+
+@pytest.mark.parametrize("moments", [[{ON}, {ON, HELD}, {HELD, OVER_IT}, set()], [{ON}, {ON, HELD}, {HELD}]])
+def test_what_was_dropped_or_never_above_it_is_still_missing(moments):
+    assert OVER_IT in map(str, pick_up(*moments).finish(at=9))

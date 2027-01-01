@@ -27,6 +27,8 @@ class SceneWatcher(TickingExecutorExtension):
     """
 
     event: Event
+    is_simulation: bool = True
+    """Whether the world is only simulated.  Whoever follows a real robot has to say so."""
     every: int = 1
     """After how many ticks of the plan to look.  With 5 the scene in which a mug is gripped but still stands was missed in CRAM's simulation: it lasts a tick or two."""
     following: Following = field(init=False)
@@ -35,7 +37,7 @@ class SceneWatcher(TickingExecutorExtension):
 
     def __post_init__(self) -> None:
         self._looks = MovingLooks(event=self.event)
-        self.following = Following(event=self.event, looks=self._looks, source="semantic digital twin")
+        self.following = Following(event=self.event, looks=self._looks, source="semantic digital twin", is_simulation=self.is_simulation)
 
     def after_tick(self, *, executor: StatechartExecutor) -> None:
         if self._ticks % self.every == 0:

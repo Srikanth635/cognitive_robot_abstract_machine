@@ -141,7 +141,7 @@ class ImageSchemas(KnowledgeSystem):
         if problems := problems_of(said):  # somebody changed the file, or there are new checks
             raise NoSuchEvent(f"What is known of {name!r} cannot be right. {' '.join(problems)}")
         made = build(name, said, things, entry["model"])
-        for run in self.runs_of(name):
+        for run in _runs_that_count(self.runs_of(name)):
             _hold_against(made, run)
         return made
 
@@ -171,16 +171,29 @@ def _without_words(answer: typing.Any) -> typing.Any:
     return [_without_words(each) for each in answer] if isinstance(answer, list) else answer
 
 
+def _runs_that_count(runs: list[Run]) -> list[Run]:
+    """
+    A run that does not end as described went wrong, and says little about how the event goes.  So it counts only as long as not more runs ended as described.  Runs of a real
+    robot and simulated ones are weighed apart.
+    """
+    counting = []
+    for is_simulation in (False, True):
+        alike = [each for each in runs if each.is_simulation is is_simulation]
+        good = [each for each in alike if each.ended_as_described]
+        counting += good if 2 * len(good) > len(alike) else alike
+    return counting
+
+
 def _hold_against(event: Event, run: Run) -> None:
     for scene in event.scenes:
         if scene.number + 1 in run.undecided:
             continue
         seen = scene.number + 1 in run.seen
-        scene.evidence.append(Evidence(agrees=seen, what=f"the world {'looked' if seen else 'never looked'} like it", source=run.source))
+        scene.evidence.append(Evidence(agrees=seen, what=f"the world {'looked' if seen else 'never looked'} like it", source=run.source, is_simulation=run.is_simulation))
     for schema in event.scenes[-1].relations:
         if str(schema) in (*run.at_the_end, *run.missing):
             holds = str(schema) in run.at_the_end
-            schema.evidence.append(Evidence(agrees=holds, what=f"at the end {schema} {'held' if holds else 'did not hold'}", source=run.source))
+            schema.evidence.append(Evidence(agrees=holds, what=f"at the end {schema} {'held' if holds else 'did not hold'}", source=run.source, is_simulation=run.is_simulation))
 
 
 def _called(event: str | type) -> str:

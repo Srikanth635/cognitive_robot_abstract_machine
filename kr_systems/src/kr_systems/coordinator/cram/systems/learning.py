@@ -94,7 +94,9 @@ class SceneFollower(TickingExecutorExtension):
             except ImageSchemaError:  # nobody has described it, so nothing is learned
                 self._is_over = True
                 return
-            self.watcher = SceneWatcher(event=event)
+            self.watcher = SceneWatcher(
+                event=event, is_simulation=self.one.source.is_simulation
+            )
         self.watcher.after_tick(executor=executor)
         if node.life_cycle_state is not LifeCycleValue.RUNNING:
             self._is_over = True
@@ -109,11 +111,9 @@ class SceneFollower(TickingExecutorExtension):
         one = self.one
         known = action_called(one.action)
         roles = () if known is None else known.roles
-        found = {
-            "robot": one.arm._robot,
-            "hand": one.arm.end_effector,
-            "object": one.thing.root,
-        }
+        found = {"hand": one.arm.end_effector, "object": one.thing.root}
+        if "robot" in roles:
+            found["robot"] = one.arm._robot
         if one.open is not None and one.places is None:
             found["goal"] = body_behind(vars(node)[one.open])
         if known is None:

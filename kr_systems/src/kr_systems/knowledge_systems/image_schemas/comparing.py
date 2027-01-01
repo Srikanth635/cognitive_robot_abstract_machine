@@ -27,11 +27,12 @@ def scenes_like_now(event: Event, looks: Looks) -> list[Scene]:
     return [scene for scene in event.scenes if fits(scene, event.scenes, looks)]
 
 
-def compare(scene: Scene, looks: Looks, *, source: str) -> list[ImageSchema]:
+def compare(scene: Scene, looks: Looks, *, source: str, is_simulation: bool = True) -> list[ImageSchema]:
     """
     Adds what is seen now to every relation of a scene that is taken to go on, as evidence for or against it.
 
     :param source: who looked.
+    :param is_simulation: whether nothing real was looked at.
     :return: the relations that are not so.  Those that nobody can see are not among them, see :func:`cannot_be_told`.
     """
     wrong = []
@@ -40,7 +41,7 @@ def compare(scene: Scene, looks: Looks, *, source: str) -> list[ImageSchema]:
         if holds is None:
             continue
         what = f"in scene {scene.number + 1}, {schema} {'holds' if holds else 'does not hold'}"
-        schema.evidence.append(Evidence(agrees=holds, what=what, source=source))
+        schema.evidence.append(Evidence(agrees=holds, what=what, source=source, is_simulation=is_simulation))
         if not holds:
             wrong.append(schema)
     return wrong

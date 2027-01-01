@@ -12,7 +12,7 @@ from kr_systems import Evidence
 from kr_systems.knowledge_systems.image_schemas.ahead import Expected, expected_after
 from kr_systems.knowledge_systems.image_schemas.comparing import Looks, cannot_be_told, compare, scenes_like_now
 from kr_systems.knowledge_systems.image_schemas.events import Event, Scene
-from kr_systems.knowledge_systems.image_schemas.schemas import ImageSchema, SourcePathGoal
+from kr_systems.knowledge_systems.image_schemas.schemas import Above, ImageSchema, Link, SourcePathGoal, Support
 
 
 @dataclass(frozen=True, eq=False, kw_only=True)
@@ -70,6 +70,13 @@ class Run:
     """The scenes that may have come, but nothing that could be seen shows it, from 1."""
     untold: list[str] = field(default_factory=list)
     """What should hold at the end, and nobody could see whether it does."""
+    is_simulation: bool = True
+    """Whether nothing real was looked at."""
+
+    @property
+    def ended_as_described(self) -> bool:
+        """As far as anybody could see."""
+        return not self.missing
 
     def __str__(self) -> str:
         scenes = f"scenes {', '.join(map(str, self.seen)) or 'none'} were seen"
@@ -95,6 +102,8 @@ class Following:
     event: Event
     looks: Looks
     source: str
+    is_simulation: bool = True
+    """Whether nothing real is looked at.  Whoever looks at a real robot has to say so."""
     changes: list[Change] = field(default_factory=list)
     glimpses: list[Glimpse] = field(default_factory=list)
     _held: dict[ImageSchema, bool | None] = field(default_factory=dict, init=False)
@@ -153,10 +162,21 @@ class Following:
         different = {id(each) for each in first.relations} ^ {id(each) for each in scene.relations}
         return any(id(each) in different and each.follows_from is None for each in glimpse.untold)
 
+    def _is_over_for(self, schema: ImageSchema) -> bool:
+        """
+        Whether a thing that was lifted off something had already been above it in the last scene, and is still held.  If the hand moves on with it then, that is no longer a
+        part of the event.
+        """
+        last = self.event.scenes[-1]
+        if not isinstance(schema, Above) or self.now != [last] or not self._held.get(schema):
+            return False
+        came_from = any(isinstance(each, Support) and each.named == schema.named for each in self.event.scenes[0].relations)
+        return came_from and any(isinstance(each, Link) and schema.named[0] in each.named and self.looks(each) for each in last.relations)
+
     def look(self, *, at: float) -> bool:
         """Looks once, and says whether anything is different from the last time."""
         relations = [each for each in self.event.schemas if any(each in scene.relations for scene in self.event.scenes)]
-        held = {each: self.looks(each) for each in relations}
+        held = {each: True if self._is_over_for(each) else self.looks(each) for each in relations}
         changed = [each for each in relations if each not in self._held or self._held[each] is not held[each]]
         moving = {each.named[0]: self.looks(each) for each in self.event.schemas if isinstance(each, SourcePathGoal)}
         if not changed:
@@ -184,10 +204,13 @@ class Following:
         """
         self.look(at=at)
         for scene in self.seen:
-            scene.evidence.append(Evidence(agrees=True, what="the world was seen to come to it", source=self.source))
+            scene.evidence.append(self._evidence(True, "the world was seen to come to it"))
         for scene in self.unseen:
-            scene.evidence.append(Evidence(agrees=False, what="the world never looked like it", source=self.source))
-        return compare(self.event.scenes[-1], self._held.get, source=self.source)
+            scene.evidence.append(self._evidence(False, "the world never looked like it"))
+        return compare(self.event.scenes[-1], self._held.get, source=self.source, is_simulation=self.is_simulation)
+
+    def _evidence(self, agrees: bool, what: str) -> Evidence:
+        return Evidence(agrees=agrees, what=what, source=self.source, is_simulation=self.is_simulation)
 
     @property
     def summary(self) -> Run:
@@ -195,6 +218,7 @@ class Following:
         told = [each for each in self.event.scenes[-1].relations if self._held.get(each) is not None]
         return Run(
             source=self.source,
+            is_simulation=self.is_simulation,
             seen=[each.number + 1 for each in self.seen],
             undecided=[each.number + 1 for each in self.undecided],
             untold=[str(each) for each in self.untold],

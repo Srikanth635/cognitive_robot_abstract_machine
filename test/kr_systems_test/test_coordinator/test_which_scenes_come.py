@@ -92,6 +92,7 @@ def follower_of(room, action, *, goes_to=None):
         thing=room.milk,
         open=None if places is None else "goal_pose",
         places=places,
+        source=Some(is_simulation=False),
         world=WorldAgent(world=room.world),
         follower=Some(
             node=Some(goal_pose="a pose", life_cycle_state=LifeCycleValue.RUNNING)
@@ -157,3 +158,9 @@ def test_what_is_poured_is_what_is_in_the_vessel(room):
     carton.initialize_fill_level(initial_fill=0.5)
     follower = follower_of(room, PouringAction)
     assert participants(follower)["contents"] is carton.fill_connection.child
+
+
+def test_what_a_real_robot_does_is_no_simulation(room):
+    follower = follower_of(room, PickUpAction)
+    participants(follower)
+    assert not follower.following.summary.is_simulation
