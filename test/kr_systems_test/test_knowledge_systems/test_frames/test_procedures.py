@@ -5,6 +5,7 @@ import json
 import pytest
 from krrood.entity_query_language.factories import entity, variable
 
+from kr_systems import Step
 from kr_systems.knowledge_systems.frames import (
     NOT_KNOWN,
     Beliefs,
@@ -140,6 +141,14 @@ def test_a_plain_query_asks_nobody(knowledge, samovar):
     thing = variable(Vessel, frames.stored)
     entity(thing).where(thing.weight < 0.1, thing.belongs_in("Fridge")).tolist()
     assert not samovar.asked
+
+
+def test_what_was_asked_when_finding_out_is_recalled_the_next_time(frames, samovar):
+    with frames.asking(samovar):
+        asked = frames.find_out(thing="samovar", property_name="weight")
+    again = frames.find_out(thing="Samovar", property_name="weight")
+    assert (asked.value, asked.step, again.value, again.step) == (4.0, Step.ASKED, 4.0, Step.RECALLED)
+    assert again.is_hypothesis
 
 
 def test_what_does_a_samovar_usually_weigh(frames, samovar):

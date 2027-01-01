@@ -214,6 +214,17 @@ class TellsBasicFacts(abc.ABC):
         """Everything that it can tell of now, without asking anybody."""
 
 
+class TellsFamilies(abc.ABC):
+    """A system that knows what things are a sort of."""
+
+    @abc.abstractmethod
+    def families_of(self, *, kind: str) -> tuple[str, ...]:
+        """
+        :param kind: The name of a kind, which the system may never have heard of.
+        :return: The names of the more general kinds, the closest first, without asking anybody.
+        """
+
+
 class GoesByBasicFacts(TellsBasicFacts):
     """A system that also looks up what others know, before it asks anybody."""
 
@@ -226,6 +237,13 @@ class GoesByBasicFacts(TellsBasicFacts):
 
     def told_by_others(self, kind: str) -> dict[BasicFact, SettledFact]:
         return {} if self.shared is None else self.shared.told_to(self, kind)
+
+    def families_told_by_others(self, *, kind: str) -> tuple[str, ...]:
+        """
+        :param kind: The name of a kind.
+        :return: What the other systems say that it is a sort of, the closest first.
+        """
+        return () if self.shared is None else self.shared.families_told_to(system=self, kind=kind)
 
 
 def same_type(kind: str) -> str:
@@ -329,6 +347,15 @@ class BasicFacts:
             if not each.conditions and same_type(each.kind) == meant
         ]
         return {each.fact: each for each in self._settle(claims) if not each.is_disputed}
+
+    def families_told_to(self, *, system: TellsBasicFacts, kind: str) -> tuple[str, ...]:
+        """
+        :param system: Who wants to know.
+        :param kind: The name of a kind.
+        :return: What the other systems say that it is a sort of, the closest first.
+        """
+        others = [each for each in self.systems if each is not system and isinstance(each, TellsFamilies)]
+        return tuple(dict.fromkeys(family for each in others for family in each.families_of(kind=kind)))
 
     def connect(self) -> None:
         """Lets every system that can do so look here before it asks anybody."""

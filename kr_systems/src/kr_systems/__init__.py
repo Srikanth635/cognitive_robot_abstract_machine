@@ -20,9 +20,11 @@ from kr_systems.basic_facts import (
     SettledFact,
     Side,
     TellsBasicFacts,
+    TellsFamilies,
 )
 from kr_systems.contracts import Call, Contract, Model, Question, Settled, Usage, settle
 from kr_systems.errors import DamagedFile, KnowledgeError, NoAnswer, NobodyThere, Unreadable
+from kr_systems.finding_out import Finding, FindsOut, Step, Trial
 from kr_systems.forms import NUMBER, TEXT, list_of, one_of, record, violations
 from kr_systems.happenings import IN_THE_HAND, Happening, contradictions
 from kr_systems.learned import Learned, write_json
@@ -39,7 +41,8 @@ __all__ = [
     "IsHypothesis", "Journal", "KnowledgeError", "KnowledgeSystem", "Learned", "Model", "NoAnswer", "NobodyThere", "NotKnown", "Prepared",
     "Question", "Recorded", "SaidBy", "Settled", "Standing", "StandingOf", "Statement", "Trust", "TrustOf", "UnknownHasNoOrder", "Unreadable", "Usage", "ValueOf", "YesOrNo", "list_of",
     "made", "one_of", "record", "settle", "violations", "write_json",
-    "BasicFact", "BasicFacts", "Claim", "Extent", "GoesByBasicFacts", "IsDisputed", "OneOf", "Rank", "RankOf", "SettledFact", "Side", "Surprise", "Suspected", "TellsBasicFacts",
+    "BasicFact", "BasicFacts", "Claim", "Extent", "GoesByBasicFacts", "IsDisputed", "OneOf", "Rank", "RankOf", "SettledFact", "Side", "Surprise", "Suspected", "TellsBasicFacts", "TellsFamilies",
+    "Finding", "FindsOut", "Step", "Trial",
     "IN_THE_HAND", "Happening", "contradictions",
     "CanChangeUnnoticed", "ChangesWith", "FactSource", "GivenFacts", "Moment", "NobodyGaveThatFact",
     "StaysWhileThingsMove", "TellsItsSource", "WorldFact", "WorldFacts",

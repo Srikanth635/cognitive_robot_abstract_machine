@@ -19,19 +19,22 @@ forms in :class:`kr_systems.knowledge_systems.frames.asking.known.KnownFrame`.  
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import enum
 import typing
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from kr_systems import Claim, KnowledgeSystem, Model, TellsBasicFacts
+from kr_systems import Claim, Finding, FindsOut, KnowledgeSystem, Model, Step, TellsBasicFacts, TellsFamilies
+from kr_systems.finding_out import describing_words, more_general_names, spelled_as_class, words_in
 from krrood.entity_query_language.factories import variable
 from krrood.entity_query_language.predicate import RenderedFields, SymbolicFunction
 from krrood.entity_query_language.verbalization.fragments.base import VerbalizationFragment
 
 from kr_systems.knowledge_systems.frames.boundary.representation import Representation
 from kr_systems.knowledge_systems.frames.frame_classes.frame import Frame
-from kr_systems.knowledge_systems.frames.frame_classes.values import FrameWord, typed
+from kr_systems.knowledge_systems.frames.frame_classes.naming import class_name
+from kr_systems.knowledge_systems.frames.frame_classes.values import DOES_NOT_APPLY, FrameWord, NotKnown, typed
 from kr_systems.knowledge_systems.frames.knowledge.base import KnowledgeBase
 from kr_systems.knowledge_systems.frames.knowledge.defaults import OF_ITS_MATERIAL
 from kr_systems.knowledge_systems.frames.knowledge.describer import Describer
@@ -50,6 +53,7 @@ from kr_systems.knowledge_systems.frames.asking.known import (
     KnownEndState,
     KnownEvent,
     KnownFrame,
+    KnownMaterial,
     KnownMovement,
     KnownRoom,
     KnownSituation,
@@ -66,7 +70,7 @@ from kr_systems.knowledge_systems.frames.asking.library import learn_library
 Sort = typing.TypeVar("Sort", bound=KnownFrame)
 
 
-class Frames(KnowledgeSystem, TellsBasicFacts):
+class Frames(KnowledgeSystem, TellsBasicFacts, TellsFamilies, FindsOut):
     """
     Everything that is stored, as it is at this moment.  Whatever is learned afterwards is seen by the next one of these.
     """
@@ -131,6 +135,136 @@ class Frames(KnowledgeSystem, TellsBasicFacts):
                 yield self.catalogue.asking
         finally:
             self.catalogue.asking, self.knowledge.describer = None, before
+
+    # %% Finding out, step by step
+
+    def families_of(self, *, kind: str) -> tuple[str, ...]:
+        known = self._exactly_named(name=kind)
+        if known is not None:
+            return known.lineage[1:]
+        found = filter(None, map(self.catalogue.find, more_general_names(kind)))
+        return tuple(dict.fromkeys(name for each in found for name in each.lineage))
+
+    @property
+    def _may_ask(self) -> bool:
+        return self.catalogue.asking is not None
+
+    @contextlib.contextmanager
+    def _without_asking(self) -> Iterator[None]:
+        before, self.catalogue.asking = self.catalogue.asking, None
+        try:
+            yield
+        finally:
+            self.catalogue.asking = before
+
+    def _name_of(self, *, thing: typing.Any) -> str:
+        name = self._kind_name_of(thing=thing)
+        if name is None:
+            return str(thing)
+        known = self._exactly_named(name=name)
+        return spelled_as_class(words_in(name)) if known is None else known.name
+
+    def _kind_name_of(self, *, thing: typing.Any) -> str | None:
+        """
+        :return: What the kind of a thing is called, whether there is a frame for it or not.  None if nothing says what it is.
+        """
+        return thing.name if isinstance(thing, KnownFrame) else str(thing)
+
+    def _exactly_named(self, *, name: str) -> KnownFrame | None:
+        """
+        :return: The frame of that name, however it is written, or None.  Nobody is asked.
+        """
+        return self.catalogue.find(name) or self.catalogue.find(class_name(name))
+
+    def _typed(self, *, property_name: str, value: typing.Any) -> typing.Any:
+        self.catalogue.check_slot(property_name)
+        units = (each.unit for frame in self.stored for each in frame.slots if each.name == property_name and each.unit)
+        return typed(property_name, value, next(units, None))
+
+    def _look(self, *, thing: typing.Any, property_name: str) -> Finding | None:
+        seen = self.seen(thing, property_name)
+        if seen is None or isinstance(seen, NotKnown):
+            return None
+        return Finding(
+            thing_name=self._name_of(thing=thing), property_name=property_name, value=seen, step=Step.LOOKED,
+            because="the world says so",
+        )  # fmt: skip
+
+    def _recall(self, *, thing: typing.Any, property_name: str) -> Finding | None:
+        name = self._kind_name_of(thing=thing)
+        if name is None:
+            return None
+        known = self._exactly_named(name=name)
+        if known is None and self._may_ask:
+            known = self.catalogue.asking.if_unknown(class_name(name))
+        if known is None:
+            return None
+        found = self._finding(thing=thing, known=known, property_name=property_name)
+        if found is None or found.source is None or not self.catalogue.is_borrowed(found.source):
+            return found
+        because = f"it is put with {known.lineage[1]}, which is a guess"
+        return dataclasses.replace(found, step=Step.WORKED_OUT, is_carried_over=True, because=because)
+
+    def _work_out(self, *, thing: typing.Any, property_name: str) -> Finding | None:
+        name = self._kind_name_of(thing=thing)
+        for known in self._more_general(thing=thing):
+            made_of = self._material_in(name=name or "")
+            found = self._finding(thing=thing, known=known, property_name=property_name)
+            if made_of is not None:
+                found = self._adapt_to_material(found=found, known=known, material=made_of, property_name=property_name)
+            if found is not None:
+                because = f"it is taken for {known.name}"
+                return dataclasses.replace(found, step=Step.WORKED_OUT, because=because, is_carried_over=True)
+        return None
+
+    def _more_general(self, *, thing: typing.Any) -> Iterator[KnownFrame]:
+        """
+        :return: The frames that something without one of its own can be taken for, the closest first.
+        """
+        name = self._kind_name_of(thing=thing)
+        if name is not None and self._exactly_named(name=name) is None:
+            yield from filter(None, map(self.catalogue.find, more_general_names(name)))
+
+    def _material_in(self, *, name: str) -> KnownMaterial | None:
+        """
+        :return: What something is made of by its name, such as ceramic for a ceramic mug.
+        """
+        words = describing_words(name)
+        return next((each for each in self.catalogue.frames.values() if type(each) is KnownMaterial and each.word in words), None)
+
+    def _adapt_to_material(
+        self, *, found: Finding | None, known: KnownFrame, material: KnownMaterial, property_name: str
+    ) -> Finding | None:
+        """
+        :return: What is different for a thing of this material.  Nothing is said of its weight if most such things are made of another.
+        """
+        if property_name == "material":
+            value = typed(property_name, material.word)
+            value = self.catalogue.find(value.frame_name) if isinstance(value, FrameWord) else value
+            return Finding(thing_name=known.name, property_name=property_name, value=value)
+        follows = self.knowledge.if_made_of(known.frame_class, material.word).get(property_name)
+        if follows is not None and found is not None:
+            return dataclasses.replace(found, value=follows.typical, source=None)
+        is_usual = known.usual("material").value == material.word
+        return found if is_usual or property_name != "weight" else None
+
+    def _finding(self, *, thing: typing.Any, known: KnownFrame, property_name: str) -> Finding | None:
+        """
+        :return: What a frame has in a slot as an answer, or None if that is nothing.
+        """
+        slot = known.usual(property_name)
+        is_slot = isinstance(slot, KnownSlot)
+        if slot is not DOES_NOT_APPLY and not (is_slot and slot.typical is not None):
+            return None
+        return Finding(
+            thing_name=self._name_of(thing=thing), property_name=property_name, value=slot.value if is_slot else slot,
+            step=Step.RECALLED, because=f"usual for {known.name}" if is_slot else f"it makes no sense for {known.name}",
+            source=slot if is_slot else None, evidence=slot.evidence if is_slot else (),
+        )  # fmt: skip
+
+    def _actions_affected_by(self, *, property_name: str) -> tuple[str, ...]:
+        actions = (each for each in self.catalogue.frames.values() if isinstance(each, KnownAction))
+        return tuple(each.name for each in actions if any(condition.mentions(property_name) for condition in each.conditions()))
 
     # One frame ----------------------------------------------------------------------------------
 

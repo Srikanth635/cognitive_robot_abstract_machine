@@ -15,18 +15,22 @@ All of this only reads.  Only inside of :meth:`Properties.asking` is a language 
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import typing
+from collections.abc import Iterator
 from pathlib import Path
 
-from kr_systems import BasicFacts, Claim, Evidence, GoesByBasicFacts, InUse, KnowledgeSystem, Learned, Statement
+from kr_systems import BasicFacts, Claim, Evidence, Finding, FindsOut, GoesByBasicFacts, InUse, KnowledgeSystem, Learned, Statement, Step
+from kr_systems.finding_out import describing_words, more_general_names, spelled_as_class, words_in
 from krrood.entity_query_language.factories import variable
 from krrood.entity_query_language.predicate import symbolic_function
 from krrood.patterns.called_positionally import called_positionally
 
 from kr_systems.knowledge_systems.properties.actions import ACTIONS, Action, action_called
 from kr_systems.knowledge_systems.properties.advice import Advice, advise
-from kr_systems.knowledge_systems.properties.dispositions import Affordance, Disposition
+from kr_systems.knowledge_systems.properties.dispositions import DISPOSITIONS, Affordance, Disposition
+from kr_systems.knowledge_systems.properties.deriving import typed
 from kr_systems.knowledge_systems.properties.learning import (
     WORTH_ASKING,
     AboutThing,
@@ -39,14 +43,14 @@ from kr_systems.knowledge_systems.properties.learning import (
     material_word,
     thing_from,
 )
-from kr_systems.knowledge_systems.properties.materials import Material, materials
-from kr_systems.knowledge_systems.properties.property import Property
+from kr_systems.knowledge_systems.properties.materials import FOLLOWS_FROM_MATERIAL, Material, materials
+from kr_systems.knowledge_systems.properties.property import Origin, Property
 from kr_systems.knowledge_systems.properties.telling import claims_of, usual_from
-from kr_systems.knowledge_systems.properties.things import LAID_OUT, Thing, kind_called, kinds, meant_by, plain
-from kr_systems.knowledge_systems.properties.values import NoSuchName, NotKnown, PropertyError
+from kr_systems.knowledge_systems.properties.things import LAID_OUT, Substance, Thing, kind_called, kinds, meant_by, plain
+from kr_systems.knowledge_systems.properties.values import DOES_NOT_APPLY, NoSuchName, NotKnown, PropertyError
 
 
-class Properties(KnowledgeSystem, GoesByBasicFacts):
+class Properties(KnowledgeSystem, GoesByBasicFacts, FindsOut):
     """What is usual of the things in a household, and what the actions have to do with that."""
 
     def __init__(self, kinds: typing.Iterable[type[Thing]] = LAID_OUT, learned: Path | str | None = None):
@@ -297,6 +301,140 @@ class Properties(KnowledgeSystem, GoesByBasicFacts):
             self._materials[word] = material_from(word, answer, model)[0]
             self._asking.learned.append(word)
             self._work_out_again()
+
+    # %% Finding out, step by step
+
+    def learn_by_acting(
+        self, *, thing: typing.Any, property_name: str, value: typing.Any, source: str, is_simulation: bool = True
+    ) -> Finding:
+        """As :meth:`~kr_systems.finding_out.FindsOut.learn_by_acting`, and it is held against what was known."""
+        with self._without_asking():
+            if self._known_or_none(thing=thing) is not None:
+                self.observe(thing, property_name, value, source, is_simulation=is_simulation)
+        return super().learn_by_acting(
+            thing=thing, property_name=property_name, value=value, source=source, is_simulation=is_simulation
+        )
+
+    @property
+    def _may_ask(self) -> bool:
+        return self._asking is not None
+
+    @contextlib.contextmanager
+    def _without_asking(self) -> Iterator[None]:
+        before, self._asking = self._asking, None
+        try:
+            yield
+        finally:
+            self._asking = before
+
+    def _name_of(self, *, thing: typing.Any) -> str:
+        if isinstance(thing, Thing):
+            return thing.full_name or thing.name
+        kind = self._kind_name_of(thing=thing)
+        found = self._kind_named(kind)
+        return spelled_as_class(words_in(kind)) if found is None else found.__name__
+
+    def _kind_name_of(self, *, thing: typing.Any) -> str:
+        """
+        :return: What the kind of a thing is called by whoever asks, whether that is known here or not.
+        """
+        if isinstance(thing, str):
+            return thing
+        return thing.__name__ if isinstance(thing, type) else type(thing).__name__
+
+    def _typed(self, *, property_name: str, value: typing.Any) -> typing.Any:
+        Thing(name=Thing.__name__).details(property_name)
+        return typed(property_name, value)
+
+    def _known_or_none(self, *, thing: typing.Any) -> Thing | None:
+        """
+        :return: What :meth:`of` gives, or None where that has nothing to say.
+        """
+        if isinstance(thing, str) and self._kind_named(thing) is None and not self._may_ask:
+            return None
+        with contextlib.suppress(NoSuchName):
+            found = self._find(thing=thing)
+            return found if isinstance(found, Thing) else None
+        return None
+
+    def _look(self, *, thing: typing.Any, property_name: str) -> Finding | None:
+        known = self._known_or_none(thing=thing)
+        if known is None:
+            return None
+        said = known.details(property_name)
+        return self._finding(thing=thing, said=said, step=Step.LOOKED) if said.origin is Origin.WORLD else None
+
+    def _recall(self, *, thing: typing.Any, property_name: str) -> Finding | None:
+        known = self._known_or_none(thing=thing)
+        if known is None or not self._is_exactly(known=known, thing=thing):
+            return None
+        said = known.details(property_name)
+        step = Step.WORKED_OUT if said.origin is Origin.DERIVED else Step.RECALLED
+        return self._finding(thing=thing, said=said, step=step)
+
+    def _is_exactly(self, *, known: Thing, thing: typing.Any) -> bool:
+        """
+        :return: Whether what is known is about such things themselves, and not about a more general kind.
+        """
+        named = self._kind_named(self._kind_name_of(thing=thing))
+        return isinstance(thing, Thing) or known.contents is not None or named is type(known)
+
+    def _work_out(self, *, thing: typing.Any, property_name: str) -> Finding | None:
+        for known in self._more_general(thing=thing):
+            said = known.details(property_name)
+            if property_name in ("weight", "empty_weight") and self._is_of_unusual_material(known=known):
+                continue
+            reason = "its name says so" if said.origin is Origin.WORLD and known.annotation is None else said.because
+            because = f"it is taken for {known.kind}: {reason}"
+            found = self._finding(thing=thing, said=said, step=Step.WORKED_OUT, because=because)
+            if found is not None:
+                return dataclasses.replace(found, is_carried_over=True)
+        return None
+
+    def _more_general(self, *, thing: typing.Any) -> Iterator[Thing]:
+        """
+        :return: What is usual of the kinds that something can be taken for, the closest first.
+        """
+        name = self._kind_name_of(thing=thing)
+        words = {material_word(each) for each in describing_words(name)}
+        made_of = next((each for each in self._known_materials if each in words), None)
+        for each in dict.fromkeys((*more_general_names(name), *self.families_told_by_others(kind=name))):
+            if (kind := self._kind_named(each)) is not None:
+                said = {} if made_of is None or issubclass(kind, Substance) else {"material": made_of}
+                yield kind(name=kind.__name__, further_materials=self._materials, **said)
+        if not isinstance(thing, str) and (closest := self._known_or_none(thing=thing)) is not None:
+            yield closest
+
+    @staticmethod
+    def _is_of_unusual_material(*, known: Thing) -> bool:
+        """
+        :return: Whether the thing is made of something else than most of its kind, so that it does not weigh the same.
+        """
+        material = known.details("material")
+        return material.origin is Origin.WORLD and material.value != type(known).usual("material").value
+
+    def _finding(self, *, thing: typing.Any, said: Property, step: Step, because: str | None = None) -> Finding | None:
+        """
+        :return: A stored property as an answer, or None if nothing is said there.
+        """
+        if not said.is_known and said.value is not DOES_NOT_APPLY:
+            return None
+        return Finding(
+            thing_name=self._name_of(thing=thing), property_name=said.name, value=said.value, step=step,
+            because=because or said.because, source=said, evidence=said.evidence,
+        )  # fmt: skip
+
+    def _actions_affected_by(self, *, property_name: str) -> tuple[str, ...]:
+        names = {property_name, *(FOLLOWS_FROM_MATERIAL if property_name == "material" else ())}
+        affected = [
+            each for each in DISPOSITIONS if each.trait in names or names & {condition.property for condition in each.rests_on}
+        ]
+        return tuple(
+            action.name
+            for action in self._actions
+            if any(need.disposition in affected for need in action.needs)
+            or any(danger.hazard in affected for danger in action.dangers)
+        )
 
     # Everything, as domains and variables of EQL --------------------------------------------------------
 

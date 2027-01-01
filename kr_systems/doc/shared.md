@@ -57,6 +57,25 @@ How each system gets its observations:
 * The properties take in what is given to `properties.observe(thing, "fill_level", 0.5, source="simulation")`.
 * The Flanagan system compares each event with its prediction while the action runs.
 
+## What nobody has said
+
+`FindsOut` gives a system one order for everything that it is asked. So far the frames and the properties have it:
+
+```python
+found = properties.find_out(thing="coffee mug", property_name="weight")
+found.value, found.step, found.trust, found.because       # of a Mug, "worked out", GUESSED, and why
+```
+
+1. `LOOKED`: the world says so of this very thing, also if nobody knows what it is.
+2. `TRIED`: it was learned earlier with `learn_by_acting`, such as by lifting it. That is kept as long as the system object.
+3. `RECALLED`: it is stored for such things.
+4. `WORKED_OUT`: it follows by rules, or from a more general kind: a coffee mug is a mug. The latter is never more than a guess.
+   The properties also go by the families that the frames know, if both are in the same `BasicFacts`.
+5. `ASKED`: only now is a model asked, and only inside of `asking`. Its answer is kept, so the next time it is recalled.
+6. `NOT_KNOWN`: then `found.trial` says what could be tried, and `found.affected_actions` where care is needed.
+
+With a variable, `find_out` is a part of a query: `entity(thing).where(properties.find_out(thing=thing, property_name="weight").step == Step.NOT_KNOWN)`.
+
 ## Queries
 
 A predicate is a class with named arguments that KRROOD evaluates inside of a query and can say in English, as CRAM's `SupportedBy(supported=..., supporting=...)`:

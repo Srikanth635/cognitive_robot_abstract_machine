@@ -11,6 +11,7 @@ or a name can, next to its own predicates::
 from __future__ import annotations
 
 import typing
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from krrood.entity_query_language.factories import variable
@@ -73,6 +74,35 @@ class Frames(frame_system.Frames):
             return None
         lineage = (general.__name__ for general in self.knowledge.kind(closest).lineage())
         return next(filter(None, map(self.catalogue.find, lineage)), None)  # what was learned since is not in these frames
+
+    def _name_of(self, *, thing: typing.Any) -> str:
+        """As :meth:`~kr_systems.knowledge_systems.frames.asking.frames.Frames._name_of`, and for something in a world what it is called there."""
+        if isinstance(thing, SemanticAnnotation):
+            return str(thing.name)
+        return super()._name_of(thing=thing)
+
+    def _kind_name_of(self, *, thing: typing.Any) -> str | None:
+        """
+        As :meth:`~kr_systems.knowledge_systems.frames.asking.frames.Frames._kind_name_of`, for an annotation by the frame that it stands for.
+        What is annotated as a substance goes by what that is kept in.
+        """
+        kind = thing if isinstance(thing, type) else type(thing)
+        if not issubclass(kind, SemanticAnnotation):
+            return super()._kind_name_of(thing=thing)
+        if not is_concept(kind):
+            return None
+        name = self._correspondence.frame_name(kind)
+        known = self.catalogue.find(name)
+        is_container = thing is not kind and known is not None and known.is_a("Substance") and bool(known.vessels)
+        return known.vessels[0].name if is_container else name
+
+    def _more_general(self, *, thing: typing.Any) -> Iterator[KnownFrame]:
+        """As :meth:`~kr_systems.knowledge_systems.frames.asking.frames.Frames._more_general`, the closest frame for an annotation first."""
+        name = self._kind_name_of(thing=thing)
+        is_without_frame = isinstance(thing, SemanticAnnotation) and name is not None and self._exactly_named(name=name) is None
+        if is_without_frame and (closest := self._annotated_as(annotation=thing)) is not None:
+            yield closest
+        yield from super()._more_general(thing=thing)
 
     def _in_its_world(self, thing: typing.Any) -> SeenThing | None:
         if not isinstance(thing, HasRootBody) or thing._world is None:

@@ -11,6 +11,7 @@ from __future__ import annotations
 import typing
 
 from krrood.patterns.called_positionally import called_positionally
+from kr_systems import Finding, Step
 from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import SemanticAnnotation, World
 
@@ -21,7 +22,7 @@ from kr_systems.knowledge_systems.properties.asking import use_otherwise
 from kr_systems.knowledge_systems.properties.things import GENERAL
 from kr_systems.knowledge_systems.properties.values import NotKnown
 
-from kr_systems.knowledge_systems.properties.digital_twin.reading import NOT_ASKED_ABOUT, PARTS, can_be_asked_about, hint_for, kind_of, said_of
+from kr_systems.knowledge_systems.properties.digital_twin.reading import NOT_ASKED_ABOUT, PARTS, SAME, can_be_asked_about, hint_for, kind_of, said_of
 
 
 class Properties(property_system.Properties):
@@ -59,6 +60,27 @@ class Properties(property_system.Properties):
         if (kind is None or kind in GENERAL) and can_be_asked_about(annotation):
             return self._learn(annotation.__name__, hint) or kind
         return kind
+
+    def _name_of(self, *, thing: typing.Any) -> str:
+        """As :meth:`~kr_systems.knowledge_systems.properties.asking.Properties._name_of`, and for something in a world what tells it from others there."""
+        return str(thing.name) if isinstance(thing, SemanticAnnotation) else super()._name_of(thing=thing)
+
+    def _kind_name_of(self, *, thing: typing.Any) -> str:
+        """
+        As :meth:`~kr_systems.knowledge_systems.properties.asking.Properties._kind_name_of`, by the name that an annotation has here.
+        """
+        kind = thing if isinstance(thing, type) else type(thing)
+        return SAME[kind] if kind in SAME else super()._kind_name_of(thing=thing)
+
+    def _look(self, *, thing: typing.Any, property_name: str) -> Finding | None:
+        """As :meth:`~kr_systems.knowledge_systems.properties.asking.Properties._look`, also for something of an unknown kind."""
+        found = super()._look(thing=thing, property_name=property_name)
+        is_of_no_kind = isinstance(thing, HasRootBody) and not isinstance(thing, type) and self._known_or_none(thing=thing) is None
+        if found is not None or not is_of_no_kind:
+            return found
+        seen = Thing(name=str(thing.name.name), full_name=str(thing.name), annotation=thing, **said_of(thing, Thing))
+        said = seen.details(property_name)
+        return self._finding(thing=thing, said=said, step=Step.LOOKED) if said.is_known else None
 
     @called_positionally
     def advice(self, action: typing.Any, **things: typing.Any) -> list[Advice]:
