@@ -164,6 +164,30 @@ class Observation:
     """For a goal state, the phase whose movement got to where it was to go."""
 
 
+@dataclass(kw_only=True)
+class Cast:
+    """Who plays which role in an action, as far as that is known."""
+
+    things: dict[Role, typing.Any] = field(default_factory=dict)
+    """By the role, whoever plays it."""
+
+    def could_be(self, *, part: typing.Any, thing: typing.Any) -> bool:
+        """
+        :param part: a thing, or a role that nobody was named for.
+        :return: Whether the thing is meant.  A role that nobody was named for can be played by anything that does not play another one.
+        """
+        if not isinstance(part, Role):
+            return part is thing
+        return not any(other is thing for role, other in self.things.items() if role is not part)
+
+    def note(self, *, event: SensorimotorEvent, seen: Observation) -> None:
+        """Takes whoever was seen at an event for the roles in it that nobody was named for."""
+        first, second = event.roles
+        self.things.setdefault(first, seen.tracked_object)
+        if second is not None:
+            self.things.setdefault(second, seen.with_object)
+
+
 @dataclass(eq=False, kw_only=True)
 class SensorimotorEvent(Expectation):
     """
@@ -257,10 +281,12 @@ class SensorimotorEvent(Expectation):
             return frozenset()
         return self.senses - self.observed.senses
 
-    def matches(self, seen: Observation) -> bool:
-        """A role that nobody has filled stands for anything."""
+    def matches(self, seen: Observation, *, cast: Cast) -> bool:
+        """
+        :param cast: who plays which role, so that a hand is not taken for a support that nobody has named.
+        """
         return seen.arrived is None and seen.makes_contact is self.makes_contact and all(
-            isinstance(mine, Role) or mine is its
+            cast.could_be(part=mine, thing=its)
             for mine, its in ((self.tracked_object, seen.tracked_object), (self.with_object, seen.with_object))
         )
 
@@ -327,7 +353,7 @@ class GoalStateReached(SensorimotorEvent):
     state: str = ""
     """What is so then, in words."""
 
-    def matches(self, seen: Observation) -> bool:
+    def matches(self, seen: Observation, *, cast: Cast) -> bool:
         return seen.arrived == self.phase
 
     def __str__(self) -> str:

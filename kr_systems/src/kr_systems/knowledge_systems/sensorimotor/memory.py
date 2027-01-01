@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from kr_systems.knowledge_systems.sensorimotor.comparing import got_out_of_hand
-from kr_systems.knowledge_systems.sensorimotor.events import DELAY, Belief, FlowBegins, FlowEnds, LiftOff, SensorimotorEvent, name_of
+from kr_systems.knowledge_systems.sensorimotor.events import DELAY, Belief, FlowBegins, FlowEnds, GoalStateReached, LiftOff, SensorimotorEvent, name_of
 from kr_systems.knowledge_systems.sensorimotor.phases import Action
 from kr_systems.knowledge_systems.sensorimotor.words import FLANAGAN_2006, OURS, Outcome, Role, SensorimotorError, Source
 
@@ -136,11 +136,23 @@ class SensorimotorMemory:
                 if property in measured:
                     if belief.source is not Source.THIS_THING or belief.value is None or isinstance(event, FlowEnds) or _differ(event, property):
                         yield Remembered(**known, value=measured[property], said_by=FLANAGAN_2006)
-                elif isinstance(event, LiftOff) and belief.value is not None:
+                elif isinstance(event, LiftOff) and belief.value is not None and self._was_tried(action, event):
                     if event.outcome in (Outcome.MISSING, Outcome.TOO_LATE):
                         yield Remembered(**known, more_than=belief.value, less_than=own and own.less_than, said_by=OURS)
                     elif event.outcome is Outcome.TOO_EARLY:
                         yield Remembered(**known, less_than=belief.value, more_than=own and own.more_than, said_by=OURS)
+
+    @staticmethod
+    def _was_tried(action: Action, event: SensorimotorEvent) -> bool:
+        """
+        Whether a movement that did not bring its event about tells anything of the thing: it has to have begun, with everything before it in order, and the thing
+        has to have stayed in the hand.
+        """
+        if event.observed is not None:
+            return True
+        before = action.events[: action.events.index(event)]
+        has_begun = event.movement is not None or not any(each.movement is not None for each in action.events)
+        return has_begun and all(each.observed or isinstance(each, GoalStateReached) for each in before) and not any(got_out_of_hand(action, each) for each in action.unexpected)
 
     @staticmethod
     def _slipped(action: Action, thing: typing.Any) -> Iterator[Remembered]:

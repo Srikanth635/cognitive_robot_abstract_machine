@@ -340,3 +340,41 @@ def test_a_query_reads_as_english(picking_up):
     event = variable(SensorimotorEvent, picking_up.events)
     query = entity(event).where(IsFelt(event=event), DependsOn(event=event, on="weight"))
     assert "felt" in verbalize_expression(query).lower()
+
+
+# %% what is not named, and what nobody looked at
+
+
+def test_a_hand_is_not_taken_for_a_support_that_nobody_named(system):
+    picking_up = system.expect("PickingUp", object=MUG, hand=HAND)
+    compare(picking_up, [made(MUG, HAND, 1.0), broken(MUG, HAND, 2.0)], is_over=True)
+    assert picking_up.event_of(LiftOff).outcome is Outcome.MISSING
+    assert any("slipped" in each for each in advice(picking_up))
+
+
+def test_whoever_grasped_is_the_hand_from_then_on(system):
+    picking_up = system.expect("PickingUp", object=MUG)
+    compare(picking_up, [made(MUG, HAND, 1.0), broken(MUG, HAND, 2.0)], is_over=True)
+    assert outcomes(picking_up) == [Outcome.AS_PREDICTED, Outcome.MISSING]
+
+
+def test_a_firmer_grasp_is_no_contact_with_a_surface(system):
+    placing = system.expect("Placing", object=MUG, hand=HAND)
+    compare(placing, [made(MUG, HAND, 1.0), broken(MUG, HAND, 2.0)], is_over=True)
+    assert outcomes(placing) == [Outcome.MISSING, Outcome.BEFORE_ITS_TURN]
+
+
+def test_nobody_looked(picking_up):
+    compare(picking_up, None, is_over=True)
+    assert {each.outcome for each in picking_up.events} == {Outcome.NOT_SAID}
+    assert picking_up.problems == [] and advice(picking_up) == []
+
+
+def test_nobody_looked_at_this_thing(picking_up):
+    compare(picking_up, [made("plate", HAND, 1.0)], is_over=True, watched=["plate"])
+    assert {each.outcome for each in picking_up.events} == {Outcome.NOT_SAID}
+
+
+def test_somebody_looked_and_saw_nothing(picking_up):
+    compare(picking_up, [], is_over=True, watched=[MUG])
+    assert outcomes(picking_up) == [Outcome.MISSING, Outcome.MISSING]

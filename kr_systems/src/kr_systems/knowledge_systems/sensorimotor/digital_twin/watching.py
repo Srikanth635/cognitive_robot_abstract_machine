@@ -41,11 +41,13 @@ from kr_systems.knowledge_systems.sensorimotor import (
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.movements import (
     TellsHowLong,
     TellsWhenEnough,
+    carrier_of,
     is_above,
     is_done,
     metres_left,
     movements_of,
     seconds_at_full_speed,
+    surface_below,
 )
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.observing import SegmindObserver
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.streams import StreamObserver
@@ -129,7 +131,12 @@ class EventWatcher(TickingExecutorExtension):
                     self.system.learn_from(action)
 
     def _compare(self, action: Action, is_over: bool, now: float) -> None:
-        compare(action, self.observer.seen[self._first[id(action)] :], is_over=is_over, now=now)
+        compare(action, self.observer.seen[self._first[id(action)] :], is_over=is_over, now=now, watched=self._watched)
+
+    @property
+    def _watched(self) -> list[Body]:
+        """What the observers look at."""
+        return [*self.observer.bodies, *(each.contents for each in self._streams)]
 
     def _arrivals(self, action: Action, now: float) -> bool:
         """Notes which goal states were reached, and says whether there was a new one."""
@@ -236,9 +243,10 @@ class EventWatcher(TickingExecutorExtension):
         self._look(self.observer.seen[-1].at if self.observer.seen else 0.0)
         if isinstance(node, PouringAction):
             more = self._watch_stream(node)
-        if isinstance(node, PickUpAction):  # where it is put down is only known when it gets there
-            touched = self.observer.touched_by(body)
-            support = touched[0] if len(touched) == 1 else None
+        if isinstance(node, PickUpAction):
+            support = carrier_of(body, among=self.observer.touched_by(body))
+        if isinstance(node, PlaceAction):
+            support = surface_below(body, at=node.goal_pose, robot=node.robot)
         action = self.system.expect(
             type(node).__name__, object=body, hand=node.arm.end_effector.tool_frame, support=support, kind=_kind_of(node),
             cues=None if self.cues is None else self.cues(node), **more

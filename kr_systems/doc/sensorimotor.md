@@ -41,6 +41,9 @@ said = variable(Statement, system.stored)        # what was only said by a model
 entity(said).where(IsHypothesis(statement=said), StandingOf(statement=said) == Standing.DISAGREED)
 ```
 
+A part that nobody is named for can be played by anything that plays no other part, so a hand is never taken for the table. Whoever names the support also learns of a thing that
+was put on the wrong one. `compare(action, None)` says that nobody looked, and `watched=[...]` at what somebody did: then an event is "nobody said", and not "missing".
+
 `needed.brought_about_by` is the phase that should have brought it about, or None if it has to be so before the action (`placing.needed_before`). So the reason can be
 followed back. `python examples/which_phase_waits.py` shows it without a robot. After the mug was let go in the air:
 
@@ -129,6 +132,7 @@ for example from the property system. A thing that nobody knows anything of has 
 |---|---|
 | a value was measured, and differs by more than 10% | the new value, after one lift |
 | it left the table too late or never, and nothing was measured | it weighs more than predicted, and a cue below that is not believed any more |
+| the lift never began, the hand never touched it, or it fell out of the hand | nothing of its weight |
 | it left too early, and nothing was measured | it weighs less than predicted |
 | it slipped | less friction than predicted, if there was a value |
 | something was poured | the carton weighs less than before and the mug more, until they are lifted again |
@@ -218,7 +222,7 @@ thing is out of the hand, but the contact as soon as it is there. So the contact
 
 ## With Coraplex
 
-`EventWatcher` goes along with a plan. When an action begins it also checks what the action needs from before it, and keeps in `not_ready` what is not so. segmind tells of contacts, and the fill level in CRAM of contents.
+`EventWatcher` goes along with a plan. It names what a thing rests on, and for placing the surface below the place that it is brought to. When an action begins it also checks what the action needs from before it, and keeps in `not_ready` what is not so. segmind tells of contacts, and the fill level in CRAM of contents.
 
 When a goal state counts as reached:
 

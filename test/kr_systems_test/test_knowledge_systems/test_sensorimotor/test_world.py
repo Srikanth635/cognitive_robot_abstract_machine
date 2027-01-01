@@ -28,7 +28,7 @@ from kr_systems.knowledge_systems.sensorimotor import (  # noqa: E402
     compare,
     look_before,
 )
-from kr_systems.knowledge_systems.sensorimotor.digital_twin.movements import is_above  # noqa: E402
+from kr_systems.knowledge_systems.sensorimotor.digital_twin.movements import carrier_of, is_above, surface_below  # noqa: E402
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.observing import SegmindObserver  # noqa: E402
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.streams import StreamObserver  # noqa: E402
 
@@ -163,3 +163,37 @@ def test_above_or_right_beside_it_but_higher(vessels):
     for x, z, expected in ((0.0, 0.3, True), (-0.12, 0.05, True), (-0.12, -0.05, False), (-0.6, 0.3, False)):
         source.root.parent_connection.origin = Transform.from_xyz_rpy(x=x, z=z, reference_frame=source.root.parent_connection.parent)
         assert is_above(source.root, receiver.root) is expected
+
+
+# %% which surface is meant
+
+
+@dataclass
+class NoRobot:
+    bodies: tuple = ()
+
+
+def test_a_neighbour_is_no_support(scene):
+    world, table, mug = scene
+    cup = box("cup", 0.08, 0.08, 0.1)
+    with world.modify_world():
+        world.add_connection(connection=Connection6DoF.create_with_dofs(world=world, parent=world.root, child=cup))
+    put(mug, ON_THE_TABLE)
+    cup.parent_connection.origin = Transform.from_xyz_rpy(x=0.0802, z=ON_THE_TABLE, reference_frame=world.root)
+    observer = SegmindObserver(world=world, bodies=[mug])
+    observer.look(0.0)
+    touched = observer.touched_by(mug)
+    assert set(touched) == {table, cup} and carrier_of(mug, among=touched) is table
+
+
+@pytest.mark.parametrize("height", [ON_THE_TABLE - 0.01, ON_THE_TABLE, ABOVE])
+def test_the_surface_below_a_place(scene, height):
+    world, table, mug = scene
+    place = Transform.from_xyz_rpy(x=0.3, z=height, reference_frame=world.root).pose
+    assert surface_below(mug, at=place, robot=NoRobot()) is table
+
+
+def test_no_surface_beside_the_table(scene):
+    world, _, mug = scene
+    place = Transform.from_xyz_rpy(x=3.0, z=ABOVE, reference_frame=world.root).pose
+    assert surface_below(mug, at=place, robot=NoRobot()) is None

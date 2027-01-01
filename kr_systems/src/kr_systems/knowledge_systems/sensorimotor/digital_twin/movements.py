@@ -10,14 +10,17 @@ from collections.abc import Iterator
 
 import numpy as np
 from kr_systems.cram_interface.actions import PickUpAction, PlaceAction, PouringAction
+from kr_systems.cram_interface.collisions import RayTracer
 from kr_systems.cram_interface.motions import (
     CartesianPose,
     DistanceAlongAxis,
     MoveGripper,
 )
-from kr_systems.cram_interface.robots import GripperState
+from kr_systems.cram_interface.robots import AbstractRobot, GripperState
 from kr_systems.cram_interface.statecharts import LifeCycleValue, StatechartNode
+from kr_systems.cram_interface.relations import SupportedBy
 from kr_systems.cram_interface.world import Body, World
+from krrood_spatial_math.spatial_types import Pose3Dimensional
 
 from kr_systems.knowledge_systems.sensorimotor import (
     Action,
@@ -29,6 +32,10 @@ from kr_systems.knowledge_systems.sensorimotor import (
     SensorimotorEvent,
     SurfaceContact,
 )
+
+
+INTO = 0.05
+"""How much higher than the place that a thing is brought to its surface may be and still count as below it, in m.  Ours."""
 
 
 @typing.runtime_checkable
@@ -101,6 +108,28 @@ def is_above(one: Body, other: Body) -> bool:
     (low, high), (its_low, its_high) = _bounds(one), _bounds(other)
     gap = np.maximum(its_low - high, low - its_high)[:2].max()
     return bool(high[2] > its_high[2] and gap <= (high - low)[:2].min())
+
+
+def carrier_of(thing: Body, *, among: list[Body]) -> Body | None:
+    """What a thing rests on, of all that it touches.  None if it is not clear, since a thing can also touch what stands beside it."""
+    carriers = [each for each in among if SupportedBy(supported=thing, supporting=each)()]
+    return carriers[0] if len(carriers) == 1 else None
+
+
+def surface_below(thing: Body, *, at: Pose3Dimensional, robot: AbstractRobot) -> Body | None:
+    """
+    What a held thing would come down on if it was let go at a place, however far down that is.
+
+    :param robot: who holds it, and on whom it cannot be put.
+    """
+    world = thing._world
+    place = world.transform(spatial_object=at, target_frame=world.root).to_np()
+    low, high = thing.combined_mesh.copy().apply_transform(place).bounds
+    start = np.array([*((low + high) / 2)[:2], low[2] + INTO])
+    hits = RayTracer(world=world).ray_test(origin_points=start, target_points=start - [0, 0, 1], multiple_hits=True)
+    left_out = {thing, *world.get_kinematic_structure_entities_of_branch(root=thing), *robot.bodies}
+    found = [(point[2], body) for point, body in zip(hits.hit_points, hits.bodies, strict=True) if body not in left_out]
+    return max(found, key=lambda each: each[0])[1] if found else None
 
 
 def _bounds(body: Body) -> np.ndarray:

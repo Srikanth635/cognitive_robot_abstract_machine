@@ -8,6 +8,7 @@ from kr_systems.knowledge_systems.sensorimotor import (
     OURS,
     HappenedAsPredicted,
     LiftOff,
+    Movement,
     Observation,
     Outcome,
     PredictedValue,
@@ -164,3 +165,22 @@ def test_queries(system):
     event = variable(LiftOff, system.expect("PickingUp", object="pan").events)
     predicted = PredictedValue(event=event, of="weight")
     assert [each.phase for each in entity(event).where(predicted != None, predicted > 1).tolist()] == ["Lift"]  # noqa: E711
+
+
+# %% what tells nothing of the weight
+
+
+@pytest.mark.parametrize("seen", [None, [], [(True, 1.0), (False, 2.0)]], ids=["nobody looked", "never touched", "fell out of the hand"])
+def test_a_lift_that_was_never_tried_says_nothing_of_the_weight(system, seen):
+    action = system.expect("PickingUp", object="mug", support=TABLE, hand=HAND, cues={"weight": 0.3})
+    touches = seen and [Observation(makes_contact=makes, tracked_object="mug", with_object=HAND, at=at) for makes, at in seen]
+    compare(action, touches, is_over=True)
+    assert [each for each in system.learn_from(action) if each.property == "weight"] == []
+    assert weight(system, cues={"weight": 0.3}).value == 0.3
+
+
+def test_a_lift_that_never_began_says_nothing_of_the_weight(system):
+    action = system.expect("PickingUp", object="mug", support=TABLE, hand=HAND, cues={"weight": 0.3})
+    action.event_ending("Reach").movement = Movement(begins=0.0, ends=1.0)
+    compare(action, [Observation(makes_contact=True, tracked_object="mug", with_object=HAND, at=1.0)], is_over=True)
+    assert action.event_of(LiftOff).outcome is Outcome.MISSING and system.learn_from(action) == []

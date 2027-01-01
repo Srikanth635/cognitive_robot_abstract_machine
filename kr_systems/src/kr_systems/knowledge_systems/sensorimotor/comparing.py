@@ -6,9 +6,10 @@ predicted, and what was sensed at it.  From the events follows which conditions 
 from __future__ import annotations
 
 import typing
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 
 from kr_systems.knowledge_systems.sensorimotor.events import (
+    Cast,
     Correction,
     FlowBegins,
     FlowEnds,
@@ -47,26 +48,30 @@ INTERRUPTED = Correction(
 
 def compare(
     action: Action,
-    observed: Iterable[Observation],
+    observed: Iterable[Observation] | None,
     *,
     is_over: bool = False,
     expected_between: Mapping[str, tuple[float, float]] | None = None,
     now: float | None = None,
+    watched: Collection[typing.Any] | None = None,
 ) -> Action:
     """
     Notes at each event of the action what became of it.  It can be called again and again while the action goes on, with everything that was
     observed so far.
 
+    :param observed: what was seen.  None if nobody looked, which is not the same as having seen nothing.
     :param is_over: whether nothing more will come, so that what has not happened is missing.
     :param expected_between: from when to when each event is predicted, by the phase that it ends, by the same clock as the observations, in place
         of what follows from the movements (:attr:`SensorimotorEvent.predicted`).  Without either nothing is too early or too late.
     :param now: the time by that clock, so that something can be missing before the action is over.
+    :param watched: the things that somebody looked at.  Nothing is missing that is about others only.  Without it everything was looked at.
     """
-    seen, windows = sorted(observed, key=lambda each: each.at), expected_between or {}
+    watched = () if observed is None else watched
+    seen, windows, cast = sorted(observed or (), key=lambda each: each.at), expected_between or {}, Cast(things=dict(action.things))
     left, latest = list(seen), float("-inf")
     for event in action.events:
         event.observed, event.outcome, event.surprises = None, Outcome.NOT_YET, []
-        fitting = [each for each in left if event.matches(each)]
+        fitting = [each for each in left if event.matches(each, cast=cast)]
         if isinstance(event, FlowEnds):
             fitting = fitting[-1:]  # it can stop in between, and is only over when it does not begin again
         if isinstance(event, SurfaceContact):
@@ -74,16 +79,18 @@ def compare(
         found = next((each for each in fitting if each.at >= latest), fitting[0] if fitting else None)
         if found is not None:
             event.observed = found
+            if not isinstance(event, GoalStateReached):
+                cast.note(event=event, seen=found)
             left.remove(found)
             latest = max(latest, found.at)
             event.surprises = _surprises(event)
     for number, event in enumerate(action.events):
-        event.outcome = _outcome(event, action.events[:number], action.events[number + 1 :], is_over, windows, now)
+        event.outcome = _outcome(event, action.events[:number], action.events[number + 1 :], is_over, windows, now, _was_watched(event, watched))
     action.unexpected = [each for each in left if _concerns(action, each)]
-    _note_disturbances(action)
+    _note_disturbances(action, cast)
     for phase in action.phases:
         for each in (*phase.preconditions, phase.subgoal):
-            _look_again(each, phase, seen)
+            _look_again(each, phase, seen, cast)
     for event in action.events:
         _before_its_turn(action, event)
     return action
@@ -100,23 +107,28 @@ def _that_lasted(touches: list[Observation], seen: list[Observation]) -> list[Ob
     ]  # fmt: skip
 
 
-def _note_disturbances(action: Action) -> None:
+def _was_watched(event: SensorimotorEvent, watched: Collection[typing.Any] | None) -> bool:
+    """Whether somebody looked at one of the two things that an event is about.  A role that nobody was named for can be anything, so it does not count."""
+    return watched is None or any(each is thing for each in (event.tracked_object, event.with_object) for thing in watched)
+
+
+def _note_disturbances(action: Action, cast: Cast) -> None:
     """Puts what got out of the hand to the phase in which it did."""
     for each in action.disturbances:
         each.observed, each.outcome = None, Outcome.NOT_YET
     for seen in action.unexpected:
         if got_out_of_hand(action, seen):
             begun = [each for each in action.phases if each.begins_with is None or (each.begins_with.observed and each.begins_with.observed.at <= seen.at)]
-            slip = next((each for phase in reversed(begun) for each in phase.disturbances if each.matches(seen)), None)
+            slip = next((each for phase in reversed(begun) for each in phase.disturbances if each.matches(seen, cast=cast)), None)
             if slip is not None:
                 slip.observed, slip.outcome = seen, Outcome.UNWANTED
 
 
-def _look_again(condition: Condition, phase: Phase, seen: list[Observation]) -> None:
+def _look_again(condition: Condition, phase: Phase, seen: list[Observation], cast: Cast) -> None:
     """Whether a condition held when its phase began, or for a subgoal when it ended, or holds now if that is still to come."""
     until = _ended(phase) if condition is phase.subgoal else _began(phase, seen)
     condition.observed = None
-    about = [each for each in seen if each.at <= until and _is_about(each, condition)] if condition.is_about_contact else []
+    about = [each for each in seen if each.at <= until and _is_about(each, condition, cast)] if condition.is_about_contact else []
     if condition is not phase.subgoal:
         about = [each for each in about if each is not phase.ends_with.observed]
     if about:
@@ -140,12 +152,12 @@ def _began(phase: Phase, seen: list[Observation]) -> float:
     return min(_ended(phase.follows), _ended(phase))  # it can have ended before the one that should have come first
 
 
-def _is_about(seen: Observation, condition: Condition) -> bool:
+def _is_about(seen: Observation, condition: Condition, cast: Cast) -> bool:
     if seen.makes_contact is None:
         return False
     pairs = ((condition.first, condition.second), (condition.second, condition.first))
     return any(
-        all(isinstance(mine, Role) or mine is its for mine, its in ((one, seen.tracked_object), (other, seen.with_object))) for one, other in pairs
+        all(cast.could_be(part=mine, thing=its) for mine, its in ((one, seen.tracked_object), (other, seen.with_object))) for one, other in pairs
     ) and not (isinstance(condition.first, Role) and isinstance(condition.second, Role))
 
 
@@ -193,13 +205,13 @@ def _surprises(event: SensorimotorEvent) -> list[Surprise]:
     return found
 
 
-def _outcome(event, earlier, later, is_over, windows, now) -> Outcome:
+def _outcome(event, earlier, later, is_over, windows, now, was_watched) -> Outcome:
     start, end = windows.get(event.phase) or _window(event)
     if event.observed is None:
         if isinstance(event, FlowEnds) and not any(isinstance(each, FlowBegins) and each.observed for each in earlier):
             return Outcome.NOT_YET  # nothing ever ran, so it means nothing that it did not stop
         overdue = now is not None and now > end
-        if isinstance(event, GoalStateReached):  # nobody has to say whether it was reached, so silence means nothing
+        if isinstance(event, GoalStateReached) or not was_watched:  # nobody has to say whether it came, so silence means nothing
             return Outcome.NOT_SAID if is_over or any(each.observed for each in later) else Outcome.NOT_YET
         return Outcome.MISSING if is_over or overdue or any(each.observed for each in later) else Outcome.NOT_YET
     at = event.observed.at

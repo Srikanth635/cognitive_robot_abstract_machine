@@ -126,6 +126,6 @@ class Outcome(enum.StrEnum):
     BEFORE_ITS_TURN = "before its turn"
     """It happened although an event that comes before it had not."""
     NOT_SAID = "nobody said"
-    """It is a goal state, and the action went on without anybody saying whether it was reached."""
+    """The action went on without anybody saying whether it came: it is a goal state, or nobody looked at the things that it is about."""
     UNWANTED = "unwanted"
     """A disturbance, such as a slip, that did happen."""
