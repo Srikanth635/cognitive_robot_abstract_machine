@@ -14,7 +14,7 @@ from weakref import WeakSet
 from krrood.patterns.classproperty import classproperty
 from typing_extensions import ClassVar
 
-from kr_systems import ValueOf, YesOrNo
+from kr_systems import StaysWhileThingsMove, ValueOf, YesOrNo
 from kr_systems.cram_interface.things import (
     Furniture,
     HasMovableJoint,
@@ -116,7 +116,7 @@ def is_furniture_named(*, world: World) -> bool:
 
 
 @dataclass(eq=False, kw_only=True)
-class IsRecognised(YesOrNo):
+class IsRecognised(StaysWhileThingsMove, YesOrNo):
     """
     Whether CRAM has recognised by itself what something is, and nobody has said it.
     """
@@ -135,7 +135,7 @@ class IsRecognised(YesOrNo):
 
 
 @dataclass(eq=False, kw_only=True)
-class BodiesWithoutMeaning(ValueOf):
+class BodiesWithoutMeaning(StaysWhileThingsMove, ValueOf):
     """
     The bodies with a shape of which the digital twin does not say what they are, nor
     that they are a part of something.

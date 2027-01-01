@@ -5,11 +5,13 @@ from copy import deepcopy
 
 import numpy as np
 import pytest
-from kr_systems import FactSource, Moment, ValueOf, WorldFact, YesOrNo
+from kr_systems import ChangesWith, FactSource, Moment, ValueOf, WorldFact, YesOrNo
 from krrood.entity_query_language.factories import entity, set_of, variable
+from krrood_image.color import Color
 from semantic_digital_twin.reasoning.predicates import SupportedBy
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Door
+from kr_systems.cram_interface.world import Inertial
 
 from kr_systems.world.world_agent import footing, places, predicates, recognition, things
 from .kitchen import Note, lift, make, turn
@@ -142,6 +144,43 @@ def test_the_same_question_has_the_same_answer_until_something_moves(world, kitc
     later = world.ask(IsOpen(part=kitchen.left_door))
     assert (first.holds, later.holds) == (False, True) and first.moment != later.moment
     assert len(world.facts) == 3, "what was so before is kept too"
+
+
+def test_what_something_is_like_is_not_asked_again_after_something_moved(world, kitchen):
+    asked = [BoxAround(thing=kitchen.mug), PartsOf(whole=kitchen.cupboard), ShelvesOf(furniture=kitchen.cupboard), TiltOf(thing=kitchen.mug)]  # fmt: skip
+    first = [world.ask(each) for each in asked]
+    turn(kitchen.left_door, 1.0)
+    again = [world.ask(each) for each in asked]
+    assert [one is other for one, other in zip(first, again)] == [True, True, True, False]
+
+
+def test_what_something_is_like_is_asked_again_once_there_is_something_new(world, kitchen):
+    asked = ShelvesOf(furniture=kitchen.cupboard)
+    first = world.ask(asked)
+    with kitchen.world.modify_world():
+        kitchen.world.remove_semantic_annotation(semantic_annotation=kitchen.shelf)
+    assert (first.holds, world.ask(asked).holds) == ([kitchen.shelf], [])
+
+
+def test_what_is_set_directly_is_noticed(world, kitchen):
+    body = kitchen.mug.root
+    mass, color = MassOf(thing=kitchen.mug), ShownColor(thing=kitchen.mug)
+    before, moment = [world.ask(each).holds for each in (mass, color)], world.moment
+    heavier, red = Inertial().mass + 1, Color.from_red_green_blue(green=0.0, blue=0.0)
+    body.inertial = Inertial(mass=heavier)
+    for each in body.visual.shapes:
+        each.color = red
+    assert before != [heavier, red] and world.moment == moment
+    assert [world.ask(each).holds for each in (mass, color)] == [heavier, red]
+
+
+def test_a_query_stays_as_long_as_the_most_changeable_of_its_predicates(world, kitchen):
+    thing = variable(HasRootBody, [kitchen.mug, kitchen.vase])
+    sized, stands, heavy = BoxAround(thing=thing) != None, IsUpright(thing=thing), MassOf(thing=thing) > 0.0  # noqa: E711
+    asked = [entity(thing).where(*each) for each in ([sized], [sized, stands], [sized, stands, heavy], [thing.root != None])]  # noqa: E711
+    assert [world.what_changes(question=each) for each in asked] == [
+        ChangesWith.WHAT_THERE_IS, ChangesWith.WHERE_THINGS_ARE, ChangesWith.ANYTHING, ChangesWith.WHERE_THINGS_ARE
+    ]  # fmt: skip
 
 
 def test_free_places_are_the_same_each_time_and_nobody_elses_random_numbers_change(world, kitchen):

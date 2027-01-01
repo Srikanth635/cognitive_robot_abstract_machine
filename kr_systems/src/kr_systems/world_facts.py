@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field, fields, is_dataclass, replace
-from enum import Enum, StrEnum
+from enum import Enum, IntEnum, StrEnum, auto
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.exceptions import DataclassException
@@ -66,6 +66,41 @@ class FactSource(StrEnum):
         return self in (FactSource.MEASURED, FactSource.INFERRED)
 
 
+class ChangesWith(IntEnum):
+    """
+    What has to change before the answer to a question can be another one, the strictest
+    last.
+    """
+
+    WHAT_THERE_IS = auto()
+    """
+    Only what there is, such as how large things are, and not where they are.
+    """
+
+    WHERE_THINGS_ARE = auto()
+    """
+    Also where something is, which is so for any question that does not say otherwise.
+    """
+
+    ANYTHING = auto()
+    """
+    Also what changes without a version of the world that rises, such as a note.
+    """
+
+
+class StaysWhileThingsMove(Mixin):
+    """
+    A question whose answer only depends on what there is, and not on where it is.
+    """
+
+
+class CanChangeUnnoticed(Mixin):
+    """
+    A question whose answer somebody can change without any version of the world that
+    rises, so it is looked up each time.
+    """
+
+
 class TellsItsSource(Mixin, ABC):
     """
     A predicate or function whose answer is not always measured.
@@ -84,7 +119,7 @@ class Moment:
     """
     A moment of a world, told by its two versions.
 
-    As long as both are the same, nothing has changed.
+    As long as both are the same, nothing has changed of which the world tells.
     """
 
     model_version: int
@@ -96,6 +131,20 @@ class Moment:
     """
     The version of where everything is.
     """
+
+    def still_counts(self, *, now: Moment, changes_with: ChangesWith) -> bool:
+        """
+        :param now: The moment of the same world now.
+        :param changes_with: What an answer depends on.
+        :return: Whether the answer that was given at this moment still holds.
+        """
+        match changes_with:
+            case ChangesWith.WHAT_THERE_IS:
+                return self.model_version == now.model_version
+            case ChangesWith.WHERE_THINGS_ARE:
+                return self == now
+            case _:
+                return False
 
 
 @dataclass(frozen=True, eq=False, kw_only=True)
@@ -160,9 +209,9 @@ class WorldFacts(ABC):
     """
     Answers questions about a world as it is now, and keeps what it answered.
 
-    The same question gets the same answer until the world changes. What is not
-    measured, such as a note, can change without that, so it is looked up each time. An
-    error is raised as an error, and never becomes something that is not known.
+    The same question gets the same answer until something changes that it depends on,
+    which :meth:`what_changes` tells. An error is raised as an error, and never becomes
+    something that is not known.
     """
 
     facts: list[WorldFact] = field(default_factory=list, init=False)
@@ -209,12 +258,12 @@ class WorldFacts(ABC):
         :param asked_by: Who wants to know.
         :return: The answer.
         """
-        if self.moment != self._current_moment:
-            self._current.clear()
-            self._told.clear()
+        now = self.moment
+        if now != self._current_moment:
+            self._forget_what_changed(now=now)
         key = self._key(question=question)
         known = self._current.get(key)
-        if known is None or not known.source.is_from_the_world:
+        if known is None or self._changes_unnoticed(fact=known):
             holds, source = self._look(question=question)
             if known is not None and self._is_same(
                 known=known, holds=holds, source=source
@@ -227,12 +276,47 @@ class WorldFacts(ABC):
                 question=question,
                 holds=holds,
                 source=source,
-                moment=self.moment,
+                moment=now,
                 asked_by=asked_by,
             )
-            self._current[key], self._current_moment = known, known.moment
+            self._current[key] = known
             self.facts.append(known)
         return self._told_to(asked_by=asked_by, known=known)
+
+    def what_changes(self, *, question: Any) -> ChangesWith:
+        """
+        :return: What has to change before a question can have another answer.
+        """
+        if isinstance(question, CanChangeUnnoticed):
+            return ChangesWith.ANYTHING
+        if isinstance(question, StaysWhileThingsMove):
+            return ChangesWith.WHAT_THERE_IS
+        return ChangesWith.WHERE_THINGS_ARE
+
+    def _changes_unnoticed(self, *, fact: WorldFact) -> bool:
+        """
+        :return: Whether an answer has to be looked up each time.
+        """
+        return (
+            not fact.source.is_from_the_world
+            or self.what_changes(question=fact.question) is ChangesWith.ANYTHING
+        )
+
+    def _forget_what_changed(self, *, now: Moment) -> None:
+        """
+        Drops the answers that may be others by now.
+        """
+        self._current = {
+            key: each
+            for key, each in self._current.items()
+            if each.moment.still_counts(
+                now=now, changes_with=self.what_changes(question=each.question)
+            )
+        }
+        self._told = {
+            told: each for told, each in self._told.items() if told[0] in self._current
+        }
+        self._current_moment = now
 
     @classmethod
     def _is_same(cls, *, known: WorldFact, holds: Any, source: FactSource) -> bool:
@@ -305,7 +389,7 @@ class GivenFacts(WorldFacts):
 
     @property
     def moment(self) -> Moment:
-        return Moment(model_version=0, state_version=self.version)
+        return Moment(model_version=self.version, state_version=0)
 
     def give(
         self, *, question: Any, holds: Any, source: FactSource = FactSource.MEASURED

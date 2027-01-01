@@ -32,7 +32,7 @@ from kr_systems.statements import Evidence, Standing, Statement, Trust
 from kr_systems.surprises import Surprise, Suspected
 from kr_systems.systems import Asking, InUse, KnowledgeSystem
 from kr_systems.unknown import DOES_NOT_APPLY, NOT_KNOWN, DoesNotApply, NotKnown, UnknownHasNoOrder
-from kr_systems.world_facts import FactSource, GivenFacts, Moment, NobodyGaveThatFact, TellsItsSource, WorldFact, WorldFacts
+from kr_systems.world_facts import CanChangeUnnoticed, ChangesWith, FactSource, GivenFacts, Moment, NobodyGaveThatFact, StaysWhileThingsMove, TellsItsSource, WorldFact, WorldFacts
 
 __all__ = [
     "DOES_NOT_APPLY", "NOT_KNOWN", "NUMBER", "TEXT", "Asking", "Call", "Claude", "Contract", "DamagedFile", "DoesNotApply", "Evidence", "InUse",
@@ -41,5 +41,6 @@ __all__ = [
     "made", "one_of", "record", "settle", "violations", "write_json",
     "BasicFact", "BasicFacts", "Claim", "Extent", "GoesByBasicFacts", "IsDisputed", "OneOf", "Rank", "RankOf", "SettledFact", "Side", "Surprise", "Suspected", "TellsBasicFacts",
     "IN_THE_HAND", "Happening", "contradictions",
-    "FactSource", "GivenFacts", "Moment", "NobodyGaveThatFact", "TellsItsSource", "WorldFact", "WorldFacts",
+    "CanChangeUnnoticed", "ChangesWith", "FactSource", "GivenFacts", "Moment", "NobodyGaveThatFact",
+    "StaysWhileThingsMove", "TellsItsSource", "WorldFact", "WorldFacts",
 ]  # fmt: skip

@@ -10,7 +10,14 @@ from __future__ import annotations
 from dataclasses import dataclass, fields
 
 import numpy as np
-from kr_systems import NOT_KNOWN, FactSource, TellsItsSource, ValueOf
+from kr_systems import (
+    CanChangeUnnoticed,
+    StaysWhileThingsMove,
+    NOT_KNOWN,
+    FactSource,
+    TellsItsSource,
+    ValueOf,
+)
 from krrood.patterns.classproperty import classproperty
 from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.things import (
@@ -45,7 +52,7 @@ def body_of(thing: HasRootBody | KinematicStructureEntity) -> KinematicStructure
 
 
 @dataclass(eq=False, kw_only=True)
-class AnnotationsOf(ValueOf, TellsItsSource):
+class AnnotationsOf(StaysWhileThingsMove, ValueOf, TellsItsSource):
     """
     Every annotation of the same body, such as a carton, its contents and what somebody
     noted.
@@ -75,7 +82,7 @@ class AnnotationsOf(ValueOf, TellsItsSource):
 
 
 @dataclass(eq=False, kw_only=True)
-class NotesOn(ValueOf):
+class NotesOn(CanChangeUnnoticed, ValueOf):
     """
     The annotations in which somebody noted something of a thing.
 
@@ -106,7 +113,7 @@ class NotesOn(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class NamesNotedOf(ValueOf):
+class NamesNotedOf(CanChangeUnnoticed, ValueOf):
     """
     Of what somebody noted something, such as ``material``.
     """
@@ -128,7 +135,7 @@ class NamesNotedOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class NotedOf(ValueOf, TellsItsSource):
+class NotedOf(CanChangeUnnoticed, ValueOf, TellsItsSource):
     """
     What somebody noted of a thing under a name, whatever annotation it is in.
 
@@ -207,7 +214,7 @@ class FillLevelOf(ValueOf, TellsItsSource):
 
 
 @dataclass(eq=False, kw_only=True)
-class RoomInside(ValueOf):
+class RoomInside(CanChangeUnnoticed, ValueOf):
     """
     How much goes into something, in cubic metres.
     """
@@ -259,7 +266,7 @@ class Box:
 
 
 @dataclass(eq=False, kw_only=True)
-class BoxAround(ValueOf):
+class BoxAround(StaysWhileThingsMove, ValueOf):
     """
     The box around something, which tells its size.
     """
@@ -297,7 +304,7 @@ class HeightOfTopOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class MassOf(ValueOf):
+class MassOf(CanChangeUnnoticed, ValueOf):
     """
     How heavy the body of something is, in kilograms.
     """
@@ -313,7 +320,7 @@ class MassOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class KnownMassOf(ValueOf):
+class KnownMassOf(CanChangeUnnoticed, ValueOf):
     """
     How heavy a thing is, in kilograms, if anybody said so.
 
@@ -332,7 +339,7 @@ class KnownMassOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class SlidingFrictionOf(ValueOf):
+class SlidingFrictionOf(CanChangeUnnoticed, ValueOf):
     """
     The least friction coefficient that the surface of a thing has.
     """
@@ -348,7 +355,7 @@ class SlidingFrictionOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class MassDensityOf(ValueOf):
+class MassDensityOf(CanChangeUnnoticed, ValueOf):
     """
     How dense something is, as the digital twin has it.
     """
@@ -366,7 +373,7 @@ class MassDensityOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class MaterialElasticityOf(ValueOf):
+class MaterialElasticityOf(CanChangeUnnoticed, ValueOf):
     """
     How stiff the material of something is, as the digital twin has it.
     """
@@ -387,7 +394,7 @@ class MaterialElasticityOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class ShownColor(ValueOf):
+class ShownColor(CanChangeUnnoticed, ValueOf):
     """
     The colour of the largest shape of something that was given one.
 
@@ -421,7 +428,7 @@ class ShownColor(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class PartsOf(ValueOf):
+class PartsOf(StaysWhileThingsMove, ValueOf):
     """
     The parts of something: those that its annotation lists, and those that are only
     mounted on its body.
@@ -452,7 +459,7 @@ class PartsOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class WholesOf(ValueOf):
+class WholesOf(StaysWhileThingsMove, ValueOf):
     """
     Everything that lists something among its parts.
     """
@@ -480,7 +487,7 @@ class WholesOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class HangsFrom(ValueOf):
+class HangsFrom(StaysWhileThingsMove, ValueOf):
     """
     The annotations of everything that carries something along when it moves, the
     closest first.

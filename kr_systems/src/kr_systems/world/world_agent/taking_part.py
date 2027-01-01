@@ -8,7 +8,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from kr_systems import NOT_KNOWN, FactSource, NotKnown, TellsItsSource, YesOrNo
+from kr_systems import (
+    StaysWhileThingsMove,
+    NOT_KNOWN,
+    FactSource,
+    NotKnown,
+    TellsItsSource,
+    YesOrNo,
+)
 from kr_systems.cram_interface.robots import AbstractRobotPart, Agent
 from kr_systems.cram_interface.things import (
     Floor,
@@ -53,7 +60,7 @@ def annotation_of(*, thing: Any) -> SemanticAnnotation | None:
 
 
 @dataclass(eq=False, kw_only=True)
-class CanAct(YesOrNo, TellsItsSource):
+class CanAct(StaysWhileThingsMove, YesOrNo, TellsItsSource):
     """
     Whether something moves by itself, as a robot, its hand or a human does.
     """
@@ -81,7 +88,7 @@ class CanAct(YesOrNo, TellsItsSource):
 
 
 @dataclass(eq=False, kw_only=True)
-class CanBeTaken(YesOrNo, TellsItsSource):
+class CanBeTaken(StaysWhileThingsMove, YesOrNo, TellsItsSource):
     """
     Whether a hand can take something.
 

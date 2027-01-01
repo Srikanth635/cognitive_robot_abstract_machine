@@ -13,6 +13,8 @@ from krrood.patterns.classproperty import classproperty
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 
 from kr_systems import (
+    CanChangeUnnoticed,
+    StaysWhileThingsMove,
     DOES_NOT_APPLY,
     NOT_KNOWN,
     DoesNotApply,
@@ -40,7 +42,7 @@ from kr_systems.world.world_agent.things import body_of
 
 
 @dataclass(eq=False, kw_only=True)
-class HandsOf(ValueOf):
+class HandsOf(StaysWhileThingsMove, ValueOf):
     """
     The hands of a robot, in the order of its arms.
     """
@@ -117,7 +119,7 @@ class HeldBy(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class OpeningWidthOf(ValueOf):
+class OpeningWidthOf(StaysWhileThingsMove, ValueOf):
     """
     How far apart the fingers of an open hand are, in metres.
 
@@ -147,7 +149,7 @@ class OpeningWidthOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class CanDrive(YesOrNo):
+class CanDrive(StaysWhileThingsMove, YesOrNo):
     """
     Whether a robot gets from one place to another.
     """
@@ -173,7 +175,7 @@ class CanDrive(YesOrNo):
 
 
 @dataclass(eq=False, kw_only=True)
-class DrivesWhileReaching(YesOrNo):
+class DrivesWhileReaching(CanChangeUnnoticed, YesOrNo):
     """
     Whether the base of a robot moves along while its arm does.
     """
@@ -202,7 +204,7 @@ class DrivesWhileReaching(YesOrNo):
 
 
 @dataclass(eq=False, kw_only=True)
-class HighestReachOf(ValueOf):
+class HighestReachOf(StaysWhileThingsMove, ValueOf):
     """
     How high above the floor an arm can hold something at most, in metres, if its hand
     comes from some direction.
@@ -276,7 +278,7 @@ class HighestReachOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class HasCamera(YesOrNo):
+class HasCamera(StaysWhileThingsMove, YesOrNo):
     """
     Whether a robot has a camera.
     """

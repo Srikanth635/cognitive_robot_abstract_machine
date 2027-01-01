@@ -11,8 +11,18 @@ from dataclasses import dataclass, field, fields
 from weakref import ReferenceType, ref
 
 import numpy as np
-from kr_systems import FactSource, Moment, TellsItsSource, WorldFacts, YesOrNo
+from kr_systems import (
+    CanChangeUnnoticed,
+    ChangesWith,
+    StaysWhileThingsMove,
+    FactSource,
+    Moment,
+    TellsItsSource,
+    WorldFacts,
+    YesOrNo,
+)
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+from krrood.entity_query_language.core.mapped_variable import MappedVariable
 from krrood.entity_query_language.core.variable import InstantiatedVariable, Variable
 from krrood.entity_query_language.predicate import SymbolicCallable
 from kr_systems.cram_interface.robots import HasTwoFingers
@@ -211,6 +221,29 @@ class WorldAgent(WorldFacts):
             np.random.set_state(numpy_state)
             random.setstate(python_state)
 
+    # %% what a question depends on
+
+    def what_changes(self, *, question: Any) -> ChangesWith:
+        """
+        A query depends on everything that one of its predicates depends on.
+
+        The path to an attribute, such as where a body is, can lead to anything that the
+        world keeps.
+        """
+        if not isinstance(question, SymbolicExpression):
+            return super().what_changes(question=question)
+        if self._uses(question=question, kind=CanChangeUnnoticed):
+            return ChangesWith.ANYTHING
+        reads_attributes = any(
+            isinstance(each, MappedVariable) for each in question._all_expressions_
+        )
+        if reads_attributes or not all(
+            self._is_of_kind(asked=each, kind=StaysWhileThingsMove)
+            for each in self._asked_in(question=question)
+        ):
+            return ChangesWith.WHERE_THINGS_ARE
+        return ChangesWith.WHAT_THERE_IS
+
     # %% what a question is about
 
     @classmethod
@@ -220,14 +253,41 @@ class WorldAgent(WorldFacts):
         """
         if not isinstance(question, SymbolicExpression):
             return isinstance(question, kind)
-        built = (
+        return any(
+            cls._is_of_kind(asked=each, kind=kind)
+            for each in cls._asked_in(question=question)
+        )
+
+    @staticmethod
+    def _is_of_kind(*, asked: Any, kind: type) -> bool:
+        """
+        :param asked: A predicate, or what makes one.
+        :param kind: The kind.
+        :return: Whether it is of that kind, or makes one.
+        """
+        return (
+            issubclass(asked, kind)
+            if isinstance(asked, type)
+            else isinstance(asked, kind)
+        )
+
+    @classmethod
+    def _asked_in(cls, *, question: SymbolicExpression) -> list[Any]:
+        """
+        :return: The predicates and functions in a query: what makes them for each
+            binding, or they themselves if they are among its values.
+        """
+        built = [
             each._factory_
             for each in question._all_expressions_
             if isinstance(each, InstantiatedVariable)
-        )
-        return any(
-            isinstance(each, type) and issubclass(each, kind) for each in built
-        ) or any(isinstance(each, kind) for each in cls._objects_in(question=question))
+        ]
+        given = [
+            each
+            for each in cls._objects_in(question=question)
+            if isinstance(each, SymbolicCallable)
+        ]
+        return [*built, *given]
 
     def _refuse_strangers(self, *, question: Any) -> None:
         """

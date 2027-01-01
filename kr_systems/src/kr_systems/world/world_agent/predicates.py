@@ -9,10 +9,11 @@ are given objects of the digital twin, and read the answer from their world.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 
 import numpy as np
 from kr_systems import (
+    StaysWhileThingsMove,
     DOES_NOT_APPLY,
     NOT_KNOWN,
     FactSource,
@@ -226,7 +227,7 @@ class StandsOn(YesOrNo):
 
 
 @dataclass(eq=False, kw_only=True)
-class ShelvesOf(ValueOf):
+class ShelvesOf(StaysWhileThingsMove, ValueOf):
     """
     The shelves in a piece of furniture.
     """
@@ -254,7 +255,7 @@ class ShelvesOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class DoorsOf(ValueOf):
+class DoorsOf(StaysWhileThingsMove, ValueOf):
     """
     The doors of a piece of furniture, or of the one that a shelf is in.
     """
@@ -285,7 +286,7 @@ class DoorsOf(ValueOf):
 
 
 @dataclass(eq=False, kw_only=True)
-class IsHousingOf(YesOrNo):
+class IsHousingOf(StaysWhileThingsMove, YesOrNo):
     """
     Whether one piece of furniture is only what another is built into, such as the rack
     around a fridge.
@@ -371,8 +372,8 @@ class FreePlacesOn(AsksForRoom, ValueOf):
     """
     Free places for something, as CRAM samples them, those that CRAM prefers first.
 
-    They keep away from what stands there. CRAM only asks that the middle of the thing is
-    on the surface, so places without room for its whole foot are left out here.
+    They keep away from what stands there. CRAM only asks that the middle of the thing
+    is on the surface, so places without room for its whole foot are left out here.
     """
 
     around: HasRootBody | None = None
@@ -422,9 +423,7 @@ class FreePlacesOn(AsksForRoom, ValueOf):
         return [
             each
             for each in in_world
-            if can_stand(
-                thing=self.thing, furniture=surface, middle=each.to_np()[:3]
-            )
+            if can_stand(thing=self.thing, furniture=surface, middle=each.to_np()[:3])
         ]
 
     @staticmethod

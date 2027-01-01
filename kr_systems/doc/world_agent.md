@@ -59,7 +59,10 @@ fact.holds, fact.source                                                    # 0.5
 
 ## What it takes care of
 
-* **The same answer until something changes.** An answer holds for one `Moment`, the two versions of the twin. All answers stay in `world.facts`, also those from before, and can be queried.
+* **The same answer until something changes that it depends on.** A question that says nothing of this is asked again once the twin has another `Moment`, so when anything has moved.
+  What only depends on what there is, such as the size and the parts of a thing or the hands of a robot, is a `StaysWhileThingsMove` and only asked again once the model of the twin changes.
+  What can be set without any version that rises, such as a note, a mass or a colour, is a `CanChangeUnnoticed`: it is looked up each time and compared.
+  A query follows the strictest of its predicates, and one that reads attributes is asked again whenever something has moved. All answers stay in `world.facts`, also those from before, and can be queried.
 * **Asking changes nothing.** The twin works out the surfaces the first time that it samples places, and its version rises. `prepare()` does that when a step begins. Without it, a question about room raises `SurfaceNotPrepared`, and any question that changes the world raises `AskingChangedTheWorld`.
 * **The same places each time.** Sampling begins with the seed of the agent, and the random numbers of everybody else go on as before.
 * **One world.** A question with an object of another world, such as a copy in which Coraplex tries something, raises `AskedAboutAnotherWorld`. A copy gets an agent of its own.
@@ -72,7 +75,7 @@ grasp = variable(GraspCandidate, domain=GraspsOn(thing=mug, part=GraspedPart.BOD
 world.ask(entity(grasp).where(HasRoomForHand(grasp=grasp, end_effector=hand), ApproachOf(grasp=grasp) == Approach.FROM_THE_SIDE))
 ```
 
-* **What the twin does not count as a change** is not noticed before the next change: a colour or a mass that is set directly on a body raises neither version.
+* **The shape of a body** has to be changed within `modify_world()`. Otherwise its new size is not noticed before the next change of the model.
 
 The coordinator, properties, image schemas and frames ask it. The coordinator's language model can pick from a list of its questions, see "When the model would have to know more" in the README of the coordinator. It does not take questions in words yet.
 
