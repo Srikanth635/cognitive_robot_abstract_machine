@@ -46,12 +46,19 @@ from kr_systems.cram_interface.statecharts import (
 )
 from kr_systems.cram_interface.things import Door, HasRootBody, IsGraspable
 from kr_systems.cram_interface.world import Body
-from kr_systems import Happening
+from kr_systems import NOT_KNOWN, Happening
 from krrood.entity_query_language.factories import a, variable, variable_from
 from krrood.entity_query_language.query.match import Match
 from typing_extensions import Any, Mapping, MutableMapping, Self, Sequence
 from kr_systems.careful_execution.what_happens import BOOK, thing_behind
-from kr_systems.world.world_agent import WorldAgent
+from kr_systems.world.world_agent import (
+    CanDrive,
+    DrivesWhileReaching,
+    HandsOf,
+    HasCamera,
+    OpeningWidthOf,
+    WorldAgent,
+)
 
 from kr_systems.coordinator import (
     Amount,
@@ -59,11 +66,13 @@ from kr_systems.coordinator import (
     Coordinator,
     Ending,
     Given,
+    HandAbilities,
     Open,
     OpenChoice,
     OpenNumber,
     Option,
     Part,
+    RobotAbilities,
     Situation,
     Source,
     Step,
@@ -86,10 +95,20 @@ from kr_systems.coordinator.cram.action.describing import (
 )
 from kr_systems.coordinator.cram.systems.experts import FollowingExpert
 from kr_systems.coordinator.cram.systems.given import GivenWithStep, is_place_field
-from kr_systems.coordinator.cram.grasping.holding import WaysOfHolding, pick_up_as_decided
+from kr_systems.coordinator.cram.grasping.holding import (
+    WaysOfHolding,
+    pick_up_as_decided,
+)
 from kr_systems.coordinator.cram.action.known_questions import known_questions
-from kr_systems.coordinator.cram.action.left_to_coraplex import arms_that_hold, free_arms, put_down
-from kr_systems.coordinator.cram.action.measuring import WorldBefore, simulation_without_forces
+from kr_systems.coordinator.cram.action.left_to_coraplex import (
+    arms_that_hold,
+    free_arms,
+    put_down,
+)
+from kr_systems.coordinator.cram.action.measuring import (
+    WorldBefore,
+    simulation_without_forces,
+)
 from kr_systems.coordinator.cram.placing.places import PlacesFromCoordinator
 from kr_systems.coordinator.cram.grasping.pressing import PressesAsDecided
 from kr_systems.coordinator.cram.systems.sizes import sizes_of
@@ -400,8 +419,9 @@ class OneAction:
     @functools.cached_property
     def happens(self) -> frozenset[Happening]:
         """
-        What happens to the thing in the action. All care follows from this, and not
-        from which action it is.
+        What happens to the thing in the action.
+
+        All care follows from this, and not from which action it is.
         """
         return BOOK.to(self.action, next(iter(self.things)))
 
@@ -578,13 +598,32 @@ class OneAction:
         }
         return known_questions(world=self.world, things={**self.things, **things})
 
-    @property
-    def _kind_of_robot(self) -> str:
+    @functools.cached_property
+    def _robot_abilities(self) -> RobotAbilities | None:
         """
-        The class of the robot.
+        What the robot can do, as the world agent says.
+
+        None if the arm is of no robot.
         """
         robot = self.arm._robot
-        return "robot" if robot is None else type(robot).__name__
+        if robot is None:
+            return None
+        ask = functools.partial(self.world.ask, asked_by="coordinator")
+        openings = [
+            ask(OpeningWidthOf(hand=each)).holds
+            for each in ask(HandsOf(robot=robot)).holds
+        ]
+        return RobotAbilities(
+            can_drive=ask(CanDrive(robot=robot)).holds,
+            drives_while_reaching=ask(DrivesWhileReaching(robot=robot)).holds,
+            has_camera=ask(HasCamera(robot=robot)).holds,
+            hands=tuple(
+                HandAbilities()
+                if each is NOT_KNOWN
+                else HandAbilities(opening=Amount(value=round(each, 3), unit="m"))
+                for each in openings
+            ),
+        )
 
     def _things_in_words(self) -> dict[str, str]:
         """
@@ -602,7 +641,9 @@ class OneAction:
             )
         if self.by_the_plan:
             words["the plan says itself"] = self._own_numbers_in_words()
-        return words | {"the robot is a": self._kind_of_robot}
+        if self._robot_abilities is not None:
+            words["the robot"] = str(self._robot_abilities)
+        return words
 
     def _descriptions(self) -> dict[str, str]:
         """
@@ -630,7 +671,7 @@ class OneAction:
         :return: What sort of step it is, without the name of anything that takes part.
         """
         kinds = {name: type(each).__name__ for name, each in self.things.items()}
-        kinds |= {**self.told, str(RoleBesides.ROBOT): self._kind_of_robot}
+        kinds |= self.told
         if self.followed_by is not None:
             kinds[str(RoleBesides.DONE_NEXT)] = self.followed_by.__name__
         names = {
@@ -648,6 +689,7 @@ class OneAction:
         return Situation(
             action=self.action.__name__,
             parts_in_it=in_order(parts),
+            robot=self._robot_abilities,
             task=generalized(text=self.intention, names=names),
             given=in_order(numbers),
         )

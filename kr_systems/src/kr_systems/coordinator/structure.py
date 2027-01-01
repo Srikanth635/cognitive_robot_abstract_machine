@@ -336,7 +336,6 @@ class RoleBesides(enum.StrEnum):
     The roles of what takes part in a step without being a thing that it is done with.
     """
 
-    ROBOT = "robot"
     DONE_NEXT = "done next"
 
 
@@ -358,6 +357,65 @@ class Part(Structure):
     """
     The class of the thing.
     """
+
+
+@dataclass(frozen=True, kw_only=True)
+class HandAbilities(Structure):
+    """
+    What a hand of a robot can do.
+    """
+
+    opening: Amount | None = None
+    """
+    How far apart its fingers are when it is open. None if nobody knows.
+    """
+
+    def __str__(self) -> str:
+        """
+        :return: The hand in words.
+        """
+        if self.opening is None:
+            return "a hand of which nobody knows how far it opens"
+        return f"a hand that opens {self.opening.value * 100:.0f} cm"
+
+
+@dataclass(frozen=True, kw_only=True)
+class RobotAbilities(Structure):
+    """
+    What a robot can do, whatever it is called, so that what was found out with one also
+    counts for another that can do the same.
+    """
+
+    can_drive: bool
+    """
+    Whether it gets from one place to another.
+    """
+
+    drives_while_reaching: bool
+    """
+    Whether its base moves along while its arm does.
+    """
+
+    has_camera: bool
+    """
+    Whether it has a camera.
+    """
+
+    hands: tuple[HandAbilities, ...]
+    """
+    Its hands, in the order of its arms.
+    """
+
+    def __str__(self) -> str:
+        """
+        :return: The robot in words.
+        """
+        drives = "drives" if self.can_drive else "stays where it stands"
+        if self.drives_while_reaching:
+            drives += ", also while its arm moves"
+        camera = "a camera" if self.has_camera else "no camera"
+        hands = ", ".join(map(str, self.hands)) or "no hand"
+        return f"{drives}; has {camera}; has {hands}"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -504,6 +562,11 @@ class Situation(Structure):
     What takes part.
     """
 
+    robot: RobotAbilities | None = None
+    """
+    What the robot can do. None if nobody said which one it is.
+    """
+
     given: tuple[Given, ...] = ()
     """
     The numbers that the plan has set itself.
@@ -520,22 +583,23 @@ class Situation(Structure):
     How earlier steps like this failed.
     """
 
-
     @property
     def things(self) -> tuple[Part, ...]:
         """
-        What takes part, without the robot and what is done next.
+        What takes part, without what is done next.
         """
-        others = (RoleBesides.ROBOT, RoleBesides.DONE_NEXT)
-        return tuple(each for each in self.parts_in_it if each.role not in others)
+        return tuple(
+            each for each in self.parts_in_it if each.role != RoleBesides.DONE_NEXT
+        )
 
     def is_same_but_for_parts(self, *, other: Situation) -> bool:
         """
         :return: Whether it is the same action, asked for in the same way and with the
-            same past, whatever takes part.
+            same past, whatever takes part and whatever the robot can do.
         """
         this, that = (
-            dataclasses.replace(each, parts_in_it=()) for each in (self, other)
+            dataclasses.replace(each, parts_in_it=(), robot=None)
+            for each in (self, other)
         )
         return is_near(this, that)
 

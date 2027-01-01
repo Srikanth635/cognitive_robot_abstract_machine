@@ -39,7 +39,7 @@ from kr_systems.cram_interface.plans import (
     TrialBuilder,
 )
 from kr_systems.cram_interface.relations import SupportedBy
-from kr_systems.cram_interface.robots import Arm, is_gripper_holding_something
+from kr_systems.cram_interface.robots import Arm
 from kr_systems.cram_interface.statecharts import (
     Sequence,
     StatechartContext,
@@ -55,7 +55,6 @@ from kr_systems.cram_interface.world import Body, KinematicStructureEntity, Worl
 from krrood.entity_query_language.factories import (
     a,
     entity,
-    not_,
     variable,
     variable_from,
 )
@@ -73,9 +72,13 @@ from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from more_itertools import roundrobin
 from scipy.spatial.transform import Rotation
 from typing_extensions import Any, Callable, ClassVar, Iterable, Self
+from kr_systems.world.world_agent import IsFree
 
 from kr_systems.coordinator.cram.exceptions import StandsOnNothingKnown
-from kr_systems.coordinator.cram.reaching.hand_on_its_way import HandOnItsWay, does_arm_get_along
+from kr_systems.coordinator.cram.reaching.hand_on_its_way import (
+    HandOnItsWay,
+    does_arm_get_along,
+)
 from kr_systems.coordinator.cram.reaching.keeping_clear import (
     ObstacleClearance,
     driving,
@@ -98,8 +101,7 @@ def free_arms(context: StatechartContext) -> Entity[Arm]:
     """
     robot = context.require_extension(extension_type=RobotAccess).robot
     arm = variable(Arm, domain=robot.all_arms)
-    is_full = is_gripper_holding_something(arm.end_effector)
-    return entity(arm).where(not_(is_full))
+    return entity(arm).where(IsFree(hand=arm.end_effector))
 
 
 def arms_that_hold(thing: HasRootBody, context: StatechartContext) -> Entity[Arm]:

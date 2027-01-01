@@ -8,8 +8,17 @@ and to Coraplex is in :mod:`kr_systems.coordinator.cram`.
 
 from __future__ import annotations
 
-from kr_systems.coordinator.coordinator import Coordinator, LentModel, Lesson, QuestionOfSystem
-from kr_systems.coordinator.exceptions import CoordinatorError, OnlyInSimulation, RobotIsMoving
+from kr_systems.coordinator.coordinator import (
+    Coordinator,
+    LentModel,
+    Lesson,
+    QuestionOfSystem,
+)
+from kr_systems.coordinator.exceptions import (
+    CoordinatorError,
+    OnlyInSimulation,
+    RobotIsMoving,
+)
 from kr_systems.coordinator.experience import (
     Check,
     Experience,
@@ -69,17 +78,24 @@ from kr_systems.coordinator.predicates import (
     SpeaksAgainst,
     SpeaksFor,
 )
-from kr_systems.coordinator.questions import WhatIsLeft, WhatItMeans, WhatToAsk, WhichNumber
+from kr_systems.coordinator.questions import (
+    WhatIsLeft,
+    WhatItMeans,
+    WhatToAsk,
+    WhichNumber,
+)
 from kr_systems.coordinator.step import Step
 from kr_systems.coordinator.structure import (
     Amount,
     AskedOfWorld,
     Given,
+    HandAbilities,
     Named,
     NumberTarget,
     OptionTarget,
     Part,
     Result,
+    RobotAbilities,
     Seen,
     Situation,
     Structure,
@@ -129,6 +145,7 @@ __all__ = [
     "Grade",
     "GradeOf",
     "Guard",
+    "HandAbilities",
     "IfSystemBreaks",
     "IsBehind",
     "IsFromExperience",
@@ -174,6 +191,7 @@ __all__ = [
     "Reading",
     "RestsOn",
     "Result",
+    "RobotAbilities",
     "RobotIsMoving",
     "RuledOut",
     "Said",

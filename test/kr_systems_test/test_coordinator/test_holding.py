@@ -24,6 +24,7 @@ from kr_systems.coordinator.cram import (  # noqa: E402
 from kr_systems.coordinator.cram.action.left_to_coraplex import SampledStanding  # noqa: E402
 from kr_systems.coordinator.cram.grasping.holding import WayOfHolding  # noqa: E402
 from kr_systems.coordinator.cram.grasping.next_place import NextPlace  # noqa: E402
+from kr_systems.world.world_agent import OpeningWidthOf  # noqa: E402
 from coraplex.plans.context_extensions import RobotAccess, StatementGrounding  # noqa: E402
 from coraplex.plans.executors import KinematicallySimulatedPlanExecutor  # noqa: E402
 from coraplex.plans.underspecified import ActionTrial  # noqa: E402
@@ -256,6 +257,19 @@ def test_a_way_that_the_arm_never_reaches_is_ruled_out():
     (above,), side = facts(one, ABOVE), facts(one, SIDE)
     assert above.rules_out and above.what == IsWithinReach()
     assert not any(each.rules_out for each in side)
+
+
+@pytest.mark.parametrize("robot_type, hands", [(PR2, 2), (HSRB, 1)])
+def test_a_robot_is_told_by_what_it_can_do_and_not_by_its_name(robot_type, hands):
+    scene = room(Mug, vessel(), robot_type=robot_type)
+    one = taking(scene)
+    abilities = one.step.sort_of_step.robot
+    assert len(abilities.hands) == hands
+    (arm, *_) = scene.robot.all_arms
+    opening = OpeningWidthOf(hand=arm.end_effector)()
+    assert abilities.hands[0].opening.value == pytest.approx(opening, abs=1e-3)
+    assert str(abilities) in one.step.things.values()
+    assert robot_type.__name__ not in " ".join(map(str, one.step.things.values()))
 
 
 def test_nobody_can_tell_how_a_hand_with_many_fingers_holds_something():

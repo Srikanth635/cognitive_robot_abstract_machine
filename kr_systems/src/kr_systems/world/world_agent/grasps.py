@@ -62,6 +62,19 @@ class Approach(StrEnum):
     FROM_THE_SIDE = "from the side"
     FROM_BELOW = "from below"
 
+    @property
+    def steepness(self) -> float:
+        """
+        How steeply a hand that comes like this points down, in degrees, in the middle
+        of what counts as that.
+        """
+        return {
+            Approach.FROM_ABOVE: 90.0,
+            Approach.SLANTED: 45.0,
+            Approach.FROM_THE_SIDE: 0.0,
+            Approach.FROM_BELOW: -90.0,
+        }[self]
+
 
 ROOM_UNDER_THE_HAND = 0.07
 """
@@ -86,6 +99,7 @@ above, in metres.
 
 A plate has a floor that a finger would be in otherwise.
 """
+
 
 # %% the shapes that a question goes by
 

@@ -11,12 +11,16 @@ from kr_systems import Evidence, Trust
 
 from kr_systems.coordinator.experience import Experience, KnownMeaning
 from kr_systems.coordinator.structure import (
+    Amount,
+    HandAbilities,
     Named,
     Nature,
     Part,
+    RobotAbilities,
     Situation,
     Structure,
     Target,
+    is_near,
     nature_told_by,
 )
 from kr_systems.coordinator.words import Says
@@ -35,9 +39,26 @@ class TraitOfTest(Structure):
         return self
 
 
-def situation(kind="Mug", robot="PR2", action="Take") -> Situation:
-    parts = Part(role="thing", kind=kind), Part(role="robot", kind=robot)
-    return Situation(action=action, parts_in_it=parts)
+def robot_with(*openings: float) -> RobotAbilities:
+    """
+    :param openings: How far each of its hands opens, in metres.
+    """
+    return RobotAbilities(
+        can_drive=True,
+        drives_while_reaching=False,
+        has_camera=True,
+        hands=tuple(
+            HandAbilities(opening=Amount(value=each, unit="m")) for each in openings
+        ),
+    )
+
+
+TWO_HANDS, ONE_HAND = robot_with(0.09, 0.09), robot_with(0.14)
+
+
+def situation(kind="Mug", robot=TWO_HANDS, action="Take") -> Situation:
+    parts = (Part(role="thing", kind=kind),)
+    return Situation(action=action, parts_in_it=parts, robot=robot)
 
 
 def nature(*traits) -> Nature:
@@ -76,7 +97,7 @@ def found(known, like, *, what=PHASE, **where):
 
 def test_a_warning_counts_for_whatever_has_more_that_can_go_wrong():
     known = experience((Says.TAKE_CARE, nature("fragile")))
-    other = found(known, nature("fragile", "tippable"), kind="Vase", robot="HSRB")
+    other = found(known, nature("fragile", "tippable"), kind="Vase", robot=ONE_HAND)
     assert other.says is Says.TAKE_CARE
     assert found(known, nature("tippable"), kind="Vase") is None
 
@@ -109,7 +130,7 @@ def test_while_nobody_can_tell_what_a_thing_is_like_only_the_very_same_counts():
     known = experience((None, nature()), (Says.TAKE_CARE, nature("spillable")))
     unknown = nature_told_by(said=[PHASE], things=situation().things)
     assert unknown is None
-    assert found(known, unknown, robot="HSRB").says is Says.TAKE_CARE
+    assert found(known, unknown, robot=ONE_HAND).says is Says.TAKE_CARE
     assert found(known, unknown, kind="Thingumajig") is None
 
 
@@ -160,3 +181,13 @@ def test_another_model_that_says_the_same_makes_it_surer_and_the_same_one_does_n
         )
         known._keep(new=[read], by=by)
         assert found(known, nature()).trust is trust
+
+
+# %% robots that are alike
+
+
+def test_a_robot_that_can_do_the_same_counts_as_the_same():
+    step = situation(robot=ONE_HAND)
+    assert is_near(step, situation(robot=robot_with(0.13)))
+    assert not is_near(step, situation(robot=robot_with(0.07)))
+    assert not is_near(step, situation(robot=TWO_HANDS))

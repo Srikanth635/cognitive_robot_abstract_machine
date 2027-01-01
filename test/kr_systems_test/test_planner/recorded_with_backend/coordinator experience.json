@@ -1,6 +1,6 @@
 {
   "objects": {
-    "Situation 586c8565e4": {
+    "Situation 35a1d79446": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -11,12 +11,12 @@
             "link": "Part 461cf42a53"
           },
           {
-            "link": "Part 746d50749d"
-          },
-          {
             "link": "Part 24e9a0c729"
           }
         ],
+        "robot": {
+          "link": "RobotAbilities 1d5b106a6e"
+        },
         "given": [],
         "task": "Take the grasp candidate",
         "went_wrong_before": []
@@ -31,15 +31,6 @@
         "kind": "Knife"
       }
     },
-    "Part 746d50749d": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:06+00:00",
-      "answer": {
-        "is": "Part",
-        "role": "robot",
-        "kind": "PR2"
-      }
-    },
     "Part 24e9a0c729": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
@@ -47,6 +38,43 @@
         "is": "Part",
         "role": "done next",
         "kind": "PlaceAction"
+      }
+    },
+    "RobotAbilities 1d5b106a6e": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:06+00:00",
+      "answer": {
+        "is": "RobotAbilities",
+        "can_drive": true,
+        "drives_while_reaching": false,
+        "has_camera": true,
+        "hands": [
+          {
+            "link": "HandAbilities aa080580ef"
+          },
+          {
+            "link": "HandAbilities aa080580ef"
+          }
+        ]
+      }
+    },
+    "HandAbilities aa080580ef": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:06+00:00",
+      "answer": {
+        "is": "HandAbilities",
+        "opening": {
+          "link": "Amount 74be197e4b"
+        }
+      }
+    },
+    "Amount 74be197e4b": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:06+00:00",
+      "answer": {
+        "is": "Amount",
+        "value": 0.092,
+        "unit": "m"
       }
     },
     "Target 91750d149b": {
@@ -1414,7 +1442,7 @@
         ]
       }
     },
-    "Situation 48e5650536": {
+    "Situation b98c699f71": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -1423,11 +1451,11 @@
         "parts_in_it": [
           {
             "link": "Part c1c78c8365"
-          },
-          {
-            "link": "Part 746d50749d"
           }
         ],
+        "robot": {
+          "link": "RobotAbilities 1d5b106a6e"
+        },
         "given": [],
         "task": "Put the graspable at one of the places that the plan gives",
         "went_wrong_before": []
@@ -3302,7 +3330,7 @@
     }
   },
   "plans": {
-    "f9563219d07f13a0": {
+    "48d08b40bc02f2f9": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3310,7 +3338,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "open_fields": [
           {
@@ -3464,7 +3492,7 @@
         ]
       }
     },
-    "3c79083c10b5f403": {
+    "cd4ad2b9aa2e5a1f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -3472,7 +3500,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "open_fields": [
           {
@@ -3640,7 +3668,7 @@
     }
   },
   "meanings": {
-    "9c6a1ed9a86b661c": {
+    "14817e2aa34c5dca": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3648,7 +3676,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3665,7 +3693,7 @@
         "because": ""
       }
     },
-    "b3d4e425dbd60291": {
+    "76e36ff1e18b4200": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3673,7 +3701,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3690,7 +3718,7 @@
         "because": ""
       }
     },
-    "71d0ec35d22b0c71": {
+    "ef188bdc4075fa0a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3698,7 +3726,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3715,7 +3743,7 @@
         "because": ""
       }
     },
-    "6ccefcf5cb7afcbf": {
+    "885d2576cf29449b": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3723,7 +3751,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3740,7 +3768,7 @@
         "because": ""
       }
     },
-    "8845d18afe203eb3": {
+    "9bf7063ba8c47d52": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3748,7 +3776,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3765,7 +3793,7 @@
         "because": ""
       }
     },
-    "67040245779b26b8": {
+    "652515a6aaf03275": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3773,7 +3801,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3790,7 +3818,7 @@
         "because": ""
       }
     },
-    "227b944a49c93f20": {
+    "7e9ac34dd2691672": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3798,7 +3826,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3815,7 +3843,7 @@
         "because": ""
       }
     },
-    "88a9ebdc6aa9de2f": {
+    "bd0d0806b5f6b702": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3823,7 +3851,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3840,7 +3868,7 @@
         "because": ""
       }
     },
-    "ecfa3666aedfba49": {
+    "029a89a4d606522a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3848,7 +3876,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3865,7 +3893,7 @@
         "because": ""
       }
     },
-    "0ba4226f1b1e29db": {
+    "f1b889556833fc48": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3873,7 +3901,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 1b0ecbe08b"
@@ -3890,7 +3918,7 @@
         "because": ""
       }
     },
-    "22af7b488c91bd08": {
+    "fbba4362231fee89": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -3898,7 +3926,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -3915,7 +3943,7 @@
         "because": "The statement warns that a hand or person reaching the sharp part of the grasp candidate gets hurt. Closing the fingers around the middle of the grasp candidate puts the hand on the sharp part, so this option gets in the way of keeping the hand away from it."
       }
     },
-    "f18290b12d890a99": {
+    "e6578a39f8f8cef8": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -3923,7 +3951,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -3940,7 +3968,7 @@
         "because": "The statement warns that a hand reaching the sharp part gets hurt. Closing the fingers around the top of the grasp candidate keeps the hand away from the sharp part, so this option prevents that harm. The harm does not come from this option."
       }
     },
-    "8772ab802e66cfac": {
+    "f4e520046a0d5959": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3948,7 +3976,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -3965,7 +3993,7 @@
         "because": ""
       }
     },
-    "7da6bbe2e2ba142e": {
+    "7496e6d445e661d1": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3973,7 +4001,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -3990,7 +4018,7 @@
         "because": ""
       }
     },
-    "cc9d3816acccd267": {
+    "710ae1e18326c786": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -3998,7 +4026,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -4015,7 +4043,7 @@
         "because": ""
       }
     },
-    "ffd38b88f43b7d33": {
+    "d37961bdea0684c0": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4023,7 +4051,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -4040,7 +4068,7 @@
         "because": ""
       }
     },
-    "42cc6a1a23696c37": {
+    "ca53f7e80220e9b3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4048,7 +4076,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -4065,7 +4093,7 @@
         "because": ""
       }
     },
-    "74c25c46b092b073": {
+    "c7d258dc36778dab": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -4073,7 +4101,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -4090,7 +4118,7 @@
         "because": "The statement warns that a person may be hurt if the sharp part reaches them. The distance kept from others decides whether that can happen, so too small a distance could bring the injury about."
       }
     },
-    "86717010dad504b3": {
+    "540f0daea85361bf": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4098,7 +4126,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -4115,7 +4143,7 @@
         "because": ""
       }
     },
-    "f46ab46a5217a7cb": {
+    "c3ec223ce4103273": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -4123,7 +4151,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -4140,7 +4168,7 @@
         "because": "The statement warns that a person may be hurt if the sharp grasp candidate gets close to them. Keeping the hand and the grasp candidate at a distance from everything around prevents that harm. The harm is a danger of the grasp candidate as such, not of this way."
       }
     },
-    "cf36f5cd7209cbc5": {
+    "6b56cc2749817e96": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4148,7 +4176,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf 5ff41ec4dd"
@@ -4165,7 +4193,7 @@
         "because": ""
       }
     },
-    "4c6825e5c76bd86d": {
+    "34f04c23f4e56aee": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4173,7 +4201,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf 5ff41ec4dd"
@@ -4190,7 +4218,7 @@
         "because": ""
       }
     },
-    "796fb89d5883874c": {
+    "18a59086fd773a65": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4198,7 +4226,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf 5ff41ec4dd"
@@ -4215,7 +4243,7 @@
         "because": ""
       }
     },
-    "aba1157e8c4f23d7": {
+    "c23c1472f073435a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4223,7 +4251,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf 5ff41ec4dd"
@@ -4240,7 +4268,7 @@
         "because": ""
       }
     },
-    "d4b01d02d0d11526": {
+    "256475a38cb30aa3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4248,7 +4276,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf 5ff41ec4dd"
@@ -4265,7 +4293,7 @@
         "because": ""
       }
     },
-    "30104ae5e804849d": {
+    "5218e33f7367d090": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4273,7 +4301,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf 5ff41ec4dd"
@@ -4290,7 +4318,7 @@
         "because": ""
       }
     },
-    "08702d08d2f2aa21": {
+    "192176e63270e0ec": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4298,7 +4326,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf 5ff41ec4dd"
@@ -4315,7 +4343,7 @@
         "because": ""
       }
     },
-    "8a059562f6047a8f": {
+    "4af1e607daf48c06": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4323,7 +4351,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf 5ff41ec4dd"
@@ -4340,7 +4368,7 @@
         "because": ""
       }
     },
-    "3369f9dc2284b87b": {
+    "9c26eb61726f7dff": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4348,7 +4376,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf f850949c7d"
@@ -4365,7 +4393,7 @@
         "because": ""
       }
     },
-    "492f6aeb00e02527": {
+    "5e02a45cd23be766": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4373,7 +4401,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf f850949c7d"
@@ -4390,7 +4418,7 @@
         "because": ""
       }
     },
-    "dea79ef0a35dafe4": {
+    "b4e54047389d8b34": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4398,7 +4426,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf f850949c7d"
@@ -4415,7 +4443,7 @@
         "because": ""
       }
     },
-    "609833111fc46f68": {
+    "31b02f6c4b4563b5": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4423,7 +4451,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf f850949c7d"
@@ -4440,7 +4468,7 @@
         "because": ""
       }
     },
-    "4ffbc0f31e948569": {
+    "870dfe7ce6476205": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4448,7 +4476,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf f850949c7d"
@@ -4465,7 +4493,7 @@
         "because": ""
       }
     },
-    "fcc11845b6f19ca8": {
+    "2afa3800e188a5b4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4473,7 +4501,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf f850949c7d"
@@ -4490,7 +4518,7 @@
         "because": ""
       }
     },
-    "d7c6558ede315ac8": {
+    "2db9532043d7b849": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4498,7 +4526,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf f850949c7d"
@@ -4515,7 +4543,7 @@
         "because": ""
       }
     },
-    "6ef867f5ab42f242": {
+    "647a2efcd1a5771e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4523,7 +4551,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "QuantityOf f850949c7d"
@@ -4540,7 +4568,7 @@
         "because": ""
       }
     },
-    "4a955c3c140e0d26": {
+    "fdc32a2583f4c44a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4548,7 +4576,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "HazardAround 21a98badc7"
@@ -4565,7 +4593,7 @@
         "because": ""
       }
     },
-    "d46965e74c6f7867": {
+    "1fa33209def10d02": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4573,7 +4601,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "HazardAround 21a98badc7"
@@ -4590,7 +4618,7 @@
         "because": ""
       }
     },
-    "5ff71410814eb7e8": {
+    "a43b20a158693a2f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4598,7 +4626,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "HazardAround 21a98badc7"
@@ -4615,7 +4643,7 @@
         "because": ""
       }
     },
-    "ff20feac154cbcf1": {
+    "b1a2566190b2a75f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4623,7 +4651,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "HazardAround 21a98badc7"
@@ -4640,7 +4668,7 @@
         "because": ""
       }
     },
-    "f3ef6e91a4968ddd": {
+    "d262db763fdefec7": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4648,7 +4676,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "HazardAround 21a98badc7"
@@ -4665,7 +4693,7 @@
         "because": ""
       }
     },
-    "5ab9f78c33d6aaae": {
+    "3d777b4acfebe413": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4673,7 +4701,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "HazardAround 21a98badc7"
@@ -4690,7 +4718,7 @@
         "because": ""
       }
     },
-    "7b4d6455e22f1ca9": {
+    "49f70832b31c60c4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4698,7 +4726,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "HazardAround 21a98badc7"
@@ -4715,7 +4743,7 @@
         "because": ""
       }
     },
-    "4ff83165675431b5": {
+    "d7aa07d539c1774e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -4723,7 +4751,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "HazardAround 21a98badc7"
@@ -4740,7 +4768,7 @@
         "because": ""
       }
     },
-    "9e465ca417470e43": {
+    "87c1e0833662a1d2": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -4748,7 +4776,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 60826debe4"
@@ -4765,7 +4793,7 @@
         "because": ""
       }
     },
-    "5404a9ad76c3a239": {
+    "9dc2b92d7863be63": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -4773,7 +4801,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 60826debe4"
@@ -4790,7 +4818,7 @@
         "because": ""
       }
     },
-    "763212ba05c335cf": {
+    "77a1bbb07d6dc694": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -4798,7 +4826,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 60826debe4"
@@ -4817,7 +4845,7 @@
         "because": "Reach moves the hand onto the thing, and if the thing is not where it was thought, a fast final approach can push something else along."
       }
     },
-    "36829395e2dd8eec": {
+    "29b99359b5cb717f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -4825,7 +4853,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 60826debe4"
@@ -4844,7 +4872,7 @@
         "because": "Reach moves the hand toward the thing, and if the thing is not where it was thought, a fast approach to the pre-pose can push something else along."
       }
     },
-    "5733795fc24634a5": {
+    "35469347bdce3c73": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -4852,7 +4880,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 60826debe4"
@@ -4869,7 +4897,7 @@
         "because": ""
       }
     },
-    "7bf5fb1a6b951462": {
+    "8929c142a1bc5fd1": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -4877,7 +4905,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 60826debe4"
@@ -4894,7 +4922,7 @@
         "because": ""
       }
     },
-    "e7bf31c665b0f87a": {
+    "e92f36ab0564037d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -4902,7 +4930,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 60826debe4"
@@ -4919,7 +4947,7 @@
         "because": ""
       }
     },
-    "da7dfd628fd63072": {
+    "eabc8f6c05519245": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -4927,7 +4955,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 60826debe4"
@@ -4944,7 +4972,7 @@
         "because": ""
       }
     },
-    "809ea70dce887013": {
+    "e53bd138c4697c2d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -4952,7 +4980,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 59014520b1"
@@ -4969,7 +4997,7 @@
         "because": ""
       }
     },
-    "874e3b203c0975f1": {
+    "7bf48b7438d4dd1a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -4977,7 +5005,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 59014520b1"
@@ -4996,7 +5024,7 @@
         "because": "Grasp asks for closing gently, since fast closing presses on the thing until it gives way."
       }
     },
-    "e1c250bf80f27086": {
+    "8711e2e118c553fc": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5004,7 +5032,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 59014520b1"
@@ -5021,7 +5049,7 @@
         "because": ""
       }
     },
-    "c7e7a58620fe2755": {
+    "9827cbc65442b490": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5029,7 +5057,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 59014520b1"
@@ -5046,7 +5074,7 @@
         "because": ""
       }
     },
-    "4b98db1b7f1d8260": {
+    "be10ea2b40a3693b": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5054,7 +5082,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 59014520b1"
@@ -5071,7 +5099,7 @@
         "because": ""
       }
     },
-    "0c870a54d3085e9a": {
+    "f942913dc0c43a1d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5079,7 +5107,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 59014520b1"
@@ -5096,7 +5124,7 @@
         "because": ""
       }
     },
-    "c7f1178cba1dcc42": {
+    "5f48ba51cb4aac6a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5104,7 +5132,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 59014520b1"
@@ -5121,7 +5149,7 @@
         "because": ""
       }
     },
-    "520d475bea506069": {
+    "511e6f2c7789826a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5129,7 +5157,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 59014520b1"
@@ -5146,7 +5174,7 @@
         "because": ""
       }
     },
-    "6780bca5e0d06917": {
+    "d15ee302300d4970": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -5154,7 +5182,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 2e58ab337f"
@@ -5173,7 +5201,7 @@
         "because": "Lift asks for pulling in small steps when the thing is stuck or heavy, since a hard pull on a stuck grasp candidate presses on it beyond what it bears."
       }
     },
-    "0506edaefdb20a6e": {
+    "bdbf11ea8288d170": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5181,7 +5209,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 2e58ab337f"
@@ -5198,7 +5226,7 @@
         "because": ""
       }
     },
-    "63a7d3a4975963ba": {
+    "5c075a1039200eb6": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5206,7 +5234,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 2e58ab337f"
@@ -5223,7 +5251,7 @@
         "because": ""
       }
     },
-    "70338174bcc25686": {
+    "413ad723fc930272": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5231,7 +5259,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 2e58ab337f"
@@ -5248,7 +5276,7 @@
         "because": ""
       }
     },
-    "ff158d69463a342e": {
+    "8c08bbd8c743be60": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5256,7 +5284,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 2e58ab337f"
@@ -5273,7 +5301,7 @@
         "because": ""
       }
     },
-    "c72fdf44ca5ef8fe": {
+    "11767ea887a0a8ae": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5281,7 +5309,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 2e58ab337f"
@@ -5298,7 +5326,7 @@
         "because": ""
       }
     },
-    "8794348b1fab4d81": {
+    "db10c6ef1e6739bb": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5306,7 +5334,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 2e58ab337f"
@@ -5323,7 +5351,7 @@
         "because": ""
       }
     },
-    "769447f76c7722af": {
+    "330fcae2db69ca3f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5331,7 +5359,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 2e58ab337f"
@@ -5348,7 +5376,7 @@
         "because": ""
       }
     },
-    "57652aaa776ad6bf": {
+    "cd329ef92f18c8f4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5356,7 +5384,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 6566f2f6ff"
@@ -5373,7 +5401,7 @@
         "because": ""
       }
     },
-    "32b64531098854f0": {
+    "17ec8c7dbf27a709": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5381,7 +5409,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 6566f2f6ff"
@@ -5398,7 +5426,7 @@
         "because": ""
       }
     },
-    "e4cd16fc190c80f9": {
+    "52ad6a60234256ef": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5406,7 +5434,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 6566f2f6ff"
@@ -5423,7 +5451,7 @@
         "because": ""
       }
     },
-    "c0fe53c8136f99d9": {
+    "295e3e9347eda067": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5431,7 +5459,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 6566f2f6ff"
@@ -5448,7 +5476,7 @@
         "because": ""
       }
     },
-    "0e6ab723bafa94ab": {
+    "5ad357271a6fcc2f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5456,7 +5484,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 6566f2f6ff"
@@ -5473,7 +5501,7 @@
         "because": ""
       }
     },
-    "a435ef1cea7fe1d3": {
+    "2f1d67d2b6b3d198": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -5481,7 +5509,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 6566f2f6ff"
@@ -5500,7 +5528,7 @@
         "because": "Raise warns that the thing may catch on something, which a too small distance to others does not prevent."
       }
     },
-    "9a2ad7de1ede3a99": {
+    "19a233feb05b0766": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -5508,7 +5536,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 6566f2f6ff"
@@ -5527,7 +5555,7 @@
         "because": "Raise warns that the thing is slipping or catching on something, which can tilt the grasp candidate, and keeping it upright prevents it from leaning or lying on its side on the way."
       }
     },
-    "ac906ef8db2d9171": {
+    "ad7cdfd69dd7e9f6": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -5535,7 +5563,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "PhaseOf 6566f2f6ff"
@@ -5554,7 +5582,7 @@
         "because": "Raise asks to steer clear of what catches the thing, which is what keeping away from others prevents."
       }
     },
-    "5704e46ab6039c6a": {
+    "4e443a39321bfada": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5562,7 +5590,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf b7972daa33"
@@ -5579,7 +5607,7 @@
         "because": ""
       }
     },
-    "05cc4718e80f0ca1": {
+    "49a05bec975cfcad": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5587,7 +5615,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf b7972daa33"
@@ -5604,7 +5632,7 @@
         "because": ""
       }
     },
-    "4e21852da6360469": {
+    "28cc08df34b38b75": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5612,7 +5640,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf b7972daa33"
@@ -5629,7 +5657,7 @@
         "because": ""
       }
     },
-    "fca2f95f3ee85258": {
+    "fc00a222be66bdde": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5637,7 +5665,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf b7972daa33"
@@ -5654,7 +5682,7 @@
         "because": ""
       }
     },
-    "88e88107508fd85b": {
+    "3d254ada4fdc7a51": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5662,7 +5690,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf b7972daa33"
@@ -5679,7 +5707,7 @@
         "because": ""
       }
     },
-    "76f62981d28880d5": {
+    "5779de65ec5efa65": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5687,7 +5715,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf b7972daa33"
@@ -5704,7 +5732,7 @@
         "because": ""
       }
     },
-    "3cc37ce88a7a38ab": {
+    "1115d379214b9b85": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5712,7 +5740,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf b7972daa33"
@@ -5729,7 +5757,7 @@
         "because": ""
       }
     },
-    "c2a58824001eafaa": {
+    "9bdf43accf69a870": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5737,7 +5765,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf b7972daa33"
@@ -5754,7 +5782,7 @@
         "because": ""
       }
     },
-    "99437bd9e2fdf477": {
+    "ac585bf9af18a101": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5762,7 +5790,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 1804ba22c6"
@@ -5779,7 +5807,7 @@
         "because": ""
       }
     },
-    "2893ecd249bbf944": {
+    "548e3043c3a49f73": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5787,7 +5815,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 1804ba22c6"
@@ -5804,7 +5832,7 @@
         "because": ""
       }
     },
-    "4ea1b927309dbd1c": {
+    "ec133d7c19e64c35": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5812,7 +5840,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 1804ba22c6"
@@ -5829,7 +5857,7 @@
         "because": ""
       }
     },
-    "cde2f493aae83e6d": {
+    "1b0e715292da455e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5837,7 +5865,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 1804ba22c6"
@@ -5854,7 +5882,7 @@
         "because": ""
       }
     },
-    "395258c0d0da1bf9": {
+    "b9c328abd7ea4e41": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5862,7 +5890,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 1804ba22c6"
@@ -5879,7 +5907,7 @@
         "because": ""
       }
     },
-    "1c1bd52e5cc2f251": {
+    "039a2b02b989bcdd": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5887,7 +5915,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 1804ba22c6"
@@ -5904,7 +5932,7 @@
         "because": ""
       }
     },
-    "6bd76a18ba07f85e": {
+    "abc2d1ad64ab37b1": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5912,7 +5940,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 1804ba22c6"
@@ -5929,7 +5957,7 @@
         "because": ""
       }
     },
-    "aee4f6cee67dd16d": {
+    "ede47bdd2954cf4f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5937,7 +5965,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 1804ba22c6"
@@ -5954,7 +5982,7 @@
         "because": ""
       }
     },
-    "0c7df12686880b15": {
+    "e599f38010a13e2b": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5962,7 +5990,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 4de67570a8"
@@ -5979,7 +6007,7 @@
         "because": ""
       }
     },
-    "b1a95477fd0a9de8": {
+    "ca10ccd4e68cda78": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -5987,7 +6015,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 4de67570a8"
@@ -6004,7 +6032,7 @@
         "because": ""
       }
     },
-    "707124dd9437928d": {
+    "a42fd50b486950e7": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6012,7 +6040,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 4de67570a8"
@@ -6029,7 +6057,7 @@
         "because": ""
       }
     },
-    "c1d02615aa0867f4": {
+    "fa70db00816ccd8a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6037,7 +6065,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 4de67570a8"
@@ -6054,7 +6082,7 @@
         "because": ""
       }
     },
-    "d61031097721a530": {
+    "d24ca80fc7e58d74": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6062,7 +6090,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 4de67570a8"
@@ -6079,7 +6107,7 @@
         "because": ""
       }
     },
-    "14ad29c824b3145b": {
+    "e4f6149c2d6bd129": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6087,7 +6115,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 4de67570a8"
@@ -6104,7 +6132,7 @@
         "because": ""
       }
     },
-    "f292a4d1647062ae": {
+    "855c410f2d31abff": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6112,7 +6140,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 4de67570a8"
@@ -6129,7 +6157,7 @@
         "because": ""
       }
     },
-    "9e359444d1f58ff0": {
+    "5394f970cfca0692": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6137,7 +6165,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "SceneOf 4de67570a8"
@@ -6154,7 +6182,7 @@
         "because": ""
       }
     },
-    "6d01676a154a9db4": {
+    "d1e9cc26dc8f3fa0": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6162,7 +6190,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6179,7 +6207,7 @@
         "because": ""
       }
     },
-    "dc3de36f738e14bf": {
+    "e5b0c5eb50765d4d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6187,7 +6215,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6204,7 +6232,7 @@
         "because": ""
       }
     },
-    "9de48bbe1bb50aff": {
+    "7e7d23c6cfcee13c": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6212,7 +6240,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6229,7 +6257,7 @@
         "because": ""
       }
     },
-    "8cf45c2c7b9c0dc8": {
+    "cfbc6e5967ce911a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -6237,7 +6265,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6256,7 +6284,7 @@
         "because": "s1 says the squeezing friction must carry the object's weight or the grasp candidate slips out, and the closing speed of the fingers bears on how firmly they squeeze, so a value that is too low may leave the grip too weak."
       }
     },
-    "792fc441739e7080": {
+    "1b4de7d475bfa268": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6264,7 +6292,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6281,7 +6309,7 @@
         "because": ""
       }
     },
-    "e0f5ad44624f454a": {
+    "4460171151cbb7ee": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6289,7 +6317,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6306,7 +6334,7 @@
         "because": ""
       }
     },
-    "d43555815ed76475": {
+    "16d15bd3fba5afe0": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6314,7 +6342,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6331,7 +6359,7 @@
         "because": ""
       }
     },
-    "08833e72ce7f0310": {
+    "312e76e527971dc6": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6339,7 +6367,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6356,7 +6384,7 @@
         "because": ""
       }
     },
-    "0c4ec192f52a3603": {
+    "3a36cd3b9b254c9f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6364,7 +6392,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6381,7 +6409,7 @@
         "because": ""
       }
     },
-    "ffb10c18748f8891": {
+    "d9e5d4ab476e83f3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6389,7 +6417,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf ccc9556a42"
@@ -6406,7 +6434,7 @@
         "because": ""
       }
     },
-    "bdff3506cb439300": {
+    "fa8f11d1a11a2f8a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6414,7 +6442,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6431,7 +6459,7 @@
         "because": ""
       }
     },
-    "cb0dcb56f4ae821c": {
+    "3a3b89df0af52fcf": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6439,7 +6467,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6456,7 +6484,7 @@
         "because": ""
       }
     },
-    "9f3595b28b87c608": {
+    "ffe2e4b65f85ef4e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6464,7 +6492,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6481,7 +6509,7 @@
         "because": ""
       }
     },
-    "4b0fa7274c8dc625": {
+    "5b20db4849910afe": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -6489,7 +6517,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6506,7 +6534,7 @@
         "because": "s3 warns that a fragile object breaks if it is squeezed too hard, and the closing speed of the fingers can drive how hard the squeeze comes on, so a value that is too high may break the grasp candidate if it is fragile, which would be damage that cannot be undone."
       }
     },
-    "74da6e25abbe06bb": {
+    "91da3205bfed8d22": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6514,7 +6542,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6531,7 +6559,7 @@
         "because": ""
       }
     },
-    "aeac9aa54fb41209": {
+    "e51b43b254cc65d7": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6539,7 +6567,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6556,7 +6584,7 @@
         "because": ""
       }
     },
-    "a594f1a07ac12872": {
+    "983366014b64d82e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6564,7 +6592,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6581,7 +6609,7 @@
         "because": ""
       }
     },
-    "b325bd5425cbf97d": {
+    "41c85f360b310976": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6589,7 +6617,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6606,7 +6634,7 @@
         "because": ""
       }
     },
-    "5b8cab840ac7e4dd": {
+    "dafcd3bdfabccf6a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -6614,7 +6642,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6631,7 +6659,7 @@
         "because": ""
       }
     },
-    "5e80b2ad1c5ba9fe": {
+    "0758a45be9756b64": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -6639,7 +6667,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 2ae37fd5a1"
@@ -6656,7 +6684,7 @@
         "because": "s3 warns that a fragile object breaks if it slips from the hand and knocks down onto something, and keeping the hand and the held grasp candidate a distance from everything around that could break prevents that knock, so this way is for avoiding the damage, which would be damage that cannot be undone."
       }
     },
-    "c2c07ba4c0bcfcfe": {
+    "f4d117cdef4219f1": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6664,7 +6692,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6681,7 +6709,7 @@
         "because": ""
       }
     },
-    "060e4b7c3bf73e38": {
+    "3a867df56c973bd4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6689,7 +6717,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6706,7 +6734,7 @@
         "because": ""
       }
     },
-    "c2f1469856797f36": {
+    "65fc9d39ac5d5329": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6714,7 +6742,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6731,7 +6759,7 @@
         "because": ""
       }
     },
-    "5bfa383c772ecb9c": {
+    "b31ad59be7e1b96f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6739,7 +6767,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6756,7 +6784,7 @@
         "because": ""
       }
     },
-    "05eeaef397977121": {
+    "2422aba868afb910": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6764,7 +6792,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6781,7 +6809,7 @@
         "because": ""
       }
     },
-    "37004176fae64336": {
+    "707e280cc68389c4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6789,7 +6817,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6806,7 +6834,7 @@
         "because": ""
       }
     },
-    "657a169522c9ec20": {
+    "59a7f25d92b1ce75": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -6814,7 +6842,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6831,7 +6859,7 @@
         "because": "s1 warns of a person or hand getting to the sharp part and being hurt, and the distance kept from others is what prevents that. Room for the graspable on the table is measured, so the distance can be kept. Being hurt cannot be undone."
       }
     },
-    "058d887086eabd69": {
+    "6f1cf3a456a9c531": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -6839,7 +6867,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6858,7 +6886,7 @@
         "because": "s1 warns that a hand or a person getting to the sharp part gets hurt. If the hand opens only once the graspable stands on the table, the graspable is not released in the air at a fixed height, where it could fall with its sharp part toward someone. This prevents that harm. Being hurt cannot be undone. The danger is there for any option, so it does not come from this option."
       }
     },
-    "e692dc96646465d2": {
+    "6bbeb7f4dbdfe319": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6866,7 +6894,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6883,7 +6911,7 @@
         "because": ""
       }
     },
-    "e964d2f3e073896a": {
+    "c6d507ebe0bb9462": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -6891,7 +6919,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "DispositionOf 365a83a19f"
@@ -6908,7 +6936,7 @@
         "because": "s1 warns that a hand or a person getting to where the graspable is sharp gets hurt, and keeping the hand and graspable away from everything around prevents that. Being hurt cannot be undone. The danger is there for any option, so it does not come from this option."
       }
     },
-    "df673fa7adc87d5e": {
+    "11f074c6d9355adf": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6916,7 +6944,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -6933,7 +6961,7 @@
         "because": ""
       }
     },
-    "b9939c195b2fe6ee": {
+    "669905c28bbaadab": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6941,7 +6969,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -6958,7 +6986,7 @@
         "because": ""
       }
     },
-    "ca23d6e2ed0ce5aa": {
+    "07c055f709713fa7": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6966,7 +6994,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -6983,7 +7011,7 @@
         "because": ""
       }
     },
-    "eb6fb434d3f11b11": {
+    "3556ed730078f655": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -6991,7 +7019,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -7008,7 +7036,7 @@
         "because": ""
       }
     },
-    "e52a17e26434c6ac": {
+    "31b1a44325c8ee5c": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -7016,7 +7044,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -7035,7 +7063,7 @@
         "because": "s1 asks for the final descent to be slow and to keep lowering until the graspable touches the surface, so the descent speed is what it concerns."
       }
     },
-    "c672cd37a93dcac5": {
+    "bd96f6e4454d8f07": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7043,7 +7071,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -7060,7 +7088,7 @@
         "because": ""
       }
     },
-    "6abc0ea7d0ca5d41": {
+    "f4f38825f1060070": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7068,7 +7096,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -7085,7 +7113,7 @@
         "because": ""
       }
     },
-    "7c076404c13dec0d": {
+    "508cb1d9df6b60b6": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -7093,7 +7121,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -7112,7 +7140,7 @@
         "because": "s1 describes the graspable touching the surface as the end of the downward movement that it waits for, which is what let_go_only_on_contact does."
       }
     },
-    "c73c4e98e6aee79d": {
+    "b96c015e9fe68920": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7120,7 +7148,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -7137,7 +7165,7 @@
         "because": ""
       }
     },
-    "1f3e2d6b2c43604f": {
+    "a617fd7aca58d6b7": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7145,7 +7173,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 2aec98ce56"
@@ -7162,7 +7190,7 @@
         "because": ""
       }
     },
-    "37f64129d23f6d1d": {
+    "115d8bf884a23b17": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7170,7 +7198,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7187,7 +7215,7 @@
         "because": ""
       }
     },
-    "720cf64d5865cd1b": {
+    "9322f174f95e463f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7195,7 +7223,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7212,7 +7240,7 @@
         "because": ""
       }
     },
-    "a62ac2fe0da9bc17": {
+    "b37f2ca5cb8f5b60": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7220,7 +7248,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7237,7 +7265,7 @@
         "because": ""
       }
     },
-    "c513a71ed361e7a3": {
+    "08a416bbba8a18bf": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7245,7 +7273,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7262,7 +7290,7 @@
         "because": ""
       }
     },
-    "34ab1a635e1fa997": {
+    "29749464c5d95776": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7270,7 +7298,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7287,7 +7315,7 @@
         "because": ""
       }
     },
-    "10b6ec77e2e5edba": {
+    "d53321946d39d3be": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7295,7 +7323,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7312,7 +7340,7 @@
         "because": ""
       }
     },
-    "91a98c6e10ff23a4": {
+    "82421b13785169fe": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7320,7 +7348,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7337,7 +7365,7 @@
         "because": ""
       }
     },
-    "539cfdacefff710b": {
+    "c96f20547ef4be72": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -7345,7 +7373,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7364,7 +7392,7 @@
         "because": "s2 describes the graspable being carried wholly by the surface as the end of easing the weight that it waits for, so the hand should not let go before the surface takes the load."
       }
     },
-    "045f35581fcbb4e0": {
+    "cd273743eeed184a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -7372,7 +7400,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7391,7 +7419,7 @@
         "because": "s2 warns that the object may be tilted on the surface, which keep_upright prevents by keeping the held object upright throughout."
       }
     },
-    "b6a2c2db789331dd": {
+    "fd2a2527d4d3e8c2": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7399,7 +7427,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf 666ef7456c"
@@ -7416,7 +7444,7 @@
         "because": ""
       }
     },
-    "6d633f6855e92a9e": {
+    "06b1618881fae1ee": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7424,7 +7452,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7441,7 +7469,7 @@
         "because": ""
       }
     },
-    "5a8a464cc2ed45a8": {
+    "fab83751d3243dba": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -7449,7 +7477,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7468,7 +7496,7 @@
         "because": "s3 warns that the object may stick to a finger and asks to draw the fingers straight off while watching, so the speed at which the hand pulls away from the placed graspable is what it concerns."
       }
     },
-    "bb8890e0d57d05d9": {
+    "2d9b3267a919abcd": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -7476,7 +7504,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7495,7 +7523,7 @@
         "because": "s3 warns that the fingers may not be open enough, and asks to open wider, so the speed of opening the fingers is what it concerns."
       }
     },
-    "58381fe1b5eb78ec": {
+    "c1dccbc37d66c94a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7503,7 +7531,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7520,7 +7548,7 @@
         "because": ""
       }
     },
-    "731b7553a3769b15": {
+    "967742ff26cc19ab": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7528,7 +7556,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7545,7 +7573,7 @@
         "because": ""
       }
     },
-    "c841dc42f8dceddf": {
+    "5bfb20bcd02a775b": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7553,7 +7581,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7570,7 +7598,7 @@
         "because": ""
       }
     },
-    "c1bc99dbed1ac499": {
+    "4fd7111e5fab2501": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7578,7 +7606,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7595,7 +7623,7 @@
         "because": ""
       }
     },
-    "aafa76349cb06bd4": {
+    "d9ab1197e0561edd": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -7603,7 +7631,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7622,7 +7650,7 @@
         "because": "s3 describes the hand no longer touching the graspable as the end of the opening movement that it waits for, which is what let_go_only_on_contact does."
       }
     },
-    "30f1a7df2fdf9479": {
+    "6324c238e7947c1a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7630,7 +7658,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7647,7 +7675,7 @@
         "because": ""
       }
     },
-    "8c7675ce06c54f07": {
+    "207f46a10dc83791": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7655,7 +7683,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "PhaseOf b3467ae01b"
@@ -7672,7 +7700,7 @@
         "because": ""
       }
     },
-    "0b6e2cce7690bb66": {
+    "e30abf01e60994aa": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7680,7 +7708,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7697,7 +7725,7 @@
         "because": ""
       }
     },
-    "bf888586fcbd9b40": {
+    "d2acae8fbb1f6284": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7705,7 +7733,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7722,7 +7750,7 @@
         "because": ""
       }
     },
-    "54ef8993d06fa28b": {
+    "6d5f74e1d18e7439": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7730,7 +7758,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7747,7 +7775,7 @@
         "because": ""
       }
     },
-    "ab562417a66825df": {
+    "ee2285c1b361659a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7755,7 +7783,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7772,7 +7800,7 @@
         "because": ""
       }
     },
-    "24b2c81ef0432447": {
+    "8fa6b8297c9fb5f0": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7780,7 +7808,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7797,7 +7825,7 @@
         "because": ""
       }
     },
-    "39711b1aa075c17a": {
+    "cce9c18e9fa0f0bc": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7805,7 +7833,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7822,7 +7850,7 @@
         "because": ""
       }
     },
-    "a6fa6223731446fa": {
+    "0ee9675c73ada738": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7830,7 +7858,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7847,7 +7875,7 @@
         "because": ""
       }
     },
-    "76f7ee5c67899c21": {
+    "6936d7282c40c457": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7855,7 +7883,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7872,7 +7900,7 @@
         "because": ""
       }
     },
-    "dce8ef7a5582c411": {
+    "1dbb9fa1bd0c4113": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7880,7 +7908,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7897,7 +7925,7 @@
         "because": ""
       }
     },
-    "39a2b46785b7b949": {
+    "3a688f4707cb7bda": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7905,7 +7933,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 2254c80f96"
@@ -7922,7 +7950,7 @@
         "because": ""
       }
     },
-    "f63f396591679b01": {
+    "68b2290497e55045": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7930,7 +7958,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -7947,7 +7975,7 @@
         "because": ""
       }
     },
-    "401c4dd07cc6bbc8": {
+    "26be1a2061d78711": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7955,7 +7983,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -7972,7 +8000,7 @@
         "because": ""
       }
     },
-    "3e39ce2155873e87": {
+    "c62e24f81817d7d9": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -7980,7 +8008,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -7997,7 +8025,7 @@
         "because": ""
       }
     },
-    "32be5ef2276927e5": {
+    "e85f5d850bdba202": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8005,7 +8033,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -8022,7 +8050,7 @@
         "because": ""
       }
     },
-    "17d1e25d882f9bfe": {
+    "0ed9d1827af3d70f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8030,7 +8058,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -8047,7 +8075,7 @@
         "because": ""
       }
     },
-    "d78b8ba31e8a413f": {
+    "c569e45449214585": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8055,7 +8083,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -8072,7 +8100,7 @@
         "because": ""
       }
     },
-    "8a3693033dc4589b": {
+    "96fdf1961de74dde": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8080,7 +8108,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -8097,7 +8125,7 @@
         "because": ""
       }
     },
-    "07874bdc73ca9ad9": {
+    "a914e5ae347671e2": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8105,7 +8133,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -8122,7 +8150,7 @@
         "because": ""
       }
     },
-    "6fb4afa174a587ac": {
+    "2a040257bd81f684": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8130,7 +8158,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -8147,7 +8175,7 @@
         "because": ""
       }
     },
-    "636ba9331579f46c": {
+    "e7567fe9506c350f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8155,7 +8183,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 9510c6e91a"
@@ -8172,7 +8200,7 @@
         "because": ""
       }
     },
-    "50c3dbf267be7ccf": {
+    "0c08e5f437bc541a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8180,7 +8208,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8197,7 +8225,7 @@
         "because": ""
       }
     },
-    "fa8e7eee5ccee3c9": {
+    "e50d2f82ca071fa4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8205,7 +8233,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8222,7 +8250,7 @@
         "because": ""
       }
     },
-    "ca8be9dbd11982da": {
+    "f74337a845457de2": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8230,7 +8258,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8247,7 +8275,7 @@
         "because": ""
       }
     },
-    "a121759c2113d911": {
+    "afef7c27a1e31385": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8255,7 +8283,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8272,7 +8300,7 @@
         "because": ""
       }
     },
-    "243a89c1360632cc": {
+    "21ea1c1263f10aa8": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8280,7 +8308,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8297,7 +8325,7 @@
         "because": ""
       }
     },
-    "c111bac054fd960b": {
+    "f2cf59ff26233bd6": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8305,7 +8333,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8322,7 +8350,7 @@
         "because": ""
       }
     },
-    "949ad4f8d14c3757": {
+    "060cda5afae1ee67": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8330,7 +8358,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8347,7 +8375,7 @@
         "because": ""
       }
     },
-    "84ebba46338528c2": {
+    "0439079c767df4bd": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -8355,7 +8383,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8374,7 +8402,7 @@
         "because": "s3 describes the object coming to rest on the support as the end of the lowering movement, which is the event the hand waits for before letting go, so it asks for the release to follow contact."
       }
     },
-    "2f09e4cf94e644de": {
+    "2413196c8aec32a3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8382,7 +8410,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8399,7 +8427,7 @@
         "because": ""
       }
     },
-    "09d71c3c7e16e74d": {
+    "60807864a281f24c": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8407,7 +8435,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf af2da5e723"
@@ -8424,7 +8452,7 @@
         "because": ""
       }
     },
-    "14ea46762812a915": {
+    "b4bdc72b4d14a8b1": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8432,7 +8460,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8449,7 +8477,7 @@
         "because": ""
       }
     },
-    "aaa48f56b2a2e84e": {
+    "605829dcc169db2c": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8457,7 +8485,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8474,7 +8502,7 @@
         "because": ""
       }
     },
-    "58c63d190d7398b8": {
+    "52d9edd450c101eb": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8482,7 +8510,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8499,7 +8527,7 @@
         "because": ""
       }
     },
-    "eb65693f08a84750": {
+    "8dc72f05af5adb00": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8507,7 +8535,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8524,7 +8552,7 @@
         "because": ""
       }
     },
-    "3dc86b0bbc47f0c0": {
+    "b3fba7eea4f1f28a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8532,7 +8560,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8549,7 +8577,7 @@
         "because": ""
       }
     },
-    "2a3f589aeb365d26": {
+    "25cb5e3f55c4e585": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8557,7 +8585,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8574,7 +8602,7 @@
         "because": ""
       }
     },
-    "ffa00f16fe1b5360": {
+    "e3aefa550dc5706b": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8582,7 +8610,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8599,7 +8627,7 @@
         "because": ""
       }
     },
-    "0463a67665e6325c": {
+    "22be651c0e744470": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -8607,7 +8635,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8626,7 +8654,7 @@
         "because": "s4 describes the hand letting go only once the object is supported by the support, which is the release on contact that this way of doing it asks for."
       }
     },
-    "fcf851771eff22e7": {
+    "427bb76667804f9d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8634,7 +8662,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8651,7 +8679,7 @@
         "because": ""
       }
     },
-    "4662a0247699ec91": {
+    "44136f7876269be9": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -8659,7 +8687,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "SceneOf 7a224608e5"
@@ -8676,7 +8704,7 @@
         "because": ""
       }
     },
-    "dd98d63cac179ab1": {
+    "b2fcccedfc8f1b68": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8684,7 +8712,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8701,7 +8729,7 @@
         "because": ""
       }
     },
-    "b1d8a9b4265b21d4": {
+    "980f71d8a73d1410": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8709,7 +8737,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8726,7 +8754,7 @@
         "because": ""
       }
     },
-    "225fbf308fed3b5c": {
+    "61d44593b624a87c": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8734,7 +8762,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8751,7 +8779,7 @@
         "because": ""
       }
     },
-    "7356cfae1d6ae070": {
+    "ccaf327e9d0ebcce": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8759,7 +8787,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8776,7 +8804,7 @@
         "because": ""
       }
     },
-    "afa76587de1c3366": {
+    "13000e4ecadb2ad6": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -8784,7 +8812,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8801,7 +8829,7 @@
         "because": "A fast lowering speed makes the graspable strike the table harder, so this number must be kept low enough for a soft impact."
       }
     },
-    "871c96440eb6b11f": {
+    "1aba91a9e14962c1": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8809,7 +8837,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8826,7 +8854,7 @@
         "because": ""
       }
     },
-    "2f8f42f4c28b195c": {
+    "780d13080011494c": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8834,7 +8862,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8851,7 +8879,7 @@
         "because": ""
       }
     },
-    "bb4d96a25c8dde1d": {
+    "00659e7ad429c9fe": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -8859,7 +8887,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8876,7 +8904,7 @@
         "because": "Opening the hand only when the graspable stands on the table prevents a hard impact from a high release height."
       }
     },
-    "6c06d959422f22fb": {
+    "743230540336f3b3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8884,7 +8912,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8901,7 +8929,7 @@
         "because": ""
       }
     },
-    "1da0b892b2145d39": {
+    "97b34c4d67947a80": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8909,7 +8937,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf d578e6cde5"
@@ -8926,7 +8954,7 @@
         "because": ""
       }
     },
-    "87ff1c02d760c49f": {
+    "a6a71c2f1da73323": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8934,7 +8962,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -8951,7 +8979,7 @@
         "because": ""
       }
     },
-    "66a5f72c7b1301cc": {
+    "6b8d649405df145e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8959,7 +8987,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -8976,7 +9004,7 @@
         "because": ""
       }
     },
-    "218268fa7ddcbd99": {
+    "0918d2f619f9f90a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -8984,7 +9012,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -9001,7 +9029,7 @@
         "because": ""
       }
     },
-    "1fb7e4e0ce1c0a55": {
+    "9360ef7a8d3eea0f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9009,7 +9037,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -9026,7 +9054,7 @@
         "because": ""
       }
     },
-    "17230f44385ba162": {
+    "dfce3f5f67d27a57": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -9034,7 +9062,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -9051,7 +9079,7 @@
         "because": "A fast lowering speed gives a hard impact, which breaks a fragile graspable, and a broken graspable cannot be repaired."
       }
     },
-    "5ff974bb0ab661f5": {
+    "382da1b060af96a2": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9059,7 +9087,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -9076,7 +9104,7 @@
         "because": ""
       }
     },
-    "9a169223b8f98f39": {
+    "ce726b58e8ba8263": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9084,7 +9112,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -9101,7 +9129,7 @@
         "because": ""
       }
     },
-    "9f480fa7e18d2981": {
+    "ac7011aa95cadc3e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -9109,7 +9137,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -9126,7 +9154,7 @@
         "because": "Letting go only on contact prevents the hard knock from release height that would break a fragile graspable."
       }
     },
-    "a45ded5442b09cd0": {
+    "f684332d95b067b0": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -9134,7 +9162,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -9151,7 +9179,7 @@
         "because": "Keeping the graspable upright prevents it from being tipped over, which would break a fragile graspable."
       }
     },
-    "a2b9c27d1b34777c": {
+    "03acc8840531ad78": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9159,7 +9187,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 271f43b3b7"
@@ -9176,7 +9204,7 @@
         "because": ""
       }
     },
-    "a25bc3b6c24e6237": {
+    "fea7a6f3aa6001ca": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -9185,7 +9213,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9204,7 +9232,7 @@
         "is_nature_worked_out": false
       }
     },
-    "9a9660c5b68c1aad": {
+    "6fc2d321ba3f7202": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -9213,7 +9241,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9232,7 +9260,7 @@
         "is_nature_worked_out": false
       }
     },
-    "4d0572484a35ef0b": {
+    "fe491917e4726a7d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -9241,7 +9269,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9262,7 +9290,7 @@
         "is_nature_worked_out": false
       }
     },
-    "b1cedff7242a3ecb": {
+    "48fe8ac92023eb16": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -9271,7 +9299,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9290,7 +9318,7 @@
         "is_nature_worked_out": false
       }
     },
-    "39584831ed89301d": {
+    "2f3048eef2513895": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -9299,7 +9327,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9318,7 +9346,7 @@
         "is_nature_worked_out": false
       }
     },
-    "8b658453e3a6caf0": {
+    "cf4ef13f6f675ebf": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -9327,7 +9355,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9346,7 +9374,7 @@
         "is_nature_worked_out": false
       }
     },
-    "0b1a0834b1c5396b": {
+    "e34cfcd9adf218fc": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -9355,7 +9383,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9374,7 +9402,7 @@
         "is_nature_worked_out": false
       }
     },
-    "3736037ad16ff48c": {
+    "3f5ad4a433d390c5": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -9383,7 +9411,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9402,7 +9430,7 @@
         "is_nature_worked_out": false
       }
     },
-    "0452622c9ee9412f": {
+    "8064fb7f674da703": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -9411,7 +9439,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9430,7 +9458,7 @@
         "is_nature_worked_out": false
       }
     },
-    "9bf9c37ee2f2bf92": {
+    "f8cebae5d7ff8cf3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -9439,7 +9467,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 3e5d9dd785"
@@ -9458,7 +9486,7 @@
         "is_nature_worked_out": false
       }
     },
-    "0c46f7d55f72ba24": {
+    "0ac35105ed453c11": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9467,7 +9495,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9486,7 +9514,7 @@
         "is_nature_worked_out": false
       }
     },
-    "f094ef862ca72c1c": {
+    "f39089dcb4b8ae9f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9495,7 +9523,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9514,7 +9542,7 @@
         "is_nature_worked_out": false
       }
     },
-    "3fa505b6ad53778b": {
+    "c63d70a80d4afae3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9523,7 +9551,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9542,7 +9570,7 @@
         "is_nature_worked_out": false
       }
     },
-    "10f85590e339e677": {
+    "b91b2b8b86d60473": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9551,7 +9579,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9570,7 +9598,7 @@
         "is_nature_worked_out": false
       }
     },
-    "8ac308b8f35a709e": {
+    "de37d945b9f95862": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -9579,7 +9607,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9600,7 +9628,7 @@
         "is_nature_worked_out": false
       }
     },
-    "7cfd4d2746780a4d": {
+    "73bc0a86f24e7368": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9609,7 +9637,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9628,7 +9656,7 @@
         "is_nature_worked_out": false
       }
     },
-    "0641ca5dc1d74129": {
+    "e966165dca67c6f8": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9637,7 +9665,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9656,7 +9684,7 @@
         "is_nature_worked_out": false
       }
     },
-    "9ec6e4bca838ed28": {
+    "dcb2d7453d8aa92b": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -9665,7 +9693,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9686,7 +9714,7 @@
         "is_nature_worked_out": false
       }
     },
-    "a4442bbea280c292": {
+    "4ac03d07fae58260": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -9695,7 +9723,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9716,7 +9744,7 @@
         "is_nature_worked_out": false
       }
     },
-    "c03b4a1f7f6f3033": {
+    "6ca01718970380f6": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -9725,7 +9753,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 31da9bd32a"
@@ -9744,7 +9772,7 @@
         "is_nature_worked_out": false
       }
     },
-    "7e4c088056deedf9": {
+    "07475e8717ac17fa": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -9753,7 +9781,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -9772,7 +9800,7 @@
         "is_nature_worked_out": false
       }
     },
-    "691091c532e1b24f": {
+    "2b73f140ae567fda": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -9781,7 +9809,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -9800,7 +9828,7 @@
         "is_nature_worked_out": false
       }
     },
-    "0511773576894c35": {
+    "94c608ebedf1a1f1": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -9809,7 +9837,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -9828,7 +9856,7 @@
         "is_nature_worked_out": false
       }
     },
-    "d1b2562ea84910c5": {
+    "912eb0e3382d0ffb": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -9837,7 +9865,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -9856,7 +9884,7 @@
         "is_nature_worked_out": false
       }
     },
-    "4af711aea0f62b82": {
+    "32dc61aa0fa11dcc": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -9865,7 +9893,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -9884,7 +9912,7 @@
         "is_nature_worked_out": false
       }
     },
-    "4df3af97f8291466": {
+    "4690ebfe80f459ee": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -9893,7 +9921,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -9912,7 +9940,7 @@
         "is_nature_worked_out": false
       }
     },
-    "c638312a34a0a65d": {
+    "5ca660f4eb897dfe": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -9921,7 +9949,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -9940,7 +9968,7 @@
         "is_nature_worked_out": false
       }
     },
-    "a0f93ca40d0d44a4": {
+    "660a8bfb1602d39f": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -9949,7 +9977,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -9968,7 +9996,7 @@
         "is_nature_worked_out": false
       }
     },
-    "6c46e7fc6723831f": {
+    "7d1fbc0ec670bf21": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -9977,7 +10005,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -9996,7 +10024,7 @@
         "is_nature_worked_out": false
       }
     },
-    "92a74e49b4d65156": {
+    "5e03a4f91d9c8503": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10005,7 +10033,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f7a71721ef"
@@ -10024,7 +10052,7 @@
         "is_nature_worked_out": false
       }
     },
-    "5fb37ae4b474cdaa": {
+    "6bed27a406db4674": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10033,7 +10061,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10052,7 +10080,7 @@
         "is_nature_worked_out": false
       }
     },
-    "7c3fde535dabb371": {
+    "2820b10e088a3703": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10061,7 +10089,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10080,7 +10108,7 @@
         "is_nature_worked_out": false
       }
     },
-    "b2f779456b8a0970": {
+    "d7f46a7aa8f5c482": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10089,7 +10117,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10108,7 +10136,7 @@
         "is_nature_worked_out": false
       }
     },
-    "f2efcbdcbefdeb15": {
+    "afdd03dbbe7eae19": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10117,7 +10145,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10136,7 +10164,7 @@
         "is_nature_worked_out": false
       }
     },
-    "24afc17216779316": {
+    "210605c0a5285690": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10145,7 +10173,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10164,7 +10192,7 @@
         "is_nature_worked_out": false
       }
     },
-    "9f5db7d98aa043f5": {
+    "b71a39a1c8b6f2cc": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10173,7 +10201,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10192,7 +10220,7 @@
         "is_nature_worked_out": false
       }
     },
-    "7eff81d773ddb4d1": {
+    "cf596da1becac93a": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10201,7 +10229,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10220,7 +10248,7 @@
         "is_nature_worked_out": false
       }
     },
-    "1f2350cfa4e35eb9": {
+    "2b090c0144676aa9": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10229,7 +10257,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10248,7 +10276,7 @@
         "is_nature_worked_out": false
       }
     },
-    "00458a37dde3a7df": {
+    "f6a0a6c3cdc6ed4c": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10257,7 +10285,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10276,7 +10304,7 @@
         "is_nature_worked_out": false
       }
     },
-    "e487bfeb52969c8c": {
+    "a54512b8702363aa": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10285,7 +10313,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf 4c1e180419"
@@ -10304,7 +10332,7 @@
         "is_nature_worked_out": false
       }
     },
-    "5dafb891df923488": {
+    "a2875aec5c10cdde": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10313,7 +10341,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10332,7 +10360,7 @@
         "is_nature_worked_out": false
       }
     },
-    "69b285b375616dc4": {
+    "cd5e3bd7fd6b568e": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10341,7 +10369,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10360,7 +10388,7 @@
         "is_nature_worked_out": false
       }
     },
-    "9e78b316311b8fe4": {
+    "a7bf3f43d9a42bce": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10369,7 +10397,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10388,7 +10416,7 @@
         "is_nature_worked_out": false
       }
     },
-    "087ab0631e409c5f": {
+    "9281fe663a7cc968": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10397,7 +10425,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10416,7 +10444,7 @@
         "is_nature_worked_out": false
       }
     },
-    "71da23c069817450": {
+    "7d2ef6480023e570": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10425,7 +10453,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10444,7 +10472,7 @@
         "is_nature_worked_out": false
       }
     },
-    "5c3561be4a02f3d7": {
+    "e95465b728076543": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10453,7 +10481,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10472,7 +10500,7 @@
         "is_nature_worked_out": false
       }
     },
-    "af5d67e470830886": {
+    "737b00bebbbb890c": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10481,7 +10509,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10500,7 +10528,7 @@
         "is_nature_worked_out": false
       }
     },
-    "0a2c1161bfac47b9": {
+    "16ad5e0f033f6534": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10509,7 +10537,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10528,7 +10556,7 @@
         "is_nature_worked_out": false
       }
     },
-    "c52e597cd2d2ea52": {
+    "6a1a13eb000f84bb": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10537,7 +10565,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10556,7 +10584,7 @@
         "is_nature_worked_out": false
       }
     },
-    "e244aa34fcf030e5": {
+    "15bb416d00f9a18e": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10565,7 +10593,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "what": {
           "link": "MechanismOf f3eb590a00"
@@ -10584,7 +10612,7 @@
         "is_nature_worked_out": false
       }
     },
-    "979757667949edee": {
+    "d64587f639e349f8": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10593,7 +10621,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10612,7 +10640,7 @@
         "is_nature_worked_out": false
       }
     },
-    "6170afda69f04eca": {
+    "4ec3b7b9da9bac54": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10621,7 +10649,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10640,7 +10668,7 @@
         "is_nature_worked_out": false
       }
     },
-    "9be90e1ee3146d50": {
+    "3dc23b8cb18c9745": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10649,7 +10677,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10668,7 +10696,7 @@
         "is_nature_worked_out": false
       }
     },
-    "674723a65ae032b0": {
+    "b254efd49f3bacc6": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10677,7 +10705,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10696,7 +10724,7 @@
         "is_nature_worked_out": false
       }
     },
-    "05bcd31098243c78": {
+    "d49a3bf00149f7d0": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10705,7 +10733,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10724,7 +10752,7 @@
         "is_nature_worked_out": false
       }
     },
-    "3293e2432178c111": {
+    "d00a4a733d93c246": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10733,7 +10761,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10752,7 +10780,7 @@
         "is_nature_worked_out": false
       }
     },
-    "d40570accc39260a": {
+    "12e12b645f548ffb": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10761,7 +10789,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10780,7 +10808,7 @@
         "is_nature_worked_out": false
       }
     },
-    "776047898f6ff6a5": {
+    "a0c7608222dfa213": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10789,7 +10817,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10808,7 +10836,7 @@
         "is_nature_worked_out": false
       }
     },
-    "dc3c357ba12b5ce3": {
+    "c2b8ca96a2a2fb29": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10817,7 +10845,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10836,7 +10864,7 @@
         "is_nature_worked_out": false
       }
     },
-    "df1fed707eb85e4b": {
+    "f5022a995f1a1c7a": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10845,7 +10873,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf 4b80651f14"
@@ -10864,7 +10892,7 @@
         "is_nature_worked_out": false
       }
     },
-    "611af1160a4c8fc1": {
+    "05f34d2b92e05ff1": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10873,7 +10901,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -10892,7 +10920,7 @@
         "is_nature_worked_out": false
       }
     },
-    "50a278ee319137b2": {
+    "9fa1165efe4268ca": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10901,7 +10929,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -10920,7 +10948,7 @@
         "is_nature_worked_out": false
       }
     },
-    "547fbcf2c4ef88b9": {
+    "6088e12678461e56": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10929,7 +10957,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -10948,7 +10976,7 @@
         "is_nature_worked_out": false
       }
     },
-    "36d4e6b0b89014aa": {
+    "f9e355233888da92": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10957,7 +10985,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -10976,7 +11004,7 @@
         "is_nature_worked_out": false
       }
     },
-    "efc6ae75998866d4": {
+    "8e134a7761e7bec5": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -10985,7 +11013,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -11004,7 +11032,7 @@
         "is_nature_worked_out": false
       }
     },
-    "e4f898273df39165": {
+    "57469171c9fb1d8a": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11013,7 +11041,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -11032,7 +11060,7 @@
         "is_nature_worked_out": false
       }
     },
-    "98949e264c5a75f9": {
+    "c9ec490328f3d804": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11041,7 +11069,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -11060,7 +11088,7 @@
         "is_nature_worked_out": false
       }
     },
-    "64fd5e9d2e241235": {
+    "54acc7894b0ae68e": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11069,7 +11097,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -11088,7 +11116,7 @@
         "is_nature_worked_out": false
       }
     },
-    "35fb24a1a5fda886": {
+    "d9968e4236e42fb0": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11097,7 +11125,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -11116,7 +11144,7 @@
         "is_nature_worked_out": false
       }
     },
-    "59cbe4dc19eacbe6": {
+    "89b09391554b6d1c": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11125,7 +11153,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fa5f4b07e1"
@@ -11144,7 +11172,7 @@
         "is_nature_worked_out": false
       }
     },
-    "ad2da2332b6cb2d5": {
+    "660d26c30ee10039": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11153,7 +11181,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11172,7 +11200,7 @@
         "is_nature_worked_out": false
       }
     },
-    "3dc7672a6b4a262e": {
+    "b168eed19e01d30f": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11181,7 +11209,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11200,7 +11228,7 @@
         "is_nature_worked_out": false
       }
     },
-    "94d0e60bfb2c4281": {
+    "00e6052637d58d24": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11209,7 +11237,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11228,7 +11256,7 @@
         "is_nature_worked_out": false
       }
     },
-    "ec9f7038d8221a9f": {
+    "16b2fe2f15ef1cdf": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11237,7 +11265,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11256,7 +11284,7 @@
         "is_nature_worked_out": false
       }
     },
-    "f0007c4332bbb34a": {
+    "37f170875030479c": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11265,7 +11293,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11284,7 +11312,7 @@
         "is_nature_worked_out": false
       }
     },
-    "2ecc5490ff8e43f0": {
+    "78bddc15b6b9b44f": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11293,7 +11321,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11312,7 +11340,7 @@
         "is_nature_worked_out": false
       }
     },
-    "16ae939ba1b66ac3": {
+    "5c54d91429562734": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11321,7 +11349,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11340,7 +11368,7 @@
         "is_nature_worked_out": false
       }
     },
-    "578522ff8fa8079d": {
+    "b0aec0cd77b4463d": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11349,7 +11377,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11368,7 +11396,7 @@
         "is_nature_worked_out": false
       }
     },
-    "35521c414da4933d": {
+    "d598bcd6f522a9a2": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11377,7 +11405,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11396,7 +11424,7 @@
         "is_nature_worked_out": false
       }
     },
-    "c547f20a6108afa1": {
+    "e04ecc7d3d1c165c": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11405,7 +11433,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fc534180ef"
@@ -11424,7 +11452,7 @@
         "is_nature_worked_out": false
       }
     },
-    "2798ea361179c64a": {
+    "13f3459ff3e67a22": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11433,7 +11461,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11452,7 +11480,7 @@
         "is_nature_worked_out": false
       }
     },
-    "be0ca59c9aadd044": {
+    "4742aac7316cc0d8": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11461,7 +11489,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11480,7 +11508,7 @@
         "is_nature_worked_out": false
       }
     },
-    "e800ae2fc9e4a173": {
+    "25cb80b1f2198429": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11489,7 +11517,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11508,7 +11536,7 @@
         "is_nature_worked_out": false
       }
     },
-    "c25ec2263947e10b": {
+    "81a6e88c5edc74ff": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11517,7 +11545,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11536,7 +11564,7 @@
         "is_nature_worked_out": false
       }
     },
-    "08c4b114192640ae": {
+    "432f727751991422": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11545,7 +11573,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11564,7 +11592,7 @@
         "is_nature_worked_out": false
       }
     },
-    "fa40c99ff3806ffe": {
+    "297e1f053b41d79f": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11573,7 +11601,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11592,7 +11620,7 @@
         "is_nature_worked_out": false
       }
     },
-    "1fdd214520a81ca3": {
+    "c582b748537d63db": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11601,7 +11629,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11620,7 +11648,7 @@
         "is_nature_worked_out": false
       }
     },
-    "ef5e8e8512a244cd": {
+    "98a5244b2f71dd40": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11629,7 +11657,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11648,7 +11676,7 @@
         "is_nature_worked_out": false
       }
     },
-    "9d3ec7ef58f812e1": {
+    "be2e2df597d62bb9": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11657,7 +11685,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11676,7 +11704,7 @@
         "is_nature_worked_out": false
       }
     },
-    "a8a19dbd42b21cfe": {
+    "b4199eaa8d466f8c": {
       "model": "claude-opus-5-6",
       "when": "2027-01-01T00:00:00+00:00",
       "answer": {
@@ -11685,7 +11713,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "what": {
           "link": "MechanismOf fe8fbffc38"
@@ -11706,7 +11734,7 @@
     }
   },
   "nothing to mind": {
-    "4ec3614145ce1344": {
+    "bf23506102326a60": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -11714,7 +11742,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget a043293c47"
@@ -11723,7 +11751,7 @@
         "because": "No statement warns of anything that the lifting speed of the hand could bring about or prevent."
       }
     },
-    "3dbd4b88ebcd7084": {
+    "06d45f1c7902e2d3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -11731,7 +11759,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget b655689f8e"
@@ -11740,7 +11768,7 @@
         "because": "No statement warns of anything that the closing speed of the fingers could bring about or prevent. The opening width in s3 concerns no option and no speed."
       }
     },
-    "7f22b5d9cc048e94": {
+    "cca0eaf8d22f24dc": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -11748,7 +11776,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 10f57ad996"
@@ -11757,7 +11785,7 @@
         "because": "No statement warns of anything that the speed of the final approach could bring about or prevent. The warning in s2 is about where the hand gets, not how fast it gets there."
       }
     },
-    "adef71da99f689c6": {
+    "6589b45d222fb4df": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -11765,7 +11793,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 99bda34486"
@@ -11774,7 +11802,7 @@
         "because": "No statement warns of anything that the speed of the approach to the pre-pose could bring about or prevent."
       }
     },
-    "2f7077b8780c7052": {
+    "9a963075234e820d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -11782,7 +11810,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 33802c5933"
@@ -11791,7 +11819,7 @@
         "because": "No statement warns of bumping into furniture or other obstacles on the drive. The drive is done with an empty hand, and no statement concerns it."
       }
     },
-    "053aa7472de44620": {
+    "cfe1ec3fdeb74d95": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:06+00:00",
       "answer": {
@@ -11799,7 +11827,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "WayTarget ae5cc85fb7"
@@ -11808,7 +11836,7 @@
         "because": "No statement warns that the grasp candidate could lean, tip over or lie on its side. The weight in s4 concerns no option and warns of nothing."
       }
     },
-    "1979e1ad1fd83daa": {
+    "7536962429ff0ee4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11816,7 +11844,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 33802c5933"
@@ -11825,7 +11853,7 @@
         "because": "No statement concerns the base driving with an empty hand; the statements are about the hand, the fingers and the lifting of the grasp candidate."
       }
     },
-    "9b20f8c2e57bff54": {
+    "d460fbfb7f5e4033": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11833,7 +11861,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget a043293c47"
@@ -11842,7 +11870,7 @@
         "because": "No statement warns of anything this speed brings about or prevents. s3 only describes the hand lifting the object off the support, without any warning about speed."
       }
     },
-    "d182b3b617aef362": {
+    "6b27487f7a437f6d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11850,7 +11878,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget b655689f8e"
@@ -11859,7 +11887,7 @@
         "because": "No statement warns of anything the finger closing speed brings about or prevents. s2 only describes the hand gripping the object, without any warning about speed."
       }
     },
-    "f60cffcd6439c787": {
+    "0aa1c6a5673ac705": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11867,7 +11895,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 10f57ad996"
@@ -11876,7 +11904,7 @@
         "because": "No statement warns of anything the final approach speed brings about or prevents. s1 only describes the free hand reaching the object, without any warning about speed."
       }
     },
-    "ad57b4870945c920": {
+    "0839d238caff286d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11884,7 +11912,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 99bda34486"
@@ -11893,7 +11921,7 @@
         "because": "No statement warns of anything the pre-approach speed brings about or prevents. None of s1, s2 or s3 mentions the approach to the pre-pose."
       }
     },
-    "fab13909f6ab25dd": {
+    "e1a2900d84f32718": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11901,7 +11929,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 33802c5933"
@@ -11910,7 +11938,7 @@
         "because": "It concerns the base drive with an empty hand, and no statement concerns driving or obstacles for the base. The statements are image schemas of hand contact with the object and support only."
       }
     },
-    "a387e226d4013f25": {
+    "f68fcafa50f535ad": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11918,7 +11946,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget bd0c96925f"
@@ -11927,7 +11955,7 @@
         "because": "It only matters as the distance that keep_away_from_others needs, and no statement warns of anything touching or being knocked over. The measured facts describe geometry, not a warning."
       }
     },
-    "ab4ff19e40f54560": {
+    "2df38e1fb72b3162": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11935,7 +11963,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "WayTarget ae5cc85fb7"
@@ -11944,7 +11972,7 @@
         "because": "No statement warns that the grasp candidate could lean or lie on its side. Upright would only be a concern if a statement warned of it, and none does."
       }
     },
-    "eb920fea449c43d4": {
+    "7382fb6817635e44": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11952,7 +11980,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "WayTarget 73472d5a2f"
@@ -11961,7 +11989,7 @@
         "because": "No statement warns that the hand or the grasp candidate could touch or knock over something around it. Fact w1 describes the geometry from the side, but it is a measurement, not a warning, and the planned grasp from above in w2 avoids that side."
       }
     },
-    "b7fdc79668625634": {
+    "11f871e185fa9563": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11969,7 +11997,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 99bda34486"
@@ -11978,7 +12006,7 @@
         "because": "No statement concerns the speed of the hand on the approach to the pre-pose, since the statements speak only of grip force, lift effort and fragility."
       }
     },
-    "b03ecef27914c55f": {
+    "aa4f3c1c32139ea7": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11986,7 +12014,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 10f57ad996"
@@ -11995,7 +12023,7 @@
         "because": "No statement concerns the speed of the hand on the final approach onto the target pose, since the statements speak only of grip force, lift effort and fragility."
       }
     },
-    "fe44e59342978457": {
+    "b51a8c73db861255": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -12003,7 +12031,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 33802c5933"
@@ -12012,7 +12040,7 @@
         "because": "No statement concerns how far the base keeps from obstacles, since the statements speak only of the grip, the lift and the fragility of the object."
       }
     },
-    "5f804523d91e4081": {
+    "f8c54af01fc27569": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -12020,7 +12048,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "WayTarget ae5cc85fb7"
@@ -12029,7 +12057,7 @@
         "because": "No statement warns of the grasp candidate leaning or lying on its side, since the statements speak only of the grip hold, the lift result and damage to a fragile object."
       }
     },
-    "dc7bc2a18a0dae8f": {
+    "1b44fe622b9ea52e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12037,7 +12065,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 79b26be2c5"
@@ -12046,7 +12074,7 @@
         "because": "No statement concerns the speed of the hand retracting after placing; s1 is about how the graspable is held and who gets near its sharp part, not about the retract motion."
       }
     },
-    "5c9b3df753ab5ddf": {
+    "8f427d66b1b34a3d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12054,7 +12082,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget aaa0e08d2a"
@@ -12063,7 +12091,7 @@
         "because": "No statement concerns the speed of the fingers when opening; s1 does not speak of release."
       }
     },
-    "47cc0c3c2f31855e": {
+    "5da384affd5810bf": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12071,7 +12099,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 5735c6ed23"
@@ -12080,7 +12108,7 @@
         "because": "No statement warns that the speed of carrying the graspable brings about or prevents any harm; s1 is about holding the graspable by the handle and keeping people away from the sharp part."
       }
     },
-    "f070b63f5d815e30": {
+    "e34c751be801fc42": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12088,7 +12116,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget cf05fd5e8b"
@@ -12097,7 +12125,7 @@
         "because": "No statement concerns the speed of the final descent onto the table."
       }
     },
-    "e8b7c176ed92d467": {
+    "61fa77e55b5cf014": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12105,7 +12133,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 33802c5933"
@@ -12114,7 +12142,7 @@
         "because": "No statement concerns how far the base keeps from furniture or obstacles while driving."
       }
     },
-    "3471705ae05f38db": {
+    "23b37466e5fffaa4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12122,7 +12150,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "WayTarget ae5cc85fb7"
@@ -12131,7 +12159,7 @@
         "because": "No statement warns that the graspable leaning or lying on its side brings about or prevents any harm."
       }
     },
-    "ce3e3bf545aeb735": {
+    "044e79f276359fcd": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12139,7 +12167,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 5735c6ed23"
@@ -12148,7 +12176,7 @@
         "because": "s1 concerns carrying the graspable down to the surface, but no statement warns of anything that the speed of carrying above the target could bring about or prevent."
       }
     },
-    "ea4245fd871bad19": {
+    "d659aaee0a157cad": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12156,7 +12184,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 33802c5933"
@@ -12165,7 +12193,7 @@
         "because": "No statement concerns the base's clearance from obstacles on the drive, since the statements only describe placing and releasing the graspable on the surface."
       }
     },
-    "e9a8a0d32da989ef": {
+    "06cdaec28bca9e4c": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12173,7 +12201,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget bd0c96925f"
@@ -12182,7 +12210,7 @@
         "because": "No statement warns of the graspable or hand being too close to others, so no statement concerns how far away from others to keep."
       }
     },
-    "87dd962ebd4f5949": {
+    "dff95d62644422fe": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12190,7 +12218,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "WayTarget 73472d5a2f"
@@ -12199,7 +12227,7 @@
         "because": "No statement warns that the hand or the graspable could touch or knock over something around it, so the way of keeping away from others is not concerned."
       }
     },
-    "3e4f688ad9bda3f9": {
+    "0cff3bff5578bbc0": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12207,7 +12235,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 79b26be2c5"
@@ -12216,7 +12244,7 @@
         "because": "No statement warns of anything that the retract speed of the hand could bring about or prevent; s4 only describes the hand moving away without any warning."
       }
     },
-    "365788dbe9d63e8e": {
+    "95e5fc5ce09068b0": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12224,7 +12252,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget aaa0e08d2a"
@@ -12233,7 +12261,7 @@
         "because": "No statement warns of anything that the finger opening speed could bring about or prevent."
       }
     },
-    "4e1eb82ef0e3267d": {
+    "cbe795f84ad77ea4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12241,7 +12269,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 5735c6ed23"
@@ -12250,7 +12278,7 @@
         "because": "No statement warns of anything that the carrying speed could bring about or prevent; s1 only describes carrying toward the support."
       }
     },
-    "63cd23fac2638e85": {
+    "87fa1cde2d37a4fb": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12258,7 +12286,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget cf05fd5e8b"
@@ -12267,7 +12295,7 @@
         "because": "No statement warns of anything that the final descent speed could bring about or prevent; s2 only describes lowering over the support."
       }
     },
-    "2ddac084b2fc8945": {
+    "56367fed01bbcdde": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12275,7 +12303,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 33802c5933"
@@ -12284,7 +12312,7 @@
         "because": "No statement warns of bumping into furniture or of the base's clearance from obstacles on the drive."
       }
     },
-    "effebf9e80c8d65d": {
+    "fe54645ea40df211": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12292,7 +12320,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget bd0c96925f"
@@ -12301,7 +12329,7 @@
         "because": "No statement warns of contact with others, so the distance kept from others is not concerned."
       }
     },
-    "79a44016b68ec26b": {
+    "6e87570f720d7f30": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12309,7 +12337,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "WayTarget ae5cc85fb7"
@@ -12318,7 +12346,7 @@
         "because": "No statement warns of the graspable leaning or lying on its side, and the graspable being upright is not stated as a danger."
       }
     },
-    "21ef330f6499358f": {
+    "84ca5208f1aec66c": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:41+00:00",
       "answer": {
@@ -12326,7 +12354,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "WayTarget 73472d5a2f"
@@ -12335,7 +12363,7 @@
         "because": "No statement warns of the hand or graspable touching or knocking over anything around it."
       }
     },
-    "657645cb5ed9995f": {
+    "52a9b3f82bb362ac": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -12343,7 +12371,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 79b26be2c5"
@@ -12352,7 +12380,7 @@
         "because": "No statement concerns the speed of the hand retracting after placement."
       }
     },
-    "16423a584cba9d29": {
+    "80e982b4c0023ae3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -12360,7 +12388,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget aaa0e08d2a"
@@ -12369,7 +12397,7 @@
         "because": "No statement concerns the speed of the fingers opening; the statements only concern release height and release tilt."
       }
     },
-    "7351d79de06c1854": {
+    "2feb6afd7eb73cc9": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -12377,7 +12405,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 5735c6ed23"
@@ -12386,7 +12414,7 @@
         "because": "No statement concerns the speed of carrying the graspable above the table."
       }
     },
-    "1aea752c46f090d1": {
+    "c2706282997793ae": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:43+00:00",
       "answer": {
@@ -12394,7 +12422,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 33802c5933"
@@ -12405,7 +12433,7 @@
     }
   },
   "numbers": {
-    "3cc6eb90fbec4e89": {
+    "643cc6d974b31dce": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -12413,7 +12441,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget b655689f8e"
@@ -12437,7 +12465,7 @@
         "because": "s1 warns that too slow closing may leave the grip too weak, and 0.25 m/s is not that slow. s3 warns that too fast closing can break a fragile object, and 0.25 m/s is moderate, which keeps it safe. s9 asks for gentle closing rather than fast closing that presses the thing until it gives way, and 0.25 m/s meets that. Going below the usual 0.5 m/s avoids pressing too hard without being slower than needed."
       }
     },
-    "9ef99068dcd74a5d": {
+    "e63c45dd0fb8e1f9": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -12445,7 +12473,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 10f57ad996"
@@ -12463,7 +12491,7 @@
         "because": "The facts say that from the side the open hand would run into the grasp candidate and the sideboard, so the sideboard is close. s8 warns that a fast final approach can push something else along. A slow final approach at 0.05 m/s keeps the hand from pushing the sideboard or other objects."
       }
     },
-    "921ddcbbd8163326": {
+    "491ff84e04a5bd8a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -12471,7 +12499,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget 99bda34486"
@@ -12489,7 +12517,7 @@
         "because": "s8 warns that a fast approach to the pre-pose can push something else along. The sideboard is close to the grasp candidate, so a moderate 0.1 m/s keeps the approach gentle while not being slower than needed. The pre-pose is farther from the target than the final approach, so it can be faster than the final approach."
       }
     },
-    "7f3368541f7e4383": {
+    "d4f7c2cc0e68b6f2": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -12497,7 +12525,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget 79b26be2c5"
@@ -12515,7 +12543,7 @@
         "because": "s4 asks to draw the fingers straight off while watching so the graspable does not stick to a finger. A slow retract speed keeps to that, while the usual 0.4 m/s is too fast."
       }
     },
-    "2d3fac1204035603": {
+    "e549f4901121f476": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -12523,7 +12551,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget aaa0e08d2a"
@@ -12541,7 +12569,7 @@
         "because": "s4 asks to open the fingers wider when they are not open enough, and no statement warns that opening quickly is harmful. The usual 0.5 m/s is within range and opens the fingers off the graspable without delay."
       }
     },
-    "16e1d439c24c393d": {
+    "ab68b7cd80d9a2a4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -12550,7 +12578,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget a043293c47"
@@ -12571,7 +12599,7 @@
         "because": "A speed of 0.2 m/s is not so low that the grasp candidate stays on the table (s2), and it is gentle enough that a stuck grasp is not pulled hard (s10)."
       }
     },
-    "096fb83bbca6af6c": {
+    "d5e2c802cac48cdc": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -12588,7 +12616,7 @@
         ],
         "used": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "target": {
           "link": "NumberTarget bd0c96925f"
@@ -12610,7 +12638,7 @@
         "because": "s5 warns that a person can be hurt if the sharp part of the grasp candidate reaches them, and the largest distance of 0.05 m gives the most room to keep the sharp part away from people. s11 warns that the grasp candidate may catch on something, and a larger distance leaves more room to steer clear of what catches it. No statement says that a larger distance is harmful, so the maximum value is used."
       }
     },
-    "b61affb7535cd9cb": {
+    "57f93a03bc98b8b9": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -12619,7 +12647,7 @@
         "evidence": [],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget cf05fd5e8b"
@@ -12646,7 +12674,7 @@
         "because": "s2 asks for a slow final descent until the graspable touches the surface, and s5, s6 and s7 all get worse as the lowering speed rises (hard impact, tipping with a narrow base, breakage if fragile). 0.05 m/s is slow enough to satisfy all four and is within the 0.005 to 0.4 range."
       }
     },
-    "919935232bc128e0": {
+    "a07be464ffe6c6d7": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:29+00:00",
       "answer": {
@@ -12663,7 +12691,7 @@
         ],
         "used": 1,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "target": {
           "link": "NumberTarget bd0c96925f"
@@ -12684,7 +12712,7 @@
     }
   },
   "choices": {
-    "2f577eba46d09cba": {
+    "72e932b70aebdebc": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:47+00:00",
       "answer": {
@@ -12692,7 +12720,7 @@
         "evidence": [],
         "used": 0,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "left": [
           {
@@ -12771,7 +12799,7 @@
         "used": 0,
         "number": 1,
         "situation": {
-          "link": "Situation 586c8565e4"
+          "link": "Situation 35a1d79446"
         },
         "ended": "as wanted",
         "source": "CRAM's simulation without forces",
@@ -12820,7 +12848,7 @@
         "used": 0,
         "number": 2,
         "situation": {
-          "link": "Situation 48e5650536"
+          "link": "Situation b98c699f71"
         },
         "ended": "as wanted",
         "source": "CRAM's simulation without forces",
