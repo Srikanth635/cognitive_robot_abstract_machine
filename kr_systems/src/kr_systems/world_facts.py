@@ -40,6 +40,11 @@ class FactSource(StrEnum):
     Somebody wrote it down, and nobody has measured it.
     """
 
+    INFERRED = "inferred"
+    """
+    CRAM's rules have recognised what something is, and nobody has said it.
+    """
+
     NOT_SEEN = "not seen"
     """
     Nobody could look, such as into a drawer that is shut.
@@ -51,6 +56,14 @@ class FactSource(StrEnum):
 
     Whoever needs it asks them one by one.
     """
+
+    @property
+    def is_from_the_world(self) -> bool:
+        """
+        Whether the world itself says it, so that it stays the same while no version of
+        the world rises.
+        """
+        return self in (FactSource.MEASURED, FactSource.INFERRED)
 
 
 class TellsItsSource(Mixin, ABC):
@@ -147,9 +160,9 @@ class WorldFacts(ABC):
     """
     Answers questions about a world as it is now, and keeps what it answered.
 
-    The same question gets the same answer until the world changes. What is not measured,
-    such as a note, can change without that, so it is looked up each time. An error is raised
-    as an error, and never becomes something that is not known.
+    The same question gets the same answer until the world changes. What is not
+    measured, such as a note, can change without that, so it is looked up each time. An
+    error is raised as an error, and never becomes something that is not known.
     """
 
     facts: list[WorldFact] = field(default_factory=list, init=False)
@@ -201,7 +214,7 @@ class WorldFacts(ABC):
             self._told.clear()
         key = self._key(question=question)
         known = self._current.get(key)
-        if known is None or known.source is not FactSource.MEASURED:
+        if known is None or not known.source.is_from_the_world:
             holds, source = self._look(question=question)
             if known is not None and self._is_same(
                 known=known, holds=holds, source=source

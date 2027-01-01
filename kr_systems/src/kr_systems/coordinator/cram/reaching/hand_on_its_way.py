@@ -17,7 +17,7 @@ import numpy as np
 from kr_systems.cram_interface.actions import Action
 from kr_systems.cram_interface.grasps import GraspCandidate
 from kr_systems.cram_interface.plans import PlanFailure, PlanRewriting, RobotAccess
-from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.robots import Arm, HasMobileBase
 from kr_systems.cram_interface.statecharts import Statechart, StatechartContext
 from kr_systems.cram_interface.world import Body
 from krrood.entity_query_language.predicate import symbolic_function
@@ -226,7 +226,7 @@ class HandOnItsWay:
             arm moves gets out of the way itself.
         """
         robot = self.context.require_extension(extension_type=RobotAccess).robot
-        if getattr(robot.mobile_base, "full_body_controlled", False):
+        if isinstance(robot, HasMobileBase) and robot.mobile_base.full_body_controlled:
             return True
         stands_T_world = np.linalg.inv(stands)
         looked_at = set()

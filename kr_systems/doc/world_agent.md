@@ -48,6 +48,10 @@ fact.holds, fact.source                                                    # 0.5
 | Does it fit between the open fingers? | `WidthBetweenFingers`, `FitsBetweenFingers` |
 | Does the open hand have room there, and what is in the way? | `HasRoomForHand`, `InTheWayOfHand` |
 | Do the joints of an arm allow this grasp from any place to stand? | `CanReach` |
+| Which hands does a robot have, which of them are free, and how far do they open? | `HandsOf`, `IsFree`, `OpeningWidthOf` |
+| Does a robot drive, also while its arm moves, and does it have a camera? | `CanDrive`, `DrivesWhileReaching`, `HasCamera` |
+| Does a robot see it now, what does a camera have in view, and what hides it? | `IsVisible`, `BodiesInViewOf`, `HiddenBy` |
+| How high does an arm hold something at most, coming from above or from the side? | `HighestReachOf` |
 | Does a finger reach into what is in it, or is the hand over its opening? | `ReachesIntoContents`, `ShareOfOpeningCovered` |
 | What has changed since the step began? | `HasMovedSince`, `RiseSince`, `FillLevelGainSince`, each with what `prepare()` gave |
 
@@ -57,7 +61,7 @@ fact.holds, fact.source                                                    # 0.5
 * **Asking changes nothing.** The twin works out the surfaces the first time that it samples places, and its version rises. `prepare()` does that when a step begins. Without it, a question about room raises `SurfaceNotPrepared`, and any question that changes the world raises `AskingChangedTheWorld`.
 * **The same places each time.** Sampling begins with the seed of the agent, and the random numbers of everybody else go on as before.
 * **One world.** A question with an object of another world, such as a copy in which Coraplex tries something, raises `AskedAboutAnotherWorld`. A copy gets an agent of its own.
-* **Where a fact is from:** measured, noted by somebody, not seen, or several sources in one query. An error is raised and never becomes "not known".
+* **Where a fact is from:** measured, noted by somebody, inferred by CRAM's rules, not seen, or several sources in one query. An error is raised and never becomes "not known".
 
 * **The meshes stay where they are.** `GraspsOn` works with copies of the meshes, because CRAM's `grasp_candidates()` moves the mesh of a part, such as a handle, each time that it is called. All its grasps are on the whole thing, also those at the handle, so that the mug comes along when it is lifted.
 
@@ -77,6 +81,12 @@ Added on 31 December 2026 for the base version of the planner. They count for an
 - **Tall things** are held 7 cm or more above what they stand on, but at least 2 cm below their top, so that the hand has room below it.
 - **From above** the hand stays so high that nothing of it gets closer than 5 mm to the bottom of the thing while it closes. Fingers on a linkage
   reach further out while they close, which CRAM's model of the hand tells. Something flat is held with the ends of the fingers then.
+- **A world that says of nothing what it is** has its furniture recognised by CRAM's `WorldReasoner` when a step begins. If somebody has named any furniture, nothing is added,
+  unless the agent is made with `recognises=WhenToRecognise.ALWAYS`, and what somebody has said always stays. What was recognised has the source `inferred`, since the rules also
+  go by the names of bodies (`IsRecognised`). `BodiesWithoutMeaning` lists what is still unknown.
+  CRAM's rules raise an error if the world has regions, such as a worked out place to stand on. So a world that comes with regions is left as it is.
+- **Every robot is taken as SDT describes it.** One with a mobile base (`HasMobileBase`) can stand anywhere, and one without reaches what is around it.
+  For a hand without two fingers CRAM does not tell where it holds something, so what depends on the hand is not known (`NOT_KNOWN`).
 - **Something high up** is reached with a hand that leans by 22.5 or 45 degrees if no arm gets straight over it (`CanReach`, `GraspsOn(lean=...)`).
   The hand leans only as far as it has to.
 - **Free places** need the whole foot of the thing on the surface (`HasWholeFootOn`), not only its middle.

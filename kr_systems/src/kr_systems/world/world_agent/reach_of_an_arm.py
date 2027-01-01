@@ -17,7 +17,7 @@ from typing import Sequence
 import numpy as np
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
-from kr_systems.cram_interface.robots import AbstractRobot, Arm
+from kr_systems.cram_interface.robots import AbstractRobot, Arm, HasMobileBase
 from kr_systems.cram_interface.world import ScrewAxisConnection
 from scipy.spatial.transform import Rotation
 
@@ -164,8 +164,10 @@ class ReachOfAnArm:
 
     is_base_free: bool = False
     """
-    Whether to look as if the base went along, for a robot that cannot do that. What the
-    hand does not get to then, it gets to from nowhere.
+    Whether to look as if the base went along, also for a robot that first drives and
+    then reaches. What the hand does not get to then, it gets to from nowhere.
+
+    A robot without a mobile base stays where it is.
     """
 
     # %% asking
@@ -242,9 +244,9 @@ class ReachOfAnArm:
         """
         Whether the base moves together with the arm.
         """
-        if self.is_base_free:
-            return True
-        return getattr(self.robot.mobile_base, "full_body_controlled", False)
+        if not isinstance(self.robot, HasMobileBase):
+            return False
+        return self.is_base_free or self.robot.mobile_base.full_body_controlled
 
     @functools.cached_property
     def _moving(self) -> tuple[list[Joint], list[Range], np.ndarray]:

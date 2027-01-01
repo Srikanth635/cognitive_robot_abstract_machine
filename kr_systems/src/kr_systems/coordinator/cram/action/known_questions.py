@@ -25,6 +25,7 @@ from kr_systems.cram_interface.things import (
     Room,
     ShelfLayer,
 )
+from kr_systems.cram_interface.robots import AbstractRobot
 from typing_extensions import Any, Mapping
 from kr_systems.world.world_agent import (
     BoxAround,
@@ -32,6 +33,7 @@ from kr_systems.world.world_agent import (
     DoorsOf,
     FillLevelOf,
     HeightOfTopOf,
+    IsVisible,
     IsShutAway,
     IsUpright,
     NamesNotedOf,
@@ -565,6 +567,57 @@ class WhatIsNoted(KnownQuestion):
             words=f"of {name} somebody has noted: {written}",
             what=Notes(values=values),
             source=FactSource.NOTED,
+        )
+
+
+@dataclass(eq=False, kw_only=True)
+class WhetherInView(KnownQuestion):
+    """
+    Whether the robot sees something from where it is.
+    """
+
+    @classproperty
+    def name(cls) -> str:
+        """
+        The question in a few words.
+        """
+        return "whether the robot sees it now"
+
+    @classproperty
+    def answered_by(cls) -> type:
+        """
+        The predicate that answers it.
+        """
+        return IsVisible
+
+    @property
+    def _robots(self) -> list[AbstractRobot]:
+        """
+        Every robot in the world.
+        """
+        return [
+            each
+            for each in self.world.world.semantic_annotations
+            if isinstance(each, AbstractRobot)
+        ]
+
+    def applies_to(self, *, thing: HasRootBody) -> bool:
+        """
+        :return: Whether there is one robot, so that it is clear which one is meant.
+        """
+        return len(self._robots) == 1
+
+    def answer(self, *, thing: HasRootBody, name: str) -> Fact:
+        (robot,) = self._robots
+        is_seen = self.ask(question=IsVisible(thing=thing, robot=robot)).holds
+        if is_seen is NOT_KNOWN:
+            return self.tell_not_known(
+                words=f"nobody knows whether the robot sees {name}"
+            )
+        verb = "sees" if is_seen else "does not see"
+        return self.tell(
+            words=f"the robot {verb} {name} from where it is now",
+            what=YesOrNoIs(is_so=is_seen),
         )
 
 

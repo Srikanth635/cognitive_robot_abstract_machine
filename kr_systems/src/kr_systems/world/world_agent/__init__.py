@@ -65,6 +65,20 @@ from kr_systems.world.world_agent.places import (
     StandsOpen,
 )
 from kr_systems.world.world_agent.reach import CanReach
+from kr_systems.world.world_agent.recognition import (
+    BodiesWithoutMeaning,
+    IsRecognised,
+    WhenToRecognise,
+)
+from kr_systems.world.world_agent.robots import (
+    CanDrive,
+    DrivesWhileReaching,
+    HandsOf,
+    HasCamera,
+    HighestReachOf,
+    IsFree,
+    OpeningWidthOf,
+)
 from kr_systems.world.world_agent.snapshot import Snapshot
 from kr_systems.world.world_agent.taking_part import (
     CanAct,
@@ -92,3 +106,4 @@ from kr_systems.world.world_agent.things import (
     SlidingFrictionOf,
     WholesOf,
 )
+from kr_systems.world.world_agent.visibility import BodiesInViewOf, HiddenBy, IsVisible

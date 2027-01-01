@@ -8,10 +8,12 @@ from semantic_digital_twin.datastructures.definitions import (
     TorsoState,
 )
 from semantic_digital_twin.reasoning.robot_predicates import (
+    get_visible_bodies,
     is_gripper_holding_something,
     is_pose_free_for_robot,
+    occluding_bodies,
 )
-from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
+from semantic_digital_twin.robots.robot_part_mixins import HasMobileBase, HasTwoFingers
 from semantic_digital_twin.robots.robot_parts import (
     AbstractRobot,
     AbstractRobotPart,
@@ -30,10 +32,13 @@ __all__ = [
     "Camera",
     "EndEffector",
     "GripperState",
+    "HasMobileBase",
     "HasTwoFingers",
     "Sensor",
     "StaticJointState",
     "TorsoState",
+    "get_visible_bodies",
     "is_gripper_holding_something",
     "is_pose_free_for_robot",
+    "occluding_bodies",
 ]

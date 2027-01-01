@@ -1,6 +1,6 @@
 """
-What is known of two robots from their models alone: which grasps their joints allow
-from any place to stand, and where their fingers are while they close.
+What is known of robots from their models alone: which grasps their joints allow from
+any place to stand, and where their fingers are while they close.
 """
 
 import numpy as np
@@ -11,6 +11,9 @@ from krrood_spatial_math.spatial_types import (
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.robots.hsrb import HSRB
 from semantic_digital_twin.robots.pr2 import PR2
+from semantic_digital_twin.robots.robot_parts import AbstractRobot
+from semantic_digital_twin.robots.tracy import Tracy
+from semantic_digital_twin.robots.unitree_g1 import UnitreeG1
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Knife,
     Mug,
@@ -25,6 +28,7 @@ from semantic_digital_twin.specifications.semantic_annotations import (
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import Scale
 
+from kr_systems import NOT_KNOWN
 from kr_systems.world.world_agent import (
     Approach,
     ApproachOf,
@@ -33,6 +37,8 @@ from kr_systems.world.world_agent import (
     GraspedPart,
     GraspsOn,
     HasRoomForHand,
+    InTheWayOfHand,
+    ReachesIntoContents,
     WidthBetweenFingers,
     open_hand_of,
 )
@@ -42,10 +48,10 @@ THICKNESS = 0.012
 LEAN = np.pi / 4
 
 
-# %% two robots with something before them
+# %% robots with something before them
 
 
-def put(*, world, kind, scale: Scale, height: float) -> None:
+def put(*, world, kind, scale: Scale, height: float, x: float | None = None) -> None:
     """
     Adds a thing that the robot does not touch where it stands.
     """
@@ -58,7 +64,7 @@ def put(*, world, kind, scale: Scale, height: float) -> None:
         world=world,
         parent=None,
         parent_T_self=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-            x=3.0 if kind is Mug else -3.0, z=height
+            x=x if x is not None else 3.0 if kind is Mug else -3.0, z=height
         ),
     )
 
@@ -76,16 +82,26 @@ def thing_at(*, robot, kind, height: float):
     )
 
 
+def robot_in_a_room(*, kind: type[AbstractRobot]) -> AbstractRobot:
+    """
+    :return: A robot of a kind in a room with nothing else.
+    """
+    world = World.create_with_root_body(root_body_name="room")
+    RobotSpecification(
+        semantic_annotation_type=kind,
+        localization_pose=HomogeneousTransformationMatrix3Dimensional(),
+    ).spawn(world=world)
+    (found,) = world.get_semantic_annotations_by_type(semantic_annotation_type=kind)
+    return found
+
+
 @pytest.fixture(scope="module", params=[PR2, HSRB], ids=lambda each: each.__name__)
 def robot(request):
     """
     A robot with a mug and a knife as high as on a table, and as on a kitchen island.
     """
-    world = World.create_with_root_body(root_body_name="room")
-    RobotSpecification(
-        semantic_annotation_type=request.param,
-        localization_pose=HomogeneousTransformationMatrix3Dimensional(),
-    ).spawn(world=world)
+    found = robot_in_a_room(kind=request.param)
+    world = found._world
     for height in (ON_A_TABLE, ON_AN_ISLAND):
         put(world=world, kind=Mug, scale=Scale(x=0.06, y=0.06, z=0.1), height=height)
         put(
@@ -94,9 +110,6 @@ def robot(request):
             scale=Scale(x=0.2, y=0.02, z=THICKNESS),
             height=height,
         )
-    (found,) = world.get_semantic_annotations_by_type(
-        semantic_annotation_type=request.param
-    )
     return found
 
 
@@ -200,3 +213,50 @@ def test_every_robot_reaches_what_is_flat_and_high_up_if_its_hand_leans(robot):
         and HasRoomForHand(grasp=each, end_effector=arm.end_effector)()
         for each in found
     )
+
+
+# %% robots that are built in another way
+
+
+@pytest.mark.parametrize("x, is_reachable", [(0.8, True), (3.0, False)])
+def test_a_robot_without_a_base_reaches_only_what_is_around_it(x, is_reachable):
+    robot = robot_in_a_room(kind=Tracy)
+    height = 1.1
+    put(
+        world=robot._world,
+        kind=Mug,
+        scale=Scale(x=0.06, y=0.06, z=0.1),
+        height=height,
+        x=x,
+    )
+    mug = thing_at(robot=robot, kind=Mug, height=height)
+    answers = [
+        CanReach(grasp=each, arm=arm)()
+        for each in GraspsOn(thing=mug, part=GraspedPart.BODY)()
+        for arm in robot.all_arms
+    ]
+    assert any(answers) is is_reachable
+
+
+def test_what_a_hand_with_many_fingers_can_do_is_not_known():
+    robot = robot_in_a_room(kind=UnitreeG1)
+    put(
+        world=robot._world,
+        kind=Mug,
+        scale=Scale(x=0.06, y=0.06, z=0.1),
+        height=ON_A_TABLE,
+    )
+    grasp = grasp_at(robot=robot, height=ON_A_TABLE, approach=Approach.FROM_ABOVE)
+    arm = robot.all_arms[0]
+    questions = [
+        CanReach(grasp=grasp, arm=arm),
+        *[
+            kind(grasp=grasp, end_effector=arm.end_effector)
+            for kind in (FitsBetweenFingers, HasRoomForHand, ReachesIntoContents)
+        ],
+    ]
+    answers = [
+        InTheWayOfHand(grasp=grasp, end_effector=arm.end_effector)(),
+        *[each.said for each in questions],
+    ]
+    assert answers == [NOT_KNOWN] * len(answers)

@@ -33,7 +33,7 @@ from kr_systems.cram_interface.grasps import (
     GraspCandidate,
     PinchTheTopOfAWall,
 )
-from kr_systems.cram_interface.robots import GripperState, HasTwoFingers
+from kr_systems.cram_interface.robots import EndEffector, GripperState, HasTwoFingers
 from kr_systems.cram_interface.things import Handle, HasParts, IsGraspable
 from kr_systems.cram_interface.world import Body
 from trimesh.collision import CollisionManager
@@ -62,6 +62,19 @@ class Approach(StrEnum):
     FROM_THE_SIDE = "from the side"
     FROM_BELOW = "from below"
 
+    @property
+    def steepness(self) -> float:
+        """
+        How steeply a hand that comes like this points down, in degrees, in the middle
+        of what counts as that.
+        """
+        return {
+            Approach.FROM_ABOVE: 90.0,
+            Approach.SLANTED: 45.0,
+            Approach.FROM_THE_SIDE: 0.0,
+            Approach.FROM_BELOW: -90.0,
+        }[self]
+
 
 ROOM_UNDER_THE_HAND = 0.07
 """
@@ -86,6 +99,7 @@ above, in metres.
 
 A plate has a floor that a finger would be in otherwise.
 """
+
 
 # %% the shapes that a question goes by
 
@@ -747,9 +761,12 @@ class AboutAHand(ABC):
     The grasp.
     """
 
-    end_effector: HasTwoFingers
+    end_effector: EndEffector
     """
     The hand.
+
+    What is asked of one without two fingers is not known, since CRAM does not tell
+    where it holds something.
     """
 
     @classproperty
@@ -760,10 +777,12 @@ class AboutAHand(ABC):
         return "grasp"
 
     @property
-    def hand(self) -> OpenHand:
+    def hand(self) -> OpenHand | NotKnown:
         """
-        The shape of the hand once it is open.
+        The shape of the hand once it is open, as far as it is known.
         """
+        if not isinstance(self.end_effector, HasTwoFingers):
+            return NOT_KNOWN
         return open_hand_of(self.end_effector)
 
     @functools.cached_property
@@ -795,10 +814,10 @@ class FitsBetweenFingers(AboutAHand, YesOrNo):
     @property
     def said(self) -> bool | NotKnown:
         """
-        Yes or no, or that nobody knows how wide it is there.
+        Yes or no, or that nobody knows how wide it is there or how far the hand opens.
         """
         width = WidthBetweenFingers(grasp=self.grasp)()
-        if width is NOT_KNOWN:
+        if width is NOT_KNOWN or self.hand is NOT_KNOWN:
             return NOT_KNOWN
         return bool(width + self.room_to_spare <= self.hand.opening)
 
@@ -813,6 +832,8 @@ class InTheWayOfHand(AboutAHand, ValueOf):
     """
 
     def __call__(self) -> list[Body]:
+        if self.hand is NOT_KNOWN:
+            return NOT_KNOWN
         world_T_grasp, hand = self.grasp.world_T_grasp.to_np(), self.hand
         others, own = self._others_and_own()
         there = hand.placed(frame_T_grasp=world_T_grasp)
@@ -882,11 +903,12 @@ class HasRoomForHand(AboutAHand, YesOrNo):
     """
 
     @property
-    def said(self) -> bool:
+    def said(self) -> bool | NotKnown:
         """
-        Yes or no.
+        Yes, no or not known.
         """
-        return not InTheWayOfHand(grasp=self.grasp, end_effector=self.end_effector)()
+        met = InTheWayOfHand(grasp=self.grasp, end_effector=self.end_effector)()
+        return NOT_KNOWN if met is NOT_KNOWN else not met
 
 
 # %% what becomes of the contents
@@ -901,8 +923,11 @@ class ReachesIntoContents(AboutAHand, YesOrNo):
     @property
     def said(self) -> bool | NotKnown:
         """
-        Yes or no, or that nobody has measured how full it is, if that matters.
+        Yes or no, or that nobody has measured how full it is, if that matters, or where
+        the fingers are.
         """
+        if self.hand is NOT_KNOWN:
+            return NOT_KNOWN
         points = np.vstack([each.vertices for each in self.hand_at_thing])
         inside = points[self.shape.is_inside(points=points)]
         if not len(inside):
@@ -926,6 +951,8 @@ class ShareOfOpeningCovered(AboutAHand, ValueOf):
         points = self.shape.points_in_opening()
         if not len(points):
             return DOES_NOT_APPLY
+        if self.hand is NOT_KNOWN:
+            return NOT_KNOWN
         upwards = np.tile([0.0, 0.0, 1.0], (len(points), 1))
         covered = np.zeros(len(points), dtype=bool)
         for each in self.hand_at_thing:

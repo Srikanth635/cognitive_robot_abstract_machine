@@ -31,6 +31,8 @@ from kr_systems.cram_interface.world import (
 from krrood_image.color import Color
 from typing_extensions import Any
 
+from kr_systems.world.world_agent.recognition import NamesTheUnnamed
+
 
 def body_of(thing: HasRootBody | KinematicStructureEntity) -> KinematicStructureEntity:
     """
@@ -43,7 +45,7 @@ def body_of(thing: HasRootBody | KinematicStructureEntity) -> KinematicStructure
 
 
 @dataclass(eq=False, kw_only=True)
-class AnnotationsOf(ValueOf):
+class AnnotationsOf(ValueOf, TellsItsSource):
     """
     Every annotation of the same body, such as a carton, its contents and what somebody
     noted.
@@ -63,6 +65,13 @@ class AnnotationsOf(ValueOf):
             for each in body._world.semantic_annotations
             if getattr(each, "root", None) is body
         ]
+
+    @property
+    def source(self) -> FactSource:
+        is_recognised = any(
+            NamesTheUnnamed.has_recognised(annotation=each) for each in self()
+        )
+        return FactSource.INFERRED if is_recognised else FactSource.MEASURED
 
 
 @dataclass(eq=False, kw_only=True)

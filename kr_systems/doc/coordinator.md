@@ -313,6 +313,11 @@ and has it lifted above that. A thing stays at this height until it is put down,
 is entered from above and not run into. If the arm does not get up that far, the lower height is tried next. It works for any thing in anything that is open at the top. The backend uses it whenever the plan leaves
 `retreat_distance` open.
 
+## What it knows of the robot
+
+**The robot** is told to the model by what it can do (`RobotAbilities`), as the world agent reads it from the digital twin, and never by its name. What was
+decided for one robot is also used for another whose hands and base do the same, with openings that differ by less than a quarter.
+
 ## What it learns from surprises
 
 No model is needed to notice any of this.
