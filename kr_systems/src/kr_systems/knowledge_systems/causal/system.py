@@ -7,21 +7,22 @@ import typing
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from kr_systems import InUse, KnowledgeSystem, Learned, Statement
+from kr_systems import NOT_KNOWN, InUse, KnowledgeSystem, Learned, NotKnown, Statement
 
 from kr_systems.knowledge_systems.causal.actions import NamedAction, action_called
 from kr_systems.knowledge_systems.causal.building import build
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel
-from kr_systems.knowledge_systems.causal.checks import FOUND, problems_of, read
+from kr_systems.knowledge_systems.causal.checks import FOUND, Said, problems_of, read
 from kr_systems.knowledge_systems.causal.questions import AskedAction, CausesOfAnAction
 from kr_systems.knowledge_systems.causal.revising import AskedRevision, Happened, RevisedCauses, WhatHappened, can_explain
 from kr_systems.knowledge_systems.causal.runs import Run, RunBook, Runs
+from kr_systems.knowledge_systems.causal.scales import Quantity, Scale, readable_scales
 from kr_systems.knowledge_systems.causal.sequences import LinksBetweenSteps, Step, Steps, joined
 from kr_systems.knowledge_systems.causal.situations import Situation
-from kr_systems.knowledge_systems.causal.words import CausalError, NoSuchModel
+from kr_systems.knowledge_systems.causal.words import CausalError, NoSuchModel, Role, SourceOfNumber
 
 LIBRARY = Path(__file__).with_name("library.json")
-"""What models have said about some actions, unchanged.  It only saves asking for them again."""
+"""What models have said about some actions.  It only saves asking for them again."""
 
 
 class CausalSystem(KnowledgeSystem):
@@ -51,6 +52,7 @@ class CausalSystem(KnowledgeSystem):
         """
         self._learned = Learned(learned, sorts=("actions", "earlier"), needs=("found",), error=CausalError)
         self._library = Learned(library, sorts=("actions",), needs=("found",), error=CausalError)
+        self._scales = Learned(None if library is None else Path(__file__).with_name("scales.json"), sorts=("scales",), error=CausalError)
         self._links = Learned(_beside(learned, "links"), sorts=("sequences",), needs=("links",), error=CausalError)
         self._runs = RunBook(Learned(_beside(learned, "runs"), sorts=("runs",), needs=("action", "observed"), error=CausalError))
 
@@ -183,8 +185,10 @@ class CausalSystem(KnowledgeSystem):
         if entry is None:
             why = self._asking.problems.get(name) if self._asking else None
             raise NoSuchModel(f"Nobody has said what these have to do with each other: {name}. " + (why or "A model can be asked inside of `with system.asking(...)`."))
+        scales = {step.named(each): scale for step in made for each, scale in self._scales_of(name=step.action, said=step.said).items()}
         real = {f"{step.label} {role.replace('_', ' ')}": thing for step, each in zip(made, steps, strict=True) if not isinstance(each, str) for role, thing in each[1].items()}
-        return build(name, joined(about, contract.read(about, entry["answer"])), real, entry["model"], self._runs.of(name, also=lambda run: self._to_steps(about, run)))
+        runs = self._runs.of(name, also=lambda run: self._to_steps(about, run))
+        return self._asked_about_in_world(model=build(name, joined(about, contract.read(about, entry["answer"])), real, entry["model"], runs, scales))
 
     def _to_steps(self, steps: Steps, run: Run) -> None:
         """What a run of a sequence shows of each step counts for that action too."""
@@ -227,7 +231,25 @@ class CausalSystem(KnowledgeSystem):
             raise CausalError(f"Nobody called {', '.join(unknown)} takes part in {name!r}, only {', '.join(said.participants)}.")
         if problems := problems_of(said):  # somebody changed the file, or there are new checks
             raise NoSuchModel(f"What is known of {name!r} cannot be right. {' '.join(problems)}")
-        return build(name, said, things, entry["model"], self._runs_of(name))
+        return self._asked_about_in_world(model=build(name, said, things, entry["model"], self._runs_of(name), self._scales_of(name=name, said=said)))
+
+    def _scales_of(self, *, name: str, said: Said) -> dict[str, Scale]:
+        """Those whose words the model still uses."""
+        values = {each.name: {*each.values} for each in said.variables}
+        return {each: scale for each, scale in readable_scales(entry=self._scales["scales"].get(name)).items() if {*scale.starts} <= values.get(each, set())}
+
+    def _asked_about_in_world(self, *, model: CausalModel) -> CausalModel:
+        """Notes what the world says of those who take part."""
+        for thing in model.participants.values():
+            for quantity in dict.fromkeys(each.scale.quantity for each in model.variables if each.scale is not None and each.about is thing and each.role is Role.GIVEN):
+                number = self._told_by_world(thing=thing, quantity=quantity)
+                if number is not NOT_KNOWN:
+                    model.tell(quantity=quantity, number=number, source=SourceOfNumber.WORLD, thing=thing)
+        return model
+
+    def _told_by_world(self, *, thing: typing.Any, quantity: Quantity) -> float | NotKnown:
+        """What is measured of a thing.  Nobody is asked here, see :mod:`kr_systems.knowledge_systems.causal.digital_twin`."""
+        return NOT_KNOWN
 
     def _ask(self, name: str, participants: tuple[str, ...], action: NamedAction | None, consider: tuple[str, ...] = ()) -> bool:
         about = AskedAction(name=name, participants=participants, consider=consider)

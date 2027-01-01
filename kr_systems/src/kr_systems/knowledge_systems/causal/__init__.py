@@ -2,7 +2,7 @@
 
 from kr_systems import Claude, Evidence, IsHypothesis, NoAnswer, Prepared, SaidBy, Standing, StandingOf, Statement
 
-from kr_systems.knowledge_systems.causal.actions import ACTIONS, NamedAction
+from kr_systems.knowledge_systems.causal.actions import ACTIONS, NamedAction, action_called
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel, CausalVariable, Mechanism
 from kr_systems.knowledge_systems.causal.comparing import compare
 from kr_systems.knowledge_systems.causal.equations import Rule
@@ -21,6 +21,7 @@ from kr_systems.knowledge_systems.causal.predicates import (
     WentWell,
 )
 from kr_systems.knowledge_systems.causal.runs import Run, Strategy
+from kr_systems.knowledge_systems.causal.scales import Interval, Quantity, Reading, Scale
 from kr_systems.knowledge_systems.causal.situations import ActualCause, Change, Fact, OpenQuestion, Situation
 from kr_systems.knowledge_systems.causal.system import CausalSystem
 from kr_systems.knowledge_systems.causal.words import (
@@ -33,6 +34,7 @@ from kr_systems.knowledge_systems.causal.words import (
     OURS,
     PEARL_2009,
     WOODWARD_2003,
+    CannotTakePart,
     CausalError,
     Known,
     NoSuchModel,

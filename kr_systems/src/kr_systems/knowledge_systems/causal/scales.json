@@ -1,0 +1,204 @@
+{
+  "scales": {
+    "PickingUp": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "object weight": {
+          "quantity": "mass",
+          "from": {
+            "light": 0,
+            "medium": 0.3,
+            "heavy": 1.5
+          }
+        },
+        "object surface": {
+          "quantity": "friction",
+          "from": {
+            "slippery": 0,
+            "grippy": 0.4
+          }
+        },
+        "fragility": {
+          "quantity": "brittleness",
+          "from": {
+            "sturdy": 0,
+            "fragile": 1
+          }
+        },
+        "grip force": {
+          "quantity": "finger press",
+          "from": {
+            "light": 0,
+            "firm": 5,
+            "hard": 40
+          }
+        }
+      }
+    },
+    "Placing": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "object shape": {
+          "quantity": "slenderness",
+          "from": {
+            "wide base": 0,
+            "narrow base": 2
+          }
+        },
+        "support slope": {
+          "quantity": "tilt",
+          "from": {
+            "level": 0,
+            "sloped": 0.05
+          }
+        },
+        "object fragility": {
+          "quantity": "brittleness",
+          "from": {
+            "sturdy": 0,
+            "fragile": 1
+          }
+        },
+        "lowering speed": {
+          "quantity": "lowering speed",
+          "from": {
+            "slow": 0,
+            "fast": 0.15
+          }
+        }
+      }
+    },
+    "Pouring": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "tilt speed": {
+          "quantity": "turning speed",
+          "from": {
+            "slow": 0,
+            "medium": 0.3,
+            "fast": 1.0
+          }
+        },
+        "contents supply": {
+          "quantity": "amount inside",
+          "from": {
+            "short": 0,
+            "just enough": 0.0001,
+            "plenty": 0.00025
+          }
+        },
+        "goal opening": {
+          "quantity": "opening width",
+          "from": {
+            "narrow": 0,
+            "wide": 0.06
+          }
+        },
+        "goal room": {
+          "quantity": "room inside",
+          "from": {
+            "short": 0,
+            "just enough": 0.0001,
+            "plenty": 0.00025
+          }
+        }
+      }
+    },
+    "Carrying": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "object weight": {
+          "quantity": "mass",
+          "from": {
+            "light": 0,
+            "medium": 0.3,
+            "heavy": 1.5
+          }
+        },
+        "grip force": {
+          "quantity": "finger press",
+          "from": {
+            "light": 0,
+            "firm": 5,
+            "hard": 40
+          }
+        },
+        "move speed": {
+          "quantity": "carrying speed",
+          "from": {
+            "slow": 0,
+            "medium": 0.1,
+            "fast": 0.5
+          }
+        },
+        "grip slippery": {
+          "quantity": "friction",
+          "from": {
+            "yes": 0,
+            "no": 0.4
+          }
+        },
+        "object fragile": {
+          "quantity": "brittleness",
+          "from": {
+            "no": 0,
+            "yes": 1
+          }
+        }
+      }
+    },
+    "Transporting": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "object weight": {
+          "quantity": "mass",
+          "from": {
+            "light": 0,
+            "heavy": 1.5
+          }
+        },
+        "object slippery": {
+          "quantity": "friction",
+          "from": {
+            "yes": 0,
+            "no": 0.4
+          }
+        },
+        "object shape": {
+          "quantity": "slenderness",
+          "from": {
+            "broad": 0,
+            "narrow": 2
+          }
+        },
+        "surface level": {
+          "quantity": "tilt",
+          "from": {
+            "level": 0,
+            "tilted": 0.05
+          }
+        },
+        "object fragile": {
+          "quantity": "brittleness",
+          "from": {
+            "no": 0,
+            "yes": 1
+          }
+        },
+        "grip force": {
+          "quantity": "finger press",
+          "from": {
+            "weak": 0,
+            "firm": 5,
+            "crushing": 40
+          }
+        }
+      }
+    }
+  }
+}

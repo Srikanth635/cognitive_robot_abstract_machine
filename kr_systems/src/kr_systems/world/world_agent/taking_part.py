@@ -19,8 +19,37 @@ from kr_systems.cram_interface.things import (
     IsGraspable,
     Wall,
 )
-from kr_systems.cram_interface.world import KinematicStructureEntity, SemanticAnnotation
+from kr_systems.cram_interface.world import (
+    Body,
+    KinematicStructureEntity,
+    SemanticAnnotation,
+)
 from kr_systems.world.world_agent.things import AnnotationsOf
+from typing_extensions import Any
+
+
+def is_in_world(*, thing: Any) -> bool:
+    """
+    :return: Whether something is a thing or a body that stands in a world.
+    """
+    return isinstance(thing, HasRootBody | Body) and thing._world is not None
+
+
+def annotation_of(*, thing: Any) -> SemanticAnnotation | None:
+    """
+    :return: What the digital twin says that a thing or a body is. If it says several
+        things of it, what can be grasped comes first. None if it says nothing.
+    """
+    if not is_in_world(thing=thing):
+        return None
+    if isinstance(thing, HasRootBody):
+        return thing
+    annotations = AnnotationsOf(thing=thing)()
+    said = [each for each in annotations if isinstance(each, HasRootBody)]
+    return next(
+        (each for each in said if isinstance(each, IsGraspable)),
+        said[0] if said else None,
+    )
 
 
 @dataclass(eq=False, kw_only=True)

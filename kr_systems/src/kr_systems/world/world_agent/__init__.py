@@ -65,7 +65,12 @@ from kr_systems.world.world_agent.places import (
     StandsOpen,
 )
 from kr_systems.world.world_agent.snapshot import Snapshot
-from kr_systems.world.world_agent.taking_part import CanAct, CanBeTaken
+from kr_systems.world.world_agent.taking_part import (
+    CanAct,
+    CanBeTaken,
+    annotation_of,
+    is_in_world,
+)
 from kr_systems.world.world_agent.things import (
     AnnotationsOf,
     Box,

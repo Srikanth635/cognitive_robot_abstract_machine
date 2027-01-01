@@ -4,18 +4,21 @@ from __future__ import annotations
 
 import typing
 from collections.abc import Mapping
+from types import MappingProxyType
 
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel, CausalVariable, Mechanism
 from kr_systems.knowledge_systems.causal.checks import Said
 from kr_systems.knowledge_systems.causal.runs import Runs
+from kr_systems.knowledge_systems.causal.scales import Scale
 
 
 def build(
-    name: str, said: Said, things: Mapping[str, typing.Any], said_by: str | None, runs: Runs | None = None
+    name: str, said: Said, things: Mapping[str, typing.Any], said_by: str | None, runs: Runs | None = None, scales: Mapping[str, Scale] = MappingProxyType({})
 ) -> CausalModel:
     """
     :param things: what the participants are, by the names that the model uses.  One that is left out is its name.
     :param runs: what was observed of it so far.
+    :param scales: what the values of some variables mean in numbers.
     """
     participants = {each: things.get(each, each) for each in said.participants}
     equations = said.equations
@@ -28,6 +31,7 @@ def build(
             usual=each.usual,
             wanted=each.wanted,
             about=None if each.about is None else participants[each.about],
+            scale=scales.get(each.name),
             model=model,
             said_by=said_by,
         )

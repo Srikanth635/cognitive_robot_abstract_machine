@@ -11,7 +11,8 @@ from functools import cached_property
 from kr_systems import Evidence, Statement
 
 from kr_systems.knowledge_systems.causal.equations import Equations, Rule, least_unusual
-from kr_systems.knowledge_systems.causal.runs import Runs, Strategy, evidence_on, strategies_in
+from kr_systems.knowledge_systems.causal.runs import Run, Runs, Strategy, evidence_on, strategies_in
+from kr_systems.knowledge_systems.causal.scales import Quantity, Reading, Scale
 from kr_systems.knowledge_systems.causal.words import CausalError, Role
 
 if typing.TYPE_CHECKING:
@@ -32,6 +33,8 @@ class CausalVariable(Statement):
     """The values that are a success, if it is an outcome.  Empty for everything else."""
     about: typing.Any = None
     """Whose it is: the thing itself, if the caller said what it is, and else its name.  None if it is about nothing in particular."""
+    scale: Scale | None = None
+    """What its values mean in numbers, if anybody said so."""
     model: CausalModel = field(repr=False)
     said_by: str | None = None
     evidence: list[Evidence] = field(default_factory=list, repr=False)
@@ -114,6 +117,8 @@ class CausalModel(Statement):
     """The same as plain data, for working things out."""
     runs: Runs = field(default_factory=Runs, repr=False)
     """Every time that it was carried out and somebody told of it."""
+    readings: dict[str, Reading] = field(default_factory=dict, repr=False)
+    """What is known in numbers of how it is this time, by the name of the variable.  Whoever asks something and says nothing of these goes by them."""
     said_by: str | None = None
     evidence: list[Evidence] = field(default_factory=list, repr=False)
 
@@ -182,21 +187,53 @@ class CausalModel(Statement):
             found[each.name] = plain
         return found
 
+    # What is known in numbers ---------------------------------------------------------------------------
+
+    @property
+    def told(self) -> dict[str, str]:
+        """The values that follow from the numbers that are known, by the names of the variables."""
+        return {name: reading.value for name, reading in self.readings.items()}
+
+    def tell(self, *, quantity: Quantity, number: float, source: str, thing: typing.Any = None) -> list[Reading]:
+        """
+        Notes a number for every variable that is about this quantity, unless somebody gave one before.  Those who count most are to be asked first.
+
+        :param source: who says the number.
+        :param thing: what it is the number of, if more than one of those that take part can have one.
+        :return: what it means in the words of the model.  Empty if it does not matter here.
+        """
+        new = [
+            Reading(variable=each, number=number, source=source, scale=each.scale)
+            for each in self.variables
+            if each.mechanism is None and each.scale is not None and each.scale.quantity is quantity and each.name not in self.readings and (thing is None or each.about is thing)
+        ]
+        self.readings |= {each.variable.name: each for each in new}
+        return new
+
+    def run_with(self, *, observed: Mapping[str, str], source: str, noticed: str = "", is_simulation: bool = True, rests_on: tuple[str, ...] = ()) -> Run:
+        """One time with what was observed of it and what the readings say of its circumstances and choices.  It is not kept yet, see :meth:`Runs.add`."""
+        seen = self.values_from(observed)
+        scales = [each.scale.said_by for name, each in self.readings.items() if name not in seen]
+        return Run(
+            observed=self.told | seen, source=source, noticed=noticed, is_simulation=is_simulation, rests_on=tuple(dict.fromkeys((*rests_on, *scales)))
+        )  # fmt: skip
+
     # The three sorts of questions ---------------------------------------------------------------------
 
     def what_if(self, **set_to: str) -> Situation:
         """
-        How it turns out if these are set and everything else is as usual.  Anything can be set, also what a mechanism would decide otherwise; what acts on it then does not
+        How it turns out if these are set and everything else is as it is known to be, or else as usual.  Anything can be set, also what a mechanism would decide otherwise; what acts on it then does not
         matter any more, and what it acts on follows.  It is the second step of Pearl's ladder::
 
             pouring.what_if(tilt_speed="fast").value_of("spilled")
         """
         do = self.values_from(set_to)
-        return self._situation({each: self.usual[each] for each in self.equations.roots}, do=do)
+        known = {name: value for name, value in self.told.items() if name not in do}
+        return self._situation({each: known.get(each, self.usual[each]) for each in self.equations.roots}, observed=known, do=do)
 
     def explain(self, **observed: str) -> list[Situation]:
         """
-        Everything that may have been the case, given what was observed.  What nobody said anything about is as usual, unless something unusual is needed to explain what was
+        Everything that may have been the case, given what was observed.  What nobody said anything about, also not in :attr:`readings`, is as usual, unless something unusual is needed to explain what was
         observed.  If different unusual things would each explain it, there is a situation for each, those with the fewest first, and of these the ones in
         which something unusual that was seen had a part.  Before acting, it says what to expect, given what
         is known so far.
@@ -204,7 +241,7 @@ class CausalModel(Statement):
         :return: Empty if the model cannot explain it.  Then a mechanism is wrong, or something that matters is missing.  :func:`~kr_systems.knowledge_systems.causal.comparing.compare` says which
         mechanism, and :meth:`CausalSystem.revise` has a model put it right.
         """
-        seen = self.values_from(observed)
+        seen = self.told | self.values_from(observed)
         found = [self._situation(context, observed=seen) for context in least_unusual(self.equations, self.usual, seen)]
         if len(found) > 1:  # stable, so the fewest still come first among those that make as much use of what was seen
             odd = {name for name, value in seen.items() if value != self.usual[name] and name in self.equations.roots}

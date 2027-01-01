@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import enum
+from dataclasses import dataclass
+
+from krrood.exceptions import DataclassException
 
 from kr_systems import KnowledgeError
 
@@ -26,6 +29,33 @@ class NoSuchModel(CausalError, LookupError):
     """There is no causal model for something, and the text says why."""
 
 
+@dataclass(kw_only=True)
+class CannotTakePart(CausalError, DataclassException):
+    """Somebody named a thing for a part that it cannot play, by what the digital twin says that it is."""
+
+    action: str
+    """What was to be done."""
+    role: str
+    """The part."""
+    is_a: str
+    """What the thing is."""
+
+    def error_message(self) -> str:
+        return f"The {self.role} of {self.action!r} cannot be a {self.is_a}."
+
+    def suggest_correction(self) -> str:
+        return f"Name another thing as the {self.role}, or correct what the digital twin says of this one."
+
+
+class SourceOfNumber(enum.StrEnum):
+    """Who says a number of a thing or of what is done."""
+
+    WORLD = "the digital twin"
+    PLAN = "what was decided"
+    PROPERTIES = "the properties"
+    """What is usual of such things, or noted of this one."""
+
+
 class Role(enum.StrEnum):
     """What decides the value of a variable."""
 
@@ -41,7 +71,7 @@ class Known(enum.StrEnum):
     """How the value in a situation came about."""
 
     OBSERVED = "observed"
-    """Somebody said that it is so."""
+    """Somebody said that it is so, or measured it."""
     ASSUMED = "assumed"
     """Nobody said anything, so it is taken to be as usual, or as it has to be to explain what was observed."""
     SET = "set"
