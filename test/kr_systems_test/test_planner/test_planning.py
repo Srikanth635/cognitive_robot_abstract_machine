@@ -5,7 +5,12 @@ import pytest
 import trimesh
 from krrood.entity_query_language.factories import entity, variable
 from krrood.entity_query_language.predicate import HasType
-from kr_systems.knowledge_systems.frames.digital_twin import BreadBasket, Glass, JamJar, Jug
+from kr_systems.knowledge_systems.frames.digital_twin import (
+    BreadBasket,
+    Glass,
+    JamJar,
+    Jug,
+)
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Cup,
     Fork,
@@ -270,6 +275,29 @@ def test_a_thing_keeps_away_from_what_reaches_into_its_spot(scene, breakfast):
     assert np.hypot(*np.maximum(apart, 0)) == pytest.approx(0.015, abs=0.002)
     comparison = breakfast(1)
     assert comparison.is_in_spot(thing=there, spot=comparison.wanted[3].spot)
+
+
+def test_shared_things_keep_away_from_the_seats(scene, breakfast):
+    basket = scene.add_thing(name="basket", annotation_type=BreadBasket, x=2.0, y=0.0)
+    comparison = breakfast(2)
+    in_spots = PlacesInSpot(comparison=comparison)
+    half_size = basket.root.combined_mesh.extents[:2].max() / 2
+    table = comparison.goal.table.root
+    spots = [
+        spot.root.area.bounding_box_collection_in_frame(
+            reference_frame=table
+        ).bounding_box()
+        for spot in comparison.layout.spots_at_seats.values()
+    ]
+    for _ in range(5):
+        for place in in_spots.places(thing=basket, spot=comparison.layout.shared_spot):
+            x, y = place.first_pose.to_np()[:2, 3]
+            for box in spots:
+                beside = (
+                    max(box.min_x - x, x - box.max_x) - half_size,
+                    max(box.min_y - y, y - box.max_y) - half_size,
+                )
+                assert max(beside) >= in_spots.least_gap - 1e-6
 
 
 def test_no_place_on_a_full_table(scene, breakfast):
