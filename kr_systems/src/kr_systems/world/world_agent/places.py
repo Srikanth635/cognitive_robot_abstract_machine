@@ -9,8 +9,10 @@ from dataclasses import dataclass
 import numpy as np
 from kr_systems import DOES_NOT_APPLY, NOT_KNOWN, NotKnown, ValueOf, YesOrNo
 from krrood.patterns.classproperty import classproperty
+from kr_systems.cram_interface.filling import PouringLip
 from kr_systems.cram_interface.relations import Above, InContactWith
 from kr_systems.cram_interface.things import (
+    HasContainerOpening,
     HasDoors,
     HasMovableJoint,
     HasRootBody,
@@ -19,7 +21,12 @@ from kr_systems.cram_interface.things import (
 from kr_systems.cram_interface.world import Body, KinematicStructureEntity
 
 from kr_systems.world.world_agent.predicates import IsOpen, RestsOn
-from kr_systems.world.world_agent.things import AnnotationsOf, BoxAround, HangsFrom, body_of
+from kr_systems.world.world_agent.things import (
+    AnnotationsOf,
+    BoxAround,
+    HangsFrom,
+    body_of,
+)
 
 # %% where something is
 
@@ -171,7 +178,7 @@ class CarrierOf(ValueOf):
 class IsStraightAbove(YesOrNo):
     """
     Whether something is above another thing without touching it, and would land there
-    if it fell.
+    if it fell, or what is in it if it ran out.
     """
 
     upper: HasRootBody | Body
@@ -203,9 +210,14 @@ class IsStraightAbove(YesOrNo):
             other=there.position,
             point_of_view=upper._world.root.global_transform,
         )
-        if not is_above() or not self._is_over(point=here.to_np()[:2, 3], body=lower):
+        if not is_above():
             return False
-        return not InContactWith(body1=upper, body2=lower)()
+        is_over = self._is_over(point=here.to_np()[:2, 3], body=lower) or any(
+            self._is_over(point=PouringLip(vessel=each).position[:2], body=lower)
+            for each in AnnotationsOf(thing=upper)()
+            if isinstance(each, HasContainerOpening)
+        )
+        return is_over and not InContactWith(body1=upper, body2=lower)()
 
     @staticmethod
     def _is_over(*, point: np.ndarray, body: Body) -> bool:

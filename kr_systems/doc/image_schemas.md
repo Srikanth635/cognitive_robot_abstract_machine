@@ -1,13 +1,13 @@
 # The image schema system (third draft)
 
 It says what an everyday event is made of in space: which **image schemas** hold in each of its scenes, such as containment, support and source-path-goal, between whom, and what
-each of them requires. It is a draft. It stands on its own: it is not connected to the other systems, and no
-robot uses it yet. It can watch a plan of Coraplex. What a connection would need is in [LATER.md](LATER.md), and what the audit against the research changed in [AUDIT.md](AUDIT.md).
+each of them requires. It is a draft. It needs none of the other systems. It can watch a plan
+of Coraplex, and the coordinator asks it for the scenes of an action and has it follow them.
 
 It is built, asked and queried like the other systems, from [the common core](shared.md), which has to be installed too. It needs none of the others,
 and changes nothing in CRAM. It only gives advice: whoever carries out an action decides.
 
-Milk is taken out of the fridge, the example of Hedblom et al. 2021, as Claude Sonnet 5.6 described it (`python examples/fetch_milk.py`):
+Milk is taken out of the fridge, the example of Hedblom et al. 2021, as Claude Sonnet 5.6 described it (`python demos/image_schemas/fetch_milk.py`):
 
 | Scene | begins | ends |
 |---|---|---|
@@ -74,7 +74,8 @@ For an event that nobody has described yet, a model is asked inside of `with sys
 | Which events there are, who takes part, which scenes they have, and which schemas begin and end in each | **a language model**, so it is a hypothesis for good |
 | What goes along, what is in something by way of something else, what requires what, whether something falls | follows from what the model said, by the laws. `follows_from` names the law for the first two |
 
-No event is written in the code. `library.json` holds 23 answers unchanged, all of Sonnet 5.6 and of 27 December 2026.
+No event is written in the code. `library.json` holds 27 answers: 23 of Sonnet 5.6, unchanged and of 27 December 2026, and those for navigating, for
+moving and picking up or placing, and for picking and placing, which Claude Opus 5.6 wrote while it repaired the system.
 
 | Schema | Participants | from | is in CRAM as |
 |---|---|---|---|
@@ -99,7 +100,6 @@ out without an opening, or hang in the air at the end. Nothing is both covered a
 
 ## The papers
 
-Those read for the audit are in [AUDIT.md](AUDIT.md).
 
 * Johnson 1987, *The Body in the Mind*: the idea, and most of the schemas. Not read for this; taken from what the others say of it.
 * [Mandler and Pagán Cánovas 2014](https://pages.ucsd.edu/~jmandler/abstract/MandlerPaganC.pdf), *On defining image schemas*: the smaller building blocks.
@@ -137,6 +137,10 @@ Use `ImageSchemas` from `digital_twin` for things in a world. It is the same sys
 fridge for the hand, is refused with `CannotTakePart`. Bodies without an annotation and plain words are taken as they are. A thing may be given as its annotation or its body, a hand also as
 its arm or robot, and a table also as its `supporting_surface`.
 
+A vessel is above another one if its middle or the lip that it pours over is, since Coraplex tips it beside the rim. `Milk` has the same body as its carton, so that it has left the carton
+is seen by the fill levels. Whoever looks once sees whether the carton is empty. `MovingLooks` compares with the beginning, so it also sees when a part is poured, or into a mug that is not empty.
+Without a measured level nothing is said of it. `PouringAction` of Coraplex ends with the vessel tipped, so the scenes in which it is turned upright again do not come there.
+
 `opening_ratio` of CRAM is 1.0 for the right cupboard door of that kitchen while it is closed, because that door turns the other way. So the world agent works out the share from the
 position where the door is mounted (`OpeningOf`).
 
@@ -153,7 +157,7 @@ watcher.following.now, watcher.following.surprises      # the scenes it could be
 watcher.finish(executor)                     # what should be so at the end and is not
 ```
 
-`examples/follow_a_plan.py` was run with a PR2 in CRAM's apartment, in Coraplex's simulation without physics. The full output of the first runs is in `results/`.
+`demos/image_schemas/follow_a_plan.py` was run with a PR2 in CRAM's apartment, in Coraplex's simulation without physics.
 
 | plan | what was seen | Coraplex says |
 |---|---|---|
@@ -200,10 +204,7 @@ the last scene was judged, and not whether every scene in between is true.
 ## Run it
 
 ```bash
-source /opt/cram-env.sh
-cp -r /mnt/project-files/{image-schema-system,knowledge-core} /tmp && cd /tmp/image-schema-system
-bash ../cram-env/install_systems.sh .. && pytest    # 67 tests, about ten seconds
-python examples/fetch_milk.py                # needs neither a robot nor a key
-python examples/follow_a_plan.py table       # or air, or drawer. A simulated PR2, about a minute, no key
-CRAM_CLAUDE_API_KEY=... python api-test/measure.py
+pytest test/kr_systems_test/test_knowledge_systems/test_image_schemas
+python demos/image_schemas/fetch_milk.py            # needs neither a robot nor a key
+python demos/image_schemas/follow_a_plan.py table   # or air, or drawer. A simulated PR2, about a minute, no key
 ```

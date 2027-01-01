@@ -1,6 +1,7 @@
 """In CRAM's own kitchen, with a PR2.  It is skipped where CRAM is not installed."""
 
 from contextlib import contextmanager
+from dataclasses import dataclass
 
 import pytest
 
@@ -10,13 +11,16 @@ from krrood.entity_query_language.factories import entity, set_of, variable  # n
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix3Dimensional as Transform  # noqa: E402
 from semantic_digital_twin.predefined_maps.kitchen_environment import KitchenEnvironment  # noqa: E402
 from semantic_digital_twin.robots.pr2 import PR2  # noqa: E402
+from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel  # noqa: E402
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (  # noqa: E402
     BottleCap,
     Bowl,
     Cupboard,
     Fridge,
     Lid,
+    Milk,
     MilkCarton,
+    Mug,
     Pot,
     Table,
     WineBottle,
@@ -26,7 +30,9 @@ from semantic_digital_twin.specifications.robots import RobotSpecification  # no
 from semantic_digital_twin.world_description.geometry import Scale  # noqa: E402
 
 from kr_systems.knowledge_systems.image_schemas import (  # noqa: E402
+    Above,
     CannotTakePart,
+    Containment,
     Covering,
     Following,
     GoesOutOf,
@@ -40,6 +46,7 @@ from kr_systems.knowledge_systems.image_schemas import (  # noqa: E402
     scenes_like_now,
 )
 from kr_systems.knowledge_systems.image_schemas.digital_twin import HoldsNow, ImageSchemas, WorldLooks  # noqa: E402
+from kr_systems.knowledge_systems.image_schemas.digital_twin.looking import MovingLooks  # noqa: E402
 
 FETCHING = "take the milk out of the closed fridge and put it on the table"
 
@@ -272,3 +279,102 @@ def test_what_a_hand_opens_and_what_the_digital_twin_says_nothing_of_is_allowed(
     system.imagine("OpenAction", hand=kitchen.hand, container=kitchen.fridge, door=kitchen.door)
     unknown = system.imagine("PickUpAction", hand="left hand", object=kitchen.world.root, support=None)
     assert unknown.participants["support"] == "support"
+
+
+# %% pouring
+
+
+@dataclass(eq=False, kw_only=True)
+class CartonWithLevel(MilkCarton, HasFillLevel):
+    """A carton whose level is measured."""
+
+
+@dataclass(eq=False, kw_only=True)
+class MugWithLevel(Mug, HasFillLevel):
+    """A mug whose level is measured."""
+
+
+PLACE = (7.0, 4.0)
+UPRIGHT, TIPPED = 0.0, 1.85
+"""The second is how far Coraplex tilts a vessel to pour."""
+
+
+class Pouring:
+    """A carton and a mug, which already has something in it."""
+
+    def __init__(self, kitchen, number):
+        self.kitchen = kitchen
+        at = (PLACE[0] + number, PLACE[1])
+        self.mug = beside(kitchen, MugWithLevel, f"mug{number}", 0.5, at=at)
+        self.carton = beside(kitchen, CartonWithLevel, f"carton{number}", 0.9, at=(at[0], at[1] + 1))
+        self.mug.initialize_fill_level(initial_fill=0.1)
+        self.carton.initialize_fill_level(initial_fill=0.9)
+        with kitchen.world.modify_world():
+            self.milk = Milk(root=self.carton.root)
+            kitchen.world.add_semantic_annotation(semantic_annotation=self.milk)
+        self.event = ImageSchemas().imagine("PouringAction", hand=kitchen.hand, object=self.carton, contents=self.milk, goal=self.mug)
+
+    def hold(self, aside, tilt):
+        """Beside the mug, tipped towards it."""
+        x, y = self.mug.root.global_transform.to_np()[:2, 3]
+        self.carton.root.parent_connection.origin = Transform.from_xyz_rpy(
+            x=x, y=y + aside, z=0.9, roll=tilt, reference_frame=self.kitchen.world.root
+        )
+
+    def run(self, milk):
+        self.carton.fill_connection.fill_level -= milk
+        self.mug.fill_connection.fill_level += milk
+
+
+@pytest.fixture(scope="module")
+def numbers():
+    return iter(range(10))
+
+
+@pytest.fixture
+def pouring(kitchen, numbers):
+    return Pouring(kitchen, next(numbers))
+
+
+def test_a_tipped_vessel_is_above_what_its_lip_is_over(pouring):
+    looks, above = WorldLooks(), Above(locatum=pouring.carton, relatum=pouring.mug)
+    pouring.hold(aside=0.07, tilt=UPRIGHT)
+    assert looks(above) is False
+    pouring.hold(aside=0.07, tilt=TIPPED)
+    assert looks(above) is True
+    pouring.hold(aside=0.07, tilt=-TIPPED)
+    assert looks(above) is False, "it is tipped the other way"
+
+
+def test_it_is_not_known_where_a_vessel_without_a_known_opening_pours_over(pouring):
+    bottle = beside(pouring.kitchen, WineBottle, "tipped_bottle", 0.9, at=(pouring.mug.root.global_transform.to_np()[0, 3] + 0.07, PLACE[1]))
+    looks, above = WorldLooks(), Above(locatum=bottle, relatum=pouring.mug)
+    assert looks(above) is False
+    x, y, z = bottle.root.global_transform.to_np()[:3, 3]
+    bottle.root.parent_connection.origin = Transform.from_xyz_rpy(x=x, y=y, z=z, roll=TIPPED, reference_frame=pouring.kitchen.world.root)
+    assert looks(above) is None
+
+
+@pytest.mark.parametrize("poured", [0.3, 0.9])
+def test_the_milk_leaves_its_carton_also_if_only_a_part_of_it_is_poured(pouring, poured):
+    watching = MovingLooks(event=pouring.event)
+    following = Following(event=pouring.event, looks=lambda schema: True if isinstance(schema, Link) else watching(schema), source="a test")
+    steps = [(0.5, UPRIGHT, 0), (0.0, UPRIGHT, 0), (0.07, TIPPED, 0), (0.07, TIPPED, poured), (0.0, UPRIGHT, 0), (0.5, UPRIGHT, 0)]
+    for moment, (aside, tilt, milk) in enumerate(steps):
+        pouring.hold(aside, tilt)
+        pouring.run(milk)
+        watching.notice(moment)
+        following.look(at=moment)
+    assert following.finish(at=len(steps)) == []
+    assert [each.number + 1 for each in following.seen] == [1, 2, 3, 4, 5, 6]
+
+
+def test_what_one_look_tells_of_the_milk(pouring):
+    looks = WorldLooks()
+    inside, poured = Containment(locatum=pouring.milk, relatum=pouring.carton), Containment(locatum=pouring.milk, relatum=pouring.mug)
+    assert looks(inside) is True
+    assert looks(poured) is None, "there is something in the mug, and nobody knows what"
+    pouring.run(-0.1)
+    assert looks(poured) is False
+    pouring.carton.fill_connection.fill_level = 0
+    assert looks(inside) is False

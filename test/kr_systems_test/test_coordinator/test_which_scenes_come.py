@@ -3,12 +3,16 @@ Whoever follows an action of a plan says what the thing stands on and where it g
 that it can be seen whether it gets there.
 """
 
+from dataclasses import dataclass
 from types import SimpleNamespace as Some
 
 import pytest
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
+from coraplex.robot_plans.actions.composite.tool_based import (  # noqa: E402
+    PouringAction,
+)
 from coraplex.robot_plans.actions.composite.transporting import (  # noqa: E402
     TransportAction,
 )
@@ -21,8 +25,12 @@ from krrood_spatial_math.spatial_types import (  # noqa: E402
 from semantic_digital_twin.datastructures.prefixed_name import (  # noqa: E402
     PrefixedName,
 )
+from semantic_digital_twin.semantic_annotations.mixins import (  # noqa: E402
+    HasFillLevel,
+)
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (  # noqa: E402
     Milk,
+    MilkCarton,
     Table,
 )
 from semantic_digital_twin.specifications.connections import (  # noqa: E402
@@ -131,3 +139,21 @@ def test_what_was_put_down_is_seen_there(room):
     follower.one.follower.node.life_cycle_state = LifeCycleValue.SUCCEEDED
     follower.after_tick(executor=Some(time=1.0))
     assert "Support(object, support)" in follower.following.summary.at_the_end
+
+
+@dataclass(eq=False, kw_only=True)
+class CartonWithLevel(MilkCarton, HasFillLevel):
+    """
+    A carton whose level is measured.
+    """
+
+
+def test_what_is_poured_is_what_is_in_the_vessel(room):
+    follower = follower_of(room, PouringAction)
+    assert participants(follower)["contents"] == "contents"
+    with room.world.modify_world():
+        carton = CartonWithLevel(root=room.milk.root)
+        room.world.add_semantic_annotation(semantic_annotation=carton)
+    carton.initialize_fill_level(initial_fill=0.5)
+    follower = follower_of(room, PouringAction)
+    assert participants(follower)["contents"] is carton.fill_connection.child

@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from kr_systems.cram_interface.actions import Action
+from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.statecharts import (
     LifeCycleValue,
     TickingExecutorExtension,
@@ -23,7 +24,7 @@ from kr_systems.knowledge_systems.image_schemas.digital_twin.watching import (
     SceneWatcher,
 )
 from kr_systems import TEXT, Contract, list_of, one_of, record
-from kr_systems.world.world_agent import CarrierOf
+from kr_systems.world.world_agent import AnnotationsOf, CarrierOf
 from typing_extensions import TYPE_CHECKING, Any, Mapping, Self, Sequence
 
 from kr_systems.coordinator import Result, Structure
@@ -117,6 +118,8 @@ class SceneFollower(TickingExecutorExtension):
             found["goal"] = body_behind(vars(node)[one.open])
         if known is None:
             return found
+        if (filling := self._filling()) is not None:
+            found["contents"] = filling.contents
         found |= self._surfaces(node=node, roles=roles)
         return {role: each for role, each in found.items() if role in roles}
 
@@ -134,6 +137,14 @@ class SceneFollower(TickingExecutorExtension):
             option = self.one.places.option_behind(pose=vars(node)[self.one.open])
             found[is_put_on] = None if option is None else option.thing
         return {role: each for role, each in found.items() if each is not None}
+
+    def _filling(self) -> MeasuredFilling | None:
+        """
+        :return: What is in the thing, if the digital twin measures its level.
+        """
+        annotations = AnnotationsOf(thing=self.one.thing)()
+        fillings = (MeasuredFilling.from_thing(thing=each) for each in annotations)
+        return next((each for each in fillings if each is not None), None)
 
     def _carrier(self) -> HasSupportingSurface | None:
         """

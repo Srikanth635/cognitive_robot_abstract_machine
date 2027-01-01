@@ -16,6 +16,9 @@ from semantic_digital_twin.world_description.connections import (
     OmniDrive,
     ScrewAxisConnection,
 )
+from semantic_digital_twin.world_description.fill_level_connection import (
+    FillLevelConnection,
+)
 from semantic_digital_twin.world_description.geometry import (
     Scale,
     VolumetricBoundingBox,
@@ -36,6 +39,7 @@ __all__ = [
     "ActiveConnection1DOF",
     "Body",
     "Connection6DoF",
+    "FillLevelConnection",
     "Inertial",
     "KinematicChain",
     "KinematicStructureEntity",

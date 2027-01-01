@@ -4,7 +4,7 @@ Whether an image schema holds in a world now.
 ===============  ==================================================================================================
 image schema     what the world agent is asked
 ===============  ==================================================================================================
-``Containment``  CRAM's ``InsideOf``
+``Containment``  CRAM's ``InsideOf``.  For what is in a vessel, such as the milk of a carton, ``FillLevelOf`` if the level is measured
 ``Support``      ``StandsOn``, so CRAM's ``SupportedBy`` for the thing or one of its parts
 ``Contact``      CRAM's ``InContactWith``
 ``Link``         ``GripperHolds`` of Coraplex, if one of the two is an ``EndEffector``
@@ -13,11 +13,12 @@ image schema     what the world agent is asked
                  A vessel that CRAM calls an open one is open, unless its cap is shut or a lid lies on it
 ``Covering``     ``IsOpen``: a door or a cap that is not open covers, and so does a lid that lies on a vessel.  Of other covers nothing is said
 ``Tilted``       ``IsUpright``.  The limit is the slope up to which something carries, in ``SupportedBy``
-``Above``        ``IsStraightAbove``: CRAM's ``Above``, and the middle of the upper one is over the lower one, and the two do not touch
+``Above``        ``IsStraightAbove``: CRAM's ``Above``, and the middle of the upper one, or the lip that it pours over, is over the lower one, and the two do not touch.
+                 Of a tilted vessel without a known opening it is not known if only its middle is beside the lower one
 ===============  ==================================================================================================
 
 ``Blockage`` and ``Compulsion`` have nothing there that means the same, so nothing is said of them.  Movements are only seen by who looks more than once, see
-:class:`MovingLooks`.  That a hand supports what it holds follows from the ``Link``.  Neither is anything said of what has no body, such as milk that is only a level in a carton.
+:class:`MovingLooks`.  That a hand supports what it holds follows from the ``Link``.  Neither is anything said of what has no body and no level.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from collections import deque
 from dataclasses import dataclass, field
 
 import numpy as np
-from kr_systems import NotKnown, WorldFacts, YesOrNo
+from kr_systems import FactSource, NotKnown, WorldFacts, YesOrNo
 from kr_systems.cram_interface.relations import predicates as cram
 from kr_systems.cram_interface.robots import AbstractRobot, Arm, EndEffector
 from kr_systems.cram_interface.things import (
@@ -45,11 +46,15 @@ from kr_systems.cram_interface.things import (
     Pan,
     Pot,
 )
-from kr_systems.cram_interface.world import Body, KinematicStructureEntity, SemanticAnnotation
-from kr_systems.world.world_agent import AnnotationsOf, IsOpen, IsStraightAbove, IsUpright, StandsOn, StandsOpen, WholesOf, agent_for
+from kr_systems.cram_interface.world import Body, FillLevelConnection, KinematicStructureEntity, SemanticAnnotation
+from kr_systems.world.world_agent import AnnotationsOf, FillLevelOf, IsOpen, IsStraightAbove, IsUpright, RoomInside, StandsOn, StandsOpen, WholesOf, agent_for
 
 from kr_systems.knowledge_systems import image_schemas as schemas
 from kr_systems.knowledge_systems.image_schemas import Event, ImageSchema
+
+
+A_DROP = 1e-6
+"""Up to how much in it a vessel counts as empty, and up to which change nothing was poured, in cubic metres.  Ours."""
 
 
 @dataclass(kw_only=True)
@@ -74,6 +79,24 @@ class WorldLooks:
         holds = (self.world or agent_for(about._world)).ask(question, asked_by="image schemas").holds
         return None if isinstance(holds, NotKnown) else holds
 
+    def amount_in(self, vessel: Body) -> float | None:
+        """
+        How much is in a vessel, in cubic metres, if its level is measured.  What somebody noted once does not tell what has run out since.  It is no level, since what leaves
+        a large vessel changes its level less than that of the small one that it gets into.
+        """
+        level = FillLevelOf(thing=vessel)
+        if level.source is not FactSource.MEASURED:
+            return None
+        room = self.ask(RoomInside(thing=vessel, from_outside=True), about=vessel)
+        return None if room is None else room * self.ask(level, about=vessel)
+
+    def holds_contents(self, vessel: Body, came_from: Body) -> bool | None:
+        """Whether what was in one vessel is in that or another one.  From one look nobody can tell where that came from which is in another."""
+        amount = self.amount_in(vessel)
+        if amount is None:
+            return None
+        return False if amount <= A_DROP else True if vessel is came_from else None
+
 
 @dataclass(kw_only=True)
 class MovingLooks(WorldLooks):
@@ -89,11 +112,14 @@ class MovingLooks(WorldLooks):
     """Over how many seconds a movement is seen."""
     tolerance: float = cram.SupportedBy.contact_tolerance
     """Up to how many metres something counts as staying where it is.  It is what CRAM takes for touching."""
+    _first_amounts: dict[Body, float | None] = field(default_factory=dict, init=False)
     _poses: deque[tuple[float, dict[Body, np.ndarray]]] = field(default_factory=deque, init=False)
 
     def notice(self, at: float) -> None:
         """To be called at every moment, before anything is asked."""
         bodies = {body for each in self.event.participants.values() if (body := _body(each)) is not None}
+        if not self._first_amounts:
+            self._first_amounts = {body: self.amount_in(body) for body in bodies}
         self._poses.append((at, {body: np.array(body.global_transform.to_np()) for body in bodies}))
         while len(self._poses) > 1 and self._poses[1][0] <= at - self.span:
             self._poses.popleft()
@@ -105,6 +131,13 @@ class MovingLooks(WorldLooks):
         if holds is None and type(schema) is schemas.Link:
             return self._move_together(*map(_body, schema.participants))
         return holds
+
+    def holds_contents(self, vessel: Body, came_from: Body) -> bool | None:
+        """What is poured is what runs, so it counts as gone with the first of it, also if more was in there, and only as come if there is more than before."""
+        before, now = self._first_amounts.get(vessel), self.amount_in(vessel)
+        if before is None or now is None:
+            return super().holds_contents(vessel, came_from)
+        return before > A_DROP and before - now <= A_DROP if vessel is came_from else now - before > A_DROP
 
     def ask(self, question: typing.Any, about: Body) -> typing.Any:
         holds = question.said if isinstance(question, YesOrNo) else question()
@@ -138,6 +171,35 @@ def _between(question: typing.Callable[[Body, Body], typing.Any]) -> typing.Call
         return None if one is None or other is None else looks.ask(question(one, other), about=one)
 
     return look
+
+
+def _contains(looks: WorldLooks, inner: typing.Any, outer: typing.Any) -> bool | None:
+    """Milk has the same body as its carton, so where it is tells the level of the carton and of whatever it is poured into."""
+    one, other = _body(inner), _body(outer)
+    if one is None or other is None:
+        return None
+    vessel = _vessel_of(inner)
+    if one is other or (vessel is not None and (vessel is other or _annotated(other, Container | HasContainerOpening))):
+        return looks.holds_contents(other, came_from=vessel or one)
+    return looks.ask(cram.InsideOf(body=vessel or one, other=other), about=one)
+
+
+def _vessel_of(contents: typing.Any) -> Body | None:
+    """The vessel that something is the contents of, or None if it is a thing of its own."""
+    body = _body(contents)
+    if isinstance(body.parent_connection, FillLevelConnection):
+        return body.parent_connection.parent
+    return body if isinstance(contents, HasRootBody) and not isinstance(contents, Container) and _annotated(body, Container) else None
+
+
+def _is_above(looks: WorldLooks, upper: typing.Any, lower: typing.Any) -> bool | None:
+    one, other = _body(upper), _body(lower)
+    if one is None or other is None:
+        return None
+    if looks.ask(IsStraightAbove(upper=one, lower=other), about=one):
+        return True
+    has_unknown_lip = _annotated(upper, Container) and not _annotated(upper, HasContainerOpening)
+    return None if has_unknown_lip and _is_tilted(looks, upper) else False
 
 
 def _is_linked(looks: WorldLooks, first: typing.Any, second: typing.Any) -> bool | None:
@@ -251,11 +313,11 @@ def _body(thing: typing.Any) -> Body | None:
 
 
 _LOOKS: dict[type[ImageSchema], typing.Callable[..., bool | None]] = {
-    schemas.Containment: _between(lambda first, second: cram.InsideOf(body=first, other=second)),
+    schemas.Containment: _contains,
     schemas.Support: _is_supported,
     schemas.Tilted: _is_tilted,
     schemas.Contact: _between(lambda first, second: cram.InContactWith(body1=first, body2=second)),
-    schemas.Above: _between(lambda first, second: IsStraightAbove(upper=first, lower=second)),
+    schemas.Above: _is_above,
     schemas.Link: _is_linked,
     schemas.Covering: _covers,
     schemas.PartWhole: _is_part,
