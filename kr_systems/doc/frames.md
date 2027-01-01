@@ -222,7 +222,8 @@ the lists.
   well if two share that. `WorldReader.find(name)` leads back from a name in an answer to the annotation. It has been tried on CRAM's own `KitchenEnvironment`.
 * **Named after what is in it:** CRAM has annotations such as `Milk`, `Salt` and `Cereal` for bodies. A substance cannot be picked up, so such a body is taken for what the substance is
   usually kept in, a carton, a shaker or a box, and that is said as a remark. What is in it is remembered: "the cereal" is the box that was named after it and no other box, it can be
-  poured from, and it goes where cereal is kept. In a query, the annotation itself still has the frame of the substance.
+  poured from, and it goes where cereal is kept. In a query, such a body is that container as well, and still
+  counts as milk and a drink, and `contents` is what is in it.
 * **Family of an unknown thing:** if the digital twin has a more general class for it, that is its family: a `Screwdriver` is a `Tool` and an `Armchair` a `Chair`. Only without one it goes
   by what it looks like. Then `has_guessed_family` is true, and what it takes over from that family counts as a hypothesis with the trust `GUESSED`.
 * **One answer for one thing:** a query takes an annotation without a frame of its own for the same thing as the generator does, such as a `Pencil` for a `Pen`. A class of annotations without a

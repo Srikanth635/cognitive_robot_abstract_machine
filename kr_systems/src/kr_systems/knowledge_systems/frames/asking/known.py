@@ -754,11 +754,11 @@ class KnownFrame:
 
     def belongs_in(self, place: Named) -> bool:
         """Whether it is usually kept there: in or on a place, in a vessel, or for a place, in such a room."""
-        return self._is_in(place, self.homes())
+        return self.is_in_one_of(place=place, homes=self.homes())
 
     def could_go_in(self, place: Named) -> bool:
         """Whether it is usually kept there, or could be if nothing of that is there."""
-        return self._is_in(place, [*self.homes(), *self.other_homes()])
+        return self.is_in_one_of(place=place, homes=[*self.homes(), *self.other_homes()])
 
     def is_used_in(self, action: Named) -> bool:
         """Whether people usually do that with such a thing, whatever role it plays in it: a mug is used in brewing."""
@@ -911,7 +911,8 @@ class KnownFrame:
                         open_ones.append(part)
         return found
 
-    def _is_in(self, place: Named, homes: list[KnownFrame]) -> bool:
+    def is_in_one_of(self, *, place: Named, homes: list[KnownFrame]) -> bool:
+        """Whether a place is one of these homes, or a room that such things are kept in."""
         wanted = self.catalogue.meant_by(place)
         if wanted is None:
             return False

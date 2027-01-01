@@ -4,15 +4,18 @@ import pytest
 from krrood.entity_query_language.factories import an, entity, variable
 from semantic_digital_twin.semantic_annotations.mixins import HasSupportingSurface, IsGraspable
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
+    Cereal,
     CounterTop,
+    Milk,
     Mug,
     Pencil,
+    Salt,
     Screwdriver,
     Tool,
 )
 from semantic_digital_twin.world import World
 
-from kr_systems.knowledge_systems.frames import IsA, KnowledgeBase
+from kr_systems.knowledge_systems.frames import BelongsIn, IsA, KnowledgeBase
 from kr_systems.knowledge_systems.frames.digital_twin import Frames, WorldReader, household_knowledge
 
 from .small_worlds import world_with
@@ -73,6 +76,37 @@ def test_a_query_finds_the_same_after_the_generator_was_there(frames, desk):
     before = frames.frame(the(desk, Screwdriver)).known
     frames.of_world(WorldReader(world=desk, context="office"))
     assert frames.frame(the(desk, Screwdriver)).known == before
+
+
+# %% what was named after its contents
+
+
+@pytest.mark.parametrize(
+    "kind, container, family, place",
+    [
+        (Milk, "MilkCarton", "Drink", "Fridge"),
+        (Salt, "SaltShaker", "Seasoning", "DiningTable"),
+        (Cereal, "Box", "DryFood", "Pantry"),
+    ],
+)
+def test_a_substance_is_its_container_with_that_in_it(frames, kind, container, family, place):
+    """It is found as what can be taken hold of and as what is in it, and kept where the generator puts it."""
+    shelf = world_with(
+        (CounterTop, "counter", 0.0, 0.9, (0.6, 2.0, 0.04)), (kind, "thing", 0.0, 1.02, (0.07, 0.07, 0.2))
+    )
+    seen = variable(kind, shelf.semantic_annotations)
+    with frames.in_use.only(frames):
+        for family_or_kind in (container, "Item", "Vessel", family, kind):
+            assert list(an(entity(seen).where(IsA(frame=seen, kind=family_or_kind))).evaluate()) == [the(shelf, kind)]
+        assert list(an(entity(seen).where(BelongsIn(thing=seen, place=place))).evaluate()) == [the(shelf, kind)]
+        assert list(an(entity(seen).where(BelongsIn(thing=seen, place="Oven"))).evaluate()) == []
+    found = frames.frame(the(shelf, kind))
+    assert found.known == container and found.contents == kind.__name__
+
+
+def test_everything_else_has_no_contents(frames, desk):
+    mug = frames.frame(the(desk, Mug))
+    assert mug.contents is None and not mug.is_a("Drink")
 
 
 # %% the generator

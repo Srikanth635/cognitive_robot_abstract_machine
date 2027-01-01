@@ -23,6 +23,7 @@ from kr_systems.knowledge_systems.frames import (
     AnswerFrames,
     FrameGenerator,
     KnowledgeBase,
+    KnownFrame,
     KnownThing,
     NotKnown,
     use_otherwise,
@@ -47,7 +48,8 @@ class Frames(frame_system.Frames):
     def _recognise(self, anything: typing.Any) -> str | None:
         """
         The name of the frame for an annotation of the semantic digital twin, or for a class of these.  An annotation without a frame of
-        its own goes by the closest one, as it does for the generator: a pencil by that of a pen.  A class without one is not known.
+        its own goes by the closest one, as it does for the generator: a pencil by that of a pen.  What is annotated as a substance goes by what
+        that is kept in.  A class without a frame is not known.
         """
         kind = anything if isinstance(anything, type) else type(anything)
         if not issubclass(kind, SemanticAnnotation):
@@ -56,19 +58,38 @@ class Frames(frame_system.Frames):
             name = self._correspondence.frame_name(kind)
             is_unknown = self.catalogue.find(name) is None and is_concept(kind) and not self.catalogue.asking
             return None if is_unknown else self.catalogue.frame(name).name
-        name = kind_of(anything, self._correspondence)
-        if self.catalogue.find(name) or not is_concept(kind):
-            return name
+        frame = self._annotated_as(annotation=anything)
+        if frame is None or not frame.is_a("Substance"):
+            return frame and frame.name
+        return frame.vessels[0].name if frame.vessels else "Vessel"
+
+    def _annotated_as(self, *, annotation: SemanticAnnotation) -> KnownThing | None:
+        """The frame for what an annotation says that something is, which can be a substance."""
+        kind, name = type(annotation), kind_of(annotation, self._correspondence)
+        if (found := self.catalogue.find(name)) or not is_concept(kind):
+            return found
         describer = AnnotationDescriber(other=self.knowledge.describer, correspondence=self._correspondence)
         if (closest := describer.closest_frame(knowledge=self.knowledge, annotation=kind)) is None:
             return None
         lineage = (general.__name__ for general in self.knowledge.kind(closest).lineage())
-        return next(filter(self.catalogue.find, lineage), None)  # what was learned since is not in these frames
+        return next(filter(None, map(self.catalogue.find, lineage)), None)  # what was learned since is not in these frames
 
     def _in_its_world(self, thing: typing.Any) -> SeenThing | None:
-        if not isinstance(thing, HasRootBody) or thing._world is None or (kind := self.catalogue.meant_by(thing)) is None:
+        if not isinstance(thing, HasRootBody) or thing._world is None:
             return None
-        return SeenThing(frame=kind, annotation=thing, name=self._reader_of(thing._world).name_of(thing), frames=self)
+        return self._seen_thing(annotation=thing, name=self._reader_of(thing._world).name_of(thing))
+
+    def _seen_thing(
+        self, *, annotation: HasRootBody, name: str, stands_on: SeenThing | None = None
+    ) -> SeenThing | None:
+        """Something in a world with the frame for it, or None if there is none."""
+        if (frame := self.catalogue.meant_by(annotation)) is None:
+            return None
+        said = self._annotated_as(annotation=annotation)
+        contents = said if said is not None and said.is_a("Substance") else None
+        return SeenThing(
+            frame=frame, annotation=annotation, name=name, stands_on=stands_on, contents=contents, frames=self
+        )
 
     def _said_by_world(self, thing: typing.Any, slot: str) -> typing.Any:
         """
@@ -90,8 +111,7 @@ class Frames(frame_system.Frames):
         if any(surface is thing for surface in surfaces.values()):
             return None
         support = reader.support_of(thing, surfaces.values())
-        frame = self.catalogue.meant_by(support)
-        return SeenThing(frame=frame, annotation=support, name=reader.name_of(support), frames=self) if frame else None
+        return self._seen_thing(annotation=support, name=reader.name_of(support)) if support is not None else None
 
     def _reader_of(self, world: World) -> WorldReader:
         """The same one for as long as there is nothing else in the world, since it measures every body."""
@@ -118,15 +138,14 @@ class Frames(frame_system.Frames):
         surfaces = reader.surfaces()
         places = {}
         for name, surface in surfaces.items():
-            if frame := self.catalogue.meant_by(surface):
-                places[name] = SeenThing(frame=frame, annotation=surface, name=name, frames=self)
+            if place := self._seen_thing(annotation=surface, name=name):
+                places[name] = place
         on = {id(thing): name for name, things in reader.things_by_surface(surfaces).items() for thing in things}
         seen = list(places.values())
         for thing in reader.things():
-            if frame := self.catalogue.meant_by(thing):
-                place = places.get(on.get(id(thing)))
-                name = reader.name_of(thing)
-                seen.append(SeenThing(frame=frame, annotation=thing, name=name, stands_on=place, frames=self))
+            place = places.get(on.get(id(thing)))
+            if found := self._seen_thing(annotation=thing, name=reader.name_of(thing), stands_on=place):
+                seen.append(found)
         return variable(SeenThing, seen)
 
 
@@ -146,6 +165,8 @@ class SeenThing(Match):
     """What the frame system calls it."""
     stands_on: SeenThing | None = None
     """The place where it is.  None for a place, and for what is in the hand or on nothing."""
+    contents: KnownThing | None = None
+    """The substance that it was named after: milk for a carton that is annotated as milk."""
 
     frames: Frames | None = None
     """Who knows how to ask the world."""
@@ -172,16 +193,40 @@ class SeenThing(Match):
             return self.annotation is other
         if type(other) is SeenThing:
             return self.annotation is other.annotation
-        return self.name == other or self.frame == other
+        return self.name == other or self.frame == other or (self.contents is not None and self.contents == other)
 
     def __hash__(self) -> int:
         return hash(id(self.annotation))
 
     def is_a(self, kind: typing.Any) -> bool:
-        """As for its frame.  For a class of annotations that has no frame, it is what ``isinstance`` says, as in CRAM."""
+        """
+        As for its frame, and for what is in it: a carton of milk is a vessel, and a drink as well.  For a class of annotations that has
+        no frame, it is what ``isinstance`` says, as in CRAM.
+        """
         if isinstance(kind, type) and issubclass(kind, SemanticAnnotation) and self.frames.catalogue.meant_by(kind) is None:
             return isinstance(self.annotation, kind)
-        return self.frame.is_a(kind)
+        if self.frame.is_a(kind):
+            return True
+        return self.contents is not None and (self.contents.is_a(kind) or self.frames.catalogue.meant_by(kind) == "Vessel")
+
+    @property
+    def places(self) -> list[KnownFrame]:
+        """Where it is usually kept, the likeliest first.  With a box of cereal that goes by the cereal, and a milk carton has a place of its own."""
+        if self.contents is None or self.frame.name.startswith(self.contents.name):
+            return self.frame.places
+        knowledge = self.frames.knowledge
+        if (said := knowledge.describer.place_of_contents(knowledge, self.contents.name)) is None:
+            return self.frame.places
+        names = (said.value, *(value for value, _ in said.others))
+        return [place for place in map(self.frames.catalogue.find, names) if place]
+
+    def belongs_in(self, place: typing.Any) -> bool:
+        """Whether it is usually kept there, by its :attr:`places`."""
+        return self.frame.is_in_one_of(place=place, homes=self.places)
+
+    def could_go_in(self, place: typing.Any) -> bool:
+        """Whether it is usually kept there, or could be if nothing of that is there."""
+        return self.frame.is_in_one_of(place=place, homes=[*self.places, *self.frame.other_homes()])
 
     @property
     def known(self) -> KnownThing:
@@ -191,7 +236,7 @@ class SeenThing(Match):
     @property
     def is_in_place(self) -> bool | NotKnown:
         """Whether it is where such things are usually kept.  Not known if it is nowhere, or nobody said where that is."""
-        if self.stands_on is None or not (usual := self.frame.places):
+        if self.stands_on is None or not (usual := self.places):
             return NOT_KNOWN
         place = self.stands_on.frame
         return any(place.is_a(each) or each.is_a(place) for each in usual)
