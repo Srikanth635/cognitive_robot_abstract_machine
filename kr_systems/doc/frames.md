@@ -229,7 +229,8 @@ the lists.
 * **One answer for one thing:** a query takes an annotation without a frame of its own for the same thing as the generator does, such as a `Pencil` for a `Pen`. A class of annotations without a
   frame, such as `Tool`, is no error in a query: for something in a world, `IsA` then says what `isinstance` does.
 * **What was met first makes no difference:** `household_knowledge()` starts with all of the library, and `household_knowledge(path)` with that and what was learned before. A
-  thing that the library knows is in the family that the library says, and a guess that was saved earlier gives way to it when the file is read.
+  thing with an annotation is in the family that the digital twin says, whatever the library says: a `Fridge` is a `Cabinet`. The library may only name a closer family
+  within that, or a substance such as milk. A guess that was saved earlier gives way to both when the file is read.
 * **Seen:** sizes, weights and places of things that were observed change the defaults, first for that kitchen, and for all of them once
   several kitchens agree. What a person says is not outvoted, but asked about again if it is contradicted often.
 

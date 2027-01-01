@@ -38,7 +38,7 @@ def learn_library(knowledge: KnowledgeBase, describer: Describer | None = None) 
         for name in library.kind_names:
             above = name
             while above and not knowledge.knows(above):
-                above = library.parent_of(above)
+                above = knowledge.describer.parent_of(above)
             if above:
                 knowledge.kind_or_new(name, knowledge.kind(above))
         for name in library.written_actions:

@@ -6,7 +6,20 @@ do not depend on what was met first.  Nothing in here is about milk only: every 
 import json
 
 import pytest
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Bowl, Cereal, CounterTop, Milk, Salt
+from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
+from semantic_digital_twin.semantic_annotations.semantic_annotations import (
+    Bowl,
+    Cereal,
+    CounterTop,
+    Cucumber,
+    Fridge,
+    KitchenIsland,
+    Lid,
+    Milk,
+    Salt,
+    Tomato,
+    TrashCan,
+)
 from .small_worlds import world_with
 
 from kr_systems.knowledge_systems.frames import (
@@ -22,6 +35,7 @@ from kr_systems.knowledge_systems.frames import (
     household,
 )
 from kr_systems.knowledge_systems.frames.digital_twin import AnnotationDescriber, WorldReader, household_knowledge
+from kr_systems.knowledge_systems.frames.digital_twin.correspondence import Correspondence
 
 HOW = {"a fresh one": lambda: KnowledgeBase(describer=AnnotationDescriber(other=household())), "all of it": household_knowledge}
 """Knowledge that takes in what it meets, and that has met all of the library."""
@@ -84,6 +98,29 @@ def test_what_was_met_first_makes_no_difference():
     FrameGenerator(knowledge=fresh).recognise(seen).representation()
     found = families(fresh)
     assert {n: found[n] for n in names if n in found} == {n: whole[n] for n in names if n in found}
+
+
+@pytest.mark.parametrize("annotation", [Cucumber, Fridge, KitchenIsland, Lid, Tomato, TrashCan])
+@pytest.mark.parametrize("is_met_first", [True, False])
+def test_the_annotation_says_the_family_before_the_library(annotation, is_met_first):
+    knowledge = HOW["a fresh one" if is_met_first else "all of it"]()
+    name, correspondence = annotation.__name__, Correspondence()
+    knowledge.kind_or_new(name, knowledge.kind("Item" if issubclass(annotation, IsGraspable) else "Surface"))
+    general = [correspondence.frame_name(each) for each in correspondence.lineage(annotation)[1:]]
+    assert general and all(knowledge.is_kind_of(name, each) for each in general if knowledge.knows(each))
+
+
+def test_another_family_takes_nothing_from_what_the_library_says(knowledge):
+    """A cucumber is a fruit for the annotations, and is kept in the fridge as the vegetable that it is for the library."""
+    knowledge.kind_or_new("Cucumber", knowledge.kind("Item"))
+    knowledge.kind_or_new("Fridge", knowledge.kind("Surface"))
+    assert knowledge.slots(knowledge.kind("Cucumber"))["location"].typical == "Fridge"
+    for name in ("Cucumber", "Fridge"):
+        written = household().on_file(name)
+        known = knowledge.slots(knowledge.kind(name))
+        assert {slot: known[slot].typical for slot in written.defaults} == {
+            slot: default.value for slot, default in written.defaults.items()
+        }
 
 
 def test_reading_it_again_changes_nothing(tmp_path):

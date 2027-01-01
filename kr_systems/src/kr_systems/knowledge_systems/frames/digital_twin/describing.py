@@ -8,6 +8,7 @@ describer, for example a language model.
 from __future__ import annotations
 
 import dataclasses
+import functools
 import itertools
 import typing
 from collections.abc import Iterator
@@ -29,6 +30,7 @@ from kr_systems.cram_interface.things import (
 )
 
 from kr_systems.knowledge_systems.frames import (
+    ENTITIES,
     Default,
     Describer,
     Description,
@@ -154,8 +156,8 @@ def _built_of(annotation: Annotation) -> Iterator[Trait]:
 class AnnotationDescriber(Describer):
     """
     Describes whatever has an annotation class by that, and lets another describer fill in the rest.  Where both say
-    something, the other one is right about what is usual, and about the family of what it has on file.  The annotation tells
-    the family of everything else, and what a thing looks like only counts within that.
+    something, the other one is right about what is usual, and the annotation about the family.  The other one may only name a
+    closer family within that, or a substance, and what a thing looks like only counts within that as well.
     What has no annotation is described by the other one alone.
     """
 
@@ -179,15 +181,74 @@ class AnnotationDescriber(Describer):
         return self.other.written_actions
 
     def on_file(self, kind):
-        return self.other.on_file(kind)
+        """What the other describer has on file, in the family that :meth:`parent_of` says."""
+        return self._in_its_family(described=self.other.on_file(kind))
 
     def parent_of(self, kind: str) -> str | None:
-        """What is on file, or else the closest more general annotation: an armchair is a chair."""
-        if (above := self.other.parent_of(kind)) or self.other.on_file(kind):
-            return above
-        annotation = self.correspondence.annotation(kind)
-        general = self.correspondence.lineage(annotation)[1:] if annotation else []
-        return self.correspondence.frame_name(general[0]) if general else None
+        """
+        The family that the annotation says, also if another one is on file: a fridge is a cabinet.  What is on file counts for
+        what has no annotation, and if it is a closer family within that one or a substance, such as milk.
+        """
+        annotation, written = self.correspondence.annotation(kind), self.other.parent_of(kind)
+        general = list(map(self.correspondence.frame_name, self.correspondence.lineage(annotation)[1:])) if annotation else []
+        if written is None:
+            return general[0] if general and not self.other.on_file(kind) else None
+        said = next((name for name in general if self.other.on_file(name) or name in self._families_with_a_class), None)
+        return written if said is None or {said, "Substance"} & self._families_on_file(kind=kind) else said
+
+    @functools.cached_property
+    def _families_with_a_class(self) -> dict[str, set[str]]:
+        """The families that somebody wrote a class for, each with everything above it and the states that it can be in."""
+        return {kind.__name__: {general.__name__ for general in kind.__mro__} for kind in ENTITIES}
+
+    def _families_on_file(self, *, kind: str) -> set[str]:
+        """Everything that a kind is according to the other describer alone."""
+        above, found = self.other.parent_of(kind), set()
+        while above and above not in found:
+            found |= self._families_with_a_class.get(above, {above})
+            above = self.other.parent_of(above)
+        return found
+
+    def _add_what_it_inherits(self, *, written: Description) -> Description:
+        """A description on file with all that is on file for the families above it."""
+        family = written.parent
+        while general := self.other.on_file(family):
+            names = {trait.name for trait in written.traits}
+            written = dataclasses.replace(
+                written,
+                defaults=general.defaults | written.defaults,
+                traits=(*written.traits, *(trait for trait in general.traits if trait.name not in names)),
+                applicable_states=tuple(dict.fromkeys((*written.applicable_states, *general.applicable_states))),
+                serves=written.serves or general.serves,
+            )
+            family = general.parent
+        return written
+
+    def _in_its_family(self, *, described: Description | None) -> Description | None:
+        """
+        The same description in the family that :meth:`parent_of` says, with what it has from the family that it is in on file
+        and without what is on file for the new one anyway.  What is not on file stays as it is.
+        """
+        if described is None or not self.other.on_file(described.name):
+            return described
+        family = self.parent_of(described.name)
+        if family is None or family == described.parent:
+            return described
+        described = dataclasses.replace(self._add_what_it_inherits(written=described), parent=family)
+        while family and (general := self.on_file(family)):
+            described = dataclasses.replace(
+                described,
+                defaults={slot: each for slot, each in described.defaults.items() if general.defaults.get(slot) != each},
+                traits=tuple(each for each in described.traits if each not in general.traits),
+                applicable_states=tuple(
+                    each for each in described.applicable_states if each not in general.applicable_states
+                ),
+            )
+            family = general.parent
+        states = self._families_with_a_class.get(family, set())
+        return dataclasses.replace(
+            described, applicable_states=tuple(each for each in described.applicable_states if each not in states)
+        )
 
     def meaning_of(self, *asked):
         return self.other.meaning_of(*asked)
@@ -195,11 +256,18 @@ class AnnotationDescriber(Describer):
     # What annotations are good for --------------------------------------------------------
 
     def describe(self, knowledge, name, parent, looks=None):
-        described = self.other.describe(knowledge, name, self._familiar(knowledge, parent), looks)
+        bound = self._familiar(knowledge, parent)
+        if self.parent_of(name) != self.other.parent_of(name):  # the other one has it in another family of things
+            bound = bound.lineage()[-2]
+        described = self.other.describe(knowledge, name, bound, looks)
+        described = tuple(self._in_its_family(described=each) for each in described)
         for general in described[:-1]:  # the families that are on file come first, so that this one can be put there
             if self.other.on_file(general.name) and not knowledge.knows(general.name):
                 knowledge.kind_or_new(general.name, knowledge.kind(general.parent))
         described = tuple(each for each in described if each.name == name or not knowledge.knows(each.name))
+        for each in described:
+            if self.other.on_file(each.parent) and not knowledge.knows(each.parent):
+                knowledge.kind_or_new(each.parent, parent)
         annotation = self.correspondence.annotation(name)
         if annotation and described and self._only_looks_like_it(
             knowledge=knowledge, annotation=annotation, described=described[-1]

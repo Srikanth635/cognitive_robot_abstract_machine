@@ -66,6 +66,7 @@ from kr_systems.knowledge_systems.frames.boundary.representation import (
     StepShown,
 )
 from kr_systems.knowledge_systems.frames.frame_classes.background import Trait
+from kr_systems.knowledge_systems.frames.frame_classes.entities import ENTITIES
 from kr_systems.knowledge_systems.frames.frame_classes.expressions import SlotOf
 from kr_systems.knowledge_systems.frames.frame_classes.parts import PartOf
 from kr_systems.knowledge_systems.frames.frame_classes.slots import Slot, Value, slot
@@ -83,6 +84,7 @@ from kr_systems.knowledge_systems.frames.writing.describers import ExampleDescri
 from kr_systems.knowledge_systems.frames.writing.library import InOrder, Library, Supplement, household
 
 __all__ = [
+    "ENTITIES",
     "ActionInput",
     "Agreeing",
     "AnswerFrames",

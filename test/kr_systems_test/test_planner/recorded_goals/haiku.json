@@ -1,7 +1,7 @@
 {
-  "34f9dfff1b338fd783dc11394b81b5dbbba7ac1b4979a2cba6fdc50ef858f5b0": {
+  "1e02ea761fb7ac867f69eb484bc07e4cddd98fef10e85b717000331c7e54e323": {
     "subject": "TableContract: a table for soup",
-    "note": "Recorded for an earlier wording of this question, in which the facts about Lid, PanLid and PotLid were different. The model was not asked again.",
+    "note": "Recorded for an earlier wording of this question, in which the facts about Tomato and Cucumber were different. The model was not asked again.",
     "answer": {
       "occasion": "soup",
       "summary": "Soup is eaten from a bowl with a spoon, with bread alongside, at a table set for one person per place.",
@@ -305,9 +305,9 @@
       ]
     }
   },
-  "018ede9ba8f02fe8ca5b78ab5bd24773e1c0a40a2eaefc50b6b21b5dec278b82": {
+  "20b4a6dbe20ff69476731e1ee9bd5ad6c46af1b74e3aa092d2783cd1a5047d61": {
     "subject": "StateContract: a room that is childproof",
-    "note": "Recorded for an earlier wording of this question, in which the facts about Lid, PanLid, PotLid and Fridge were different. The model was not asked again.",
+    "note": "Recorded for an earlier wording of this question, in which the facts about Tomato, Cucumber, Fridge, KitchenIsland, TrashCan and RecyclingBin were different. The model was not asked again.",
     "answer": {
       "word": "childproof",
       "parent": null,
