@@ -103,10 +103,10 @@ class CanReach(YesOrNo):
         Yes or no.
         """
         reach = reach_from_anywhere_of(self.arm)
-        return all(reach.allows(world_T_tool=each) for each in self._poses_of_tool)
+        return all(reach.allows(world_T_tool=each) for each in self.poses_of_tool)
 
     @property
-    def _poses_of_tool(self) -> list[np.ndarray]:
+    def poses_of_tool(self) -> list[np.ndarray]:
         """
         Where CRAM's pick-up brings the frame of the tool, in the world.
         """
