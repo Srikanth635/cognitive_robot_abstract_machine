@@ -9,7 +9,7 @@ import functools
 import typing
 from collections.abc import Mapping
 
-from kr_systems.knowledge_systems.properties.materials import FOLLOWS_FROM_MATERIAL, SAME_MATERIAL, materials
+from kr_systems.knowledge_systems.properties.materials import FOLLOWS_FROM_MATERIAL, MaterialWord, materials
 from kr_systems.knowledge_systems.properties.property import DOES_NOT_APPLY, NOT_KNOWN, Origin, Property, Usual
 from kr_systems.knowledge_systems.properties.things import Item, Thing, Vessel, property_names, with_article
 from kr_systems.knowledge_systems.properties.values import (
@@ -73,8 +73,7 @@ def typed(name: str, value: typing.Any) -> typing.Any:
             raise PropertyError(f"The {name} is one of {', '.join(map(str, words))}, and not {value!r}.")
         return words(str(value))
     if name == "material":
-        word = " ".join(str(value).lower().split())
-        return SAME_MATERIAL.get(word, word)
+        return MaterialWord(value)
     if not isinstance(value, bool):
         raise PropertyError(f"{name} is either True or False, and not {value!r}.")
     return value

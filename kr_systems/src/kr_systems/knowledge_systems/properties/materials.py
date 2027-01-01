@@ -357,6 +357,23 @@ def materials() -> dict[str, Material]:
     return {kind.word: kind() for kind in recursive_subclasses(Material) if kind.word}
 
 
+class MaterialWord(str):
+    """What something is made of, in one word.  It is equal to every other word for the same, such as ceramic to Porcelain."""
+
+    def __new__(cls, word: str) -> MaterialWord:
+        """The word that is used here for whatever word somebody has used."""
+        plain = " ".join(str(word).lower().split())
+        return super().__new__(cls, SAME_MATERIAL.get(plain, plain))
+
+    def __eq__(self, other: object) -> bool:
+        return str.__eq__(self, MaterialWord(other)) if isinstance(other, str) else NotImplemented
+
+    def __ne__(self, other: object) -> bool:
+        return not self == other
+
+    __hash__ = str.__hash__
+
+
 SAME_MATERIAL = {
     "porcelain": "ceramic", "stoneware": "ceramic", "stainless steel": "steel", "metal": "steel", "carton": "cardboard",
     "granite": "stone", "oak": "wood", "aluminum": "aluminium", "textile": "fabric", "cloth": "fabric", "cotton": "fabric", "rattan": "wicker",

@@ -49,6 +49,8 @@ SAME: dict[type[SemanticAnnotation], str] = {
     twin.Cup: "Mug",
     twin.SaltPepperShaker: "Shaker",
     HasCaseAsRootBody: "Furniture",
+    twin.Chair: "Surface",
+    twin.Sofa: "Surface",
     HasSupportingSurface: "Surface",
 }
 """Annotations and kinds that mean the same, or nearly so, under different names."""

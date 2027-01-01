@@ -187,7 +187,12 @@ class Thing:
         return type(self).__name__
 
     def is_a(self, kind: str | type) -> bool:
-        """Whether it is such a thing or a special case of it, or is called after such a thing in it."""
+        """
+        Whether it is such a thing or a special case of it, or is called after such a thing in it.  For the class of something in a world, it is what
+        ``isinstance`` says of the object there, and for what is only usual, the kind of the same name counts.
+        """
+        if isinstance(kind, type) and not issubclass(kind, Thing):
+            return self.is_a(kind.__name__) if self.annotation is None else isinstance(self.annotation, kind)
         if self.contents is not None and self.contents.is_a(kind):
             return True
         if isinstance(kind, type):

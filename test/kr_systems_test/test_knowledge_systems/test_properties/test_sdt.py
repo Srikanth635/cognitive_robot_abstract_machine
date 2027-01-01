@@ -30,7 +30,7 @@ from kr_systems.knowledge_systems.properties import (
     Thing,
     Vessel,
 )
-from kr_systems.knowledge_systems.properties.digital_twin import Properties, SeenProperties, kind_of, said_of
+from kr_systems.knowledge_systems.properties.digital_twin import MaterialOf, Properties, SeenProperties, kind_of, said_of
 from kr_systems.knowledge_systems.properties.digital_twin.reading import word_for
 
 
@@ -248,6 +248,23 @@ def test_kinds():
     }  # fmt: skip
     assert {annotation: kind_of(annotation).__name__ for annotation in expected} == expected
     assert kind_of(twin.Door) is None and Properties().of(twin.Door) is NOT_KNOWN
+
+
+def test_what_people_sit_on_has_no_room_inside():
+    assert {kind_of(each).__name__ for each in (twin.Chair, twin.Armchair, twin.Sofa)} == {"Surface"}
+
+
+def test_the_classes_of_the_digital_twin_are_kinds_as_well(world, at, properties):
+    thing = variable(HasRootBody, world.semantic_annotations)
+    assert names(entity(thing).where(IsA(thing=thing, kind=twin.Mug))) == {"mug_1", "mug_2"}
+    assert names(entity(thing).where(IsA(thing=thing, kind=twin.Container))) == {"mug_1", "mug_2", "carton"}
+    assert properties.of("Mug").is_a(twin.Mug) and not properties.of("Bowl").is_a(twin.Mug)
+
+
+@pytest.mark.parametrize("word", ["ceramic", "porcelain", " Ceramic"])
+def test_every_word_for_a_material_finds_it(world, properties, word):
+    mug = variable(twin.Mug, world.semantic_annotations)
+    assert names(entity(mug).where(MaterialOf(thing=mug) == word)) == {"mug_1", "mug_2"}
 
 
 def test_what_can_be_grasped_is_an_item_at_least(world, at, properties):

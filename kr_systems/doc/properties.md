@@ -169,6 +169,8 @@ looked up first:
   are already classes of the SDT, and `ServesCutting`, `ServesWiping` and `ServesAsBase`, since `IsCutting` would sound like something going on. The classes are made from the attributes of `Thing`, so a new property has one at once.
 * **`not_` is that of CRAM**: `not_(IsFragile(thing=mug))` finds everything that is not known to be fragile, so also what nobody knows
   about. Where that matters, `IsFragile(thing=mug) == False` finds only what is known not to be, and `== None` finds what is not known.
+* **A class of the SDT is a kind too**: `IsA(thing=mug, kind=Mug)` is what `isinstance` says of the annotation. Every word for a material finds it, so
+  `MaterialOf(thing=mug) == "porcelain"` finds what is ceramic.
 * **What they go by** is a `Properties()` that is made when it is first needed. For one of your own, such as one with a file of learned things, say
   `use(properties)` once. Inside of `properties.asking(...)` they always go by that one.
 * A query that is evaluated later goes by what is in use then, and by the world as it is then.
