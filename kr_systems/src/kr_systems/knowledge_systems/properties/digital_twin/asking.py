@@ -44,8 +44,9 @@ class Properties(property_system.Properties):
         if made_of := said.get("material"):
             self._learn_material(made_of)
         return kind(
-            name=str(thing.name.name), annotation=thing, contents=contents, further_materials=self._materials, **said
-        )
+            name=str(thing.name.name), full_name=str(thing.name), annotation=thing, contents=contents,
+            further_materials=self._materials, **said,
+        )  # fmt: skip
 
     def _kind_for(self, annotation: type[SemanticAnnotation]) -> type[Thing] | None:
         """The closest kind that is known.  If that is only a general one, such as Vessel for a vase, a model is asked if there is one."""

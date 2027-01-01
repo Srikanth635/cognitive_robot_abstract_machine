@@ -715,6 +715,8 @@ class PropertiesExpert(Expert):
                     "property": value.property_name,
                     "value": each.measured.value,
                     "situation": step.situation,
+                    "is_simulation": source.is_simulation,
+                    "rests_on": [*source.rests_on],
                 }
         learned = []
         for name, seen in found.items():
@@ -735,7 +737,12 @@ class PropertiesExpert(Expert):
         """
         with contextlib.suppress(NoSuchName):
             self.system.observe(
-                seen["kind"], seen["property"], seen["value"], source=source
+                seen["kind"],
+                seen["property"],
+                seen["value"],
+                source=source,
+                is_simulation=seen.get("is_simulation", True),
+                rests_on=tuple(seen.get("rests_on", ())),
             )
 
     @staticmethod

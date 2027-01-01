@@ -266,7 +266,8 @@ advice says that as `About.NOT_KNOWN`. So if it says nothing of a danger, there 
 ## What to know before relying on it
 
 * The numbers are estimates written down by hand, and not measured. How sure they are is an estimate too.
-* What the world says counts as certain. How far to trust it is not judged here.
+* What the world says counts as certain in the confidence. Its `trust` is `SIMULATED`, and only an observation with `is_simulation=False` is `SEEN`. What follows from other
+  properties is trusted no more than the weakest of them, and what was learned of a sort that a model chose is a guess.
 * A thing of a kind that is not listed and was not learned gets the closest general one, such as `Vessel` for a salt container. Anything else that the SDT says can be
   grasped is an `Item`, such as a can of tuna. The rest is `NOT_KNOWN`, and the advice says what nobody knows of it.
 * What a model says is only an estimate too, and can differ from one time to the next.

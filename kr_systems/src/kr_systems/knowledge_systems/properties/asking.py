@@ -22,6 +22,7 @@ from pathlib import Path
 from kr_systems import BasicFacts, Claim, Evidence, GoesByBasicFacts, InUse, KnowledgeSystem, Learned, Statement
 from krrood.entity_query_language.factories import variable
 from krrood.entity_query_language.predicate import symbolic_function
+from krrood.patterns.called_positionally import called_positionally
 
 from kr_systems.knowledge_systems.properties.actions import ACTIONS, Action, action_called
 from kr_systems.knowledge_systems.properties.advice import Advice, advise
@@ -82,9 +83,19 @@ class Properties(KnowledgeSystem, GoesByBasicFacts):
 
         :raises NoSuchName: if there is no kind of that name, and nothing could be learned of it either.
         """
-        return _of(self, thing)
+        return _everything_known(properties=self, thing=thing)
 
-    def observe(self, thing: typing.Any, name: str, value: typing.Any, source: str) -> Property:
+    @called_positionally
+    def observe(
+        self,
+        thing: typing.Any,
+        name: str,
+        value: typing.Any,
+        source: str,
+        *,
+        is_simulation: bool = True,
+        rests_on: tuple[str, ...] = (),
+    ) -> Property:
         """
         Holds something that was observed against what is known of a thing, and against what is usual for its kind::
 
@@ -94,6 +105,8 @@ class Properties(KnowledgeSystem, GoesByBasicFacts):
         tells something else, that is a new statement and nobody has looked yet.  It is kept as long as this object.
 
         :param value: a number in the unit of the property, a word, or whether it is so.
+        :param is_simulation: whether nothing real was looked at.
+        :param rests_on: the language models whose word went into the observation.
         :raises NoSuchName: if there is no such thing or property.
         """
         found = self.of(thing)
@@ -103,9 +116,12 @@ class Properties(KnowledgeSystem, GoesByBasicFacts):
         usual = self._things.get(type(found))
         for each in (found, *([usual] if usual is not None and usual.name != found.name else [])):
             if (said := each.details(name)).is_known:
-                evidence = Evidence(agrees=said.agrees_with(value), what=f"{name} {value} of {found.name}", source=source)
-                self._observed.setdefault((each.kind, each.name, name), []).append((said.value, evidence))
-                self._with_evidence(each)
+                evidence = Evidence(
+                    agrees=said.agrees_with(value), what=f"{name} {value} of {found.name}", source=source,
+                    is_simulation=is_simulation, rests_on=rests_on,
+                )  # fmt: skip
+                self._observed.setdefault((each.kind, each.full_name or each.name, name), []).append((said.value, evidence))
+                self._add_evidence(thing=each)
         return found.details(stated.name)
 
     def basic_facts(self) -> list[Claim]:
@@ -123,20 +139,22 @@ class Properties(KnowledgeSystem, GoesByBasicFacts):
         own, _ = thing_from(name, answer, model, self._known_materials)
         self._own[name] = own(name=name, further_materials=self._materials)
         kind, _ = thing_from(name, answer, model, self._known_materials, usual_from(self.told_by_others(name)))
-        self._add(kind)
+        self._add(kind=kind)
         return kind
 
-    def _with_evidence(self, thing: Thing) -> Thing:
+    def _add_evidence(self, *, thing: Thing) -> Thing:
+        """The same thing, with what was observed of it."""
         for (kind, name, about), seen in self._observed.items():
-            if (kind, name) == (thing.kind, thing.name):
+            if (kind, name) == (thing.kind, thing.full_name or thing.name):
                 said = thing.properties[about]
                 evidence = tuple(each for value, each in seen if type(value) is type(said.value) and value == said.value)
                 thing.properties[about] = dataclasses.replace(said, evidence=evidence)
         return thing
 
-    def _find(self, thing: typing.Any) -> Thing:
+    def _find(self, *, thing: typing.Any) -> Thing:
+        """As :meth:`of`, outside of a query."""
         found = self._look_up(thing)
-        return self._with_evidence(found) if isinstance(found, Thing) and self._observed else found
+        return self._add_evidence(thing=found) if isinstance(found, Thing) and self._observed else found
 
     def _look_up(self, thing: typing.Any) -> Thing:
         if isinstance(thing, Thing):
@@ -215,12 +233,14 @@ class Properties(KnowledgeSystem, GoesByBasicFacts):
     def _known_materials(self) -> dict[str, Material]:
         return {**self._materials, **materials()}
 
-    def _add(self, kind: type[Thing]) -> None:
-        self._things[kind] = self._with_evidence(kind(name=kind.__name__, further_materials=self._materials))
+    def _add(self, *, kind: type[Thing]) -> None:
+        """Stores what is usual of a kind, instead of what was stored under that name before."""
+        self._things[kind] = self._add_evidence(thing=kind(name=kind.__name__, further_materials=self._materials))
 
     def _work_out_again(self) -> None:
+        """What is usual of every kind, once more is known of the materials."""
         for kind in self._things:
-            self._add(kind)
+            self._add(kind=kind)
 
     def _learn(self, name: str, hint: Hint | None = None) -> type[Thing] | None:
         """The kind of that name after asking for it, or None if nobody can be asked or there is no such thing."""
@@ -348,5 +368,6 @@ def known_of(thing: typing.Any) -> typing.Any:
 
 
 @symbolic_function
-def _of(properties: Properties, thing: typing.Any) -> Thing:
-    return properties._find(thing)
+def _everything_known(*, properties: Properties, thing: typing.Any) -> Thing:
+    """What these properties know of something, which can be a variable."""
+    return properties._find(thing=thing)

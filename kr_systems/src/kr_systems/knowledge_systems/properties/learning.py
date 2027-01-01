@@ -574,7 +574,7 @@ def thing_from(
     read.fill_in(told or {})
     check_thing(read, sort, known)
     about = f"{in_words(name).capitalize()}, as {model} describes it."
-    return make_kind(name, sort, read.good(), about), read
+    return make_kind(name, sort, read.good(), about, sort_said_by=model), read
 
 
 def material_from(word: str, answer: Mapping[str, typing.Any], model: str) -> tuple[Material, _Reading]:

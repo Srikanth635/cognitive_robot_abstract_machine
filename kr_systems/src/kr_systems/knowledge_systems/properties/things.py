@@ -46,6 +46,8 @@ class Thing:
 
     name: str
     """For what is usual, the name of its class.  For something in a world, what the world calls it."""
+    full_name: str | None = None
+    """For something in a world, what tells it from others there that have the same name."""
     annotation: typing.Any = None
     """For something in a world, the object that stands for it there."""
     contents: Thing | None = None
@@ -167,6 +169,11 @@ class Thing:
         work_out(self, said)
         for name, each in self.properties.items():
             setattr(self, name, each.value)
+
+    @classproperty
+    def sort_said_by(cls) -> str | None:
+        """The language model that said of which sort such things are.  None if a person did."""
+        return None
 
     @classmethod
     def usual(cls, name: str) -> Usual:
@@ -622,17 +629,21 @@ def make_kind(
     about: str,
     *,
     usual_vessel: type[Vessel] | None = None,
+    sort_said_by: str | None = None,
 ) -> type[Thing]:
     """
     A class like those that are written out above.
 
     :param usual_vessel: for a substance, what it is usually kept in if that is known.
+    :param sort_said_by: the language model that said of which sort it is, if that was one.
     """
     fields = [
         (each, Thing.__annotations__[each], dataclasses.field(default=NOT_SAID, metadata={"usual": said}))
         for each, said in usual.items()
     ]
     members = {"__doc__": about, "__module__": __name__}
+    if sort_said_by is not None:
+        members["sort_said_by"] = sort_said_by
     if usual_vessel is not None:
         members["usual_vessel"] = usual_vessel
     return dataclasses.make_dataclass(name, fields, bases=(sort,), namespace=members, kw_only=True, eq=False, repr=False)

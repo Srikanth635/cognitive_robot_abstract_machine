@@ -9,7 +9,7 @@ import typing
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from kr_systems import Evidence, Statement
+from kr_systems import Evidence, Standing, Statement, Trust
 
 from kr_systems.knowledge_systems.properties.values import DOES_NOT_APPLY, NOT_KNOWN, NotKnown, Quantity, Word
 
@@ -145,6 +145,20 @@ class Property(Statement):
             high = float(self.value) + near if isinstance(self.value.high, NotKnown) else self.value.high
             return low <= float(observed) <= high
         return observed == self.value or str(observed) in map(str, self.chances)
+
+    @property
+    def trust(self) -> Trust:
+        """
+        As :attr:`~kr_systems.statements.Statement.trust`, but what the world says was seen, as far as is known in a simulation, and what follows from
+        others can be relied on no more than the weakest of these.  What is usual of all things of a sort is a guess if a model said that this is one.
+        """
+        if self.standing is not Standing.OPEN:
+            return super().trust
+        if self.origin is Origin.WORLD:
+            return Trust.SIMULATED
+        if self.origin is Origin.ASSUMED and self.thing.sort_said_by is not None:
+            return Trust.GUESSED
+        return min((super().trust, *(self.thing.properties[name].trust for name in self.rests_on)))
 
     @property
     def is_assumed(self) -> bool:

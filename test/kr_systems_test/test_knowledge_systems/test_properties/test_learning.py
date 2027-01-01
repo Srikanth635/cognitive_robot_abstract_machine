@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import anthropic
 import httpx2
 import pytest
-from kr_systems import Unreadable
+from kr_systems import Trust, Unreadable
 from krrood.entity_query_language.factories import entity, set_of, variable
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.semantic_annotations import semantic_annotations as twin
@@ -186,6 +186,15 @@ def test_a_known_thing_of_an_unknown_material(world, at):
         mug = properties.of(at["mug"])
     assert subjects(model) == ["material bamboo"]
     assert mug.fragile is False and mug.details("fragile").said_by == "prepared answers"
+
+
+def test_what_all_things_of_a_sort_are_like_is_a_guess_if_a_model_said_the_sort(world, at):
+    properties = Properties()
+    with properties.asking(prepared()):
+        whisk = properties.of(at["whisk"])
+    assert whisk.details("movable").trust is Trust.GUESSED and whisk.details("movable").said_by is None
+    assert whisk.details("graspable").trust is Trust.GUESSED
+    assert properties.of("Mug").details("movable").trust is Trust.WRITTEN
 
 
 def test_in_queries(world, at):
