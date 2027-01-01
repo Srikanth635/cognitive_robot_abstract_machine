@@ -9,7 +9,7 @@ from pathlib import Path
 
 from kr_systems import NOT_KNOWN, InUse, KnowledgeSystem, Learned, NotKnown, Statement
 
-from kr_systems.knowledge_systems.causal.actions import NamedAction, action_called
+from kr_systems.knowledge_systems.causal.actions import JoinedAction, NamedAction, action_called, joined_called
 from kr_systems.knowledge_systems.causal.building import build
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel
 from kr_systems.knowledge_systems.causal.checks import FOUND, Said, problems_of, read
@@ -17,7 +17,7 @@ from kr_systems.knowledge_systems.causal.questions import AskedAction, CausesOfA
 from kr_systems.knowledge_systems.causal.revising import AskedRevision, Happened, RevisedCauses, WhatHappened, can_explain
 from kr_systems.knowledge_systems.causal.runs import Run, RunBook, Runs
 from kr_systems.knowledge_systems.causal.scales import Quantity, Scale, readable_scales
-from kr_systems.knowledge_systems.causal.sequences import LinksBetweenSteps, Step, Steps, joined
+from kr_systems.knowledge_systems.causal.sequences import LinksBetweenSteps, Step, Steps, joined, links_of_steps, usual_label
 from kr_systems.knowledge_systems.causal.situations import Situation
 from kr_systems.knowledge_systems.causal.words import CausalError, NoSuchModel, Role, SourceOfNumber
 
@@ -53,6 +53,7 @@ class CausalSystem(KnowledgeSystem):
         self._learned = Learned(learned, sorts=("actions", "earlier"), needs=("found",), error=CausalError)
         self._library = Learned(library, sorts=("actions",), needs=("found",), error=CausalError)
         self._scales = Learned(None if library is None else Path(__file__).with_name("scales.json"), sorts=("scales",), error=CausalError)
+        self._known_links = Learned(None if library is None else Path(__file__).with_name("links.json"), sorts=("links",), needs=("links",), error=CausalError)
         self._links = Learned(_beside(learned, "links"), sorts=("sequences",), needs=("links",), error=CausalError)
         self._runs = RunBook(Learned(_beside(learned, "runs"), sorts=("runs",), needs=("action", "observed"), error=CausalError))
 
@@ -65,6 +66,8 @@ class CausalSystem(KnowledgeSystem):
         :raises NoSuchModel: if nothing is known of it.
         :raises CausalError: if nobody of that name takes part.
         """
+        if (whole := joined_called(action)) is not None:
+            return self._joined(whole=whole, things={each.replace("_", " "): thing for each, thing in things.items()})
         name, known = _called(action), action_called(action)
         named = {each.replace("_", " "): thing for each, thing in things.items()}
         entry = self._entry(name)
@@ -165,30 +168,69 @@ class CausalSystem(KnowledgeSystem):
         """
         if len(steps) < 2:
             raise CausalError("A sequence has at least two steps.")
+        return self._sequence(steps=steps)
+
+    def _joined(self, *, whole: JoinedAction, things: Mapping[str, typing.Any]) -> CausalModel:
+        """:raises CausalError: if somebody takes part in none of its steps."""
+        if unknown := [each for each in things if each not in whole.roles]:
+            raise CausalError(f"Nobody called {', '.join(unknown)} takes part in {whole.name!r}, only {', '.join(whole.roles)}.")
+        return self._sequence(steps=[(each, whole.things_in(each, things=things)) for each in whole.parts], name=whole.name)
+
+    def _sequence(self, *, steps: Sequence[str | tuple[str, Mapping[str, typing.Any]]], name: str | None = None) -> CausalModel:
+        """:param name: what it is called as a whole.  Without one it is called by its steps."""
         made: list[Step] = []
         for number, each in enumerate(steps, 1):
             action, things = (each, {}) if isinstance(each, str) else each
             model = self.model_of(action, **things)
-            label = "".join(f" {letter.lower()}" if letter.isupper() else letter for letter in model.name).strip() if action_called(action) else f"step {number}"
+            label = usual_label(action=model.name) if action_called(action) else f"step {number}"
             if any(label == other.label for other in made):
                 label = f"{label} {number}"
             things = {role.replace("_", " "): str(getattr(thing, "name", thing)) for role, thing in things.items()}
             made.append(Step(label=label, action=model.name, things=things, said=read(self._entry(model.name)["answer"])))
         about, contract = tuple(made), LinksBetweenSteps()
-        name = contract.subject(about)
-        entry = self._links["sequences"].get(name)
+        subject = contract.subject(about)
+        name = name or subject
+        entry = self._links["sequences"].get(subject)
         if entry is None or contract.check(about, contract.read(about, entry["answer"])):  # a step may have been revised since
             entry = None
-            if self._asking is not None and (answer := self._asking.put(contract, about)) is not None:
-                entry = self._links.note("sequences", name, answer, self._asking.model.name)
-                self._asking.learned.append(name)
+            if (known := self._links_from_library(steps=about)) is not None:
+                entry = known
+            elif self._asking is not None and (answer := self._asking.put(contract, about)) is not None:
+                entry = self._links.note("sequences", subject, answer, self._asking.model.name)
+                self._asking.learned.append(subject)
         if entry is None:
-            why = self._asking.problems.get(name) if self._asking else None
-            raise NoSuchModel(f"Nobody has said what these have to do with each other: {name}. " + (why or "A model can be asked inside of `with system.asking(...)`."))
+            why = self._asking.problems.get(subject) if self._asking else None
+            raise NoSuchModel(f"Nobody has said what these have to do with each other: {subject}. " + (why or "A model can be asked inside of `with system.asking(...)`."))
         scales = {step.named(each): scale for step in made for each, scale in self._scales_of(name=step.action, said=step.said).items()}
         real = {f"{step.label} {role.replace('_', ' ')}": thing for step, each in zip(made, steps, strict=True) if not isinstance(each, str) for role, thing in each[1].items()}
         runs = self._runs.of(name, also=lambda run: self._to_steps(about, run))
         return self._asked_about_in_world(model=build(name, joined(about, contract.read(about, entry["answer"])), real, entry["model"], runs, scales))
+
+    def _links_from_library(self, *, steps: Steps) -> dict[str, typing.Any] | None:
+        """
+        Joins what is known of each two of the steps.  What the closest earlier step leaves behind counts.
+
+        :return: an entry as if somebody had been asked.  None if two steps are not about the same object, or nothing is known of one step and those before it.
+        """
+        if len({step.things.get("object", "object") for step in steps if "object" in step.said.participants}) > 1:
+            return None
+        links: dict[str, typing.Any] = {}
+        said_by: dict[str, None] = {}
+        for number, step in enumerate(steps[1:], 1):
+            found = [self._known_links["links"].get(f"{each.action}, then {step.action}") for each in reversed(steps[:number])]
+            if not any(found):
+                return None
+            for earlier, entry in zip(reversed(steps[:number]), found, strict=True):
+                if entry is None:
+                    continue
+                said_by[entry["model"]] = None
+                for link in links_of_steps(links=entry["answer"]["links"], steps=(earlier, step)):
+                    links.setdefault(link["effect"], link)
+        answer = {"links": [*links.values()]}
+        contract = LinksBetweenSteps()
+        if contract.check(steps, contract.read(steps, answer)):
+            return None
+        return {"model": " and ".join(said_by), "answer": answer}
 
     def _to_steps(self, steps: Steps, run: Run) -> None:
         """What a run of a sequence shows of each step counts for that action too."""
@@ -231,7 +273,10 @@ class CausalSystem(KnowledgeSystem):
             raise CausalError(f"Nobody called {', '.join(unknown)} takes part in {name!r}, only {', '.join(said.participants)}.")
         if problems := problems_of(said):  # somebody changed the file, or there are new checks
             raise NoSuchModel(f"What is known of {name!r} cannot be right. {' '.join(problems)}")
-        return self._asked_about_in_world(model=build(name, said, things, entry["model"], self._runs_of(name), self._scales_of(name=name, said=said)))
+        model = build(name, said, things, entry["model"], self._runs_of(name), self._scales_of(name=name, said=said))
+        if (known := action_called(name)) is not None:
+            model.signs = {mishap: shown for mishap, shown in known.signs.items() if all(value in model.equations.values.get(each, ()) for each, value in shown.items())}
+        return self._asked_about_in_world(model=model)
 
     def _scales_of(self, *, name: str, said: Said) -> dict[str, Scale]:
         """Those whose words the model still uses."""

@@ -55,10 +55,15 @@ class Runs:
 
     kept: list[Run] = field(default_factory=list)
     keep: Callable[[Run], None] = lambda run: None
+    complete: Callable[[Run], Run] = lambda run: run
+    """Adds what is known besides of the circumstances."""
 
-    def add(self, run: Run) -> None:
+    def add(self, run: Run) -> Run:
+        """:return: The run as it is kept."""
+        run = self.complete(run)
         self.kept.append(run)
         self.keep(run)
+        return run
 
     def __iter__(self) -> Iterator[Run]:
         return iter(self.kept)

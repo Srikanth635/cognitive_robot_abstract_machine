@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import typing
 from collections.abc import Mapping
 from types import MappingProxyType
@@ -23,6 +24,7 @@ def build(
     participants = {each: things.get(each, each) for each in said.participants}
     equations = said.equations
     model = CausalModel(name=name, participants=participants, equations=equations, said_by=said_by, runs=Runs() if runs is None else runs)
+    model.runs = dataclasses.replace(model.runs, complete=model.completed)  # the list itself stays shared with the other models of this action
     variables = {
         each.name: CausalVariable(
             name=each.name,

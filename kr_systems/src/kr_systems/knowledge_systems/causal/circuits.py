@@ -27,7 +27,7 @@ if typing.TYPE_CHECKING:
 
 Weights = Mapping[str, Mapping[str, float]]
 """How often the values of a variable are the case, by its name."""
-MOST_CASES = 3_000
+MOST_CASES = 10_000
 
 
 def class_for(model: CausalModel) -> type:

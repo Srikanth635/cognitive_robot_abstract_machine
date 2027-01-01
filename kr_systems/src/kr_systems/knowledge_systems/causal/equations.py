@@ -183,12 +183,19 @@ def _witness(
         setting for setting in equations.settings(some) if all(setting[each] != actual[each] for each in some)
     ]  # one that stays as it was could be left out of X, so it would not be minimal
     others.sort(key=lambda setting: (sum(usual[each] != value for each, value in setting.items()), distance(equations, actual, setting)))
-    for size in range(len(on_the_way) + 1):
-        for held in itertools.combinations(on_the_way, size):
-            for setting in others:
-                then = equations.solve(context, {**{each: actual[each] for each in held}, **setting})
+    place = {each: number for number, each in enumerate(on_the_way)}
+    waiting = {(): range(len(others))}  # by what is held, the settings for which that can matter
+    while waiting:
+        longer: dict[tuple[str, ...], set[int]] = {}
+        for held in sorted(waiting, key=lambda some: [place[each] for each in some]):
+            for number in sorted(waiting[held]):
+                then = equations.solve(context, {**{each: actual[each] for each in held}, **others[number]})
                 if then[effect] in different:
-                    return Witness(setting, held, then)
+                    return Witness(others[number], held, then)
+                for each in on_the_way:  # what is as it really was anyway need not be held
+                    if then[each] != actual[each]:
+                        longer.setdefault(tuple(sorted((*held, each), key=place.__getitem__)), set()).add(number)
+        waiting = longer
     return None
 
 

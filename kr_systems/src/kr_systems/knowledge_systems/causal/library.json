@@ -1,8 +1,8 @@
 {
   "actions": {
     "Pouring": {
-      "model": "claude-sonnet-5-6",
-      "when": "2026-12-27T08:55:18+00:00",
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
       "answer": {
         "found": "causes and effects",
         "participants": [
@@ -41,6 +41,19 @@
             ]
           },
           {
+            "name": "object at the end",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "upright",
+              "tilted"
+            ],
+            "usual": "upright",
+            "wanted": [
+              "upright"
+            ]
+          },
+          {
             "name": "goal overflows",
             "about": "goal",
             "role": "follows",
@@ -49,6 +62,18 @@
               "yes"
             ],
             "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "stream lands",
+            "about": "contents",
+            "role": "follows",
+            "values": [
+              "over middle",
+              "over edge",
+              "outside"
+            ],
+            "usual": "over middle",
             "wanted": []
           },
           {
@@ -88,6 +113,17 @@
             "wanted": []
           },
           {
+            "name": "turned back",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "yes",
+            "wanted": []
+          },
+          {
             "name": "mouth position",
             "about": "object",
             "role": "chosen",
@@ -108,6 +144,17 @@
               "high"
             ],
             "usual": "low",
+            "wanted": []
+          },
+          {
+            "name": "object in hand",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "straight",
+              "leaning"
+            ],
+            "usual": "straight",
             "wanted": []
           },
           {
@@ -310,13 +357,70 @@
             "otherwise": "no"
           },
           {
+            "effect": "stream lands",
+            "how": "The stream leaves at the rim, and where that is depends on where the hand holds it and on how the object sits in the hand.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "mouth position",
+                    "is": [
+                      "outside"
+                    ]
+                  }
+                ],
+                "then": "outside"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "mouth position",
+                    "is": [
+                      "over edge"
+                    ]
+                  },
+                  {
+                    "variable": "object in hand",
+                    "is": [
+                      "leaning"
+                    ]
+                  }
+                ],
+                "then": "outside"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "mouth position",
+                    "is": [
+                      "over edge"
+                    ]
+                  }
+                ],
+                "then": "over edge"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object in hand",
+                    "is": [
+                      "leaning"
+                    ]
+                  }
+                ],
+                "then": "over edge"
+              }
+            ],
+            "otherwise": "over middle"
+          },
+          {
             "effect": "spilled amount",
             "how": "Contents end up outside when the stream misses the opening, splashes out or runs over the rim of the goal.",
             "rules": [
               {
                 "when": [
                   {
-                    "variable": "mouth position",
+                    "variable": "stream lands",
                     "is": [
                       "outside"
                     ]
@@ -355,7 +459,7 @@
               {
                 "when": [
                   {
-                    "variable": "mouth position",
+                    "variable": "stream lands",
                     "is": [
                       "over edge"
                     ]
@@ -399,13 +503,31 @@
               }
             ],
             "otherwise": "none"
+          },
+          {
+            "effect": "object at the end",
+            "how": "An object that was tilted to pour stays so until the hand turns it back.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "turned back",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "tilted"
+              }
+            ],
+            "otherwise": "upright"
           }
         ]
       }
     },
     "PickingUp": {
-      "model": "claude-sonnet-5-6",
-      "when": "2026-12-27T08:55:18+00:00",
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
       "answer": {
         "found": "causes and effects",
         "participants": [
@@ -442,6 +564,65 @@
             ]
           },
           {
+            "name": "object in hand",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "straight",
+              "leaning"
+            ],
+            "usual": "straight",
+            "wanted": [
+              "straight"
+            ]
+          },
+          {
+            "name": "neighbours",
+            "about": "support",
+            "role": "follows",
+            "values": [
+              "untouched",
+              "knocked"
+            ],
+            "usual": "untouched",
+            "wanted": [
+              "untouched"
+            ]
+          },
+          {
+            "name": "room around",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "plenty",
+              "little"
+            ],
+            "usual": "plenty",
+            "wanted": []
+          },
+          {
+            "name": "distance kept",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "none",
+              "some"
+            ],
+            "usual": "some",
+            "wanted": []
+          },
+          {
+            "name": "hand gets there",
+            "about": "hand",
+            "role": "follows",
+            "values": [
+              "yes",
+              "no"
+            ],
+            "usual": "yes",
+            "wanted": []
+          },
+          {
             "name": "grip hold",
             "about": "hand",
             "role": "follows",
@@ -474,6 +655,39 @@
               "high"
             ],
             "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "grip spot",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "near the middle",
+              "far from the middle"
+            ],
+            "usual": "near the middle",
+            "wanted": []
+          },
+          {
+            "name": "object in reach",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "yes",
+              "no"
+            ],
+            "usual": "yes",
+            "wanted": []
+          },
+          {
+            "name": "room for hand",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "enough",
+              "too little"
+            ],
+            "usual": "enough",
             "wanted": []
           },
           {
@@ -589,9 +803,49 @@
             "otherwise": "enough"
           },
           {
-            "effect": "lift result",
-            "how": "The object leaves the support if the fingers keep hold and the upward pull beats its weight and anything sticking it down.",
+            "effect": "hand gets there",
+            "how": "The open hand only closes around an object that the arm can reach and that nothing stands in front of.",
             "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "object in reach",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "room for hand",
+                    "is": [
+                      "too little"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
+          },
+          {
+            "effect": "lift result",
+            "how": "The object leaves the support if the hand gets hold of it, the fingers keep hold, and the upward pull beats its weight and anything sticking it down.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "hand gets there",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "stays"
+              },
               {
                 "when": [
                   {
@@ -699,13 +953,79 @@
               }
             ],
             "otherwise": "none"
+          },
+          {
+            "effect": "object in hand",
+            "how": "Held far from its middle, a heavy object pulls down on one side and turns between the fingers, as it does where it is slippery.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "grip spot",
+                    "is": [
+                      "far from the middle"
+                    ]
+                  },
+                  {
+                    "variable": "object weight",
+                    "is": [
+                      "medium",
+                      "heavy"
+                    ]
+                  }
+                ],
+                "then": "leaning"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "grip spot",
+                    "is": [
+                      "far from the middle"
+                    ]
+                  },
+                  {
+                    "variable": "object surface",
+                    "is": [
+                      "slippery"
+                    ]
+                  }
+                ],
+                "then": "leaning"
+              }
+            ],
+            "otherwise": "straight"
+          },
+          {
+            "effect": "neighbours",
+            "how": "Where other things stand close by, the hand and what it holds only pass without touching them if they keep a distance.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "room around",
+                    "is": [
+                      "little"
+                    ]
+                  },
+                  {
+                    "variable": "distance kept",
+                    "is": [
+                      "none"
+                    ]
+                  }
+                ],
+                "then": "knocked"
+              }
+            ],
+            "otherwise": "untouched"
           }
         ]
       }
     },
     "Placing": {
-      "model": "claude-sonnet-5-6",
-      "when": "2026-12-27T08:55:18+00:00",
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
       "answer": {
         "found": "causes and effects",
         "participants": [
@@ -721,7 +1041,8 @@
             "values": [
               "in place",
               "tipped over",
-              "fallen off"
+              "fallen off",
+              "not there"
             ],
             "usual": "in place",
             "wanted": [
@@ -740,6 +1061,75 @@
             "wanted": [
               "no"
             ]
+          },
+          {
+            "name": "neighbours",
+            "about": "support",
+            "role": "follows",
+            "values": [
+              "untouched",
+              "knocked"
+            ],
+            "usual": "untouched",
+            "wanted": [
+              "untouched"
+            ]
+          },
+          {
+            "name": "room around",
+            "about": "support",
+            "role": "given",
+            "values": [
+              "plenty",
+              "little"
+            ],
+            "usual": "plenty",
+            "wanted": []
+          },
+          {
+            "name": "distance kept",
+            "about": "hand",
+            "role": "chosen",
+            "values": [
+              "none",
+              "some"
+            ],
+            "usual": "some",
+            "wanted": []
+          },
+          {
+            "name": "object arrives",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "yes",
+              "no"
+            ],
+            "usual": "yes",
+            "wanted": []
+          },
+          {
+            "name": "object stands",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "straight",
+              "at an angle"
+            ],
+            "usual": "straight",
+            "wanted": []
+          },
+          {
+            "name": "ground",
+            "about": "support",
+            "role": "follows",
+            "values": [
+              "flat",
+              "sloped",
+              "missing"
+            ],
+            "usual": "flat",
+            "wanted": []
           },
           {
             "name": "impact",
@@ -797,6 +1187,40 @@
             "wanted": []
           },
           {
+            "name": "place",
+            "about": "support",
+            "role": "given",
+            "values": [
+              "free",
+              "taken",
+              "out of reach"
+            ],
+            "usual": "free",
+            "wanted": []
+          },
+          {
+            "name": "object held",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "yes",
+              "no"
+            ],
+            "usual": "yes",
+            "wanted": []
+          },
+          {
+            "name": "object in hand",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "straight",
+              "leaning"
+            ],
+            "usual": "straight",
+            "wanted": []
+          },
+          {
             "name": "object shape",
             "about": "object",
             "role": "given",
@@ -833,8 +1257,96 @@
         ],
         "mechanisms": [
           {
-            "effect": "object ends up",
-            "how": "After release, gravity pulls the object, and it stays only if the support holds it under its weight and it does not roll or topple.",
+            "effect": "impact",
+            "how": "The faster the object is moving when it meets the support, the harder it strikes, whether it was dropped or pushed down quickly.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "release height",
+                    "is": [
+                      "high"
+                    ]
+                  }
+                ],
+                "then": "hard"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "lowering speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "hard"
+              }
+            ],
+            "otherwise": "soft"
+          },
+          {
+            "effect": "object arrives",
+            "how": "The object only gets to its place if the hand still has it, the arm reaches there, and nothing else stands on that spot.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "object held",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "place",
+                    "is": [
+                      "taken",
+                      "out of reach"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
+          },
+          {
+            "effect": "object stands",
+            "how": "The object meets the support at the angle at which the hand holds it when it opens.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "release tilt",
+                    "is": [
+                      "tilted"
+                    ]
+                  }
+                ],
+                "then": "at an angle"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object in hand",
+                    "is": [
+                      "leaning"
+                    ]
+                  }
+                ],
+                "then": "at an angle"
+              }
+            ],
+            "otherwise": "straight"
+          },
+          {
+            "effect": "ground",
+            "how": "What is under the object is the surface at the spot where it is set down, and past the edge there is none.",
             "rules": [
               {
                 "when": [
@@ -842,6 +1354,46 @@
                     "variable": "set down spot",
                     "is": [
                       "past edge"
+                    ]
+                  }
+                ],
+                "then": "missing"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "support slope",
+                    "is": [
+                      "sloped"
+                    ]
+                  }
+                ],
+                "then": "sloped"
+              }
+            ],
+            "otherwise": "flat"
+          },
+          {
+            "effect": "object ends up",
+            "how": "After release, gravity pulls the object, and it stays only if the support holds it under its weight and it does not roll or topple.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "object arrives",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "not there"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "ground",
+                    "is": [
+                      "missing"
                     ]
                   }
                 ],
@@ -856,7 +1408,7 @@
                     ]
                   },
                   {
-                    "variable": "support slope",
+                    "variable": "ground",
                     "is": [
                       "sloped"
                     ]
@@ -873,9 +1425,9 @@
                     ]
                   },
                   {
-                    "variable": "release tilt",
+                    "variable": "object stands",
                     "is": [
-                      "tilted"
+                      "at an angle"
                     ]
                   }
                 ],
@@ -890,7 +1442,7 @@
                     ]
                   },
                   {
-                    "variable": "support slope",
+                    "variable": "ground",
                     "is": [
                       "sloped"
                     ]
@@ -961,40 +1513,35 @@
             "otherwise": "no"
           },
           {
-            "effect": "impact",
-            "how": "The faster the object is moving when it meets the support, the harder it strikes, whether it was dropped or pushed down quickly.",
+            "effect": "neighbours",
+            "how": "Where other things stand close by, the hand and what it holds only pass without touching them if they keep a distance.",
             "rules": [
               {
                 "when": [
                   {
-                    "variable": "release height",
+                    "variable": "room around",
                     "is": [
-                      "high"
+                      "little"
                     ]
-                  }
-                ],
-                "then": "hard"
-              },
-              {
-                "when": [
+                  },
                   {
-                    "variable": "lowering speed",
+                    "variable": "distance kept",
                     "is": [
-                      "fast"
+                      "none"
                     ]
                   }
                 ],
-                "then": "hard"
+                "then": "knocked"
               }
             ],
-            "otherwise": "soft"
+            "otherwise": "untouched"
           }
         ]
       }
     },
     "Carrying": {
-      "model": "claude-sonnet-5-6",
-      "when": "2026-12-27T08:55:18+00:00",
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
       "answer": {
         "found": "causes and effects",
         "participants": [
@@ -1052,6 +1599,19 @@
               "yes"
             ],
             "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "object leans",
+            "about": "object",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
             "wanted": []
           },
           {
@@ -1087,6 +1647,17 @@
               "tipped"
             ],
             "usual": "level",
+            "wanted": []
+          },
+          {
+            "name": "object in hand",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "straight",
+              "leaning"
+            ],
+            "usual": "straight",
             "wanted": []
           },
           {
@@ -1330,6 +1901,35 @@
             "otherwise": "no"
           },
           {
+            "effect": "object leans",
+            "how": "The object is as level as the hand keeps it and as it sits in the hand.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "object tilt",
+                    "is": [
+                      "tipped"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object in hand",
+                    "is": [
+                      "leaning"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
             "effect": "contents spilled",
             "how": "Loose contents leave an open object when it falls, tips, gets knocked or sloshes from fast movement.",
             "rules": [
@@ -1359,9 +1959,9 @@
                     ]
                   },
                   {
-                    "variable": "object tilt",
+                    "variable": "object leans",
                     "is": [
-                      "tipped"
+                      "yes"
                     ]
                   }
                 ],
@@ -4232,6 +4832,257 @@
               }
             ],
             "otherwise": "no"
+          }
+        ]
+      }
+    },
+    "Navigating": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "found": "causes and effects",
+        "participants": [
+          "robot",
+          "place"
+        ],
+        "variables": [
+          {
+            "name": "robot arrives",
+            "about": "robot",
+            "role": "follows",
+            "values": [
+              "yes",
+              "no"
+            ],
+            "usual": "yes",
+            "wanted": [
+              "yes"
+            ]
+          },
+          {
+            "name": "robot bumps",
+            "about": "robot",
+            "role": "follows",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": [
+              "no"
+            ]
+          },
+          {
+            "name": "goal in reach",
+            "about": "place",
+            "role": "follows",
+            "values": [
+              "yes",
+              "no"
+            ],
+            "usual": "yes",
+            "wanted": [
+              "yes"
+            ]
+          },
+          {
+            "name": "clearance",
+            "about": "robot",
+            "role": "chosen",
+            "values": [
+              "tight",
+              "ample"
+            ],
+            "usual": "tight",
+            "wanted": []
+          },
+          {
+            "name": "drive speed",
+            "about": "robot",
+            "role": "chosen",
+            "values": [
+              "slow",
+              "medium",
+              "fast"
+            ],
+            "usual": "medium",
+            "wanted": []
+          },
+          {
+            "name": "standing distance",
+            "about": "robot",
+            "role": "chosen",
+            "values": [
+              "too close",
+              "right",
+              "too far"
+            ],
+            "usual": "right",
+            "wanted": []
+          },
+          {
+            "name": "way",
+            "about": "place",
+            "role": "given",
+            "values": [
+              "open",
+              "narrow",
+              "blocked"
+            ],
+            "usual": "open",
+            "wanted": []
+          },
+          {
+            "name": "people around",
+            "about": "place",
+            "role": "given",
+            "values": [
+              "no",
+              "yes"
+            ],
+            "usual": "no",
+            "wanted": []
+          },
+          {
+            "name": "standing room",
+            "about": "place",
+            "role": "given",
+            "values": [
+              "free",
+              "taken"
+            ],
+            "usual": "free",
+            "wanted": []
+          }
+        ],
+        "mechanisms": [
+          {
+            "effect": "robot bumps",
+            "how": "The base touches what stands beside the way if it passes too closely, and who walks into the way if it is too fast to stop.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "way",
+                    "is": [
+                      "narrow"
+                    ]
+                  },
+                  {
+                    "variable": "clearance",
+                    "is": [
+                      "tight"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "people around",
+                    "is": [
+                      "yes"
+                    ]
+                  },
+                  {
+                    "variable": "drive speed",
+                    "is": [
+                      "fast"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              }
+            ],
+            "otherwise": "no"
+          },
+          {
+            "effect": "robot arrives",
+            "how": "The base only gets to where it is to stand if there is a way, the spot is free, and nothing stops it on the way.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "way",
+                    "is": [
+                      "blocked"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "standing room",
+                    "is": [
+                      "taken"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "robot bumps",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "way",
+                    "is": [
+                      "narrow"
+                    ]
+                  },
+                  {
+                    "variable": "clearance",
+                    "is": [
+                      "ample"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
+          },
+          {
+            "effect": "goal in reach",
+            "how": "The arm reaches only so far, and has no room to move where the base stands too close.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "robot arrives",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "no"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "standing distance",
+                    "is": [
+                      "too close",
+                      "too far"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
           }
         ]
       }

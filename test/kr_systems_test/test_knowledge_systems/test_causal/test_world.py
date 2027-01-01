@@ -72,7 +72,7 @@ def test_whoever_asks_about_another_case_is_told_of_that_one(scene):
 def test_each_thing_has_its_own_numbers(scene):
     table, carton = scene
     placing = CausalSystem().model_of("Placing", object=carton, support=table)
-    assert placing.told == {"object shape": "narrow base", "support slope": "level"}
+    assert placing.told == {"object shape": "narrow base", "object in hand": "straight", "support slope": "level"}
 
 
 def test_a_run_keeps_what_was_measured_and_whose_words_it_rests_on(scene):

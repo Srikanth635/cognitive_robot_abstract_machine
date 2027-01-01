@@ -122,13 +122,13 @@ def test_to_be_bad_in_another_way_is_not_prevented(answer):
 
 @pytest.mark.parametrize(
     ("seen", "went_well"),
-    [({}, None), ({"object_ends_up": "in place"}, None), ({"object_ends_up": "fallen off"}, False), ({"object_ends_up": "in place", "object_broken": "no"}, True)],
+    [({}, None), ({"object_ends_up": "in place"}, None), ({"object_ends_up": "fallen off"}, False), ({"object_ends_up": "in place", "object_broken": "no", "neighbours": "untouched"}, True)],
 )
 def test_it_only_went_well_if_every_outcome_was_seen(seen, went_well):
     placing = CausalSystem().model_of("Placing")
     time = placing.explain(**seen)[0]
     assert time.went_well == went_well
-    assert {each.variable.name.replace(" ", "_") for each in time.unseen_outcomes} == {"object_ends_up", "object_broken"} - {*seen}
+    assert {each.variable.name.replace(" ", "_") for each in time.unseen_outcomes} == {each.name.replace(" ", "_") for each in placing.outcomes} - {*seen}
 
 
 def test_what_was_seen_is_not_overturned():

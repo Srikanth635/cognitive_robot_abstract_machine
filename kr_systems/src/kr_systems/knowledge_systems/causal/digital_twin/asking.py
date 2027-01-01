@@ -59,7 +59,7 @@ class CausalSystem(causal.CausalSystem):
     @staticmethod
     def _refuse_whoever_cannot_take_part(*, action: str, things: Mapping[str, Any]) -> None:
         """:raises CannotTakePart: if the hand cannot act, or what is held cannot be taken."""
-        if causal.action_called(action) is None:
+        if (causal.action_called(action) or causal.joined_called(action)) is None:
             return  # a hand may well be what is washed
         hand, held = things.get(Part.HAND), things.get(Part.HELD)
         if is_in_world(thing=hand) and CanAct(thing=hand).said is False:

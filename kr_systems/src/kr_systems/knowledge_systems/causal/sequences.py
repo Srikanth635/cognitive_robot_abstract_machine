@@ -53,6 +53,28 @@ class Step:
 Steps = tuple[Step, ...]
 
 
+def usual_label(*, action: str) -> str:
+    """What a step is called by if the action of this name is done once."""
+    return "".join(f" {letter.lower()}" if letter.isupper() else letter for letter in action).strip()
+
+
+def links_of_steps(*, links: typing.Sequence[typing.Any], steps: Steps) -> list[typing.Any]:
+    """Links that were said of the actions, such as "placing object held", in the names of the variables of these steps."""
+    labels = {f"{usual_label(action=step.action)} ": f"{step.label} " for step in steps}
+
+    def named(variable: str) -> str:
+        return next((new + variable.removeprefix(usual) for usual, new in labels.items() if variable.startswith(usual)), variable)
+
+    return [
+        link
+        | {
+            "effect": named(link["effect"]),
+            "rules": [rule | {"when": [one | {"variable": named(one["variable"])} for one in rule["when"]]} for rule in link["rules"]],
+        }
+        for link in links
+    ]
+
+
 def joined(steps: Steps, links: typing.Sequence[SaidMechanism]) -> Said:
     """One model of everything.  What a link decides is not given any more."""
     linked = {each.effect for each in links}

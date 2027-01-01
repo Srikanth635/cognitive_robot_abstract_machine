@@ -1,0 +1,197 @@
+{
+  "links": {
+    "Navigating, then PickingUp": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "links": [
+          {
+            "effect": "picking up object in reach",
+            "how": "The arm reaches the object from where the base has come to stand.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "navigating goal in reach",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
+          }
+        ]
+      }
+    },
+    "Navigating, then Placing": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "links": [
+          {
+            "effect": "placing place",
+            "how": "The arm reaches the place from where the base has come to stand.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "navigating goal in reach",
+                    "is": [
+                      "no"
+                    ]
+                  }
+                ],
+                "then": "out of reach"
+              }
+            ],
+            "otherwise": "free"
+          }
+        ]
+      }
+    },
+    "PickingUp, then Placing": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "links": [
+          {
+            "effect": "placing object in hand",
+            "how": "The object sits in the hand as it did when it was picked up.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "picking up object in hand",
+                    "is": [
+                      "leaning"
+                    ]
+                  }
+                ],
+                "then": "leaning"
+              }
+            ],
+            "otherwise": "straight"
+          },
+          {
+            "effect": "placing object held",
+            "how": "What did not come along with the hand cannot be put down.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "picking up lift result",
+                    "is": [
+                      "stays",
+                      "slips out"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
+          }
+        ]
+      }
+    },
+    "PickingUp, then Carrying": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "links": [
+          {
+            "effect": "carrying object in hand",
+            "how": "The object sits in the hand as it did when it was picked up.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "picking up object in hand",
+                    "is": [
+                      "leaning"
+                    ]
+                  }
+                ],
+                "then": "leaning"
+              }
+            ],
+            "otherwise": "straight"
+          }
+        ]
+      }
+    },
+    "PickingUp, then Pouring": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "links": [
+          {
+            "effect": "pouring object in hand",
+            "how": "The object sits in the hand as it did when it was picked up.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "picking up object in hand",
+                    "is": [
+                      "leaning"
+                    ]
+                  }
+                ],
+                "then": "leaning"
+              }
+            ],
+            "otherwise": "straight"
+          }
+        ]
+      }
+    },
+    "Carrying, then Placing": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "links": [
+          {
+            "effect": "placing object held",
+            "how": "What was dropped on the way cannot be put down.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "carrying object dropped",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "no"
+              }
+            ],
+            "otherwise": "yes"
+          },
+          {
+            "effect": "placing object in hand",
+            "how": "The object still sits in the hand as it did on the way.",
+            "rules": [
+              {
+                "when": [
+                  {
+                    "variable": "carrying object leans",
+                    "is": [
+                      "yes"
+                    ]
+                  }
+                ],
+                "then": "leaning"
+              }
+            ],
+            "otherwise": "straight"
+          }
+        ]
+      }
+    }
+  }
+}

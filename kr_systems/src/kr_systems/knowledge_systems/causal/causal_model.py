@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import dataclasses
 import typing
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -13,7 +14,7 @@ from kr_systems import Evidence, Statement
 from kr_systems.knowledge_systems.causal.equations import Equations, Rule, least_unusual
 from kr_systems.knowledge_systems.causal.runs import Run, Runs, Strategy, evidence_on, strategies_in
 from kr_systems.knowledge_systems.causal.scales import Quantity, Reading, Scale
-from kr_systems.knowledge_systems.causal.words import CausalError, Role
+from kr_systems.knowledge_systems.causal.words import CausalError, Mishap, Role
 
 if typing.TYPE_CHECKING:
     from kr_systems.knowledge_systems.causal.situations import Situation
@@ -117,6 +118,8 @@ class CausalModel(Statement):
     """The same as plain data, for working things out."""
     runs: Runs = field(default_factory=Runs, repr=False)
     """Every time that it was carried out and somebody told of it."""
+    signs: Mapping[Mishap, Mapping[str, str]] = field(default_factory=dict, repr=False)
+    """Which variable has which value if something happened that anybody can see."""
     readings: dict[str, Reading] = field(default_factory=dict, repr=False)
     """What is known in numbers of how it is this time, by the name of the variable.  Whoever asks something and says nothing of these goes by them."""
     said_by: str | None = None
@@ -210,13 +213,10 @@ class CausalModel(Statement):
         self.readings |= {each.variable.name: each for each in new}
         return new
 
-    def run_with(self, *, observed: Mapping[str, str], source: str, noticed: str = "", is_simulation: bool = True, rests_on: tuple[str, ...] = ()) -> Run:
-        """One time with what was observed of it and what the readings say of its circumstances and choices.  It is not kept yet, see :meth:`Runs.add`."""
-        seen = self.values_from(observed)
-        scales = [each.scale.said_by for name, each in self.readings.items() if name not in seen]
-        return Run(
-            observed=self.told | seen, source=source, noticed=noticed, is_simulation=is_simulation, rests_on=tuple(dict.fromkeys((*rests_on, *scales)))
-        )  # fmt: skip
+    def completed(self, run: Run) -> Run:
+        """The same run with what the readings say of its circumstances and choices, as far as nobody said that it was otherwise."""
+        scales = [each.scale.said_by for name, each in self.readings.items() if name not in run.observed]
+        return dataclasses.replace(run, observed=self.told | {**run.observed}, rests_on=tuple(dict.fromkeys((*run.rests_on, *scales))))
 
     # The three sorts of questions ---------------------------------------------------------------------
 

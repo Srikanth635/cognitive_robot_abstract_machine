@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel, Mechanism
-from kr_systems.knowledge_systems.causal.runs import evidence_on
+from kr_systems.knowledge_systems.causal.runs import Run, evidence_on
 from kr_systems.knowledge_systems.causal.words import CausalError
 
 
@@ -19,6 +19,6 @@ def compare(model: CausalModel, *, source: str, noticed: str = "", is_simulation
     """
     if not observed:
         raise CausalError("Nothing was observed, so there is nothing to keep.")
-    run = model.run_with(observed=observed, source=source, noticed=noticed, is_simulation=is_simulation)
-    model.runs.add(run)
+    run = Run(observed=model.values_from(observed), source=source, noticed=noticed, is_simulation=is_simulation)
+    run = model.runs.add(run)
     return [each for each in model.mechanisms if any(not one.agrees for one in evidence_on(model.equations, each.effect.name, [run]))]

@@ -47,6 +47,13 @@ class CannotTakePart(CausalError, DataclassException):
         return f"Name another thing as the {self.role}, or correct what the digital twin says of this one."
 
 
+class Mishap(enum.StrEnum):
+    """What anybody can see go wrong in an action, whatever its causal model calls it."""
+
+    LOST = "the thing is not in the hand any more"
+    TOUCHED = "something was touched that was in the way"
+
+
 class SourceOfNumber(enum.StrEnum):
     """Who says a number of a thing or of what is done."""
 
