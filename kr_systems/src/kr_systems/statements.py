@@ -31,7 +31,7 @@ class Trust(enum.IntEnum):
     DOUBTED = 0
     """Something that counts was seen against it."""
     GUESSED = 1
-    """A language model said so, however often."""
+    """A language model said so, however often, or it was taken over from what something only looks like."""
     AGREED = 2
     """Another one that did not know of it said the same."""
     WRITTEN = 3

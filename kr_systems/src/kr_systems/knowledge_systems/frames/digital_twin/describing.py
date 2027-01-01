@@ -155,7 +155,7 @@ class AnnotationDescriber(Describer):
     """
     Describes whatever has an annotation class by that, and lets another describer fill in the rest.  Where both say
     something, the other one is right about what is usual, and about the family of what it has on file.  The annotation tells
-    the family of everything else.
+    the family of everything else, and what a thing looks like only counts within that.
     What has no annotation is described by the other one alone.
     """
 
@@ -181,8 +181,13 @@ class AnnotationDescriber(Describer):
     def on_file(self, kind):
         return self.other.on_file(kind)
 
-    def parent_of(self, kind):
-        return self.other.parent_of(kind)
+    def parent_of(self, kind: str) -> str | None:
+        """What is on file, or else the closest more general annotation: an armchair is a chair."""
+        if (above := self.other.parent_of(kind)) or self.other.on_file(kind):
+            return above
+        annotation = self.correspondence.annotation(kind)
+        general = self.correspondence.lineage(annotation)[1:] if annotation else []
+        return self.correspondence.frame_name(general[0]) if general else None
 
     def meaning_of(self, *asked):
         return self.other.meaning_of(*asked)
@@ -196,6 +201,10 @@ class AnnotationDescriber(Describer):
                 knowledge.kind_or_new(general.name, knowledge.kind(general.parent))
         described = tuple(each for each in described if each.name == name or not knowledge.knows(each.name))
         annotation = self.correspondence.annotation(name)
+        if annotation and described and self._only_looks_like_it(
+            knowledge=knowledge, annotation=annotation, described=described[-1]
+        ):
+            described = ()
         if annotation is None or (looks is not None and not described and knowledge.knows(name)):
             return described  # there is nothing new
         family = self._family(knowledge, annotation, parent.__name__)
@@ -217,6 +226,15 @@ class AnnotationDescriber(Describer):
             result.append(self._description(knowledge, called, general, own, by_name.get(called)))
             general = called
         return tuple(result)
+
+    def _only_looks_like_it(
+        self, *, knowledge: KnowledgeBase, annotation: Annotation, described: Description
+    ) -> bool:
+        """Whether a thing was taken for what it looks like, although its annotation puts it in another family."""
+        general = [self.correspondence.frame_name(each) for each in self.correspondence.lineage(annotation)[1:]]
+        if described.origin is not Origin.BORROWED or not general:
+            return False
+        return not any(knowledge.knows(each) and knowledge.is_kind_of(described.parent, each) for each in general)
 
     @staticmethod
     def _says_more(knowledge: KnowledgeBase, said: str, general: str) -> bool:

@@ -80,6 +80,7 @@ class Layout:
         self.catalogue = Catalogue(aliases=GENERAL | knowledge.aliases)
         self.catalogue.find_doubts = self._find_doubts
         self.catalogue.find_basis = self._find_basis
+        self.catalogue.is_borrowed = self._is_borrowed
         self._add(self._add_frames())
 
     def _find_doubts(self) -> dict[tuple[str, str], str]:
@@ -94,6 +95,11 @@ class Layout:
             core.Evidence(agrees=agree(each.value, claim.value, tolerance), what=f"{slot.name} {each.value}", source=each.source.value)
             for each in seen
         )
+
+    def _is_borrowed(self, slot: KnownSlot) -> bool:
+        """Whether it rests on nothing but a guessed family: nobody said it of the thing, and it was not seen."""
+        claim, seen = self.knowledge.basis(self._kind(slot.frame), slot.name)
+        return slot.typical is not None and slot.frame.has_guessed_family and claim is None and not seen
 
     def _add_frames(self) -> list[KnownFrame]:
         """A frame for everything that has none here yet, still empty."""

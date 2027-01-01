@@ -24,7 +24,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from functools import cached_property
 
-from kr_systems import Evidence, Statement
+from kr_systems import Evidence, Statement, Trust
 
 from kr_systems.knowledge_systems.frames.frame_classes.applicable_states import APPLICABLE_STATES, ONLY_FOR, HasState
 from kr_systems.knowledge_systems.frames.frame_classes.attached import Attachment, attached_to
@@ -36,6 +36,7 @@ from kr_systems.knowledge_systems.frames.frame_classes.generated import in_brief
 from kr_systems.knowledge_systems.frames.frame_classes.naming import class_name
 from kr_systems.knowledge_systems.frames.frame_classes.slots import Slot, Value, spanning
 from kr_systems.knowledge_systems.frames.frame_classes.values import DOES_NOT_APPLY, NOT_KNOWN, NotKnown
+from kr_systems.knowledge_systems.frames.knowledge.descriptions import Origin
 
 if typing.TYPE_CHECKING:
     from kr_systems.knowledge_systems.frames.asking.filling import Asking
@@ -119,6 +120,9 @@ class Catalogue:
     """Who looks for what is missing, while somebody has allowed that.  See ``Frames.asking``."""
     find_doubts: typing.Callable[[], dict[tuple[str, str], str]] = dict
     """Compares everything that is known, and gives what is doubtful by frame and slot.  It is only done when somebody asks."""
+
+    is_borrowed: typing.Callable[[KnownSlot], bool] = lambda slot: False
+    """Whether what is in a slot is there only since somebody guessed what family the thing is of.  It is only looked up when somebody asks."""
 
     find_basis: typing.Callable[[KnownSlot], tuple[str | None, tuple[Evidence, ...]]] = lambda slot: (None, ())
     """Gives the language model that said what is in a slot, or None, and what was observed of that.  It is only looked up when somebody asks."""
@@ -249,6 +253,17 @@ class KnownSlot(Statement):
     def evidence(self) -> tuple[Evidence, ...]:
         """What was observed, held against what a model said."""
         return self.frame.catalogue.find_basis(self)[1]
+
+    @property
+    def is_hypothesis(self) -> bool:
+        """Also so for what was taken over from a family that is itself a guess."""
+        return super().is_hypothesis or self.frame.catalogue.is_borrowed(self)
+
+    @property
+    def trust(self) -> Trust:
+        """Nobody wrote down what was taken over from a family that is itself a guess."""
+        found = super().trust
+        return Trust.GUESSED if found is Trust.WRITTEN and self.is_hypothesis else found
 
     @property
     def doubt(self) -> str | None:
@@ -673,6 +688,14 @@ class KnownFrame:
     def above(self) -> KnownFrame | None:
         """The more general frame that it is a special case of."""
         return next(filter(None, map(self.catalogue.find, self.lineage[1:])), None)
+
+    @property
+    def has_guessed_family(self) -> bool:
+        """
+        Whether nobody said what it is a sort of, so that it was put with what it looks like or is used as.  What is asked of its family
+        is a guess as well then: ``entity(thing).where(thing.is_a("Fruit"), thing.has_guessed_family == False)``.
+        """
+        return any(each.origin == Origin.BORROWED.value for each in map(self.catalogue.find, self.lineage) if each)
 
     @property
     def below(self) -> list[KnownFrame]:
