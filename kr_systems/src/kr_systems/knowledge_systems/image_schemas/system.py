@@ -6,7 +6,7 @@ import typing
 from dataclasses import asdict
 from pathlib import Path
 
-from kr_systems import Evidence, InUse, KnowledgeSystem, Learned, Statement
+from kr_systems import Evidence, InUse, KnowledgeSystem, Learned, Statement, Unreadable
 
 from kr_systems.knowledge_systems.image_schemas.actions import NamedAction, action_called
 from kr_systems.knowledge_systems.image_schemas.building import build
@@ -71,11 +71,20 @@ class ImageSchemas(KnowledgeSystem):
         return self._ask(_called(event), participants, action_called(event))
 
     def remember(self, following: Following) -> Run:
-        """Keeps what was seen of an event one time.  From then on it is evidence for or against what was said of that event."""
-        name, run = following.event.name, following.summary
-        said, before = self._entry(name), self._seen["events"].get(name)
-        runs = before["answer"]["runs"] if before is not None and before["answer"]["said"] == said["answer"] else []
-        self._seen.note("events", name, {"said": said["answer"], "runs": [*runs, asdict(run)]}, run.source)
+        """
+        Keeps what was seen of an event one time.  From then on it is evidence for or against what was said of that event.  If the event is described in another way by now, it
+        is not kept, since nobody looked for what is said now.
+        """
+        name, run, said = following.event.name, following.summary, following.event.description
+        entry = self._entry(name)
+        if entry is None or entry["answer"] != said:
+            return run
+
+        def with_this_run(before: dict[str, typing.Any] | None) -> dict[str, typing.Any]:
+            runs = before["answer"]["runs"] if before is not None and before["answer"]["said"] == said else []
+            return {"said": said, "runs": [*runs, asdict(run)]}
+
+        self._seen.change(sort="events", name=name, answer=with_this_run, model=run.source)
         return run
 
     def runs_of(self, event: str | type) -> list[Run]:
@@ -116,7 +125,15 @@ class ImageSchemas(KnowledgeSystem):
     def events(self) -> list[Event]:
         """Every known event, with names in the place of things."""
         names = dict.fromkeys([*self._library["events"], *self._learned["events"]])
-        return [self._made(each, self._entry(each), {}) for each in names if self._entry(each)["answer"]["found"] == FOUND[0]]
+        left_out = self.unusable.keys() - self._library["events"].keys()
+        entries = {each: self._entry(each) for each in names if each not in left_out}
+        return [self._made(name, entry, {}) for name, entry in entries.items() if entry["answer"]["found"] == FOUND[0]]
+
+    @property
+    def unusable(self) -> dict[str, str]:
+        """Why an entry that was learned is not used, by the name of its event.  Somebody changed the file, or there are new checks."""
+        found = {name: _why_unusable(entry) for name, entry in self._learned["events"].items()}
+        return {name: why for name, why in found.items() if why}
 
     @property
     def laws(self) -> tuple[Law, ...]:
@@ -129,18 +146,20 @@ class ImageSchemas(KnowledgeSystem):
         return [*(each for event in self.events for each in event.everything), *self.laws]
 
     def _entry(self, name: str) -> typing.Any:
-        """What was learned counts more than what the system came with."""
-        return self._learned["events"].get(name) or self._library["events"].get(name)
+        """What was learned counts more than what the system came with, unless it cannot be right."""
+        learned, came_with = self._learned["events"].get(name), self._library["events"].get(name)
+        return learned if came_with is None or (learned is not None and not _why_unusable(learned)) else came_with
 
     def _made(self, name: str, entry: typing.Any, things: dict[str, typing.Any]) -> Event:
+        if why := _why_unusable(entry):
+            raise NoSuchEvent(f"What is known of {name!r} cannot be right. {why}")
         said = read(entry["answer"])
         if said.found != FOUND[0]:
             raise NoSuchEvent(f"There are no scenes for {name!r}: {entry['model']} says that this is {said.found!r}.")
         if unknown := [each for each in things if each not in said.participants]:
             raise ImageSchemaError(f"Nobody called {', '.join(unknown)} takes part in {name!r}, only {', '.join(said.participants)}.")
-        if problems := problems_of(said):  # somebody changed the file, or there are new checks
-            raise NoSuchEvent(f"What is known of {name!r} cannot be right. {' '.join(problems)}")
         made = build(name, said, things, entry["model"])
+        made.description = entry["answer"]
         for run in _runs_that_count(self.runs_of(name)):
             _hold_against(made, run)
         return made
@@ -169,6 +188,15 @@ def _without_words(answer: typing.Any) -> typing.Any:
     if isinstance(answer, list) and not any(isinstance(each, dict) and "words" in each for each in answer):
         return sorted(map(_without_words, answer), key=repr)
     return [_without_words(each) for each in answer] if isinstance(answer, list) else answer
+
+
+def _why_unusable(entry: dict[str, typing.Any]) -> str:
+    """Empty if nothing is wrong with it."""
+    try:
+        said = read(entry["answer"])
+    except Unreadable as error:
+        return str(error)
+    return " ".join(problems_of(said)) if said.found == FOUND[0] else ""
 
 
 def _runs_that_count(runs: list[Run]) -> list[Run]:

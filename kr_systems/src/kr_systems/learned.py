@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime
+import fcntl
 import json
 import os
 import tempfile
 import typing
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from pathlib import Path
 
 from kr_systems.errors import DamagedFile, KnowledgeError
@@ -46,18 +48,43 @@ class Learned:
         return self._entries[sort]
 
     def note(self, sort: str, name: str, answer: typing.Any, model: str) -> Entry:
-        self._read()  # somebody else may have learned something meanwhile
-        when = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
-        entry = self._entries[sort][name] = {"model": model, "when": when, "answer": answer}
-        self._write()
+        return self.change(sort=sort, name=name, answer=lambda _: answer, model=model)
+
+    def change(self, *, sort: str, name: str, answer: Callable[[Entry | None], typing.Any], model: str) -> Entry:
+        """
+        Notes an answer that builds on the one from before, such as one more in a list.
+
+        :param answer: what to note, given the entry that is in the file now, or None.
+        """
+        with self._alone():
+            self._read()  # somebody else may have learned something meanwhile
+            when = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
+            entry = {"model": model, "when": when, "answer": answer(self._entries[sort].get(name))}
+            self._entries[sort][name] = entry
+            self._write()
         return entry
 
     def forget(self, sort: str, name: str) -> bool:
         """Whether there was anything to forget."""
-        self._read()
-        was_there = self._entries[sort].pop(name, None) is not None
-        self._write()
+        with self._alone():
+            self._read()
+            was_there = self._entries[sort].pop(name, None) is not None
+            self._write()
         return was_there
+
+    @contextlib.contextmanager
+    def _alone(self) -> Iterator[None]:
+        """Lets nobody else change the file meanwhile.  Its folder is locked, since the file itself is replaced each time."""
+        if self.path is None:
+            yield
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        folder = os.open(self.path.parent, os.O_RDONLY)
+        try:
+            fcntl.flock(folder, fcntl.LOCK_EX)
+            yield
+        finally:
+            os.close(folder)
 
     def _read(self) -> None:
         if self.path is None or not self.path.exists():
@@ -70,8 +97,7 @@ class Learned:
                 entry["model"], [entry["answer"][field] for field in self._needs]  # noqa: B018
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise self._error(f"{self.path} does not hold what was learned, or is damaged: {error!r}.") from error
-        for sort, entries in found.items():
-            self._entries[sort] = {**self._entries[sort], **entries}
+        self._entries = found  # what somebody else forgot is gone here too
 
     def _write(self) -> None:
         if self.path is not None:

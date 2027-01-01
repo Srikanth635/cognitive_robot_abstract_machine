@@ -51,6 +51,8 @@ class Event(Statement):
     scenes: list[Scene] = field(default_factory=list)
     said_by: str | None = None
     evidence: list[Evidence] = field(default_factory=list, repr=False)
+    description: typing.Any = field(default=None, repr=False)
+    """The answer of a model that it was made from, to tell it from a later one."""
 
     @property
     def schemas(self) -> list[ImageSchema]:

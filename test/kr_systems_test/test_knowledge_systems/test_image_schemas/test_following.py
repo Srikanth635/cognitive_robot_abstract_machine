@@ -1,5 +1,8 @@
 """Follows an event in a world that is only a set of what holds."""
 
+import json
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
 from kr_systems import Trust
@@ -9,6 +12,7 @@ from kr_systems.knowledge_systems.image_schemas import (
     Following,
     ImageSchemaError,
     ImageSchemas,
+    NoSuchEvent,
     Prepared,
     SourcePathGoal,
     Standing,
@@ -248,3 +252,39 @@ def test_a_hand_may_go_on_with_what_it_has_picked_up():
 @pytest.mark.parametrize("moments", [[{ON}, {ON, HELD}, {HELD, OVER_IT}, set()], [{ON}, {ON, HELD}, {HELD}]])
 def test_what_was_dropped_or_never_above_it_is_still_missing(moments):
     assert OVER_IT in map(str, pick_up(*moments).finish(at=9))
+
+
+# %% what is kept in the files
+
+
+def test_two_that_share_a_file_keep_the_runs_of_both(tmp_path):
+    systems = [ImageSchemas(seen=tmp_path / "seen.json") for _ in range(4)]
+    with ThreadPoolExecutor() as threads:
+        list(threads.map(lambda system: remember(system, GOOD), systems * 3))
+    assert len(ImageSchemas(seen=tmp_path / "seen.json").runs_of("Transporting")) == 12
+
+
+def test_a_run_is_not_credited_to_a_description_that_came_later():
+    system = ImageSchemas()
+    following = follow(*GOOD)
+    described = system._library["events"]["Transporting"]["answer"]
+    shorter = described | {"scenes": described["scenes"][:3]}
+    with system.asking(Prepared(answers={"Transporting": shorter})):
+        assert system.ask_again("Transporting")
+    following.finish(at=9)
+    system.remember(following)
+    assert system.runs_of("Transporting") == []
+
+
+@pytest.mark.parametrize("damage", [{"participants": []}, {"participants": "nobody"}])
+def test_a_bad_entry_hides_no_other_and_not_what_the_system_came_with(tmp_path, damage):
+    came_with = ImageSchemas()
+    answer = came_with._library["events"]["PickingUp"]["answer"] | damage
+    file = tmp_path / "learned.json"
+    file.write_text(json.dumps({"events": {name: {"model": "somebody", "when": "", "answer": answer} for name in ("PickingUp", "lift it")}}))
+    system = ImageSchemas(learned=file)
+    assert [each.name for each in system.events] == [each.name for each in came_with.events]
+    assert system.imagine("PickingUp").said_by == came_with.imagine("PickingUp").said_by
+    assert set(system.unusable) == {"PickingUp", "lift it"}
+    with pytest.raises(NoSuchEvent, match="cannot be right"):
+        system.imagine("lift it")
