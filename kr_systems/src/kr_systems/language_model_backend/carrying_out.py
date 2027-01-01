@@ -8,6 +8,7 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass, field
 
+from kr_systems.careful_execution.touch_nothing_on_the_way import TouchNothingOnTheWay
 from kr_systems.coordinator.cram.grasping.closing import CloseToWidthAsFastAsDecided
 from kr_systems.coordinator.cram.grasping.pressing import PressesAsDecided
 from kr_systems.coordinator.cram.action.why_it_failed import WatchedTry
@@ -201,7 +202,11 @@ def join(*, shared: SharedByCopies, executor: PlanExecutor) -> None:
     Has the plan of an executor, and everything that it tries in a copy of the world,
     carried out as it was decided.
     """
-    added = [ConfiguredAsThought(shared=shared), DoneAsThought(shared=shared)]
+    added = [
+        ConfiguredAsThought(shared=shared),
+        DoneAsThought(shared=shared),
+        TouchNothingOnTheWay(),
+    ]
     context, supplied = executor.context, executor.supplied_context_extensions
     rewriting = context.get_extension(extension_type=PlanRewriting)
     if rewriting is None:
