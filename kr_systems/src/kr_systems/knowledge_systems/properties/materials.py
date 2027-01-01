@@ -366,9 +366,11 @@ class MaterialWord(str):
         return super().__new__(cls, SAME_MATERIAL.get(plain, plain))
 
     def __eq__(self, other: object) -> bool:
+        """Whether another word stands for the same material."""
         return str.__eq__(self, MaterialWord(other)) if isinstance(other, str) else NotImplemented
 
     def __ne__(self, other: object) -> bool:
+        """Said as well, since a word compares its letters otherwise."""
         return not self == other
 
     __hash__ = str.__hash__
