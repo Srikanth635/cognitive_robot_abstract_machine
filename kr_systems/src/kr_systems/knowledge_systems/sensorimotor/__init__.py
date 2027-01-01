@@ -46,6 +46,8 @@ from kr_systems.knowledge_systems.sensorimotor.predicates import (
     PredictedAt,
     PredictedValue,
     Prepares,
+    WasChecked,
+    WentOtherwise,
 )
 from kr_systems.knowledge_systems.sensorimotor.system import SensorimotorSystem
 from kr_systems.knowledge_systems.sensorimotor.words import (

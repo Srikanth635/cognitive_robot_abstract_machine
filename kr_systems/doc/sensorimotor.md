@@ -60,9 +60,12 @@ Unload cannot start yet: it needs that hand holds mug
 | of | predicates |
 |---|---|
 | a phase | `IsReadyToStart`, `HasBegun`, `IsOver`, `Prepares(phase, later)`, `IsHeldDuring(thing, phase)` |
-| a condition | `Holds` |
-| an event | `MakesContact`, `IsFelt`, `IsSeen`, `IsHeard`, `HasHappened`, `HappenedAsPredicted`, `IsMissing`, `DependsOn(event, on)`, and with a value `CorrectionFor`, `PredictedValue`, `PredictedAt` |
+| a condition | `Holds`, which a supposition does as well, and `WasChecked` |
+| an event | `MakesContact`, `IsFelt`, `IsSeen`, `IsHeard`, `HasHappened`, `HappenedAsPredicted`, `WentOtherwise`, `IsMissing`, `DependsOn(event, on)`, and with a value `CorrectionFor`, `PredictedValue`, `PredictedAt` |
 | anything | `IsHypothesis`, `StandingOf`, `SaidBy`, the same in all systems |
+
+`not_(HappenedAsPredicted(...))` also gives the events of which nobody said anything. `WentOtherwise` gives only those that something speaks against. A misspelt property is refused with
+`NoSuchProperty`.
 
 ## Where the knowledge comes from
 

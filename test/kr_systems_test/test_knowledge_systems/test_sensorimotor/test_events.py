@@ -8,6 +8,7 @@ from kr_systems.knowledge_systems.sensorimotor import (
     FLANAGAN_2006,
     JOHANSSON_2009,
     OURS,
+    Condition,
     CorrectionFor,
     DependsOn,
     FlowBegins,
@@ -26,9 +27,11 @@ from kr_systems.knowledge_systems.sensorimotor import (
     LiftOff,
     MakesContact,
     NoSuchAction,
+    NoSuchProperty,
     Observation,
     Outcome,
     Phase,
+    PredictedValue,
     Prepares,
     Relation,
     Role,
@@ -39,7 +42,9 @@ from kr_systems.knowledge_systems.sensorimotor import (
     Standing,
     StandingOf,
     SurfaceContact,
+    WasChecked,
     Way,
+    WentOtherwise,
     advice,
     compare,
     look_before,
@@ -343,6 +348,34 @@ def test_a_query_reads_as_english(picking_up):
     event = variable(SensorimotorEvent, picking_up.events)
     query = entity(event).where(IsFelt(event=event), DependsOn(event=event, on="weight"))
     assert "felt" in verbalize_expression(query).lower()
+    assert "otherwise" in verbalize_expression(entity(event).where(WentOtherwise(event=event))).lower()
+
+
+def test_what_nobody_said_did_not_go_otherwise(picking_up):
+    event = variable(SensorimotorEvent, picking_up.events)
+    otherwise = entity(event).where(WentOtherwise(event=event))
+    compare(picking_up, None, is_over=True)
+    assert otherwise.tolist() == []
+    compare(picking_up, [made(MUG, HAND, 1.0)], is_over=True)
+    assert [each.phase for each in otherwise.tolist()] == ["Lift"]
+
+
+def test_a_supposition_was_not_checked(picking_up):
+    needed = variable(Condition, picking_up.conditions)
+    supposed = entity(needed).where(Holds(condition=needed), not_(WasChecked(condition=needed)))
+    assert supposed.tolist() == [each for each in picking_up.conditions if each.holds] != []
+    compare(picking_up, [made(MUG, HAND, 1.0)])
+    checked = [each for each in picking_up.conditions if each.holds and each not in supposed.tolist()]
+    assert {(each.first, each.relation) for each in checked} == {(HAND, Relation.HOLDS), (HAND, Relation.TOUCHES)}
+
+
+@pytest.mark.parametrize("asked", [lambda event: DependsOn(event=event, on="wieght"), lambda event: PredictedValue(event=event, of="wieght") > 1])
+def test_a_misspelt_property_is_not_taken_for_one_that_nothing_is_known_of(system, picking_up, asked):
+    event = variable(SensorimotorEvent, picking_up.events)
+    with pytest.raises(NoSuchProperty, match="wieght"):
+        entity(event).where(asked(event)).tolist()
+    with pytest.raises(NoSuchProperty, match="wieght"):
+        system.expect("PickingUp", object=MUG, cues={"wieght": 0.3})
 
 
 # %% what is not named, and what nobody looked at

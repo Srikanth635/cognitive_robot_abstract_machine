@@ -12,8 +12,10 @@ And of an event::
         event.tracked_object == mug.root,
         IsFelt(event=event),                                    # predicted to be felt
         DependsOn(event=event, on="weight"),
-        not_(HappenedAsPredicted(event=event)),
+        WentOtherwise(event=event),
     )
+
+``not_(HappenedAsPredicted(...))`` also gives the events of which nobody said anything yet.
 
 The attributes of an event can be used in the same way, such as ``event.phase == "Lift"``.
 """
@@ -31,7 +33,7 @@ from krrood.entity_query_language.verbalization.vocabulary.parts_of_speech impor
 
 from kr_systems.knowledge_systems.sensorimotor.events import Correction, SensorimotorEvent
 from kr_systems.knowledge_systems.sensorimotor.phases import Condition, Phase
-from kr_systems.knowledge_systems.sensorimotor.words import Outcome, Sense
+from kr_systems.knowledge_systems.sensorimotor.words import Outcome, Sense, property_called
 
 
 @dataclass(kw_only=True, eq=False)
@@ -97,6 +99,17 @@ class HappenedAsPredicted(OfAnEvent):
 
 
 @dataclass(kw_only=True, eq=False)
+class WentOtherwise(OfAnEvent):
+    """Whether something spoke against the prediction: the event did not come, came at the wrong time, or was missed or felt differently.  Not if nobody said."""
+
+    @property
+    def said(self) -> bool:
+        event = self.event
+        agrees = event.outcome in (Outcome.NOT_YET, Outcome.NOT_SAID, Outcome.AS_PREDICTED)
+        return not agrees or bool(event.missed_senses or event.surprises)
+
+
+@dataclass(kw_only=True, eq=False)
 class IsMissing(OfAnEvent):
     """Whether the event was predicted and did not come."""
 
@@ -107,13 +120,17 @@ class IsMissing(OfAnEvent):
 
 @dataclass(kw_only=True, eq=False)
 class DependsOn(OfAnEvent):
-    """Whether the prediction of the event rests on a property, such as the weight."""
+    """
+    Whether the prediction of the event rests on a property, such as the weight.
+
+    :raises NoSuchProperty: if there is no such property.
+    """
 
     on: str
 
     @property
     def said(self) -> bool:
-        return self.on in self.event.depends_on
+        return property_called(self.on) in self.event.depends_on
 
     @classmethod
     def _verbalization_fragment_(cls, *, fields: RenderedFields) -> VerbalizationFragment:
@@ -185,6 +202,18 @@ class Holds(YesOrNo):
 
 
 @dataclass(kw_only=True, eq=False)
+class WasChecked(YesOrNo):
+    """Whether somebody looked if a condition is so.  Otherwise it is only supposed."""
+
+    about: typing.ClassVar[str] = "condition"
+    condition: Condition
+
+    @property
+    def said(self) -> bool:
+        return self.condition.observed is not None or self.condition.looked is not None
+
+
+@dataclass(kw_only=True, eq=False)
 class IsHeldDuring(YesOrNo):
     """Whether something is in the hand all through a phase."""
 
@@ -214,14 +243,18 @@ class CorrectionFor(ValueOf):
 
 @dataclass(kw_only=True, eq=False)
 class PredictedValue(ValueOf):
-    """What the prediction of an event takes a property to be, such as the weight in kg, or None if there is no number."""
+    """
+    What the prediction of an event takes a property to be, such as the weight in kg, or None if there is no number.
+
+    :raises NoSuchProperty: if there is no such property, and it is not the pace either.
+    """
 
     about: typing.ClassVar[str] = "event"
     event: SensorimotorEvent
     of: str
 
     def __call__(self) -> float:  # or None; KRROOD reads from this what the query gives
-        belief = self.event.beliefs.get(self.of)
+        belief = self.event.beliefs.get(self.of if self.of == "pace" else property_called(self.of))
         return None if belief is None else belief.value
 
 
