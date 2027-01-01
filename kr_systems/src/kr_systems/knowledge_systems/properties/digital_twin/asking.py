@@ -49,10 +49,15 @@ class Properties(property_system.Properties):
         )  # fmt: skip
 
     def _kind_for(self, annotation: type[SemanticAnnotation]) -> type[Thing] | None:
-        """The closest kind that is known.  If that is only a general one, such as Vessel for a vase, a model is asked if there is one."""
-        kind = kind_of(annotation, self._things)
+        """
+        The closest kind that is known, without those that a model took for something that the digital twin rules out.  If it is only a general one,
+        such as Vessel for a vase, a model is asked if there is one.
+        """
+        hint = hint_for(annotation)
+        fitting = [kind for kind in self._things if kind.sort_said_by is None or issubclass(kind, hint.sorts)]
+        kind = kind_of(annotation, fitting)
         if (kind is None or kind in GENERAL) and can_be_asked_about(annotation):
-            return self._learn(annotation.__name__, hint_for(annotation)) or kind
+            return self._learn(annotation.__name__, hint) or kind
         return kind
 
     @called_positionally

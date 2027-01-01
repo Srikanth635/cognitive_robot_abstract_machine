@@ -5,6 +5,7 @@ what is really said there.  What is not said is left out, so that what is usual 
 
 from __future__ import annotations
 
+import functools
 import typing
 from dataclasses import MISSING, dataclass, fields
 
@@ -86,6 +87,7 @@ def can_be_asked_about(annotation: type[SemanticAnnotation]) -> bool:
     )
 
 
+@functools.cache
 def hint_for(annotation: type[SemanticAnnotation]) -> Hint:
     """What the class of an annotation already says of such things."""
     closest = kind_of(annotation)

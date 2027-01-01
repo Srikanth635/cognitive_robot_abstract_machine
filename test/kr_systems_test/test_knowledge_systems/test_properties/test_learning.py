@@ -337,6 +337,29 @@ def test_answers_from_before_the_names_got_shorter():
     assert sponge.deformable is True and sponge.absorbent is True and sponge.crushable is True
 
 
+def test_what_was_learned_without_the_digital_twin_gives_way_to_what_that_says():
+    properties, cupboard = Properties(), {**VASE, "sort": "Furniture"}
+    with properties.asking(Prepared(answers={"thing SaltContainer": cupboard})):
+        assert properties.of("salt container").graspable is False
+    assert properties.of(twin.SaltContainer).kind == "Vessel", "a container there is no furniture"
+    model = prepared()
+    with properties.asking(model):
+        assert properties.of(twin.SaltContainer).fillable is True
+    assert subjects(model) == ["thing SaltContainer"], "it was asked again, knowing that"
+    assert properties.of("salt container").fillable is True and properties.of(twin.SaltContainer).kind == "SaltContainer"
+
+
+def test_what_another_program_has_learned_meanwhile_is_not_asked_again(tmp_path):
+    one, other, nobody = Properties(learned=tmp_path / "file"), Properties(learned=tmp_path / "file"), Prepared(answers={})
+    with one.asking(prepared()):
+        one.of("SaltContainer")
+    with other.asking(prepared()):
+        other.of("Whisk")  # that reads the file again
+    with other.asking(nobody):
+        assert other.of("SaltContainer").fragile is True
+    assert not nobody.asked
+
+
 def test_two_who_learn_into_the_same_file(tmp_path):
     one, other = Properties(learned=tmp_path / "file"), Properties(learned=tmp_path / "file")
     with one.asking(prepared()), other.asking(prepared()):

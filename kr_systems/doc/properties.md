@@ -71,7 +71,8 @@ print(asked)                                             # what was asked, learn
    than 0.9. `properties.hypotheses` has all of these. `properties.observe(milk, "fill_level", 0.5, source="simulation")` holds an observation against
    what is said, by the world, by a model or here. That changes the `standing`, such as to `disagreed`, and never the value.
 
-What the SDT calls a thing limits what it can be: a `SaltContainer` is a `Container` there, so it can only become a `Vessel`. Parts, doors, walls, people and
+What the SDT calls a thing limits what it can be: a `SaltContainer` is a `Container` there, so it can only become a `Vessel`. If a model was asked for the word alone before and took
+it for furniture, that does not count for the SDT's `SaltContainer`, and it is asked about again. Parts, doors, walls, people and
 `UnknownObject` are never asked about. If the model cannot be reached, everything goes on with the general kind, as before.
 A name that differs from a known one by a letter or so counts as misspelled, and is not asked about.
 

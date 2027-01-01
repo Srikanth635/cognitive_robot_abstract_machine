@@ -235,6 +235,7 @@ class Properties(KnowledgeSystem, GoesByBasicFacts):
 
     def _add(self, *, kind: type[Thing]) -> None:
         """Stores what is usual of a kind, instead of what was stored under that name before."""
+        self._things = {each: thing for each, thing in self._things.items() if each is kind or each.__name__ != kind.__name__}
         self._things[kind] = self._add_evidence(thing=kind(name=kind.__name__, further_materials=self._materials))
 
     def _work_out_again(self) -> None:
@@ -256,10 +257,15 @@ class Properties(KnowledgeSystem, GoesByBasicFacts):
         except PropertyError:
             return None
         subject, model = f"thing {name}", self._asking.model.name
-        entry = next((each for key, each in self._learned["things"].items() if plain(key) == plain(name)), None)
-        if entry is not None:  # it was asked about before, and there is no such thing
-            self._asking.problems[subject] = f"{entry['model']} says that this is {entry['answer']['found']}."
-            return None
+        said_before = next(((key, each) for key, each in self._learned["things"].items() if plain(key) == plain(name)), None)
+        if said_before is not None:
+            key, entry = said_before
+            if entry["answer"]["found"] != "thing":
+                self._asking.problems[subject] = f"{entry['model']} says that this is {entry['answer']['found']}."
+                return None
+            if entry["answer"]["sort"] in {sort.__name__ for sort in hint.sorts}:  # another program has learned it meanwhile
+                return self._add_learned(key, entry["answer"], entry["model"])
+            name = key  # it was asked about without the hint, and the answer does not fit that
 
         about = AboutThing(name=name, hint=hint, known=self._known_materials, told=usual_from(self.told_by_others(name)))
         answer = self._asking.put(ThingContract(), about)
