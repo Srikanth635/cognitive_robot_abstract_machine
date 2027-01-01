@@ -9,6 +9,7 @@ from giskardpy.motion_statechart.graph_node import (
 )
 from giskardpy.motion_statechart.mixins import HasPositionThresholdParameter
 from giskardpy.motion_statechart.monitors.overwrite_state_monitors import SetOdometry
+from giskardpy.motion_statechart.monitors.progress_monitors import Stalled
 from giskardpy.motion_statechart.tasks.align_planes import KeepHeldBodyUpright
 from giskardpy.motion_statechart.tasks.cartesian_tasks import (
     CartesianOrientation,
@@ -44,4 +45,5 @@ __all__ = [
     "MoveGripper",
     "MovesGripperToConfiguration",
     "SetOdometry",
+    "Stalled",
 ]

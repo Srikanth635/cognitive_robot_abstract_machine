@@ -42,8 +42,21 @@ def test_a_stretched_arm_comes_in_and_tilts_nothing(robot, scene):
     assert before == pytest.approx(1, abs=0.3)
 
 
+def test_an_arm_that_does_not_get_all_the_way_comes_in_as_far_as_it_can(
+    robot, monkeypatch
+):
+    arm, carrier = robot.all_arms[0], CoraplexCarrier(robot=robot)
+    beyond_reach = np.array([-3.0, 0.0, 1.0])
+    monkeypatch.setattr(DrawInArmsAction, "_parked", lambda self, *, arm: beyond_reach)
+    before = hand_at(robot=robot, arm=arm)[0, 3]
+    carried_out(carrier=carrier, step=DrawInArmsAction(arms=[arm]))
+    assert hand_at(robot=robot, arm=arm)[0, 3] < before
+
+
 @pytest.mark.parametrize("keeps_upright", [True, False])
-def test_what_must_not_tilt_is_drawn_in_between_the_steps(robot, breakfast, keeps_upright):
+def test_what_must_not_tilt_is_drawn_in_between_the_steps(
+    robot, breakfast, keeps_upright
+):
     comparison = breakfast(1)
     carrier = CoraplexCarrier(robot=robot)
     step = Planner(comparison=comparison).plan().steps[0]

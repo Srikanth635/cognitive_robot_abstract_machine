@@ -1,7 +1,9 @@
 """
-Which grasps the joints of a robot allow from any place to stand, for two robots.
+What is known of two robots from their models alone: which grasps their joints allow
+from any place to stand, and where their fingers are while they close.
 """
 
+import numpy as np
 import pytest
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
@@ -9,7 +11,10 @@ from krrood_spatial_math.spatial_types import (
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.robots.hsrb import HSRB
 from semantic_digital_twin.robots.pr2 import PR2
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug
+from semantic_digital_twin.semantic_annotations.semantic_annotations import (
+    Knife,
+    Mug,
+)
 from semantic_digital_twin.specifications.kinematic_structure_entities import (
     BodySpecification,
 )
@@ -24,20 +29,57 @@ from kr_systems.world.world_agent import (
     Approach,
     ApproachOf,
     CanReach,
+    FitsBetweenFingers,
     GraspedPart,
     GraspsOn,
+    HasRoomForHand,
+    WidthBetweenFingers,
+    open_hand_of,
 )
 
 ON_A_TABLE, ON_AN_ISLAND = 0.75, 1.0
+THICKNESS = 0.012
+LEAN = np.pi / 4
 
 
 # %% two robots with something before them
 
 
+def put(*, world, kind, scale: Scale, height: float) -> None:
+    """
+    Adds a thing that the robot does not touch where it stands.
+    """
+    name = f"{kind.__name__} at {height}"
+    SemanticAnnotationWithRootSpecification(
+        name=name,
+        semantic_annotation_type=kind,
+        root_specification=BodySpecification.box(name=name, scale=scale),
+    ).spawn(
+        world=world,
+        parent=None,
+        parent_T_self=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+            x=3.0 if kind is Mug else -3.0, z=height
+        ),
+    )
+
+
+def thing_at(*, robot, kind, height: float):
+    """
+    :return: The thing of a kind at a height.
+    """
+    return next(
+        each
+        for each in robot._world.get_semantic_annotations_by_type(
+            semantic_annotation_type=kind
+        )
+        if each.root.name.name == f"{kind.__name__} at {height}"
+    )
+
+
 @pytest.fixture(scope="module", params=[PR2, HSRB], ids=lambda each: each.__name__)
 def robot(request):
     """
-    A robot with one mug on a table, and another one on a kitchen island.
+    A robot with a mug and a knife as high as on a table, and as on a kitchen island.
     """
     world = World.create_with_root_body(root_body_name="room")
     RobotSpecification(
@@ -45,19 +87,12 @@ def robot(request):
         localization_pose=HomogeneousTransformationMatrix3Dimensional(),
     ).spawn(world=world)
     for height in (ON_A_TABLE, ON_AN_ISLAND):
-        name = f"mug at {height}"
-        SemanticAnnotationWithRootSpecification(
-            name=name,
-            semantic_annotation_type=Mug,
-            root_specification=BodySpecification.box(
-                name=name, scale=Scale(x=0.06, y=0.06, z=0.1)
-            ),
-        ).spawn(
+        put(world=world, kind=Mug, scale=Scale(x=0.06, y=0.06, z=0.1), height=height)
+        put(
             world=world,
-            parent=None,
-            parent_T_self=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                x=3.0, z=height
-            ),
+            kind=Knife,
+            scale=Scale(x=0.2, y=0.02, z=THICKNESS),
+            height=height,
         )
     (found,) = world.get_semantic_annotations_by_type(
         semantic_annotation_type=request.param
@@ -69,13 +104,7 @@ def grasp_at(*, robot, height: float, approach: Approach) -> GraspCandidate:
     """
     :return: A grasp around the mug at a height.
     """
-    mug = next(
-        each
-        for each in robot._world.get_semantic_annotations_by_type(
-            semantic_annotation_type=Mug
-        )
-        if each.root.name.name == f"mug at {height}"
-    )
+    mug = thing_at(robot=robot, kind=Mug, height=height)
     return next(
         each
         for each in GraspsOn(thing=mug, part=GraspedPart.BODY)()
@@ -110,3 +139,64 @@ def test_asking_changes_nothing_in_the_world(robot):
     grasp = grasp_at(robot=robot, height=ON_A_TABLE, approach=Approach.FROM_ABOVE)
     CanReach(grasp=grasp, arm=robot.all_arms[0])()
     assert robot._world.state.version == before
+
+
+# %% where the fingers are while they close
+
+
+def flat_grasps(*, robot, height: float, lean: float) -> list[GraspCandidate]:
+    """
+    :return: The grasps of the knife at a height that the robot can close its hand on.
+    """
+    hand = robot.all_arms[0].end_effector
+    knife = thing_at(robot=robot, kind=Knife, height=height)
+    found = GraspsOn(
+        thing=knife, part=GraspedPart.BODY, hands=(open_hand_of(hand),), lean=lean
+    )()
+    return [
+        each
+        for each in found
+        if ApproachOf(grasp=each)() is not Approach.FROM_THE_SIDE
+        and FitsBetweenFingers(grasp=each, end_effector=hand)()
+    ]
+
+
+def heights_of(*, corners: np.ndarray, grasp: GraspCandidate) -> np.ndarray:
+    """
+    :return: How high corners of the hand are at a grasp, in the frame of the thing.
+    """
+    thing_T_grasp = grasp.grasp_pose.to_np()
+    return corners @ thing_T_grasp[2, :3] + thing_T_grasp[2, 3]
+
+
+@pytest.mark.parametrize("lean", [0.0, LEAN])
+def test_the_fingers_hold_what_is_flat_and_stay_off_the_table(robot, lean):
+    hand = open_hand_of(robot.all_arms[0].end_effector)
+    found = flat_grasps(robot=robot, height=ON_A_TABLE, lean=lean)
+    assert found
+    for each in found:
+        swept = heights_of(corners=hand.while_closing, grasp=each)
+        closed = heights_of(corners=hand.when_closed, grasp=each)
+        assert swept.min() > -THICKNESS / 2, "above the table"
+        assert closed.min() < THICKNESS / 2, "beside the knife"
+
+
+def test_the_ends_of_the_fingers_tell_how_wide_something_flat_is(robot):
+    widths = [
+        WidthBetweenFingers(grasp=each)()
+        for each in flat_grasps(robot=robot, height=ON_A_TABLE, lean=0.0)
+    ]
+    assert min(widths) == pytest.approx(0.02, abs=1e-4)
+
+
+# %% leaning
+
+
+def test_every_robot_reaches_what_is_flat_and_high_up_if_its_hand_leans(robot):
+    arm = robot.all_arms[0]
+    found = flat_grasps(robot=robot, height=ON_AN_ISLAND, lean=LEAN)
+    assert found and all(
+        CanReach(grasp=each, arm=arm)()
+        and HasRoomForHand(grasp=each, end_effector=arm.end_effector)()
+        for each in found
+    )

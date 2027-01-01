@@ -75,7 +75,10 @@ The coordinator, properties, image schemas and frames ask it. The coordinator's 
 Added on 31 December 2026 for the base version of the planner. They count for any thing and any hand, and come from its shape and the size of the open hand.
 
 - **Tall things** are held 7 cm or more above what they stand on, but at least 2 cm below their top, so that the hand has room below it.
-- **Flat things and rims** are held from above so that the ends of the fingers stay 5 mm above the bottom of the thing, if it is high enough.
+- **From above** the hand stays so high that nothing of it gets closer than 5 mm to the bottom of the thing while it closes. Fingers on a linkage
+  reach further out while they close, which CRAM's model of the hand tells. Something flat is held with the ends of the fingers then.
+- **Something high up** is reached with a hand that leans by 22.5 or 45 degrees if no arm gets straight over it (`CanReach`, `GraspsOn(lean=...)`).
+  The hand leans only as far as it has to.
 - **Free places** need the whole foot of the thing on the surface (`HasWholeFootOn`), not only its middle.
 
 ## Compared with the earlier code of the coordinator

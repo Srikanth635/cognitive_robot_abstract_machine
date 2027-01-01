@@ -19,6 +19,7 @@ import functools
 from abc import ABC
 from dataclasses import dataclass
 from enum import StrEnum
+from uuid import UUID
 
 import numpy as np
 import trimesh
@@ -80,13 +81,10 @@ ends of the fingers are still at the thing.
 
 ABOVE_THE_BOTTOM = 0.005
 """
-How far the ends of the fingers stay above the bottom of a thing that is held from above,
-in metres. A plate has a floor that a finger would be in otherwise.
-"""
+How far the ends of the fingers stay above the bottom of a thing that is held from
+above, in metres.
 
-AT_THE_VERY_TOP = 0.002
-"""
-How far below the top of a flat thing the fingers meet at least, in metres.
+A plate has a floor that a finger would be in otherwise.
 """
 
 # %% the shapes that a question goes by
@@ -111,19 +109,74 @@ class OpenHand:
     How far the fingers are apart, in metres.
     """
 
-    @classmethod
-    def from_end_effector(cls, *, end_effector: HasTwoFingers) -> OpenHand:
-        """
-        The hand is not opened for it, since the world is only looked at.
+    while_closing: np.ndarray
+    """
+    The corners of everything that the hand sweeps over while it closes, one in each
+    row.
+    """
 
-        :return: The shape that a hand has once it is open.
+    when_closed: np.ndarray
+    """
+    Its corners once it is closed.
+    """
+
+    @classmethod
+    def from_end_effector(
+        cls, *, end_effector: HasTwoFingers, moments_while_closing: int = 9
+    ) -> OpenHand:
+        """
+        The hand is not moved for it, since the world is only looked at.
+
+        :param moments_while_closing: At how many moments its shape is looked at while
+            it closes.
+        :return: The shape that a hand has once it is open, and until it is closed.
+        """
+        opened, closed = (
+            cls._positions_in(end_effector=end_effector, state=state)
+            for state in (GripperState.OPEN, GripperState.CLOSE)
+        )
+        shapes = [
+            cls._parts_at(
+                end_effector=end_effector,
+                positions={
+                    each: (1 - share) * opened[each] + share * closed[each]
+                    for each in opened
+                },
+            )
+            for share in np.linspace(0.0, 1.0, moments_while_closing)
+        ]
+        corners = [
+            np.vstack([each.convex_hull.vertices for each in parts]) for parts in shapes
+        ]
+        return cls(
+            parts=tuple(shapes[0]),
+            opening=end_effector.separation_when_open,
+            while_closing=np.vstack(corners),
+            when_closed=corners[-1],
+        )
+
+    @staticmethod
+    def _positions_in(
+        *, end_effector: HasTwoFingers, state: GripperState
+    ) -> dict[UUID, float]:
+        """
+        :return: Where everything that moves the fingers is in a state of the hand.
+        """
+        joints = end_effector.get_joint_state_by_type(state_type=state)
+        return {
+            connection.raw_dof.id: (value - connection.offset) / connection.multiplier
+            for connection, value in joints.items()
+        }
+
+    @staticmethod
+    def _parts_at(
+        *, end_effector: HasTwoFingers, positions: dict[UUID, float]
+    ) -> list[trimesh.Trimesh]:
+        """
+        :param positions: Where everything is that moves the fingers.
+        :return: The parts of the hand then, seen from its grasp.
         """
         world, tool_frame = end_effector._world, end_effector.tool_frame
-        state = end_effector.get_joint_state_by_type(state_type=GripperState.OPEN)
-        opened = {
-            connection.raw_dof.id: (value - connection.offset) / connection.multiplier
-            for connection, value in state.items()
-        }
         tool_T_grasp = np.eye(4)
         tool_T_grasp[:3, :3] = end_effector.tool_R_grasp.to_np()[:3, :3]
         tool_T_grasp[:3, 3] = end_effector.tool_P_grasp_when_closed.to_np()[:3]
@@ -136,25 +189,27 @@ class OpenHand:
                 root=tool_frame, tip=body
             )
             joints = tool_T_body.free_variables()
-            positions = [
-                opened.get(each.dof.id, world.state[each.dof.id].position)
-                for each in joints
-            ]
             if joints:
                 tool_T_body = tool_T_body.substitute(
-                    old_variables=joints, new_variables=positions
+                    old_variables=joints,
+                    new_variables=[
+                        positions.get(each.dof.id, world.state[each.dof.id].position)
+                        for each in joints
+                    ],
                 )
             mesh = body.collision.combined_mesh.copy()
             mesh.apply_transform(np.linalg.inv(tool_T_grasp) @ tool_T_body.to_np())
             parts.append(mesh)
-        return cls(parts=tuple(parts), opening=end_effector.separation_when_open)
+        return parts
 
     @property
     def reach_beyond_grasp(self) -> float:
         """
-        How far the ends of the fingers are beyond where they meet, in metres.
+        How far the ends of the open fingers are beyond where they will meet, in metres.
+
+        Zero if they only get there while they close.
         """
-        return float(max(each.bounds[1][0] for each in self.parts))
+        return max(0.0, float(max(each.bounds[1][0] for each in self.parts)))
 
     @property
     def reach_below_grasp(self) -> float:
@@ -381,12 +436,19 @@ class GraspsOn(ValueOf):
     A hand that is thicker than that is in the way of what the thing is put down on.
     """
 
-    beyond_the_grasp: float = 0.0
+    hands: tuple[OpenHand, ...] = ()
     """
-    How far the ends of the fingers reach beyond where they meet, in metres.
+    The hands that could take it.
 
-    From above, a thing is held at least that far above its bottom, so that the fingers do
-    not get into what it stands on. Something flat is held at its very top then.
+    From above, each stays so high that nothing of it gets into what the thing stands on
+    while it closes. Something flat is held with the ends of the fingers then.
+    """
+
+    lean: float = 0.0
+    """
+    How far the hand leans off straight down if it comes from above, in radians.
+
+    An arm that does not get its hand over something high up may still reach it so.
     """
 
     def __call__(self) -> list[GraspCandidate]:
@@ -395,6 +457,8 @@ class GraspsOn(ValueOf):
                 return self._on_handles()
             case GraspedPart.RIM:
                 return self._on_rim()
+            case _ if self.lean:
+                return self._down_on_the_middle()
             case _:
                 return [*self._around_the_middle(), *self._down_on_the_middle()]
 
@@ -429,43 +493,62 @@ class GraspsOn(ValueOf):
         CRAM's ``SurfaceGrasp`` has the same poses, but reads them from a shape whose
         parts it moves each time, see :meth:`Shape.from_thing`.
 
-        :return: The grasps that pinch the wall at the top of an open vessel, straight
-            from above and leaning outwards, as deep as CRAM's strategy for it says.
+        :return: The grasps that pinch the wall at the top of an open vessel, as deep as
+            CRAM's strategy for it says.
         """
         shape, strategy = self._shape_alone, PinchTheTopOfAWall()
         if not len(shape.points_in_opening()):
             return []
         below = strategy.rim_depth * self._middle_of(bounds=strategy.rim_fraction)
         middle = (shape.low + shape.high) / 2
-        middle[2] = self._height_from_above(below_the_top=below)
+        middle[2] = shape.high[2] - min(below, shape.height / 2)
         found = []
-        for pitch in (0.0, self._middle_of(bounds=strategy.pitch)):
-            for angle in self._angles:
-                outwards = np.array([np.cos(angle), np.sin(angle), 0.0])
-                crossings = shape.crossings(point=middle, direction=outwards)
-                # as in CRAM, the first two surfaces from the middle are the wall
-                wall = crossings[crossings > 0][:2]
-                if len(wall) == 2:
-                    found.append(
-                        self._at(
-                            point=middle + wall.mean() * outwards,
-                            rotation=self._pinching(outwards=outwards, pitch=pitch),
-                        )
-                    )
-        return found
+        for outwards in self._directions_around:
+            crossings = shape.crossings(point=middle, direction=outwards)
+            # as in CRAM, the first two surfaces from the middle are the wall
+            wall = crossings[crossings > 0][:2]
+            if len(wall) < 2:
+                continue
+            point = middle + wall.mean() * outwards
+            found += [
+                self._from_above(point=point, rotation=rotation)
+                for rotation in self._pinching(outwards=outwards)
+            ]
+        return [each for each in found if each is not None]
 
-    def _height_from_above(self, *, below_the_top: float) -> float:
+    @property
+    def _directions_around(self) -> list[np.ndarray]:
         """
-        :param below_the_top: How far below the top the fingers would meet, in metres.
-        :return: How high they meet if the hand comes from above, in the frame of the
-            thing.
+        The directions around the thing, each as a vector.
         """
-        shape = self._shape_alone
-        highest = shape.high[2] - min(AT_THE_VERY_TOP, shape.height / 2)
-        out_of_the_table = shape.low[2] + self.beyond_the_grasp
-        if self.beyond_the_grasp:
-            out_of_the_table += ABOVE_THE_BOTTOM
-        return max(shape.high[2] - below_the_top, min(out_of_the_table, highest))
+        return [np.array([np.cos(angle), np.sin(angle), 0.0]) for angle in self._angles]
+
+    def _from_above(
+        self, *, point: np.ndarray, rotation: Rotation
+    ) -> GraspCandidate | None:
+        """
+        :param point: Where the fingers would meet if there was room for that.
+        :param rotation: How the hand is turned.
+        :return: The grasp there, with the hand drawn back until every part of it stays
+            above the bottom of the thing. None if the closed fingers do not get to the
+            thing any more then.
+        """
+        if not self.hands:
+            return self._at(point=point, rotation=rotation)
+        shape, approach = self._shape_alone, rotation.apply([1.0, 0.0, 0.0])
+        downwards = rotation.inv().apply([0.0, 0.0, -1.0])
+        lowest = point[2] - max(
+            float((each.while_closing @ downwards).max()) for each in self.hands
+        )
+        allowed = shape.low[2] + min(ABOVE_THE_BOTTOM, shape.height / 2)
+        higher = max(0.0, allowed - lowest)
+        reaches_down = min(
+            float((each.when_closed @ downwards).max()) for each in self.hands
+        )
+        if higher > reaches_down + 1e-6:
+            return None
+        drawn_back = point + approach * higher / approach[2]
+        return self._at(point=drawn_back, rotation=rotation)
 
     @staticmethod
     def _middle_of(*, bounds: Bounds[float]) -> float:
@@ -474,19 +557,37 @@ class GraspsOn(ValueOf):
         """
         return (bounds.lower + bounds.upper) / 2
 
-    @staticmethod
-    def _pinching(*, outwards: np.ndarray, pitch: float) -> Rotation:
+    def _pinching(self, *, outwards: np.ndarray) -> list[Rotation]:
         """
+        A hand that leans outwards has its outer finger low, and one that leans along
+        the wall has both at the same height, so a hand that has to lean is offered as
+        both.
+
         :param outwards: The direction from the middle of the vessel to its wall.
-        :param pitch: How far the hand leans outwards, in radians.
-        :return: How the hand is turned to close across the wall.
+        :return: How the hand can be turned to close across the wall.
         """
-        down = np.array([0.0, 0.0, -1.0])
-        approach = np.cos(pitch) * down - np.sin(pitch) * outwards
-        closing = np.cos(pitch) * outwards + np.sin(pitch) * down
-        return Rotation.from_matrix(
-            np.column_stack([approach, closing, np.cross(approach, closing)])
+        upright = Rotation.from_matrix(
+            np.column_stack(
+                [[0.0, 0.0, -1.0], outwards, np.cross([0.0, 0.0, -1.0], outwards)]
+            )
         )
+        if self.lean:
+            outer = upright * Rotation.from_euler("z", -self.lean)
+            return [outer, *self._leaning(upright=upright)]
+        usual = self._middle_of(bounds=PinchTheTopOfAWall().pitch)
+        return [upright, upright * Rotation.from_euler("z", -usual)]
+
+    def _leaning(self, *, upright: Rotation) -> list[Rotation]:
+        """
+        :param upright: How a hand is turned that comes straight down.
+        :return: How it is turned if it leans to either side, with both fingers at the
+            same height.
+        """
+        if not self.lean:
+            return [upright]
+        return [
+            upright * Rotation.from_euler("y", lean) for lean in (self.lean, -self.lean)
+        ]
 
     def _on_whole(self, *, candidate: GraspCandidate) -> GraspCandidate:
         """
@@ -505,8 +606,8 @@ class GraspsOn(ValueOf):
         CRAM takes them at the origin of the body, which for many meshes is where the
         thing stands on the table.
 
-        :return: The grasps from the side, with the fingers level: at half the height, or
-            higher if the hand needs the room below.
+        :return: The grasps from the side, with the fingers level: at half the height,
+            or higher if the hand needs the room below.
         """
         shape = self._shape_alone
         middle = (shape.low + shape.high) / 2
@@ -520,18 +621,19 @@ class GraspsOn(ValueOf):
 
     def _down_on_the_middle(self) -> list[GraspCandidate]:
         """
-        :return: The grasps straight from above, near the top.
+        :return: The grasps from above, near the top.
         """
         shape = self._shape_alone
         point = (shape.low + shape.high) / 2
-        below = min(self.below_the_top, shape.height / 2)
-        point[2] = self._height_from_above(below_the_top=below)
-        return [
-            self._at(
-                point=point, rotation=Rotation.from_euler("ZY", [angle, np.pi / 2])
-            )
+        point[2] = shape.high[2] - min(self.below_the_top, shape.height / 2)
+        found = [
+            self._from_above(point=point, rotation=rotation)
             for angle in self._angles
+            for rotation in self._leaning(
+                upright=Rotation.from_euler("ZY", [angle, np.pi / 2])
+            )
         ]
+        return [each for each in found if each is not None]
 
     def _at(self, *, point: np.ndarray, rotation: Rotation) -> GraspCandidate:
         """
@@ -597,6 +699,12 @@ class WidthBetweenFingers(ValueOf):
     The grasp.
     """
 
+    inside: float = 0.002
+    """
+    How far inside of the thing it is looked if the fingers meet above it and only their
+    ends are at it, in metres.
+    """
+
     @classproperty
     def about(cls) -> str:
         """
@@ -607,9 +715,15 @@ class WidthBetweenFingers(ValueOf):
     def __call__(self) -> float:
         root_T_grasp = self.grasp.grasp_pose.to_np()
         shape = Shape.from_thing(thing=self.grasp.graspable)
-        crossings = shape.crossings(
-            point=root_T_grasp[:3, 3], direction=root_T_grasp[:3, 1]
-        )
+        approach, closing = root_T_grasp[:3, 0], root_T_grasp[:3, 1]
+        point = root_T_grasp[:3, 3]
+        crossings = shape.crossings(point=point, direction=closing)
+        ahead = shape.crossings(point=point, direction=approach)
+        ahead = ahead[ahead > 0]
+        if not len(crossings) and len(ahead):
+            # the fingers meet before the thing, and only their ends are at it
+            point = point + (ahead[0] + self.inside) * approach
+            crossings = shape.crossings(point=point, direction=closing)
         if len(crossings) < 2:
             return NOT_KNOWN
         is_a_solid = len(crossings) % 2 == 0

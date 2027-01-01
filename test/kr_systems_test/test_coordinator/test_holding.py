@@ -246,10 +246,21 @@ def test_the_world_says_what_becomes_of_the_contents():
 
 
 def test_a_way_that_the_arm_never_reaches_is_ruled_out():
-    one = taking(room(Mug, vessel(), robot_type=HSRB))
+    one = taking(room(Mug, vessel(height=0.2), robot_type=HSRB))
     (above,), side = facts(one, ABOVE), facts(one, SIDE)
     assert above.rules_out and above.what == IsWithinReach()
     assert not any(each.rules_out for each in side)
+
+
+def test_the_hand_leans_only_as_far_as_the_arm_needs_it():
+    leans = {}
+    for robot_type in (PR2, HSRB):
+        one = taking(room(Mug, vessel(), robot_type=robot_type))
+        way = next(each.thing for each in choice(one).options if each.name == ABOVE)
+        found = one.ways_of_holding.possible(way=way)
+        leans[robot_type] = {each.lean for each in found}
+    assert leans[PR2] == {0.0}
+    assert leans[HSRB] == {np.pi / 4}
 
 
 def test_what_comes_next_is_part_of_the_step():

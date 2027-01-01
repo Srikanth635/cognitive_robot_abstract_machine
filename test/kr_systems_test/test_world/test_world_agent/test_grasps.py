@@ -268,12 +268,8 @@ def test_a_thing_is_held_higher_if_the_hand_needs_room_below(scene, room, height
     assert heights and heights == pytest.approx([height] * len(heights), abs=1e-6)
 
 
-@pytest.mark.parametrize("beyond", [0.0, 0.013, 0.1])
-def test_the_fingers_stay_out_of_the_table_from_above(scene, beyond):
-    found = GraspsOn(thing=scene.bowl, part=GraspedPart.RIM, beyond_the_grasp=beyond)()
-    low, high = scene.bowl.root.combined_mesh.bounds[:, 2]
-    for each in found:
-        height = float(each.grasp_pose.to_np()[2, 3])
-        assert height >= min(low + beyond, high - 0.002) - 1e-6
-        assert height < high
-    assert found
+def test_without_a_hand_a_rim_is_held_as_deep_as_cram_does(scene):
+    found = GraspsOn(thing=scene.bowl, part=GraspedPart.RIM)()
+    _, high = scene.bowl.root.combined_mesh.bounds[:, 2]
+    heights = [float(each.grasp_pose.to_np()[2, 3]) for each in found]
+    assert heights == pytest.approx([high - 0.01] * 24, abs=1e-6)

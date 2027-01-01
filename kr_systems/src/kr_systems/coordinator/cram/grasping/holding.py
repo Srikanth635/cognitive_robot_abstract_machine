@@ -102,6 +102,14 @@ class WayOfHolding:
     What the hand does.
     """
 
+    @property
+    def can_lean(self) -> bool:
+        """
+        Whether the hand comes from above, so that it can also lean while it does.
+        """
+        is_from_above = self.approach is Approach.FROM_ABOVE
+        return is_from_above or self.part is GraspedPart.RIM
+
     @classmethod
     def all_of_them(cls) -> list[WayOfHolding]:
         """
@@ -152,6 +160,11 @@ class PossibleGrasp:
     The grasp.
     """
 
+    lean: float = 0.0
+    """
+    How far the hand has to lean for it if it comes from above, in radians.
+    """
+
 
 @dataclass(frozen=True, eq=False, kw_only=True)
 class OfferedWay:
@@ -178,6 +191,13 @@ class WaysOfHolding(OptionsInTurn):
     """
     The ways in which the thing of an action can be held, and what the world says of
     each.
+    """
+
+    leans: tuple[float, ...] = (0.0, np.pi / 8, np.pi / 4)
+    """
+    How far a hand from above may lean, in radians.
+
+    It leans only as far as it has to for an arm to reach the thing with room around it.
     """
 
     offered: list[OfferedWay] = field(default_factory=list, init=False)
@@ -257,6 +277,17 @@ class WaysOfHolding(OptionsInTurn):
         """
         :return: The grasps of a way, whether or not a hand has room there.
         """
+        return [
+            each
+            for lean in self._leans_of(way=way)
+            for each in self._grasps_at(way=way, lean=lean)
+        ]
+
+    def _grasps_at(self, *, way: WayOfHolding, lean: float) -> list[GraspCandidate]:
+        """
+        :param lean: How far the hand leans if it comes from above, in radians.
+        :return: The grasps of a way with a hand that leans that far.
+        """
         if self.one.listed is not None:
             return [each for each in self.one.listed if self._way_of(each) == way]
         on_part = self._ask(
@@ -264,12 +295,11 @@ class WaysOfHolding(OptionsInTurn):
                 thing=self.thing,
                 part=way.part,
                 above_the_bottom=self._room_for_the_hand,
-                beyond_the_grasp=max(
-                    (each.reach_beyond_grasp for each in self._hands), default=0.0
-                ),
+                hands=tuple(self._hands),
+                lean=lean,
             )
         )
-        if way.approach is None:
+        if way.approach is None or lean:
             return on_part
         grasp = variable(GraspCandidate, domain=on_part)
         comes_from = ApproachOf(grasp=grasp) == way.approach
@@ -329,21 +359,39 @@ class WaysOfHolding(OptionsInTurn):
         if self._seen_at != now:
             self._seen_at, self._possible = now, {}
         if way not in self._possible:
-            grasp = variable(GraspCandidate, domain=self.grasps(way=way))
-            arm = variable(Arm, domain=self.arms())
-            hand = arm.end_effector
-            conditions = [FitsBetweenFingers(grasp=grasp, end_effector=hand)]
-            if not self._stays_attached:
-                conditions += [
-                    CanReach(grasp=grasp, arm=arm),
-                    HasRoomForHand(grasp=grasp, end_effector=hand),
-                ]
-            found = set_of(arm, grasp).where(*conditions)
-            self._possible[way] = [
-                PossibleGrasp(arm=each[arm], grasp=each[grasp])
-                for each in self._ask(question=found)
-            ]
+            at_each_lean = (
+                self._possible_at(way=way, lean=each)
+                for each in self._leans_of(way=way)
+            )
+            self._possible[way] = next(filter(None, at_each_lean), [])
         return self._possible[way]
+
+    def _leans_of(self, *, way: WayOfHolding) -> tuple[float, ...]:
+        """
+        :return: How far the hand may lean in a way, the least first.
+        """
+        is_listed = self.one.listed is not None
+        return self.leans if way.can_lean and not is_listed else (0.0,)
+
+    def _possible_at(self, *, way: WayOfHolding, lean: float) -> list[PossibleGrasp]:
+        """
+        :param lean: How far the hand leans, in radians.
+        :return: What is possible of a way if the hand leans that far.
+        """
+        grasp = variable(GraspCandidate, domain=self._grasps_at(way=way, lean=lean))
+        arm = variable(Arm, domain=self.arms())
+        hand = arm.end_effector
+        conditions = [FitsBetweenFingers(grasp=grasp, end_effector=hand)]
+        if not self._stays_attached:
+            conditions += [
+                CanReach(grasp=grasp, arm=arm),
+                HasRoomForHand(grasp=grasp, end_effector=hand),
+            ]
+        found = set_of(arm, grasp).where(*conditions)
+        return [
+            PossibleGrasp(arm=each[arm], grasp=each[grasp], lean=lean)
+            for each in self._ask(question=found)
+        ]
 
     # %% what the world says of them
 
@@ -358,6 +406,9 @@ class WaysOfHolding(OptionsInTurn):
         room = "the open hand has room there"
         if self._stays_attached:
             room = "it is a part of what is moved with it"
+        lean = np.degrees(possible[0].lean)
+        if lean:
+            room += f" if it leans {lean:.0f} degrees to the side"
         fits = Fact(
             words=f"{way.name}, what the fingers close on is {width * 1000:.0f} mm "
             f"thick, which the hand gets around, and {room}, so it can be held like that",
