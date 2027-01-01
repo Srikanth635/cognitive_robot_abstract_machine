@@ -106,3 +106,4 @@ from kr_systems.world.world_agent.things import (
     SlidingFrictionOf,
     WholesOf,
 )
+from kr_systems.world.world_agent.visibility import BodiesInViewOf, HiddenBy, IsVisible

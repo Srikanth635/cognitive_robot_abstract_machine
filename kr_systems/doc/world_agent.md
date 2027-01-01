@@ -50,6 +50,7 @@ fact.holds, fact.source                                                    # 0.5
 | Do the joints of an arm allow this grasp from any place to stand? | `CanReach` |
 | Which hands does a robot have, which of them are free, and how far do they open? | `HandsOf`, `IsFree`, `OpeningWidthOf` |
 | Does a robot drive, also while its arm moves, and does it have a camera? | `CanDrive`, `DrivesWhileReaching`, `HasCamera` |
+| Does a robot see it now, what does a camera have in view, and what hides it? | `IsVisible`, `BodiesInViewOf`, `HiddenBy` |
 | How high does an arm hold something at most, coming from above or from the side? | `HighestReachOf` |
 | Does a finger reach into what is in it, or is the hand over its opening? | `ReachesIntoContents`, `ShareOfOpeningCovered` |
 | What has changed since the step began? | `HasMovedSince`, `RiseSince`, `FillLevelGainSince`, each with what `prepare()` gave |
