@@ -225,6 +225,8 @@ the lists.
   poured from, and it goes where cereal is kept. In a query, the annotation itself still has the frame of the substance.
 * **Family of an unknown thing:** if the digital twin has a more general class for it, that is its family: a `Screwdriver` is a `Tool` and an `Armchair` a `Chair`. Only without one it goes
   by what it looks like. Then `has_guessed_family` is true, and what it takes over from that family counts as a hypothesis with the trust `GUESSED`.
+* **One answer for one thing:** a query takes an annotation without a frame of its own for the same thing as the generator does, such as a `Pencil` for a `Pen`. A class of annotations without a
+  frame, such as `Tool`, is no error in a query: for something in a world, `IsA` then says what `isinstance` does.
 * **What was met first makes no difference:** `household_knowledge()` starts with all of the library, and `household_knowledge(path)` with that and what was learned before. A
   thing that the library knows is in the family that the library says, and a guess that was saved earlier gives way to it when the file is read.
 * **Seen:** sizes, weights and places of things that were observed change the defaults, first for that kitchen, and for all of them once

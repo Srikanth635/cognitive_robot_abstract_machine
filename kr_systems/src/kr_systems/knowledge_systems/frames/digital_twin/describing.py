@@ -264,6 +264,24 @@ class AnnotationDescriber(Describer):
             kind = kind.__base__
         return kind
 
+    def closest_frame(self, *, knowledge: KnowledgeBase, annotation: Annotation) -> str | None:
+        """
+        The frame that is there already for things of an annotation: their own, or else the one that :meth:`describe` would put theirs
+        under.  None if nothing is known of such things.  Nothing is learned from asking.
+        """
+        says_nothing = "Fixture"  # whatever is no thing and no surface is put there
+        root = self.correspondence.nearest_known(annotation, lambda name: False)
+        root = root or ("Item" if issubclass(annotation, IsGraspable) else says_nothing)
+        for member in self.correspondence.lineage(annotation):
+            name = self.correspondence.frame_name(member)
+            if knowledge.knows(name):
+                return name
+            general = self.correspondence.nearest_known(member, knowledge.knows) or root
+            said = knowledge.nearest_by_name(name=name, parent=knowledge.kind(root))
+            if said and knowledge.knows(said) and self._says_more(knowledge, said, general):
+                return said
+        return None if root == says_nothing else root
+
     def describe_background(self, knowledge, frame):
         others = self.other.describe_background(knowledge, frame)
         annotation = self.correspondence.annotation(frame)

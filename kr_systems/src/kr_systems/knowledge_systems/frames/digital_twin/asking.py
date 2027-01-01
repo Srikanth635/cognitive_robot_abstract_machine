@@ -28,7 +28,8 @@ from kr_systems.knowledge_systems.frames import (
     use_otherwise,
 )
 
-from kr_systems.knowledge_systems.frames.digital_twin.correspondence import Correspondence
+from kr_systems.knowledge_systems.frames.digital_twin.correspondence import Correspondence, is_concept
+from kr_systems.knowledge_systems.frames.digital_twin.describing import AnnotationDescriber
 from kr_systems.knowledge_systems.frames.digital_twin.querying import Match, household_knowledge
 from kr_systems.knowledge_systems.frames.digital_twin.reading import WorldReader, kind_of
 
@@ -44,13 +45,25 @@ class Frames(frame_system.Frames):
         return household_knowledge()
 
     def _recognise(self, anything: typing.Any) -> str | None:
-        """The name of the frame for an annotation of the semantic digital twin, or for a class of these."""
+        """
+        The name of the frame for an annotation of the semantic digital twin, or for a class of these.  An annotation without a frame of
+        its own goes by the closest one, as it does for the generator: a pencil by that of a pen.  A class without one is not known.
+        """
         kind = anything if isinstance(anything, type) else type(anything)
         if not issubclass(kind, SemanticAnnotation):
             return super()._recognise(anything)
-        if anything is not kind:
-            return kind_of(anything, self._correspondence)
-        return self.catalogue.frame(self._correspondence.frame_name(kind)).name
+        if anything is kind:
+            name = self._correspondence.frame_name(kind)
+            is_unknown = self.catalogue.find(name) is None and is_concept(kind) and not self.catalogue.asking
+            return None if is_unknown else self.catalogue.frame(name).name
+        name = kind_of(anything, self._correspondence)
+        if self.catalogue.find(name) or not is_concept(kind):
+            return name
+        describer = AnnotationDescriber(other=self.knowledge.describer, correspondence=self._correspondence)
+        if (closest := describer.closest_frame(knowledge=self.knowledge, annotation=kind)) is None:
+            return None
+        lineage = (general.__name__ for general in self.knowledge.kind(closest).lineage())
+        return next(filter(self.catalogue.find, lineage), None)  # what was learned since is not in these frames
 
     def _in_its_world(self, thing: typing.Any) -> SeenThing | None:
         if not isinstance(thing, HasRootBody) or thing._world is None or (kind := self.catalogue.meant_by(thing)) is None:
@@ -77,7 +90,7 @@ class Frames(frame_system.Frames):
         if any(surface is thing for surface in surfaces.values()):
             return None
         support = reader.support_of(thing, surfaces.values())
-        frame = self.catalogue.find(reader.kind_of_surface(support)) if support is not None else None
+        frame = self.catalogue.meant_by(support)
         return SeenThing(frame=frame, annotation=support, name=reader.name_of(support), frames=self) if frame else None
 
     def _reader_of(self, world: World) -> WorldReader:
@@ -105,12 +118,12 @@ class Frames(frame_system.Frames):
         surfaces = reader.surfaces()
         places = {}
         for name, surface in surfaces.items():
-            if frame := self.catalogue.find(reader.kind_of_surface(surface)):
+            if frame := self.catalogue.meant_by(surface):
                 places[name] = SeenThing(frame=frame, annotation=surface, name=name, frames=self)
         on = {id(thing): name for name, things in reader.things_by_surface(surfaces).items() for thing in things}
         seen = list(places.values())
         for thing in reader.things():
-            if frame := self.catalogue.find(reader.kind_of_thing(thing)):
+            if frame := self.catalogue.meant_by(thing):
                 place = places.get(on.get(id(thing)))
                 name = reader.name_of(thing)
                 seen.append(SeenThing(frame=frame, annotation=thing, name=name, stands_on=place, frames=self))
@@ -163,6 +176,12 @@ class SeenThing(Match):
 
     def __hash__(self) -> int:
         return hash(id(self.annotation))
+
+    def is_a(self, kind: typing.Any) -> bool:
+        """As for its frame.  For a class of annotations that has no frame, it is what ``isinstance`` says, as in CRAM."""
+        if isinstance(kind, type) and issubclass(kind, SemanticAnnotation) and self.frames.catalogue.meant_by(kind) is None:
+            return isinstance(self.annotation, kind)
+        return self.frame.is_a(kind)
 
     @property
     def known(self) -> KnownThing:

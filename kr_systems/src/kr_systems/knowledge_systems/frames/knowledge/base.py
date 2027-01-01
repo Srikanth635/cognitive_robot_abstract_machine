@@ -469,6 +469,10 @@ class KnowledgeBase(Store):
     def closest(self, name: str, parent: type[Entity]) -> str | None:
         return self._growth.closest(name, parent)
 
+    def nearest_by_name(self, *, name: str, parent: type[Entity]) -> str | None:
+        """The frame that a name itself points to, without getting to know it."""
+        return self._growth.nearest_by_name(name=name, parent=parent)
+
     def learn_kind(self, description: Description) -> None:
         self._growth.learn_kind(description)
 

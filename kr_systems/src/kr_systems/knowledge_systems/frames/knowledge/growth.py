@@ -81,11 +81,14 @@ class Growth:
 
     def closest(self, name: str, parent: type[Entity]) -> str | None:
         """The frame that a name itself points to: a carafe is a jug, and a fish knife a knife."""
-        wording = Wording(knowledge=self._knowledge)
-        if (found := wording.nearest(name, parent)) is None or found.frame == name:
-            return None
-        wording.get_to_know(found.frame)
-        return found.frame
+        if found := self.nearest_by_name(name=name, parent=parent):
+            Wording(knowledge=self._knowledge).get_to_know(found)
+        return found
+
+    def nearest_by_name(self, *, name: str, parent: type[Entity]) -> str | None:
+        """The same as :meth:`closest`, which may be a frame that is only on file.  Nothing is learned from asking."""
+        found = Wording(knowledge=self._knowledge).nearest(name, parent)
+        return found.frame if found and found.frame != name else None
 
     def _closest(self, name: str, parent: type[Entity]) -> Description:
         """For something that nobody can describe: what its name says that it is a sort of, or nothing but the role."""
