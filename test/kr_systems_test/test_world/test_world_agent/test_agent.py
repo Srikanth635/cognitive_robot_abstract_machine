@@ -11,7 +11,7 @@ from semantic_digital_twin.reasoning.predicates import SupportedBy
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Door
 
-from kr_systems.world.world_agent import footing, places, predicates, things
+from kr_systems.world.world_agent import footing, places, predicates, recognition, things
 from .kitchen import Note, lift, make, turn
 from kr_systems.world.world_agent import (
     AnnotationsOf,
@@ -21,7 +21,9 @@ from kr_systems.world.world_agent import (
     GapBelow,
     HangsFrom,
     HeightOfTopOf,
+    IsRecognised,
     IsShutAway,
+    KnownMassOf,
     IsStraightAbove,
     MassDensityOf,
     MassOf,
@@ -36,11 +38,13 @@ from kr_systems.world.world_agent import (
     RoomInside,
     RoomOf,
     ShownColor,
+    SlidingFrictionOf,
     StandsOpen,
     WholesOf,
     agent_for,
     AskedAboutAnotherWorld,
     AskingChangedTheWorld,
+    BodiesWithoutMeaning,
     FillLevelGainSince,
     FillLevelOf,
     FreePlacesOn,
@@ -94,9 +98,11 @@ def questions(kitchen, before):
         FillLevelGainSince(thing=kitchen.mug, before=before),
         # of single things
         *(each(thing=kitchen.mug) for each in (
-            AnnotationsOf, NotesOn, NamesNotedOf, RoomInside, BoxAround, HeightOfTopOf, MassOf, MassDensityOf, MaterialElasticityOf, ShownColor, HangsFrom, PositionOf, RoomOf,
+            AnnotationsOf, NotesOn, NamesNotedOf, RoomInside, BoxAround, HeightOfTopOf, MassOf, KnownMassOf, MassDensityOf, MaterialElasticityOf, SlidingFrictionOf, ShownColor, HangsFrom, PositionOf, RoomOf,
         )),
         NotedOf(thing=kitchen.mug, name="material"), PartsOf(whole=kitchen.cupboard), WholesOf(part=kitchen.left_door),
+        # of what CRAM recognised
+        IsRecognised(thing=kitchen.table), BodiesWithoutMeaning(world=kitchen.world),
         # of where they are
         DistanceBeside(point=np.zeros(3), thing=kitchen.table), GapBelow(point=np.array([0, 0, 1.0]), thing=kitchen.table),
         RestsOn(thing=kitchen.mug, carrier=kitchen.table), CarrierOf(thing=kitchen.mug, among=[kitchen.table, kitchen.shelf]),
@@ -111,7 +117,7 @@ def test_no_question_changes_the_world(kitchen):
     asked = questions(kitchen, before)
     concrete = {
         each
-        for module in (footing, predicates, places, things)
+        for module in (footing, predicates, places, recognition, things)
         for each in vars(module).values()
         if isinstance(each, type) and each.__module__ == module.__name__ and issubclass(each, YesOrNo | ValueOf)
     }

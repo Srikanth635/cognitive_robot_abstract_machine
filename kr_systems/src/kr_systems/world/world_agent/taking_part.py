@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from kr_systems import NOT_KNOWN, NotKnown, YesOrNo
+from kr_systems import NOT_KNOWN, FactSource, NotKnown, TellsItsSource, YesOrNo
 from kr_systems.cram_interface.robots import AbstractRobotPart, Agent
 from kr_systems.cram_interface.things import (
     Floor,
@@ -53,7 +53,7 @@ def annotation_of(*, thing: Any) -> SemanticAnnotation | None:
 
 
 @dataclass(eq=False, kw_only=True)
-class CanAct(YesOrNo):
+class CanAct(YesOrNo, TellsItsSource):
     """
     Whether something moves by itself, as a robot, its hand or a human does.
     """
@@ -75,9 +75,13 @@ class CanAct(YesOrNo):
             isinstance(each, AbstractRobotPart | Agent | Human) for each in annotations
         )
 
+    @property
+    def source(self) -> FactSource:
+        return AnnotationsOf(thing=self.thing).source
+
 
 @dataclass(eq=False, kw_only=True)
-class CanBeTaken(YesOrNo):
+class CanBeTaken(YesOrNo, TellsItsSource):
     """
     Whether a hand can take something.
 
@@ -100,6 +104,10 @@ class CanBeTaken(YesOrNo):
         return self.spoken_against_by is None
 
     @property
+    def source(self) -> FactSource:
+        return AnnotationsOf(thing=self.thing).source
+
+    @property
     def spoken_against_by(self) -> SemanticAnnotation | None:
         """
         What the thing is that no hand takes, if it is one.
@@ -108,6 +116,10 @@ class CanBeTaken(YesOrNo):
         if any(isinstance(each, IsGraspable | HasMovableJoint) for each in annotations):
             return None
         return next(
-            (each for each in annotations if isinstance(each, Furniture | Floor | Wall)),
+            (
+                each
+                for each in annotations
+                if isinstance(each, Furniture | Floor | Wall)
+            ),
             None,
         )

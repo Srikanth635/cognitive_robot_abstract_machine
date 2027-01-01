@@ -65,6 +65,11 @@ from kr_systems.world.world_agent.places import (
     StandsOpen,
 )
 from kr_systems.world.world_agent.reach import CanReach
+from kr_systems.world.world_agent.recognition import (
+    BodiesWithoutMeaning,
+    IsRecognised,
+    WhenToRecognise,
+)
 from kr_systems.world.world_agent.robots import (
     CanDrive,
     DrivesWhileReaching,

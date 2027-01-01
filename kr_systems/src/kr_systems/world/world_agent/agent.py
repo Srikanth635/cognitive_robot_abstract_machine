@@ -27,6 +27,11 @@ from kr_systems.world.world_agent.exceptions import (
 )
 from kr_systems.world.world_agent.grasps import open_hand_of
 from kr_systems.world.world_agent.predicates import AsksForRoom
+from kr_systems.world.world_agent.recognition import (
+    NamesTheUnnamed,
+    WhenToRecognise,
+    is_furniture_named,
+)
 from kr_systems.world.world_agent.snapshot import Snapshot
 
 
@@ -49,6 +54,11 @@ class WorldAgent(WorldFacts):
     """
     What CRAM's sampling begins with at each question, so that the same question has the
     same answer.
+    """
+
+    recognises: WhenToRecognise = WhenToRecognise.IF_NOBODY_HAS_SAID
+    """
+    In which worlds CRAM is asked what the furniture is.
     """
 
     _living: ClassVar[list[ReferenceType[WorldAgent]]] = []
@@ -92,14 +102,15 @@ class WorldAgent(WorldFacts):
 
     def prepare(self) -> Snapshot:
         """
-        Works out where things can stand on each surface, which CRAM adds to the world,
-        and what the hands are like, for which CRAM opens and closes them once.
+        Has CRAM work out what it adds to the world: what the furniture is, where things
+        can stand on it, and what the hands are like.
 
-        It is called when a step begins and while nothing moves, since the version of
-        the world rises if either is new.
+        It is called when a step begins and while nothing moves, since any of it changes
+        the version of the world.
 
         :return: What the world is like now, to tell later what has changed.
         """
+        self._recognise_furniture()
         if missing := self._unprepared():
             with self.world.modify_world():
                 for each in missing:
@@ -109,6 +120,17 @@ class WorldAgent(WorldFacts):
             }
         self._measure_hands()
         return Snapshot.from_world(world=self.world, moment=self.moment)
+
+    def _recognise_furniture(self) -> None:
+        """
+        Has CRAM say what the furniture is, once for all bodies that are there.
+        """
+        if self.recognises is WhenToRecognise.NEVER:
+            return
+        if self.recognises is WhenToRecognise.ALWAYS or not is_furniture_named(
+            world=self.world
+        ):
+            NamesTheUnnamed(world=self.world).name_furniture()
 
     def _measure_hands(self) -> None:
         """

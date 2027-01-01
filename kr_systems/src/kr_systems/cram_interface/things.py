@@ -2,6 +2,7 @@
 What things are, which parts they have and what is known of their qualities.
 """
 
+from semantic_digital_twin.reasoning.world_reasoner import WorldReasoner
 from semantic_digital_twin.semantic_annotations import semantic_annotations
 from semantic_digital_twin.semantic_annotations.mixins import (
     HasCaseAsRootBody,
@@ -119,5 +120,6 @@ __all__ = [
     "Tableware",
     "UnknownObject",
     "Wall",
+    "WorldReasoner",
     "semantic_annotations",
 ]
