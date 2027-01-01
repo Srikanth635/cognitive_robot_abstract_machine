@@ -1,6 +1,7 @@
 {
-  "986b1b50a75668d3e6a445dcbb59bc13c509b2889189327f4f64e24afa0c4fee": {
+  "800a6d6fd3ce71687025b0a138118a7c64dae23683d687d9493ae8761bddda72": {
     "subject": "ActionWithItsSlots: Item.held == True",
+    "note": "The answer was recorded for an earlier wording of this question, in which the facts about Tomato, Cucumber, Fridge, KitchenIsland, TrashCan and RecyclingBin were different. Asked once with this wording, claude-haiku-5-5 got it wrong: see rejected_answer.",
     "answer": {
       "actions": [
         {
@@ -192,259 +193,259 @@
           ]
         }
       ]
-    }
-  },
-  "800a6d6fd3ce71687025b0a138118a7c64dae23683d687d9493ae8761bddda72": {
-    "subject": "ActionWithItsSlots: Item.held == True",
-    "answer": {
-      "actions": [
-        {
-          "name": "Fetching",
-          "parent": null,
-          "summary": "Bringing an item that is stored somewhere into the hand.",
-          "roles": [
-            {
-              "name": "target",
-              "kind": "Item",
-              "prepositions": [
-                ""
-              ],
-              "typical": null,
-              "confidence": 0.0,
-              "part_of": null
-            }
-          ],
-          "parameters": [],
-          "new_slots": [],
-          "expectations": [
-            {
-              "condition": "target.present == True",
-              "sentence": "the target is where it is believed to be",
-              "otherwise": {
-                "action": "Searching",
-                "target": "target",
-                "others": []
+    },
+    "rejected_answer": {
+      "problem": "The frame before says that robot.location is target.location, but robot.location == fridge is expected.",
+      "answer": {
+        "actions": [
+          {
+            "name": "Fetching",
+            "parent": null,
+            "summary": "Bringing an item that is stored somewhere into the hand.",
+            "roles": [
+              {
+                "name": "target",
+                "kind": "Item",
+                "prepositions": [
+                  ""
+                ],
+                "typical": null,
+                "confidence": 0.0,
+                "part_of": null
               }
-            },
-            {
-              "condition": "robot.location == target.location",
-              "sentence": "the robot is where the target is",
-              "otherwise": {
-                "action": "Navigating",
-                "target": "target.location",
-                "others": []
-              }
-            },
-            {
-              "condition": "robot.hand_empty == True",
-              "sentence": "the hand is empty",
-              "otherwise": {
-                "action": "EmptyingHand",
-                "target": "robot",
-                "others": []
-              }
-            }
-          ],
-          "steps": [
-            {
-              "action": "TakingHold",
-              "roles": [
-                {
-                  "name": "target",
-                  "value": "target"
+            ],
+            "parameters": [],
+            "new_slots": [],
+            "expectations": [
+              {
+                "condition": "target.present == True",
+                "sentence": "the target is where it is believed to be",
+                "otherwise": {
+                  "action": "Searching",
+                  "target": "target",
+                  "others": []
                 }
-              ],
-              "until": "target.held == True",
-              "repeats": false,
-              "words": "take hold of the target"
-            },
-            {
-              "action": "Lifting",
-              "roles": [
-                {
-                  "name": "target",
-                  "value": "target"
+              },
+              {
+                "condition": "robot.location == target.location",
+                "sentence": "the robot is where the target is",
+                "otherwise": {
+                  "action": "Navigating",
+                  "target": "target.location",
+                  "others": []
                 }
-              ],
-              "until": null,
-              "repeats": false,
-              "words": "lift the target out of where it stands"
-            }
-          ],
-          "before": [
-            {
-              "slot": "target.held",
-              "holds": "False"
-            },
-            {
-              "slot": "robot.hand_empty",
-              "holds": "True"
-            }
-          ],
-          "after": [
-            {
-              "slot": "target.held",
-              "holds": "True"
-            },
-            {
-              "slot": "robot.hand_empty",
-              "holds": "False"
-            }
-          ],
-          "traits": []
-        },
-        {
-          "name": "OpeningFridgeAndFetching",
-          "parent": "Fetching",
-          "summary": "Fetching an item from inside a fridge, whose door has to be opened first.",
-          "roles": [
-            {
-              "name": "target",
-              "kind": "Item",
-              "prepositions": [
-                ""
-              ],
-              "typical": "MilkCarton",
-              "confidence": 0.8,
-              "part_of": null,
-              "fits": [
-                "Item"
-              ]
-            },
-            {
-              "name": "fridge",
-              "kind": "Cabinet",
-              "prepositions": [
-                "in",
-                "from"
-              ],
-              "typical": "Fridge",
-              "confidence": 0.95,
-              "part_of": null,
-              "fits": [
-                "Fridge"
-              ]
-            }
-          ],
-          "parameters": [],
-          "new_slots": [],
-          "expectations": [
-            {
-              "condition": "fridge.open == True",
-              "sentence": "the fridge door is open",
-              "otherwise": {
-                "action": "OpeningFurniture",
-                "target": "fridge",
-                "others": []
-              }
-            },
-            {
-              "condition": "robot.location == fridge",
-              "sentence": "the robot is at the fridge",
-              "otherwise": {
-                "action": "Navigating",
-                "target": "fridge",
-                "others": []
-              }
-            },
-            {
-              "condition": "target.present == True",
-              "sentence": "the target is where it is believed to be",
-              "otherwise": {
-                "action": "Searching",
-                "target": "target",
-                "others": []
-              }
-            },
-            {
-              "condition": "robot.hand_empty == True",
-              "sentence": "the hand is empty",
-              "otherwise": {
-                "action": "EmptyingHand",
-                "target": "robot",
-                "others": []
-              }
-            }
-          ],
-          "steps": [
-            {
-              "action": "Shifting",
-              "roles": [
-                {
-                  "name": "target",
-                  "value": "target"
+              },
+              {
+                "condition": "robot.hand_empty == True",
+                "sentence": "the hand is empty",
+                "otherwise": {
+                  "action": "EmptyingHand",
+                  "target": "robot",
+                  "others": []
                 }
-              ],
-              "until": null,
-              "repeats": false,
-              "words": "reach in towards the target"
-            },
-            {
-              "action": "TakingHold",
-              "roles": [
-                {
-                  "name": "target",
-                  "value": "target"
+              }
+            ],
+            "steps": [
+              {
+                "action": "TakingHold",
+                "roles": [
+                  {
+                    "name": "target",
+                    "value": "target"
+                  }
+                ],
+                "until": "target.held == True",
+                "repeats": false,
+                "words": "take hold of the target"
+              },
+              {
+                "action": "Lifting",
+                "roles": [
+                  {
+                    "name": "target",
+                    "value": "target"
+                  }
+                ],
+                "until": null,
+                "repeats": false,
+                "words": "lift the target out of where it stands"
+              }
+            ],
+            "before": [
+              {
+                "slot": "target.held",
+                "holds": "False"
+              },
+              {
+                "slot": "robot.hand_empty",
+                "holds": "True"
+              }
+            ],
+            "after": [
+              {
+                "slot": "target.held",
+                "holds": "True"
+              },
+              {
+                "slot": "robot.hand_empty",
+                "holds": "False"
+              }
+            ],
+            "traits": []
+          },
+          {
+            "name": "OpeningFridgeAndFetching",
+            "parent": "Fetching",
+            "summary": "Fetching an item from inside a fridge, whose door has to be opened first.",
+            "roles": [
+              {
+                "name": "target",
+                "kind": "Item",
+                "prepositions": [
+                  ""
+                ],
+                "typical": "MilkCarton",
+                "confidence": 0.8,
+                "part_of": null,
+                "fits": [
+                  "Item"
+                ]
+              },
+              {
+                "name": "fridge",
+                "kind": "Cabinet",
+                "prepositions": [
+                  "in",
+                  "from"
+                ],
+                "typical": "Fridge",
+                "confidence": 0.95,
+                "part_of": null,
+                "fits": [
+                  "Fridge"
+                ]
+              }
+            ],
+            "parameters": [],
+            "new_slots": [],
+            "expectations": [
+              {
+                "condition": "fridge.open == True",
+                "sentence": "the fridge door is open",
+                "otherwise": {
+                  "action": "OpeningFurniture",
+                  "target": "fridge",
+                  "others": []
                 }
-              ],
-              "until": "target.held == True",
-              "repeats": false,
-              "words": "take hold of the target"
-            },
-            {
-              "action": "Lifting",
-              "roles": [
-                {
-                  "name": "target",
-                  "value": "target"
-                },
-                {
-                  "name": "out_of",
-                  "value": "fridge"
+              },
+              {
+                "condition": "robot.location == fridge",
+                "sentence": "the robot is at the fridge",
+                "otherwise": {
+                  "action": "Navigating",
+                  "target": "fridge",
+                  "others": []
                 }
-              ],
-              "until": null,
-              "repeats": false,
-              "words": "lift it out of the fridge"
-            }
-          ],
-          "before": [
-            {
-              "slot": "target.held",
-              "holds": "False"
-            },
-            {
-              "slot": "fridge.open",
-              "holds": "True"
-            },
-            {
-              "slot": "robot.hand_empty",
-              "holds": "True"
-            }
-          ],
-          "after": [
-            {
-              "slot": "target.held",
-              "holds": "True"
-            },
-            {
-              "slot": "robot.hand_empty",
-              "holds": "False"
-            }
-          ],
-          "traits": [
-            {
-              "name": "duration",
-              "value": 10.0,
-              "confidence": 0.4,
-              "unit": "s",
-              "because": "",
-              "least": 4.0,
-              "most": 30.0
-            }
-          ]
-        }
-      ]
+              },
+              {
+                "condition": "target.present == True",
+                "sentence": "the target is where it is believed to be",
+                "otherwise": {
+                  "action": "Searching",
+                  "target": "target",
+                  "others": []
+                }
+              },
+              {
+                "condition": "robot.hand_empty == True",
+                "sentence": "the hand is empty",
+                "otherwise": {
+                  "action": "EmptyingHand",
+                  "target": "robot",
+                  "others": []
+                }
+              }
+            ],
+            "steps": [
+              {
+                "action": "Shifting",
+                "roles": [
+                  {
+                    "name": "target",
+                    "value": "target"
+                  }
+                ],
+                "until": null,
+                "repeats": false,
+                "words": "reach in towards the target"
+              },
+              {
+                "action": "TakingHold",
+                "roles": [
+                  {
+                    "name": "target",
+                    "value": "target"
+                  }
+                ],
+                "until": "target.held == True",
+                "repeats": false,
+                "words": "take hold of the target"
+              },
+              {
+                "action": "Lifting",
+                "roles": [
+                  {
+                    "name": "target",
+                    "value": "target"
+                  },
+                  {
+                    "name": "out_of",
+                    "value": "fridge"
+                  }
+                ],
+                "until": null,
+                "repeats": false,
+                "words": "lift it out of the fridge"
+              }
+            ],
+            "before": [
+              {
+                "slot": "target.held",
+                "holds": "False"
+              },
+              {
+                "slot": "fridge.open",
+                "holds": "True"
+              },
+              {
+                "slot": "robot.hand_empty",
+                "holds": "True"
+              }
+            ],
+            "after": [
+              {
+                "slot": "target.held",
+                "holds": "True"
+              },
+              {
+                "slot": "robot.hand_empty",
+                "holds": "False"
+              }
+            ],
+            "traits": [
+              {
+                "name": "duration",
+                "value": 10.0,
+                "confidence": 0.4,
+                "unit": "s",
+                "because": "",
+                "least": 4.0,
+                "most": 30.0
+              }
+            ]
+          }
+        ]
+      }
     }
   }
 }
