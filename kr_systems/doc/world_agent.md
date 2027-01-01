@@ -47,6 +47,7 @@ fact.holds, fact.source                                                    # 0.5
 | From where does the hand come? | `ApproachOf`: from above, at a slant, from the side, from below |
 | Does it fit between the open fingers? | `WidthBetweenFingers`, `FitsBetweenFingers` |
 | Does the open hand have room there, and what is in the way? | `HasRoomForHand`, `InTheWayOfHand` |
+| Do the joints of an arm allow this grasp from any place to stand? | `CanReach` |
 | Does a finger reach into what is in it, or is the hand over its opening? | `ReachesIntoContents`, `ShareOfOpeningCovered` |
 | What has changed since the step began? | `HasMovedSince`, `RiseSince`, `FillLevelGainSince`, each with what `prepare()` gave |
 

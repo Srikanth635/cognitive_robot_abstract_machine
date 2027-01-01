@@ -306,7 +306,9 @@ class LanguageModelBackend(GenerativeBackend):
         """
         Decides everything that is open in a plan before the robot begins.
 
-        Right before each action, only the world is looked at once more.
+        Right before each action, only the world is looked at once more. What is done
+        with a thing after something impossible is left open until it turns out
+        otherwise.
 
         :param plan: The plan, which does not run yet.
         """
@@ -324,7 +326,10 @@ class LanguageModelBackend(GenerativeBackend):
                 continue
             if filling is not None:
                 fillings.append(filling)
+        impossible = set()
         for number, filling in enumerate(fillings):
+            if filling.thing.root in impossible:
+                continue
             following = (
                 each
                 for each in fillings[number + 1 :]
@@ -332,7 +337,9 @@ class LanguageModelBackend(GenerativeBackend):
             )
             filling.followed_by = next(following, None)
             kind = filling.followed_by and filling.followed_by.core._type_
-            self._think(filling=filling, followed_by=kind)
+            thought = self._think(filling=filling, followed_by=kind)
+            if thought.is_nothing_possible:
+                impossible.add(filling.thing.root)
 
     # %% deciding
 
@@ -460,8 +467,10 @@ class LanguageModelBackend(GenerativeBackend):
         causes: Sequence[Cause] = (),
     ) -> list[FailedValue]:
         """
-        Has what came out of a try decide what is taken next. For whoever tries a
-        candidate out before the robot does it, such as in a physics simulation.
+        Has what came out of a try decide what is taken next.
+
+        For whoever tries a candidate out before the robot does it, such as in a physics
+        simulation.
 
         :param thought: What was decided for the statement.
         :param worked: Whether the try ended as wanted.

@@ -349,6 +349,11 @@ class Step:
     Whether everything was decided once.
     """
 
+    _is_left_unasked: bool = field(default=False, init=False, repr=False)
+    """
+    Whether nobody was asked anything, since the world allowed no option.
+    """
+
     is_in_simulation: bool = False
     """
     Whether it is carried out in a simulation, where a try that fails costs little.
@@ -819,15 +824,32 @@ class Step:
 
     def prepare(self) -> bool:
         """
-        Asks, grounds and settles.
+        Asks, grounds and settles. If the world allows none of the options, nobody is
+        asked, since nothing that is said could change that.
 
         :return: Whether the robot can begin.
         """
         self.ground()  # what is said can only be read together with the facts
+        self._is_left_unasked = self._is_nothing_possible
+        if self._is_left_unasked:
+            self._settle_choices()
+            return False
         self.ask()
         self.ground()
         self.settle()
         return self.is_ready
+
+    @property
+    def _is_nothing_possible(self) -> bool:
+        """
+        Whether the world rules out every option of something that has to be chosen.
+        """
+        ruled_out = {each.option for each in self.facts if each.rules_out}
+        return any(
+            {option.name for option in each.options} <= ruled_out
+            for each in self.fields
+            if isinstance(each, OpenChoice) and each.options
+        )
 
     def ground(self) -> list[Fact]:
         """
@@ -1001,7 +1023,9 @@ class Step:
         if self.coordinator.is_moving:
             return
         experience = self.coordinator.experience
-        still_open = {each.result: each for each in experience.gaps_of(step=self) if each.is_open}
+        still_open = {
+            each.result: each for each in experience.gaps_of(step=self) if each.is_open
+        }
         results = {
             each.name: self.measured_result(measure_name=each.name)
             for each in self.open_measures
@@ -1344,12 +1368,18 @@ class Step:
         self._look_up_values()
         self._read()
         self._work_out_bounds()
+        self._settle_choices()
+        self._settle_manners()
+        self._is_settled = True
+
+    def _settle_choices(self) -> None:
+        """
+        Decides which option is taken for everything that has to be chosen.
+        """
         self.decisions = {}
         for each in self.fields:
             if isinstance(each, OpenChoice):
                 self._take(decision=ChoosingOption(step=self, open_field=each).decide())
-        self._settle_manners()
-        self._is_settled = True
 
     def _look_up_values(self) -> None:
         """
@@ -1563,7 +1593,8 @@ class Step:
         """
         Looks at the world once more, right before the robot moves. If something is not
         as it was when it was decided, it is decided anew. The same goes for what the
-        systems warn of, and for the bounds that were worked out.
+        systems warn of, and for the bounds that were worked out. If nobody was asked
+        because nothing was possible, that is made up for.
 
         :return: The facts that have changed.
         """
@@ -1572,6 +1603,10 @@ class Step:
         changed = [each for each in now if each.content not in before]
         if changed:
             self.facts = now
+        if self._is_left_unasked:
+            if changed:
+                self.prepare()
+            return changed
         outdated = self._look_up_again()
         is_warned_anew = self._is_settled and self._ask_for_warnings_again()
         is_bounded_anew = self._is_settled and self._work_out_bounds_again()

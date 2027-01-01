@@ -9,7 +9,7 @@ pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
 from kr_systems.coordinator.cram.reaching.hand_on_its_way import HandOnItsWay  # noqa: E402
 from kr_systems.coordinator.cram.action.left_to_coraplex import SampledStanding  # noqa: E402
-from kr_systems.coordinator.cram.reaching.reach_of_an_arm import ReachOfAnArm  # noqa: E402
+from kr_systems.world.world_agent.reach_of_an_arm import ReachOfAnArm  # noqa: E402
 from coraplex.datastructures.enums import ReachFraction  # noqa: E402
 from coraplex.plans.context_extensions import (  # noqa: E402
     RobotAccess,
@@ -52,7 +52,10 @@ def hand(kitchen):
     """
     context = StatechartContext.with_extensions(
         world=kitchen.world,
-        extensions=[RobotAccess(robot=kitchen.robot), StatementGrounding(sampling_seed=0)],
+        extensions=[
+            RobotAccess(robot=kitchen.robot),
+            StatementGrounding(sampling_seed=0),
+        ],
     )
     return lambda action: HandOnItsWay(
         context=context, action=action, grasp_field="grasp_candidate"
@@ -90,9 +93,7 @@ def test_many_ways_at_once_give_the_same_answers(kitchen):
 
 
 @pytest.mark.parametrize("action", ALL, ids=lambda each: each.__name__)
-def test_every_place_is_one_that_the_joints_allow_it_from(
-    kitchen, door, hand, action
-):
+def test_every_place_is_one_that_the_joints_allow_it_from(kitchen, door, hand, action):
     thing = door.handle if ALL[action] == "door" else kitchen.milk
     moved(kitchen=kitchen, door=door, share=0.3 if action is CloseAction else 0.0)
     try:
@@ -110,9 +111,11 @@ def test_every_place_is_one_that_the_joints_allow_it_from(
         ways = asked.ways(arm=arm, grasps=grasps)
         for each in found:
             stands = each.pose.to_np()
-            assert any(reach.which_get_along(
-                ways=[[x.world_T_hand for x in way] for way in ways], stands=stands
-            ))
+            assert any(
+                reach.which_get_along(
+                    ways=[[x.world_T_hand for x in way] for way in ways], stands=stands
+                )
+            )
     finally:
         moved(kitchen=kitchen, door=door, share=0.0)
 

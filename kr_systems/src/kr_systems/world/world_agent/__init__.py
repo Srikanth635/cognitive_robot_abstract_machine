@@ -64,6 +64,7 @@ from kr_systems.world.world_agent.places import (
     RoomOf,
     StandsOpen,
 )
+from kr_systems.world.world_agent.reach import CanReach
 from kr_systems.world.world_agent.snapshot import Snapshot
 from kr_systems.world.world_agent.taking_part import (
     CanAct,

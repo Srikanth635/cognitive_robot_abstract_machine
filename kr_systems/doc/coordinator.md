@@ -271,7 +271,7 @@ still look at it. The way holds for the arms as they are when it is planned. Pul
 
 Coraplex writes out where the hand goes when it builds an action. `reach_before_trying.py` reads these poses, whatever the action is:
 
-- **Reach.** `reach_of_an_arm.py` works out from the joints and their limits alone whether the hand gets to all of them, one after the other,
+- **Reach.** `reach_of_an_arm.py` of the world agent works out from the joints and their limits alone whether the hand gets to all of them, one after the other,
   also while a drawer moves with it. A candidate that does not is passed over in 0.1 to 0.3 s, and the reason names the joint. It says nothing
   about what the arm would touch.
 - **Room for the wrist.** The robot keeps every link but its fingers away from everything, also from what it takes hold of. The HSR stopped

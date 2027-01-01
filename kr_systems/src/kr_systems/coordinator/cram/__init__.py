@@ -5,7 +5,11 @@ Coraplex, for one action, whichever it is.
 
 from __future__ import annotations
 
-from kr_systems.coordinator.cram.action.describing import described, open_speeds, summary
+from kr_systems.coordinator.cram.action.describing import (
+    described,
+    open_speeds,
+    summary,
+)
 from kr_systems.coordinator.cram.systems.experts import (
     CausesExpert,
     FlanaganExpert,
@@ -15,7 +19,11 @@ from kr_systems.coordinator.cram.systems.experts import (
     PropertiesExpert,
     all_five,
 )
-from kr_systems.coordinator.cram.grasping.holding import WayOfHolding, WaysOfHolding, pick_up_as_decided
+from kr_systems.coordinator.cram.grasping.holding import (
+    WayOfHolding,
+    WaysOfHolding,
+    pick_up_as_decided,
+)
 from kr_systems.coordinator.cram.action.measuring import (
     Observable,
     WorldBefore,
@@ -23,7 +31,12 @@ from kr_systems.coordinator.cram.action.measuring import (
 )
 from kr_systems.coordinator.cram.action.one_action import OneAction, PuttingAway
 from kr_systems.coordinator.cram.action.candidates import Candidates
-from kr_systems.coordinator.cram.systems.physics import PhysicsGuard, PhysicsTopic, SettingName, SpeedField
+from kr_systems.coordinator.cram.systems.physics import (
+    PhysicsGuard,
+    PhysicsTopic,
+    SettingName,
+    SpeedField,
+)
 from kr_systems.coordinator.cram.placing.places import PlacesFromCoordinator
 from kr_systems.coordinator.cram.placing.spots import Side, SpotInWords
 from kr_systems.coordinator.cram.systems.structures import (
@@ -39,6 +52,7 @@ from kr_systems.coordinator.cram.systems.structures import (
     HazardAround,
     IsAtHand,
     IsOpen,
+    IsWithinReach,
     MechanismOf,
     PhaseOf,
     QuantityOf,
@@ -71,6 +85,7 @@ __all__ = [
     "ImageSchemasExpert",
     "IsAtHand",
     "IsOpen",
+    "IsWithinReach",
     "MechanismOf",
     "NumberName",
     "Observable",

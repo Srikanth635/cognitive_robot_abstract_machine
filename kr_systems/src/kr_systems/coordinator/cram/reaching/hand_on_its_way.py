@@ -30,7 +30,8 @@ from kr_systems.coordinator.cram.reaching.reach_before_trying import (
     Stop,
     WhereTheHandGoes,
 )
-from kr_systems.coordinator.cram.reaching.reach_of_an_arm import ReachOfAnArm
+from kr_systems.world.world_agent.reach import reach_from_anywhere_of
+from kr_systems.world.world_agent.reach_of_an_arm import ReachOfAnArm
 from kr_systems.coordinator.cram.reaching.room_for_the_base import RoomForTheBase
 
 
@@ -76,8 +77,9 @@ class HandOnItsWay:
 
     steps: int = 30
     """
-    How many steps the search for the joints takes at most. A hand that is not there by
-    then does not get there with twice as many.
+    How many steps the search for the joints takes at most.
+
+    A hand that is not there by then does not get there with twice as many.
     """
 
     room: RoomForTheBase = field(init=False, repr=False)
@@ -165,9 +167,7 @@ class HandOnItsWay:
             action = self.action(**values)
             Statechart(context=context).add_node(node=action)
             stops = [*WhereTheHandGoes(robot=robot).of(action=action)]
-            self.look.look_for_room(
-                stops=stops, robot=robot, taken=[grasp.graspable]
-            )
+            self.look.look_for_room(stops=stops, robot=robot, taken=[grasp.graspable])
         except PlanFailure:
             return None
         return stops if self._is_reached_from_somewhere(arm=arm, stops=stops) else None
@@ -178,14 +178,8 @@ class HandOnItsWay:
             poses, one by one. If not, as for something too high up to take it from
             above, there is no need to look for one.
         """
-        robot = self.context.require_extension(extension_type=RobotAccess).robot
-        reach = ReachOfAnArm(robot=robot, arm=arm, is_base_free=True)
-        for stop in stops:
-            below = robot.root.global_transform.to_np().copy()
-            below[:2, 3] = stop.world_T_hand[:2, 3]
-            if not all(reach.which_get_along(ways=[[stop.world_T_hand]], stands=below)):
-                return False
-        return True
+        reach = reach_from_anywhere_of(arm)
+        return all(reach.allows(world_T_tool=each.world_T_hand) for each in stops)
 
     # %% from where it gets there
 

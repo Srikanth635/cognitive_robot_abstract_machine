@@ -15,7 +15,12 @@ from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional as Pose,
 )
-from kr_systems.language_model_backend import Basis, LanguageModelBackend, Stop, StopReason
+from kr_systems.language_model_backend import (
+    Basis,
+    LanguageModelBackend,
+    Stop,
+    StopReason,
+)
 from kr_systems.language_model_backend import backend as module
 from kr_systems.language_model_backend.damage import WorldBeforeTheAttempt
 from kr_systems.language_model_backend.thinking import Thought
@@ -30,7 +35,7 @@ from ..test_coordinator.test_holding import ABOVE, SIDE, Prefers, room, vessel
 
 @pytest.fixture
 def scene():
-    return room(Mug, vessel(height=0.18))
+    return room(Mug, vessel(height=0.11))
 
 
 @pytest.fixture
@@ -87,9 +92,7 @@ def move(scene, pose):
 
 
 def test_the_next_one_comes_after_a_harmless_failure(scene, backend, monkeypatch):
-    offered = offered_after_failures(
-        backend, taking(scene).limit(n=6), monkeypatch
-    )
+    offered = offered_after_failures(backend, taking(scene).limit(n=6), monkeypatch)
     held = [
         backend.memory.values_of(action=each)["grasp_candidate"].decision.value
         for each in offered

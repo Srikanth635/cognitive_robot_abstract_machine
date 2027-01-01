@@ -34,6 +34,7 @@ from typing_extensions import TYPE_CHECKING, Any, Iterator
 from kr_systems.world.world_agent import (
     Approach,
     ApproachOf,
+    CanReach,
     FitsBetweenFingers,
     GraspedPart,
     GraspsOn,
@@ -63,6 +64,7 @@ from kr_systems.coordinator.cram.systems.structures import (
     FitsBetweenTheFingers,
     HandOverTheOpening,
     HasRoomForTheHand,
+    IsWithinReach,
 )
 
 if TYPE_CHECKING:
@@ -320,7 +322,8 @@ class WaysOfHolding(OptionsInTurn):
         A handle is always close to what it is attached to, so whether the hand gets
         there is left to Coraplex, which tries it.
 
-        :return: Each grasp of a way with each arm whose hand has room for it.
+        :return: Each grasp of a way with each arm that gets there from some place to
+            stand, and whose hand has room for it.
         """
         now = self.one.world.moment
         if self._seen_at != now:
@@ -331,7 +334,10 @@ class WaysOfHolding(OptionsInTurn):
             hand = arm.end_effector
             conditions = [FitsBetweenFingers(grasp=grasp, end_effector=hand)]
             if not self._stays_attached:
-                conditions.append(HasRoomForHand(grasp=grasp, end_effector=hand))
+                conditions += [
+                    CanReach(grasp=grasp, arm=arm),
+                    HasRoomForHand(grasp=grasp, end_effector=hand),
+                ]
             found = set_of(arm, grasp).where(*conditions)
             self._possible[way] = [
                 PossibleGrasp(arm=each[arm], grasp=each[grasp])
@@ -397,9 +403,22 @@ class WaysOfHolding(OptionsInTurn):
         ]
         if not fitting:
             return self._too_wide(way=way, grasps=grasps, arms=arms)
+        in_reach = [
+            (arm, each)
+            for arm, each in fitting
+            if self._ask(question=CanReach(grasp=each, arm=arm))
+        ]
+        if not in_reach:
+            return Fact(
+                words=f"{way.name}, no arm can take it and lift it, wherever the robot "
+                "stands, since its joints do not go that far",
+                holds=False,
+                option=way.name,
+                what=IsWithinReach(),
+            )
         met = {
             body.name.name
-            for arm, each in fitting
+            for arm, each in in_reach
             for body in self._ask(
                 question=InTheWayOfHand(grasp=each, end_effector=arm.end_effector)
             )

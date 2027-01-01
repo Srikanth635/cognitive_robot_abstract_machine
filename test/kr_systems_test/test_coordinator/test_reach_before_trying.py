@@ -15,7 +15,7 @@ from kr_systems.coordinator.cram.reaching.reach_before_trying import (  # noqa: 
     Stop,
     links_behind_the_hand,
 )
-from kr_systems.coordinator.cram.reaching.reach_of_an_arm import ReachOfAnArm  # noqa: E402
+from kr_systems.world.world_agent.reach_of_an_arm import ReachOfAnArm  # noqa: E402
 from coraplex.plans.executors import (  # noqa: E402
     KinematicallySimulatedPlanExecutor,
 )
@@ -101,7 +101,9 @@ def test_the_links_behind_the_hand_go_where_it_goes(kitchen):
         for each in moving:
             limits = each.dof.limits
             if limits.lower.position is not None:
-                each.position = 0.3 * limits.lower.position + 0.7 * limits.upper.position
+                each.position = (
+                    0.3 * limits.lower.position + 0.7 * limits.upper.position
+                )
         after = [_seen_from(tool, each) for each in links]
     finally:
         for each, position in zip(moving, positions, strict=True):
@@ -169,8 +171,9 @@ def test_the_hand_backs_off_until_its_fingers_are_past_the_handle(kitchen):
 
 
 def test_actions_inside_each_other_agree_on_every_distance(kitchen, fridge):
-    look, action = ReachBeforeTrying(), opening(
-        kitchen=kitchen, joined=False, tried=False
+    look, action = (
+        ReachBeforeTrying(),
+        opening(kitchen=kitchen, joined=False, tried=False),
     )
     nodes = [action, *action.descendants]
     inner = [x for x in nodes if isinstance(x, Action) and x.temporary_collision_rules]
@@ -226,9 +229,7 @@ def test_a_hand_inside_of_something_is_seen_where_that_is_by_then(kitchen, fridg
 def test_what_no_way_of_holding_avoids_is_let_pass(kitchen, fridge):
     handle, arm = fridge.doors[0].handle, kitchen.robot.all_arms[0]
     look = ReachBeforeTrying(deepest=0.0)
-    stop = Stop(
-        node=None, arm=arm, world_T_hand=np.eye(4), world_T_standing=np.eye(4)
-    )
+    stop = Stop(node=None, arm=arm, world_T_hand=np.eye(4), world_T_standing=np.eye(4))
     look._deepest_at = lambda **_: (handle.root, fridge.root, 0.02)
     look._look_at_the_hand(stop=stop, robot=kitchen.robot, taken=[handle])
     with pytest.raises(HandInsideOfSomething):

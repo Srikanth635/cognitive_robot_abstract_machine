@@ -48,6 +48,23 @@ def test_nothing_is_possible(kitchen):
     )
 
 
+def test_nobody_is_asked_while_nothing_is_possible(kitchen):
+    kitchen.room = {"shelf": False, "ledge": False}
+    step = kitchen.prepared()
+    assert step.questions == [] and [*kitchen.model.subjects()] == []
+
+
+def test_everybody_is_asked_once_something_has_become_possible(kitchen):
+    kitchen.room = {"shelf": False, "ledge": False}
+    step = kitchen.prepared()
+    kitchen.room = {"shelf": True, "ledge": True}
+    with step.coordinator.asking(kitchen.model):
+        step.recheck()
+    goal = step.decisions["goal"]
+    assert step.is_ready and step.questions
+    assert (goal.value, goal.settled_by) == ("shelf", By.EXPERT)
+
+
 def test_something_else_first_does_not_rule_out(kitchen):
     kitchen.room["shelf"], kitchen.needs["shelf"] = False, "open the door"
     assert kitchen.prepared().decisions["goal"].value == "shelf"

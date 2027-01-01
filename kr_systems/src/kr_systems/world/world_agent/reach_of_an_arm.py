@@ -271,7 +271,10 @@ class ReachOfAnArm:
                 is_endless = most == math.pi
                 ranges.append(
                     Range(
-                        name="base", lower=-most, upper=most, now=0.0,
+                        name="base",
+                        lower=-most,
+                        upper=most,
+                        now=0.0,
                         is_endless=is_endless,
                     )
                 )

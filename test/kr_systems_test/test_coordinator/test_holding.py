@@ -16,6 +16,7 @@ from kr_systems.coordinator import Coordinator, OpenChoice  # noqa: E402
 from kr_systems.coordinator.cram import (  # noqa: E402
     FingerInTheContents,
     HandOverTheOpening,
+    IsWithinReach,
     OneAction,
     PropertiesExpert,
 )
@@ -35,6 +36,7 @@ from krrood_spatial_math.spatial_types import (
 from kr_systems.knowledge_systems.properties.digital_twin import SeenProperties  # noqa: E402
 from semantic_digital_twin.datastructures.definitions import TorsoState  # noqa: E402
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate  # noqa: E402
+from semantic_digital_twin.robots.hsrb import HSRB  # noqa: E402
 from semantic_digital_twin.robots.pr2 import PR2  # noqa: E402
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (  # noqa: E402
     Floor,
@@ -73,9 +75,9 @@ def spawn(world, kind, body, pose, parent=None):
     )
 
 
-def room(kind, mesh, *, level=None, with_handle=False):
+def room(kind, mesh, *, level=None, with_handle=False, robot_type=PR2):
     """
-    A table, a PR2 and one thing.
+    A table, a robot and one thing.
     """
     folder = tempfile.mkdtemp()
     with open(f"{folder}/room.urdf", "w") as file:
@@ -83,7 +85,8 @@ def room(kind, mesh, *, level=None, with_handle=False):
     mesh.export(f"{folder}/thing.stl")
     world = WorldSpecification.from_urdf(file_path=f"{folder}/room.urdf").create_world()
     RobotSpecification(
-        semantic_annotation_type=PR2, localization_pose=Pose.from_xyz_rpy(x=1.1)
+        semantic_annotation_type=robot_type,
+        localization_pose=Pose.from_xyz_rpy(x=1.1),
     ).spawn(world=world)
     thing = spawn(
         world,
@@ -104,7 +107,9 @@ def room(kind, mesh, *, level=None, with_handle=False):
             world.add_semantic_annotation(
                 semantic_annotation=SeenProperties(root=thing.root, fill_level=level)
             )
-    robot = world.get_semantic_annotations_by_type(semantic_annotation_type=PR2)[0]
+    robot = world.get_semantic_annotations_by_type(semantic_annotation_type=robot_type)[
+        0
+    ]
     context = StatechartContext.with_extensions(
         world=world,
         extensions=[RobotAccess(robot=robot), StatementGrounding(sampling_seed=0)],
@@ -240,6 +245,13 @@ def test_the_world_says_what_becomes_of_the_contents():
     ]
 
 
+def test_a_way_that_the_arm_never_reaches_is_ruled_out():
+    one = taking(room(Mug, vessel(), robot_type=HSRB))
+    (above,), side = facts(one, ABOVE), facts(one, SIDE)
+    assert above.rules_out and above.what == IsWithinReach()
+    assert not any(each.rules_out for each in side)
+
+
 def test_what_comes_next_is_part_of_the_step():
     scene = room(Mug, vessel())
     pouring, nothing = taking(scene, followed_by=PouringAction), taking(scene)
@@ -330,7 +342,7 @@ def test_the_mug_is_lifted_with_its_handle():
 
 
 def test_the_second_best_is_tried_if_the_first_cannot_be_done(monkeypatch):
-    scene = on_a_floor(room(Mug, vessel(height=0.18)))
+    scene = on_a_floor(room(Mug, vessel(height=0.11)))
     one = taking(scene, ABOVE, SIDE)
     succeeds = ActionTrial.succeeds
 

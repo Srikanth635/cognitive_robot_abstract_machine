@@ -174,8 +174,9 @@ class Thought:
 
     def write_new_numbers(self, *, action: Action) -> None:
         """
-        A candidate can have been worked out before a number was decided anew. If it is
-        to be as usual now, CRAM says how much that is.
+        A candidate can have been worked out before a number was decided anew.
+
+        If it is to be as usual now, CRAM says how much that is.
 
         :param action: The action of the candidate that the coordinator was asked about.
         """
@@ -275,6 +276,14 @@ class Thought:
         if dangers:
             return StopReason.RISK_OF_DAMAGE, "; ".join(dangers)
         return None
+
+    @property
+    def is_nothing_possible(self) -> bool:
+        """
+        Whether the world allows none of the options as it is now.
+        """
+        why = self.reason_to_stop()
+        return why is not None and why[0] is StopReason.NOTHING_POSSIBLE
 
     def reason_nothing_is_left(self) -> tuple[StopReason, str]:
         """

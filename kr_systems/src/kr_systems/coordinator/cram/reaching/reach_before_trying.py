@@ -4,8 +4,8 @@ What can be said about a candidate from its poses alone, before it is tried.
 Coraplex writes out where the hand goes to when it builds an action, whatever the action
 is. From these poses it can be told whether the joints get there at all, and how close
 the wrist comes to things when the hand is where it is to be. The first saves tries that
-fail for sure. The second makes some possible: the robot keeps every link but its fingers
-away from everything, also from what it takes hold of, and stops short of it.
+fail for sure. The second makes some possible: the robot keeps every link but its
+fingers away from everything, also from what it takes hold of, and stops short of it.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ from kr_systems.cram_interface.world import (
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from typing_extensions import Self
 
-from kr_systems.coordinator.cram.reaching.reach_of_an_arm import ReachOfAnArm, moved_by
+from kr_systems.world.world_agent.reach_of_an_arm import ReachOfAnArm, moved_by
 
 
 @dataclass(kw_only=True)
@@ -166,8 +166,8 @@ class Stop:
 
     moved: dict[ActiveConnection1DOF, np.ndarray] = field(default_factory=dict)
     """
-    For each joint that the hand has moved until then, what that does to everything
-    that hangs on it, in the world.
+    For each joint that the hand has moved until then, what that does to everything that
+    hangs on it, in the world.
     """
 
     def pose_of(self, *, body: Body) -> np.ndarray:
@@ -230,7 +230,11 @@ class WhereTheHandGoes:
                 arm = self._arm_of(tip=node.kinematic_chain.tip)
                 frame = node.goal_pose.reference_frame or world.root
                 is_known = node.goal_pose.is_constant()
-                if arm is None or not is_known or self._moves_with_the_robot(frame=frame):
+                if (
+                    arm is None
+                    or not is_known
+                    or self._moves_with_the_robot(frame=frame)
+                ):
                     continue
                 hand = self._in_the_world(pose=node.goal_pose)
                 for joint, change in moved.items():
@@ -319,9 +323,11 @@ class ReachBeforeTrying(PlanTransformation[Action]):
 
     deepest: float = 0.015
     """
-    How deep the hand may be inside of something, in m. Coraplex lets it touch what is
-    around, however deep. If no way of holding a thing keeps to that, as with a knife
-    that lies flat on a table, the least deep one is still tried.
+    How deep the hand may be inside of something, in m.
+
+    Coraplex lets it touch what is around, however deep. If no way of holding a thing
+    keeps to that, as with a knife that lies flat on a table, the least deep one is
+    still tried.
     """
 
     _least_deep: dict[tuple, float] = field(default_factory=dict, repr=False)
@@ -332,7 +338,9 @@ class ReachBeforeTrying(PlanTransformation[Action]):
 
     _plans: list[weakref.ref] = field(default_factory=list, repr=False)
     """
-    The worlds of the plans themselves. Every other one is a copy for a try.
+    The worlds of the plans themselves.
+
+    Every other one is a copy for a try.
     """
 
     def __deepcopy__(self, memo: dict) -> Self:
@@ -585,9 +593,7 @@ class ReachBeforeTrying(PlanTransformation[Action]):
             looking = trimesh.collision.CollisionManager()
             looking.add_object("wrist", shape)
             for other in world.bodies_with_collision:
-                if other in own or is_below(
-                    frame=other, top=robot.root
-                ):
+                if other in own or is_below(frame=other, top=robot.root):
                     continue
                 pose = stop.pose_of(body=other)
                 corners = trimesh.transform_points(
@@ -637,9 +643,9 @@ class BackOffPastTheHandle(ConfigurationTransformation[MovesContainerByItsHandle
             )[:, 0].max()
             for each in hand.bodies_with_collision
         )
-        front = trimesh.transform_points(
-            handle.combined_mesh.vertices, grasp_T_handle
-        )[:, 0].min()
+        front = trimesh.transform_points(handle.combined_mesh.vertices, grasp_T_handle)[
+            :, 0
+        ].min()
         outside = HasGraspApproach.distance_to_boundary(
             body=plan_node.mechanism.child, reference_T_grasp=grasp.grasp_pose
         )

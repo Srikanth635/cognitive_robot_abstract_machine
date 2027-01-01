@@ -590,6 +590,13 @@ class FitsBetweenTheFingers(Structure):
 
 
 @dataclass(frozen=True, kw_only=True)
+class IsWithinReach(Structure):
+    """
+    Whether the joints of an arm allow it from any place to stand.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
 class HasRoomForTheHand(Structure):
     """
     Whether the open hand gets there without running into something.
