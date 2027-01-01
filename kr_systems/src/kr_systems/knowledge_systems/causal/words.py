@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from krrood.exceptions import DataclassException
 
-from kr_systems import KnowledgeError
+from kr_systems import KnowledgeError, NotDescribed
 
 PEARL_2009 = "Pearl 2009"
 WOODWARD_2003 = "Woodward 2003"
@@ -25,7 +25,7 @@ class CausalError(KnowledgeError):
     """Something is wrong with what somebody asked or said."""
 
 
-class NoSuchModel(CausalError, LookupError):
+class NoSuchModel(CausalError, NotDescribed):
     """There is no causal model for something, and the text says why."""
 
 

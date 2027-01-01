@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from krrood.exceptions import DataclassException
 
-from kr_systems import KnowledgeError
+from kr_systems import KnowledgeError, NotDescribed
 
 FLANAGAN_2006 = "Flanagan, Bowman and Johansson 2006"
 JOHANSSON_2009 = "Johansson and Flanagan 2009"
@@ -21,7 +21,7 @@ class SensorimotorError(KnowledgeError):
     """Something is wrong with what somebody asked or said."""
 
 
-class NoSuchAction(SensorimotorError, LookupError):
+class NoSuchAction(SensorimotorError, NotDescribed):
     """There are no phases for an action, and the text says why."""
 
 

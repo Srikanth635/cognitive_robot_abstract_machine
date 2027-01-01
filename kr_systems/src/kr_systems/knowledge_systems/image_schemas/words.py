@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import enum
 
-from kr_systems import KnowledgeError
+from kr_systems import KnowledgeError, NotDescribed
 
 JOHNSON_1987 = "Johnson 1987"
 MANDLER_2014 = "Mandler and Pagán Cánovas 2014"
@@ -23,7 +23,7 @@ class ImageSchemaError(KnowledgeError):
     """Something is wrong with what somebody asked or said."""
 
 
-class NoSuchEvent(ImageSchemaError, LookupError):
+class NoSuchEvent(ImageSchemaError, NotDescribed):
     """There are no scenes for an event, and the text says why."""
 
 

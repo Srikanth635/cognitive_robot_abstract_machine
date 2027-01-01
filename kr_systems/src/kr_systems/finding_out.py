@@ -1,7 +1,8 @@
 """
 How every system deals with what it does not know, in one order: look, recall, work it out, ask, and only then say that it is not known.
 
-Each answer is a :class:`Finding`, which says which of these steps it came from and how far it can be relied on.
+Each :class:`Answer` says which of these steps it came from and how far it can be relied on.  Here it is about a property of a thing, and
+in :mod:`kr_systems.finding_out_actions` about a whole action.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ import abc
 import contextlib
 import dataclasses
 import enum
+import functools
 import re
 from dataclasses import dataclass
 
@@ -68,15 +70,11 @@ class Trial(enum.StrEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class Finding(Statement):
-    """What was found out about one property of one thing."""
+class Answer(Statement):
+    """What was found out, and how."""
 
-    thing_name: str
-    """What tells the thing from others, or for a kind its name."""
-    property_name: str
-    """What was asked about it."""
     value: typing.Any = NOT_KNOWN
-    """The answer, as the system keeps it for that property."""
+    """The answer itself, as the system keeps it."""
     step: Step = Step.NOT_KNOWN
     """Where the answer came from."""
     because: str = ""
@@ -84,17 +82,13 @@ class Finding(Statement):
     source: Statement | None = None
     """The stored statement that it was taken from, if there is one."""
     is_carried_over: bool = False
-    """Whether it was said of a more general kind, and is only taken to hold for this thing."""
+    """Whether it was said of something more general or similar, and is only taken to hold here."""
     evidence: tuple[Evidence, ...] = ()
     """What was observed of it."""
-    trial: Trial | None = None
-    """If it is not known, what a robot could do to learn it."""
-    affected_actions: tuple[str, ...] = ()
-    """If it is not known, the actions for which it matters, so that care is only needed there."""
 
     @property
     def is_known(self) -> bool:
-        """Whether any step gave an answer, which can be that it makes no sense for such a thing."""
+        """Whether any step gave an answer, which can be that the question makes no sense here."""
         return self.step is not Step.NOT_KNOWN
 
     @property
@@ -104,7 +98,7 @@ class Finding(Statement):
 
     @property
     def is_hypothesis(self) -> bool:
-        """Also so for what was only carried over from a more general kind."""
+        """Also so for what was only carried over."""
         return (
             self.is_carried_over
             or self.source is not None
@@ -120,6 +114,20 @@ class Finding(Statement):
         if self.step is Step.LOOKED:
             found = max(found, Trust.SIMULATED)
         return min(found, Trust.GUESSED) if self.is_carried_over else found
+
+
+@dataclass(frozen=True, kw_only=True)
+class Finding(Answer):
+    """What was found out about one property of one thing."""
+
+    thing_name: str
+    """What tells the thing from others, or for a kind its name."""
+    property_name: str
+    """What was asked about it."""
+    trial: Trial | None = None
+    """If it is not known, what a robot could do to learn it."""
+    affected_actions: tuple[str, ...] = ()
+    """If it is not known, the actions for which it matters, so that care is only needed there."""
 
 
 # %% Names
@@ -173,7 +181,39 @@ class TriedOut:
     """Who observed it, and where."""
 
 
-class FindsOut(abc.ABC):
+class GoesInOrder(abc.ABC):
+    """A system that asks nobody before it has tried everything else."""
+
+    @property
+    @abc.abstractmethod
+    def _may_ask(self) -> bool:
+        """Whether somebody has allowed to ask a model now."""
+
+    @abc.abstractmethod
+    def _without_asking(self) -> contextlib.AbstractContextManager[None]:
+        """Nobody is asked anything as long as it lasts."""
+
+    def _first_answer[AnAnswer: Answer](
+        self,
+        *,
+        steps: typing.Iterable[typing.Callable[[], AnAnswer | None]],
+        ask: typing.Callable[[], AnAnswer | None],
+    ) -> AnAnswer | None:
+        """
+        :param steps: What can be done without a model, in the order in which it is tried.
+        :param ask: What is done last, and only while a model can be asked.
+        :return: The first answer that any of them gives, or None.
+        """
+        with self._without_asking():
+            for step in steps:
+                if (found := step()) is not None:
+                    return found
+        if not self._may_ask or (found := ask()) is None:
+            return None
+        return dataclasses.replace(found, step=Step.ASKED)
+
+
+class FindsOut(GoesInOrder):
     """
     A system that goes through the same steps for everything that it is asked::
 
@@ -268,34 +308,19 @@ class FindsOut(abc.ABC):
         :return: The names of the actions for which a property matters.
         """
 
-    @property
-    @abc.abstractmethod
-    def _may_ask(self) -> bool:
-        """Whether somebody has allowed to ask a model now."""
-
-    @abc.abstractmethod
-    def _without_asking(self) -> contextlib.AbstractContextManager[None]:
-        """Nobody is asked anything as long as it lasts."""
-
     # %% The order itself
 
     def _go_through_steps(self, *, thing: typing.Any, property_name: str) -> Finding:
         """
         :return: As :meth:`find_out`, outside of a query.
         """
-        with self._without_asking():
-            for step in (self._look, self._recall_trial, self._recall, self._work_out):
-                if (
-                    found := step(thing=thing, property_name=property_name)
-                ) is not None:
-                    return found
-        if (
-            self._may_ask
-            and (found := self._recall(thing=thing, property_name=property_name))
-            is not None
-        ):
-            return dataclasses.replace(found, step=Step.ASKED)
-        return Finding(
+        looked, tried, recalled, worked_out = (
+            functools.partial(step, thing=thing, property_name=property_name)
+            for step in (self._look, self._recall_trial, self._recall, self._work_out)
+        )
+        return self._first_answer(
+            steps=(looked, tried, recalled, worked_out), ask=recalled
+        ) or Finding(
             thing_name=self._name_of(thing=thing), property_name=property_name, because="nobody has said",
             trial=Trial.telling(property_name=property_name), affected_actions=self._actions_affected_by(property_name=property_name),
         )  # fmt: skip
@@ -325,8 +350,10 @@ def _found_out(*, system: FindsOut, thing: typing.Any, property_name: str) -> Fi
 
 
 __all__ = [
+    "Answer",
     "Finding",
     "FindsOut",
+    "GoesInOrder",
     "Step",
     "Trial",
     "describing_words",

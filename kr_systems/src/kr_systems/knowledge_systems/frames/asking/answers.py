@@ -354,11 +354,6 @@ class ShownNeed:
         return {"satisfied": True, "violated": False}.get(self.state.verdict, NOT_KNOWN)
 
     @property
-    def is_guessed(self) -> bool:
-        """Whether that rests on something that is only usual."""
-        return bool(self.state.rests_on)
-
-    @property
     def brought_about_by(self) -> ShownFrame | None:
         """The action that usually makes it so, if it is not."""
         return self.of.among.find(self.state.repair)

@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import typing
+from collections.abc import Mapping
 from dataclasses import asdict
 from pathlib import Path
 
-from kr_systems import Evidence, InUse, KnowledgeSystem, Learned, Statement, Unreadable
+from kr_systems import Evidence, FindsOutActions, InUse, Learned, Statement, Unreadable
 
-from kr_systems.knowledge_systems.image_schemas.actions import NamedAction, action_called
+from kr_systems.knowledge_systems.image_schemas.actions import ACTIONS, NamedAction, action_called
 from kr_systems.knowledge_systems.image_schemas.building import build
 from kr_systems.knowledge_systems.image_schemas.checks import FOUND, problems_of, read
 from kr_systems.knowledge_systems.image_schemas.events import Event
@@ -21,7 +22,7 @@ LIBRARY = Path(__file__).with_name("library.json")
 """What models have said about some events, unchanged."""
 
 
-class ImageSchemas(KnowledgeSystem):
+class ImageSchemas(FindsOutActions):
     """
     Says which image schemas an event has, scene by scene::
 
@@ -55,17 +56,42 @@ class ImageSchemas(KnowledgeSystem):
         :raises NoSuchEvent: if there are no scenes for it.
         :raises ImageSchemaError: if nobody of that name takes part.
         """
-        name, action = _called(event), action_called(event)
+        action = action_called(event)
         named = {each.replace("_", " "): thing for each, thing in things.items() if thing is not None}
-        if action is None or not action.roles:
-            name = self._name_with(name=name, participants=set(named))
-        entry = self._entry(name)
+        name = self._name_known_by(action=event, participants=named)
+        entry = self._entry(name=name)
         if entry is None and self._asking is not None and self._ask(name, tuple(named), action):
-            entry = self._entry(name)
+            entry = self._entry(name=name)
         if entry is None:
             why = self._asking.problems.get(name) if self._asking else None
             raise NoSuchEvent(f"There are no scenes for {event!r}. " + (why or "A model can be asked inside of `with system.asking(...)`."))
         return self._made(name, entry, named)
+
+    # %% Finding out, step by step
+
+    def _described(self, *, action: str | type, things: Mapping[str, typing.Any]) -> Event:
+        return self.imagine(action, **things)
+
+    def _name_known_by(self, *, action: str | type, participants: typing.Collection[str]) -> str:
+        name, known = _called(action), action_called(action)
+        return name if known is not None and known.roles else self._name_with(name=name, participants={*participants})
+
+    def _participants_of(self, *, name: str) -> tuple[str, ...] | None:
+        entry = self._entry(name=name)
+        if entry is None or _why_unusable(entry) or (said := read(entry["answer"])).found != FOUND[0]:
+            return None
+        return tuple(said.participants)
+
+    @property
+    def _general_actions(self) -> tuple[str, ...]:
+        return tuple(each.name for each in ACTIONS)
+
+    @property
+    def _actions_in_words(self) -> tuple[str, ...]:
+        names = dict.fromkeys([*self._learned["events"], *self._library["events"]])
+        return tuple(each for each in names if action_called(each) is None)
+
+    # %% Asking once more
 
     def ask_again(self, event: str | type, *participants: str) -> bool:
         """Has the model describe an event anew, and says whether there is a new answer.  Only inside of :meth:`asking`."""
@@ -79,7 +105,7 @@ class ImageSchemas(KnowledgeSystem):
         is not kept, since nobody looked for what is said now.
         """
         name, run, said = following.event.name, following.summary, following.event.description
-        entry = self._entry(name)
+        entry = self._entry(name=name)
         if entry is None or entry["answer"] != said:
             return run
 
@@ -93,7 +119,7 @@ class ImageSchemas(KnowledgeSystem):
     def runs_of(self, event: str | type) -> list[Run]:
         """What was seen of an event, as long as it is still described as it was then."""
         name = _called(event)
-        entry, seen = self._entry(name), self._seen["events"].get(name)
+        entry, seen = self._entry(name=name), self._seen["events"].get(name)
         return [Run(**each) for each in seen["answer"]["runs"]] if seen is not None and entry is not None and seen["answer"]["said"] == entry["answer"] else []
 
     def reconsider(self, event: str | type) -> bool:
@@ -115,7 +141,7 @@ class ImageSchemas(KnowledgeSystem):
         answer = self._answer(name, tuple(described.participants), action_called(event), before)
         if answer is None:
             raise ImageSchemaError(f"{name!r} was not reconsidered. {self._asking.problems.get(name, '')}")
-        if _without_words(answer) == _without_words(self._entry(name)["answer"]):
+        if _without_words(answer) == _without_words(self._entry(name=name)["answer"]):
             return False
         self._keep(name, answer)
         return True
@@ -129,7 +155,7 @@ class ImageSchemas(KnowledgeSystem):
         """Every known event, with names in the place of things."""
         names = dict.fromkeys([*self._library["events"], *self._learned["events"]])
         left_out = self.unusable.keys() - self._library["events"].keys()
-        entries = {each: self._entry(each) for each in names if each not in left_out}
+        entries = {each: self._entry(name=each) for each in names if each not in left_out}
         return [self._made(name, entry, {}) for name, entry in entries.items() if entry["answer"]["found"] == FOUND[0]]
 
     @property
@@ -157,13 +183,13 @@ class ImageSchemas(KnowledgeSystem):
         def has_all(entry: dict[str, typing.Any]) -> bool:
             return bool(_why_unusable(entry)) or entry["answer"]["found"] != FOUND[0] or participants <= {*read(entry["answer"]).participants}
 
-        known = self._entry(name)
+        known = self._entry(name=name)
         if known is None or has_all(known):
             return name
         others = (each for each, entry in self._learned["events"].items() if each.startswith(f"{name} (") and has_all(entry))
         return next(others, name if self._asking is None else f"{name} ({', '.join(sorted(participants))})")
 
-    def _entry(self, name: str) -> typing.Any:
+    def _entry(self, *, name: str) -> typing.Any:
         """What was learned counts more than what the system came with, unless it cannot be right."""
         learned, came_with = self._learned["events"].get(name), self._library["events"].get(name)
         return learned if came_with is None or (learned is not None and not _why_unusable(learned)) else came_with

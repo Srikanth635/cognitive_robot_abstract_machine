@@ -59,7 +59,7 @@ How each system gets its observations:
 
 ## What nobody has said
 
-`FindsOut` gives a system one order for everything that it is asked. So far the frames and the properties have it:
+Every system but the physics goes through the same steps for whatever it is asked. The frames and the properties are asked about a thing (`FindsOut`):
 
 ```python
 found = properties.find_out(thing="coffee mug", property_name="weight")
@@ -75,6 +75,24 @@ found.value, found.step, found.trust, found.because       # of a Mug, "worked ou
 6. `NOT_KNOWN`: then `found.trial` says what could be tried, and `found.affected_actions` where care is needed.
 
 With a variable, `find_out` is a part of a query: `entity(thing).where(properties.find_out(thing=thing, property_name="weight").step == Step.NOT_KNOWN)`.
+
+The Flanagan system, the causal one and the image schemas are asked about an action (`FindsOutActions`):
+
+```python
+found = causal.find_out(action="pick up the mug", object=mug)
+found.value, found.step, found.taken_from       # the causal model of PickingUp, "worked out", "PickingUp"
+```
+
+1. `RECALLED`: the action is described itself. What the world says of the things, and how it went before, is part of that description.
+2. `WORKED_OUT`: it goes by the closest action that is known, which is never more than a guess:
+    1. the same words with one of the same things: "put the orange into the bowl" by "put an apple into a bowl",
+    2. the general action that its verb names: "pick up the mug" by `PickingUp`,
+    3. the same words with other things: "warm soup in a pan on the stove" by "warm milk in a pot on the stove".
+3. `ASKED` and `NOT_KNOWN`: as above. Then `found.because` says why there is nothing.
+
+`causal.understands_words_by = frames` lets the frames say what other verbs mean, so that "put the mug on the table" goes by `Placing`.
+Several actions in one sentence are never taken for a single general one.
+`expect`, `model_of` and `imagine` stay strict: they only answer for what is described itself, and else ask or raise `NotDescribed`.
 
 ## Queries
 

@@ -122,6 +122,20 @@ class KnowledgeSystem(abc.ABC):
     _asking: typing.Any = None
 
     @property
+    def _may_ask(self) -> bool:
+        """Whether somebody has allowed to ask a model now."""
+        return self._asking is not None
+
+    @contextlib.contextmanager
+    def _without_asking(self) -> Iterator[None]:
+        """Nobody is asked anything as long as it lasts."""
+        before, self._asking = self._asking, None
+        try:
+            yield
+        finally:
+            self._asking = before
+
+    @property
     @abc.abstractmethod
     def stored(self) -> list[typing.Any]:
         """Everything that it knows, as objects that refer to each other."""

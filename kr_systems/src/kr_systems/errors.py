@@ -9,6 +9,10 @@ class KnowledgeError(Exception):
     """Something is wrong with what somebody asked or said."""
 
 
+class NotDescribed(KnowledgeError, LookupError):
+    """A system was asked about an action or an event that nobody has described to it, and the text says why."""
+
+
 class DamagedFile(KnowledgeError):
     """A file does not hold what it should."""
 

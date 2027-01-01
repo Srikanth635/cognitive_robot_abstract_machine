@@ -25,13 +25,14 @@ import typing
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from kr_systems import Claim, Finding, FindsOut, KnowledgeSystem, Model, Step, TellsBasicFacts, TellsFamilies
+from kr_systems import Claim, Finding, FindsOut, KnowledgeSystem, Model, Step, TellsActions, TellsBasicFacts, TellsFamilies
 from kr_systems.finding_out import describing_words, more_general_names, spelled_as_class, words_in
 from krrood.entity_query_language.factories import variable
 from krrood.entity_query_language.predicate import RenderedFields, SymbolicFunction
 from krrood.entity_query_language.verbalization.fragments.base import VerbalizationFragment
 
 from kr_systems.knowledge_systems.frames.boundary.representation import Representation
+from kr_systems.knowledge_systems.frames.frame_classes.actions import Placing
 from kr_systems.knowledge_systems.frames.frame_classes.frame import Frame
 from kr_systems.knowledge_systems.frames.frame_classes.naming import class_name
 from kr_systems.knowledge_systems.frames.frame_classes.values import DOES_NOT_APPLY, FrameWord, NotKnown, typed
@@ -41,6 +42,8 @@ from kr_systems.knowledge_systems.frames.knowledge.describer import Describer
 from kr_systems.knowledge_systems.frames.knowledge.telling import claims_of
 from kr_systems.knowledge_systems.frames.language.contracts import LanguageModel
 from kr_systems.knowledge_systems.frames.language.models import steady
+from kr_systems.knowledge_systems.frames.reading.instructions import read_instruction
+from kr_systems.knowledge_systems.frames.reading.requests import Request
 from kr_systems.knowledge_systems.frames.writing.describers import StepByStep
 from kr_systems.knowledge_systems.frames.writing.library import household
 from kr_systems.knowledge_systems.frames.asking.answers import AnswerFrames, World
@@ -70,7 +73,14 @@ from kr_systems.knowledge_systems.frames.asking.library import learn_library
 Sort = typing.TypeVar("Sort", bound=KnownFrame)
 
 
-class Frames(KnowledgeSystem, TellsBasicFacts, TellsFamilies, FindsOut):
+class JoinedAction(enum.StrEnum):
+    """What the other systems call an action that the frames plan as several."""
+
+    TRANSPORTING = "Transporting"
+    """Something is taken from one place and put on another."""
+
+
+class Frames(KnowledgeSystem, TellsBasicFacts, TellsFamilies, TellsActions, FindsOut):
     """
     Everything that is stored, as it is at this moment.  Whatever is learned afterwards is seen by the next one of these.
     """
@@ -144,6 +154,14 @@ class Frames(KnowledgeSystem, TellsBasicFacts, TellsFamilies, FindsOut):
             return known.lineage[1:]
         found = filter(None, map(self.catalogue.find, more_general_names(kind)))
         return tuple(dict.fromkeys(name for each in found for name in each.lineage))
+
+    def action_meant_by(self, *, words: str) -> str | None:
+        match read_instruction(words):
+            case [Request(action=meant, origin=None)]:
+                return meant.__name__
+            case [Request(action=meant)] if meant is Placing:
+                return JoinedAction.TRANSPORTING
+        return None
 
     @property
     def _may_ask(self) -> bool:

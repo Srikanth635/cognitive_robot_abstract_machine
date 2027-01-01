@@ -6,7 +6,7 @@ import typing
 from collections.abc import Mapping
 from pathlib import Path
 
-from kr_systems import KnowledgeSystem, Learned, NoAnswer, Statement
+from kr_systems import FindsOutActions, Learned, NoAnswer, Statement
 
 from kr_systems.knowledge_systems.sensorimotor import actions as known
 from kr_systems.knowledge_systems.sensorimotor.building import build, join
@@ -19,7 +19,7 @@ from kr_systems.knowledge_systems.sensorimotor.runs import Run, hold_against
 from kr_systems.knowledge_systems.sensorimotor.words import ImpossibleValue, Role, SensorimotorError, property_called
 
 
-class SensorimotorSystem(KnowledgeSystem):
+class SensorimotorSystem(FindsOutActions):
     """
     Says which motion phases an action has, what each needs, and which event ends it::
 
@@ -71,6 +71,36 @@ class SensorimotorSystem(KnowledgeSystem):
                 event.beliefs["pace"] = self.memory.believe(thing, pace_of(event.phase), kind=kind)
         return expected
 
+    # %% Finding out, step by step
+
+    def _described(self, *, action: str | type, things: Mapping[str, typing.Any]) -> Action:
+        return self.expect(action, **things)
+
+    def _name_known_by(self, *, action: str | type, participants: typing.Collection[str]) -> str:
+        return self._name_of(action)
+
+    def _participants_of(self, *, name: str) -> tuple[str, ...] | None:
+        kind = known.class_of(name)
+        if kind is None or not issubclass(kind, known.JoinedAction):
+            entry = self._entry(name=name)
+            if entry is None or _why_unusable(entry) or entry["answer"]["found"] != FOUND[0]:
+                return None
+        return (*Role, "kind", "cues")
+
+    @property
+    def _general_actions(self) -> tuple[str, ...]:
+        return (*(each.__name__ for each in (*known.ACTIONS, *known.JOINED)), *known.WITHOUT_PHASES)
+
+    @property
+    def _actions_in_words(self) -> tuple[str, ...]:
+        return tuple(each for each in self._learned["actions"] if known.class_of(each) is None)
+
+    def _why_it_makes_no_sense(self, *, name: str) -> str | None:
+        """As :meth:`~kr_systems.finding_out_actions.FindsOutActions._why_it_makes_no_sense`, for what touches nothing."""
+        return known.reason_for_none(name)
+
+    # %% Believing
+
     def _told_by_world(self, *, thing: typing.Any) -> Mapping[str, float]:
         """What the world says of a thing, by the property and in SI units.  This system knows no world, see the one in ``digital_twin``."""
         return {}
@@ -86,7 +116,7 @@ class SensorimotorSystem(KnowledgeSystem):
         :return: Whether it was kept.  It is not if nobody saw any of its events, if it is described in another way by now, or if it is joined from others.
         """
         name, run, said = action.name, Run.from_action(action), action.description
-        if not run.came or said is None or said != self._entry(name)["answer"]:
+        if not run.came or said is None or said != self._entry(name=name)["answer"]:
             return False
 
         def with_this_run(before: dict[str, typing.Any] | None) -> dict[str, typing.Any]:
@@ -99,7 +129,7 @@ class SensorimotorSystem(KnowledgeSystem):
     def runs_of(self, action: str | type[Action]) -> list[Run]:
         """How an action went so far, as long as it is still described as it was then."""
         name = self._name_of(action)
-        entry, seen = self._entry(name), self._seen["actions"].get(name)
+        entry, seen = self._entry(name=name), self._seen["actions"].get(name)
         if entry is None or seen is None or seen["answer"]["said"] != entry["answer"]:
             return []
         return [Run(**each) for each in seen["answer"]["runs"]]
@@ -112,7 +142,7 @@ class SensorimotorSystem(KnowledgeSystem):
             return kind.__name__
         return " ".join((action if isinstance(action, str) else action.__name__).lower().split())
 
-    def _entry(self, name: str) -> typing.Any:
+    def _entry(self, *, name: str) -> typing.Any:
         """What was learned counts more than what the system came with, unless it cannot be right."""
         learned, came_with = self._learned["actions"].get(name), self._library["actions"].get(name)
         return learned if came_with is None or (learned is not None and not _why_unusable(learned)) else came_with
@@ -148,7 +178,7 @@ class SensorimotorSystem(KnowledgeSystem):
         :param put_on: what to call the support that the answer speaks of.
         """
         kind = known.class_of(name)
-        entry = self._entry(name)
+        entry = self._entry(name=name)
         if entry is None and self._asking is not None and self._ask(name, None if kind is None else kind.ASKED_AS):
             entry = self._learned["actions"][name]
         if entry is None:
@@ -192,7 +222,7 @@ class SensorimotorSystem(KnowledgeSystem):
         """Everything that is said of any known action, as the domain of a variable.  Roles stand for the things."""
         left_out = self.unusable.keys() - self._library["actions"].keys()
         names = [each for each in dict.fromkeys([*self._library["actions"], *self._learned["actions"]]) if each not in left_out]
-        found = [name for name in names if self._entry(name)["answer"]["found"] == FOUND[0]]
+        found = [name for name in names if self._entry(name=name)["answer"]["found"] == FOUND[0]]
         return [each for name in found for each in self._made(name, {}).everything]
 
 

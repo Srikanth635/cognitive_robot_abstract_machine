@@ -91,17 +91,8 @@ class KnownWord(str):
     __hash__ = str.__hash__
 
 
-Named = typing.Union[str, "KnownFrame", "StandsForFrame", typing.Any]
+Named = typing.Union[str, "KnownFrame", typing.Any]
 """A frame, its name, something that has a frame, such as a thing that was seen, or whatever the catalogue recognises."""
-
-
-@typing.runtime_checkable
-class StandsForFrame(typing.Protocol):
-    """Something of which more is known in general."""
-
-    @property
-    def known(self) -> KnownFrame | NotKnown | None:
-        """What is stored of such things."""
 
 
 @dataclass(kw_only=True, eq=False)

@@ -9,9 +9,9 @@ import typing
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from kr_systems import NOT_KNOWN, InUse, KnowledgeSystem, Learned, NotKnown, Statement
+from kr_systems import NOT_KNOWN, FindsOutActions, InUse, Learned, NotKnown, Statement
 
-from kr_systems.knowledge_systems.causal.actions import JoinedAction, NamedAction, action_called, joined_called
+from kr_systems.knowledge_systems.causal.actions import ACTIONS, JOINED, JoinedAction, NamedAction, action_called, joined_called
 from kr_systems.knowledge_systems.causal.building import build
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel
 from kr_systems.knowledge_systems.causal.checks import FOUND, Said, problems_of, read
@@ -27,7 +27,7 @@ LIBRARY = Path(__file__).with_name("library.json")
 """What models have said about some actions.  It only saves asking for them again."""
 
 
-class CausalSystem(KnowledgeSystem):
+class CausalSystem(FindsOutActions):
     """
     Says what makes an action turn out as it does::
 
@@ -72,15 +72,43 @@ class CausalSystem(KnowledgeSystem):
             return self._joined(whole=whole, things={each.replace("_", " "): thing for each, thing in things.items()})
         name, known = _called(action), action_called(action)
         named = {each.replace("_", " "): thing for each, thing in things.items()}
-        entry = self._entry(name)
+        entry = self._entry(name=name)
         if entry is None and self._asking is not None and self._ask(name, tuple(named), known):
-            entry = self._entry(name)
+            entry = self._entry(name=name)
         if entry is None:
             why = self._asking.problems.get(name) if self._asking else None
             if name in (unusable := self.unusable):
                 raise NoSuchModel(f"What is known of {name!r} cannot be right. {unusable[name]}")
             raise NoSuchModel(f"There is no causal model of {action!r}. " + (why or "A model can be asked inside of `with system.asking(...)`."))
         return self._made(name, entry, named)
+
+    # %% Finding out, step by step
+
+    def _described(self, *, action: str | type, things: Mapping[str, typing.Any]) -> CausalModel:
+        return self.model_of(action if isinstance(action, str) else action.__name__, **things)
+
+    def _name_known_by(self, *, action: str | type, participants: typing.Collection[str]) -> str:
+        called = action if isinstance(action, str) else action.__name__
+        return whole.name if (whole := joined_called(called)) is not None else _called(called)
+
+    def _participants_of(self, *, name: str) -> tuple[str, ...] | None:
+        if (whole := joined_called(name)) is not None:
+            return whole.roles
+        entry = self._entry(name=name)
+        if entry is None or entry["answer"]["found"] != FOUND[0]:
+            return None
+        return tuple(entry["answer"]["participants"])
+
+    @property
+    def _general_actions(self) -> tuple[str, ...]:
+        return tuple(each.name for each in (*ACTIONS, *JOINED))
+
+    @property
+    def _actions_in_words(self) -> tuple[str, ...]:
+        names = dict.fromkeys([*self._learned["actions"], *self._library["actions"]])
+        return tuple(each for each in names if action_called(each) is None)
+
+    # %% Asking once more
 
     def ask_again(self, action: str, *participants: str, consider: Sequence[str] = ()) -> bool:
         """
@@ -106,7 +134,7 @@ class CausalSystem(KnowledgeSystem):
         self._needs_a_model()
         model = self.model_of(action)
         seen = model.values_from(known)
-        entry = self._entry(model.name)
+        entry = self._entry(name=model.name)
         about = Happened(action=model.name, words=words, known=seen, said=read(entry["answer"]))
         if (data := self._asking.put(WhatHappened(), about)) is None:
             return []
@@ -116,7 +144,7 @@ class CausalSystem(KnowledgeSystem):
         if meant.missing or not can_explain(about.said, seen):
             if self._revise(model.name, run, meant.missing):
                 model = self.model_of(action)
-                about = Happened(action=model.name, words=words, known=seen, said=read(self._entry(model.name)["answer"]))
+                about = Happened(action=model.name, words=words, known=seen, said=read(self._entry(name=model.name)["answer"]))
                 if (data := self._asking.put(WhatHappened(), about)) is not None:  # there may be words for more of it now
                     seen |= WhatHappened().read(about, data).observed
                     run = Run(observed=seen, source=source, noticed=words, is_simulation=is_simulation)
@@ -134,7 +162,12 @@ class CausalSystem(KnowledgeSystem):
         return self._revise(self.model_of(action).name, None, ())
 
     def _revise(self, name: str, newest: Run | None, missing: tuple[str, ...]) -> bool:
-        entry, runs = self._entry(name), self._runs_of(name)
+        """
+        :param newest: What just happened, if that is why.
+        :param missing: What was told and has no variable.
+        :return: Whether there is a new answer.
+        """
+        entry, runs = self._entry(name=name), self._runs_of(name)
         known = action_called(name)
         about = AskedRevision(
             name=name,
@@ -190,7 +223,7 @@ class CausalSystem(KnowledgeSystem):
             if any(label == other.label for other in made):
                 label = f"{label} {number}"
             things = {role.replace("_", " "): str(getattr(thing, "name", thing)) for role, thing in things.items()}
-            made.append(Step(label=label, action=model.name, things=things, said=read(self._entry(model.name)["answer"])))
+            made.append(Step(label=label, action=model.name, things=things, said=read(self._entry(name=model.name)["answer"])))
         about, contract = tuple(made), LinksBetweenSteps()
         subject = contract.subject(about)
         name = name or subject
@@ -258,7 +291,7 @@ class CausalSystem(KnowledgeSystem):
     def models(self) -> list[CausalModel]:
         """The causal model of every known action, with names in the place of things."""
         names = dict.fromkeys([*self._library["actions"], *self._learned["actions"]])
-        entries = {each: entry for each in names if (entry := self._entry(each)) is not None}
+        entries = {each: entry for each in names if (entry := self._entry(name=each)) is not None}
         return [self._made(name, entry, {}) for name, entry in entries.items() if entry["answer"]["found"] == FOUND[0]]
 
     @property
@@ -278,7 +311,7 @@ class CausalSystem(KnowledgeSystem):
         """What the file of the runs holds that is no run, by its key."""
         return self._runs.unusable
 
-    def _entry(self, name: str) -> typing.Any:
+    def _entry(self, *, name: str) -> typing.Any:
         """What was learned counts more than what the system came with, unless it cannot be right.  None if there is nothing that can be used."""
         entries = (stored["actions"].get(name) for stored in (self._learned, self._library))
         return next((each for each in entries if each is not None and not _why_unusable(entry=each)), None)

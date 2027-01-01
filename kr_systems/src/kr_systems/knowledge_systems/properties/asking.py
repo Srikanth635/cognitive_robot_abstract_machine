@@ -315,18 +315,6 @@ class Properties(KnowledgeSystem, GoesByBasicFacts, FindsOut):
             thing=thing, property_name=property_name, value=value, source=source, is_simulation=is_simulation
         )
 
-    @property
-    def _may_ask(self) -> bool:
-        return self._asking is not None
-
-    @contextlib.contextmanager
-    def _without_asking(self) -> Iterator[None]:
-        before, self._asking = self._asking, None
-        try:
-            yield
-        finally:
-            self._asking = before
-
     def _name_of(self, *, thing: typing.Any) -> str:
         if isinstance(thing, Thing):
             return thing.full_name or thing.name
