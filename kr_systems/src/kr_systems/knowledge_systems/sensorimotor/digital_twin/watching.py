@@ -31,13 +31,13 @@ from kr_systems.knowledge_systems.sensorimotor import (
     Outcome,
     Relation,
     SensorimotorEvent,
-    SensorimotorSystem,
     SurfaceContact,
     advice,
     compare,
     look_before,
 )
 
+from kr_systems.knowledge_systems.sensorimotor.digital_twin.asking import SensorimotorSystem
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.movements import (
     TellsHowLong,
     TellsWhenEnough,

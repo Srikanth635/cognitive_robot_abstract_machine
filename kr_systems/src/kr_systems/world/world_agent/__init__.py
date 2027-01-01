@@ -65,6 +65,7 @@ from kr_systems.world.world_agent.places import (
     StandsOpen,
 )
 from kr_systems.world.world_agent.snapshot import Snapshot
+from kr_systems.world.world_agent.taking_part import CanAct, CanBeTaken
 from kr_systems.world.world_agent.things import (
     AnnotationsOf,
     Box,
@@ -72,6 +73,7 @@ from kr_systems.world.world_agent.things import (
     FillLevelOf,
     HangsFrom,
     HeightOfTopOf,
+    KnownMassOf,
     MassDensityOf,
     MassOf,
     MaterialElasticityOf,
@@ -81,5 +83,6 @@ from kr_systems.world.world_agent.things import (
     PartsOf,
     RoomInside,
     ShownColor,
+    SlidingFrictionOf,
     WholesOf,
 )

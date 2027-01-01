@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import enum
+from dataclasses import dataclass
+
+from krrood.exceptions import DataclassException
 
 from kr_systems import KnowledgeError
 
@@ -34,6 +37,24 @@ class Role(enum.StrEnum):
     """What the held thing is brought to, if it is not put down on it."""
     CONTENTS = "contents"
     """What is in the object and runs out of it.  Ours: the papers have only solid things."""
+
+
+@dataclass(kw_only=True)
+class CannotTakePart(SensorimotorError, DataclassException):
+    """Somebody named a thing for a part that it cannot play, by what the digital twin says that it is."""
+
+    action: str
+    """What was to be done."""
+    role: Role
+    """The part."""
+    is_a: str
+    """What the thing is."""
+
+    def error_message(self) -> str:
+        return f"The {self.role} of {self.action!r} cannot be a {self.is_a}."
+
+    def suggest_correction(self) -> str:
+        return f"Name another thing as the {self.role}, or correct what the digital twin says of this one."
 
 
 class Sense(enum.StrEnum):
@@ -106,8 +127,10 @@ class Property(enum.StrEnum):
 
 
 class Source(enum.StrEnum):
-    """Where a prediction of a property comes from.  The first three are named in the paper of 2009."""
+    """Where a prediction of a property comes from.  Earlier times, the kind and cues are named in the paper of 2009."""
 
+    WORLD = "the digital twin"
+    """What the world says of the thing itself.  Ours, and it comes before all others."""
     THIS_THING = "earlier times with this thing"
     ITS_KIND = "what was learned of its kind"
     CUE = "a cue"

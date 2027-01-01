@@ -15,28 +15,16 @@ from scipy.spatial import ConvexHull
 from kr_systems.cram_interface.things import HasRim, HasRootBody
 from kr_systems.cram_interface.world import Inertial
 from typing_extensions import Any
-from kr_systems.world.world_agent import FillLevelOf, IsUpright, MassOf, NotedOf, agent_for
+from kr_systems.world.world_agent import (
+    FillLevelOf,
+    IsUpright,
+    KnownMassOf,
+    NotedOf,
+    SlidingFrictionOf,
+    agent_for,
+)
 
 # %% what the world agent has no question for
-
-
-@dataclass(eq=False, kw_only=True)
-class KnownMassOf(ValueOf):
-    """
-    How heavy a thing is, in kilograms, if anybody said so.
-
-    The digital twin gives every body the same mass of which nobody said anything. That
-    counts as not said.
-    """
-
-    thing: HasRootBody
-    """
-    The thing.
-    """
-
-    def __call__(self) -> float:
-        stated = MassOf(thing=self.thing)()
-        return NOT_KNOWN if stated == Inertial().mass else stated
 
 
 @dataclass(eq=False, kw_only=True)
@@ -64,22 +52,6 @@ class MassByDensityOf(ValueOf):
         return Trait.closed_range(
             lower=lightest, upper=lightest * filled_volume / volume
         )
-
-
-@dataclass(eq=False, kw_only=True)
-class SlidingFrictionOf(ValueOf):
-    """
-    The least friction coefficient that the surface of a thing has.
-    """
-
-    thing: HasRootBody
-    """
-    The thing.
-    """
-
-    def __call__(self) -> float:
-        friction = self.thing.root.sliding_friction
-        return NOT_KNOWN if friction is None else friction
 
 
 @dataclass(eq=False, kw_only=True)

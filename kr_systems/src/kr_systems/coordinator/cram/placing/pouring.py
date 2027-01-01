@@ -41,8 +41,8 @@ from krrood.symbolic_math.symbolic_math import (
     trinary_if_cases,
 )
 from krrood_spatial_math.spatial_types import Pose3Dimensional
-from kr_systems.knowledge_systems.sensorimotor import FlowBegins, Movement, SensorimotorSystem, compare
-from kr_systems.knowledge_systems.sensorimotor.digital_twin import StreamObserver
+from kr_systems.knowledge_systems.sensorimotor import FlowBegins, Movement, compare
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem, StreamObserver
 from kr_systems.careful_execution.tilt_until_it_runs import can_be_watched, vessel_of
 from typing_extensions import Any
 

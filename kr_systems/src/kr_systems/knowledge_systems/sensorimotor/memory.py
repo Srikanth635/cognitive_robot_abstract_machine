@@ -81,11 +81,15 @@ class SensorimotorMemory:
     def of(self, thing: typing.Any, property: str) -> Remembered | None:
         return self._entries.get((name_of(thing), property))
 
-    def believe(self, thing: typing.Any, property: str, *, kind: str | None = None, cue: float | None = None) -> Belief:
+    def believe(self, thing: typing.Any, property: str, *, kind: str | None = None, cue: float | None = None, told: float | None = None) -> Belief:
         """
         What to take a property to be.  The paper of 2009 (p. 351) names where a prediction can come from: earlier lifts of this very thing, what was
         learned of its kind, and cues.  They are asked in this order, and the order is ours.
+
+        :param told: what the digital twin says of this very thing.  It comes before all of them.
         """
+        if told is not None:
+            return Belief(property=property, value=told, source=Source.WORLD)
         own = self.of(thing, property)
         if own is not None and own.value is not None:
             return Belief(property=property, value=own.value, took=own.took, source=Source.THIS_THING)

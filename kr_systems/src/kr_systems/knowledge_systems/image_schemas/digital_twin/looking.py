@@ -117,7 +117,7 @@ class MovingLooks(WorldLooks):
 
     def notice(self, at: float) -> None:
         """To be called at every moment, before anything is asked."""
-        bodies = {body for each in self.event.participants.values() if (body := _body(each)) is not None}
+        bodies = {body for each in self.event.participants.values() if (body := body_meant(each)) is not None}
         if not self._first_amounts:
             self._first_amounts = {body: self.amount_in(body) for body in bodies}
         self._poses.append((at, {body: np.array(body.global_transform.to_np()) for body in bodies}))
@@ -126,7 +126,7 @@ class MovingLooks(WorldLooks):
 
     def __call__(self, schema: ImageSchema) -> bool | None:
         if isinstance(schema, schemas.SourcePathGoal):
-            return self._moves(_body(schema.mover))
+            return self._moves(body_meant(schema.mover))
         holds = super().__call__(schema)
         if holds is None and type(schema) is schemas.Link:
             return self._move_together(*map(_body, schema.participants))
@@ -167,7 +167,7 @@ def _between(question: typing.Callable[[Body, Body], typing.Any]) -> typing.Call
     """For what is asked of two bodies."""
 
     def look(looks: WorldLooks, first: typing.Any, second: typing.Any) -> bool | None:
-        one, other = _body(first), _body(second)
+        one, other = body_meant(first), body_meant(second)
         return None if one is None or other is None else looks.ask(question(one, other), about=one)
 
     return look
@@ -175,7 +175,7 @@ def _between(question: typing.Callable[[Body, Body], typing.Any]) -> typing.Call
 
 def _contains(looks: WorldLooks, inner: typing.Any, outer: typing.Any) -> bool | None:
     """Milk has the same body as its carton, so where it is tells the level of the carton and of whatever it is poured into."""
-    one, other = _body(inner), _body(outer)
+    one, other = body_meant(inner), body_meant(outer)
     if one is None or other is None:
         return None
     vessel = _vessel_of(inner)
@@ -186,14 +186,14 @@ def _contains(looks: WorldLooks, inner: typing.Any, outer: typing.Any) -> bool |
 
 def _vessel_of(contents: typing.Any) -> Body | None:
     """The vessel that something is the contents of, or None if it is a thing of its own."""
-    body = _body(contents)
+    body = body_meant(contents)
     if isinstance(body.parent_connection, FillLevelConnection):
         return body.parent_connection.parent
     return body if isinstance(contents, HasRootBody) and not isinstance(contents, Container) and _annotated(body, Container) else None
 
 
 def _is_above(looks: WorldLooks, upper: typing.Any, lower: typing.Any) -> bool | None:
-    one, other = _body(upper), _body(lower)
+    one, other = body_meant(upper), body_meant(lower)
     if one is None or other is None:
         return None
     if looks.ask(IsStraightAbove(upper=one, lower=other), about=one):
@@ -204,7 +204,7 @@ def _is_above(looks: WorldLooks, upper: typing.Any, lower: typing.Any) -> bool |
 
 def _is_linked(looks: WorldLooks, first: typing.Any, second: typing.Any) -> bool | None:
     hands, thing = (_hands(first), second) if _hands(first) else (_hands(second), first)
-    body = _body(thing)
+    body = body_meant(thing)
     if not hands or body is None:
         return None
     from kr_systems.cram_interface.plans import GripperHolds  # it takes long to load, and only this needs it
@@ -229,7 +229,7 @@ def _hands(thing: typing.Any) -> list[EndEffector]:
 def _is_part(looks: WorldLooks, part: typing.Any, whole: typing.Any) -> bool | None:
     if isinstance(whole, AbstractRobot) and (hands := _hands(part)):
         return all(hand in whole.all_end_effectors for hand in hands)
-    body, wholes = _body(part), _annotated(whole, HasParts)
+    body, wholes = body_meant(part), _annotated(whole, HasParts)
     if body is None or not wholes:
         return None
     found = looks.ask(WholesOf(part=body), about=body)
@@ -238,14 +238,14 @@ def _is_part(looks: WorldLooks, part: typing.Any, whole: typing.Any) -> bool | N
 
 def _covers(looks: WorldLooks, cover: typing.Any, covered: typing.Any) -> bool | None:
     """A door or a cap covers as long as it is not open, and a lid as long as it lies on the vessel."""
-    body = _body(cover)
+    body = body_meant(cover)
     caps = [each.bottle_cap for each in _annotated(covered, HasBottleCap) if each.bottle_cap is not None]
     doors = [each for of in _annotated(covered, HasDoors) for each in of.doors]
     for part in [*doors, *caps]:
         if part.root is body:
             return _is_shut(looks, part)
     if _annotated(cover, Lid) and _annotated(covered, Container):
-        return looks.ask(StandsOn(thing=body, furniture=_body(covered)), about=body)
+        return looks.ask(StandsOn(thing=body, furniture=body_meant(covered)), about=body)
     return None
 
 
@@ -262,7 +262,7 @@ def _is_open(looks: WorldLooks, container: typing.Any) -> bool | None:
     """
     if furniture := next(iter([*_annotated(container, HasDoors), *_annotated(container, Drawer)]), None):
         return looks.ask(StandsOpen(furniture=furniture), about=furniture.root)
-    body = _body(container)
+    body = body_meant(container)
     if capped := _annotated(container, HasBottleCap):
         cap = capped[0].bottle_cap
         is_shut = None if cap is None else _is_shut(looks, cap)
@@ -281,20 +281,20 @@ def _is_supported(looks: WorldLooks, supported: typing.Any, supporting: typing.A
     """
     What stands on a shelf of a fridge is supported by the fridge too.  A gripper holds from the sides, which CRAM does not take for support, so nothing is said of that.
     """
-    thing, carrier = _body(supported), _body(supporting)
+    thing, carrier = body_meant(supported), body_meant(supporting)
     if thing is None or carrier is None or _hands(supporting):
         return None
     return looks.ask(StandsOn(thing=thing, furniture=carrier), about=thing)
 
 
 def _is_tilted(looks: WorldLooks, thing: typing.Any) -> bool | None:
-    body = _body(thing)
+    body = body_meant(thing)
     return None if body is None else not looks.ask(IsUpright(thing=body), about=body)
 
 
 def annotations_of(thing: typing.Any) -> list[SemanticAnnotation]:
     """Everything that the digital twin says of a thing, whether its body or one of its annotations was given.  Empty for a word."""
-    body = _body(thing)
+    body = body_meant(thing)
     return [] if body is None or body._world is None else AnnotationsOf(thing=body)()
 
 
@@ -302,7 +302,7 @@ def _annotated(thing: typing.Any, kind: typing.Any) -> list[SemanticAnnotation]:
     return [each for each in annotations_of(thing) if isinstance(each, kind)]
 
 
-def _body(thing: typing.Any) -> Body | None:
+def body_meant(thing: typing.Any) -> Body | None:
     """The body of a thing.  For the surface of a table, which is a region, that is the table."""
     if isinstance(thing, HasRootBody):
         return thing.root

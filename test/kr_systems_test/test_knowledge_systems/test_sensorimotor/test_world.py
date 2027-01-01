@@ -11,23 +11,29 @@ from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix3Di
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName  # noqa: E402
 from semantic_digital_twin.reasoning.predicates import SupportedBy  # noqa: E402
 from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel  # noqa: E402
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Mug, Table  # noqa: E402
 from semantic_digital_twin.world import World  # noqa: E402
 from semantic_digital_twin.world_description.connections import Connection6DoF, FixedConnection  # noqa: E402
 from semantic_digital_twin.world_description.geometry import Box, Scale  # noqa: E402
+from semantic_digital_twin.world_description.inertial_properties import Inertial  # noqa: E402
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection  # noqa: E402
 from semantic_digital_twin.world_description.world_entity import Body  # noqa: E402
 
 from kr_systems.knowledge_systems.sensorimotor import (  # noqa: E402
+    CannotTakePart,
     FlowBegins,
     FlowEnds,
     Holds,
     IsMissing,
     LiftOff,
     Outcome,
-    SensorimotorSystem,
+    Observation,
+    Role,
+    Source,
     compare,
     look_before,
 )
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem  # noqa: E402
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.movements import carrier_of, is_above, surface_below  # noqa: E402
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.observing import SegmindObserver  # noqa: E402
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.streams import StreamObserver  # noqa: E402
@@ -197,3 +203,59 @@ def test_no_surface_beside_the_table(scene):
     world, _, mug = scene
     place = Transform.from_xyz_rpy(x=3.0, z=ABOVE, reference_frame=world.root).pose
     assert surface_below(mug, at=place, robot=NoRobot()) is None
+
+
+# What the digital twin says comes first
+
+
+@pytest.fixture
+def annotated(scene):
+    world, table, mug = scene
+    with world.modify_world():
+        for each in (made := (Table(root=table), Mug(root=mug))):
+            world.add_semantic_annotation(semantic_annotation=each)
+    return made
+
+
+@pytest.mark.parametrize("wrong", [{"hand": "table"}, {"object": "table"}])
+@pytest.mark.parametrize("by_body", [False, True])
+def test_nobody_plays_a_part_that_the_digital_twin_rules_out(annotated, wrong, by_body):
+    table = annotated[0].root if by_body else annotated[0]
+    with pytest.raises(CannotTakePart) as refused:
+        SensorimotorSystem().expect("PickingUp", **{"object": annotated[1], **dict.fromkeys(wrong, table)})
+    assert (refused.value.role, refused.value.is_a) == (*wrong, Table.__name__)
+
+
+def test_an_annotation_is_as_good_as_its_body(annotated):
+    table, mug = annotated
+    by_annotation, by_body = (SensorimotorSystem().expect("PickingUp", object=a, support=b) for a, b in ((mug, table), (mug.root, table.root)))
+    assert by_annotation.things == by_body.things == {Role.OBJECT: mug.root, Role.SUPPORT: table.root}
+    assert by_annotation.kind == by_body.kind == Mug.__name__
+
+
+def weight(system, mug, **more):
+    return system.expect("PickingUp", object=mug, **more).event_of(LiftOff).beliefs["weight"]
+
+
+def test_the_mass_in_the_digital_twin_comes_before_what_was_felt_or_supposed(annotated):
+    _, mug = annotated
+    system = SensorimotorSystem()
+    picking_up = system.expect("PickingUp", object=mug)
+    lifted = picking_up.event_of(LiftOff)
+    seen = [Observation(makes_contact=False, tracked_object=mug.root, with_object="table", at=1.0, measured={"weight": 0.5})]
+    lifted.observed, lifted.outcome = seen[0], Outcome.AS_PREDICTED
+    system.learn_from(picking_up)
+    # the mass that every body has of which nobody said anything says nothing
+    mug.root.inertial = Inertial()
+    assert (weight(system, mug).value, weight(system, mug).source) == (0.5, Source.THIS_THING)
+    with mug.root._world.modify_world():
+        mug.root.inertial = Inertial(mass=0.3)
+    belief = weight(system, mug, cues={"weight": 0.2})
+    assert (belief.value, belief.source) == (0.3, Source.WORLD)
+
+
+def test_the_level_in_the_digital_twin_comes_before_a_cue(vessels):
+    source, receiver = vessels
+    pouring = SensorimotorSystem().expect("Pouring", object=source, goal=receiver, cues={"fill level": 0.5})
+    [belief] = {each.beliefs["fill level"].value for each in pouring.events if "fill level" in each.beliefs}
+    assert belief == pytest.approx(0.8)

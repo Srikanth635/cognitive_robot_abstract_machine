@@ -48,9 +48,9 @@ from kr_systems.knowledge_systems.sensorimotor import (
     Observation,
     Outcome,
     SensorimotorEvent,
-    SensorimotorSystem,
     compare,
 )
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.movements import seconds_at_full_speed
 
 from kr_systems.careful_execution.release_on_contact import (

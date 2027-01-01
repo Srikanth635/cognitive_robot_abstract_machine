@@ -52,6 +52,7 @@ from kr_systems.knowledge_systems.sensorimotor.words import (
     FLANAGAN_2006,
     JOHANSSON_2009,
     OURS,
+    CannotTakePart,
     Change,
     Force,
     NoSuchAction,

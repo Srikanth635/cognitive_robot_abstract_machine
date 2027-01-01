@@ -50,9 +50,9 @@ from kr_systems.knowledge_systems.sensorimotor import (
     Observation,
     Outcome,
     SensorimotorEvent,
-    SensorimotorSystem,
     compare,
 )
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
 from kr_systems.knowledge_systems.sensorimotor.digital_twin import StreamObserver
 
 TILT_AT_MOST = next(each.default for each in dataclasses.fields(PouringAction) if each.name == "tilt_angle")

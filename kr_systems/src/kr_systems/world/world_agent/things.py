@@ -22,7 +22,12 @@ from kr_systems.cram_interface.things import (
     MaterialElasticity,
     semantic_annotations as annotations_of_cram,
 )
-from kr_systems.cram_interface.world import KinematicStructureEntity, SemanticAnnotation
+from kr_systems.cram_interface.world import (
+    Body,
+    Inertial,
+    KinematicStructureEntity,
+    SemanticAnnotation,
+)
 from krrood_image.color import Color
 from typing_extensions import Any
 
@@ -288,14 +293,49 @@ class MassOf(ValueOf):
     How heavy the body of something is, in kilograms.
     """
 
-    thing: HasRootBody
+    thing: HasRootBody | KinematicStructureEntity
     """
-    The thing.
+    The thing, or its body.
     """
 
     def __call__(self) -> float:
-        inertial = getattr(self.thing.root, "inertial", None)
+        inertial = getattr(body_of(self.thing), "inertial", None)
         return NOT_KNOWN if inertial is None else inertial.mass
+
+
+@dataclass(eq=False, kw_only=True)
+class KnownMassOf(ValueOf):
+    """
+    How heavy a thing is, in kilograms, if anybody said so.
+
+    The digital twin gives every body the same mass of which nobody said anything. That
+    counts as not said.
+    """
+
+    thing: HasRootBody | KinematicStructureEntity
+    """
+    The thing, or its body.
+    """
+
+    def __call__(self) -> float:
+        stated = MassOf(thing=self.thing)()
+        return NOT_KNOWN if stated == Inertial().mass else stated
+
+
+@dataclass(eq=False, kw_only=True)
+class SlidingFrictionOf(ValueOf):
+    """
+    The least friction coefficient that the surface of a thing has.
+    """
+
+    thing: HasRootBody | Body
+    """
+    The thing, or its body.
+    """
+
+    def __call__(self) -> float:
+        friction = body_of(self.thing).sliding_friction
+        return NOT_KNOWN if friction is None else friction
 
 
 @dataclass(eq=False, kw_only=True)

@@ -25,9 +25,10 @@ Lifting a mug, as the model described it:
 from krrood.entity_query_language.factories import entity, not_, set_of, variable, variable_from
 from semantic_digital_twin.reasoning.predicates import SupportedBy
 from kr_systems.knowledge_systems.sensorimotor import *
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem   # the same, and it looks at the digital twin
 
 system = SensorimotorSystem()
-placing = system.expect("Placing", object=mug.root, support=table.root, hand=arm.end_effector.tool_frame)
+placing = system.expect("Placing", object=mug, support=table, hand=arm)
 compare(placing, observed)                       # what really happened so far, for example from segmind
 
 phase = variable(Phase, placing.phases)          # which phase cannot start yet, and why?
@@ -40,6 +41,10 @@ entity(event).where(IsMissing(event=event), not_(SupportedBy(supported=event.tra
 said = variable(Statement, system.stored)        # what was only said by a model, and what observations say to it
 entity(said).where(IsHypothesis(statement=said), StandingOf(statement=said) == Standing.DISAGREED)
 ```
+
+**With a world, what the digital twin says comes first.** A thing can be given as its annotation or its body, and a hand as the arm. Whoever cannot play a part is refused with
+`CannotTakePart`: a table is no hand, and no hand holds furniture, a floor or a wall, unless CRAM says that it can be grasped or moves on a joint. The kind comes from the
+annotation, and the mass, the friction and the fill level of the object from the world. Nothing is refused or looked up where the digital twin says nothing.
 
 A part that nobody is named for can be played by anything that plays no other part, so a hand is never taken for the table. Whoever names the support also learns of a thing that
 was put on the wrong one. `compare(action, None)` says that nobody looked, and `watched=[...]` at what somebody did: then an event is "nobody said", and not "missing".
@@ -125,7 +130,7 @@ known = variable(Remembered, system.memory.entries)
 entity(known).where(known.property == "weight", known.value != None, known.value > 0.4)
 ```
 
-What a prediction starts from, in this order: what was felt of this very thing, the average of others of its kind, and a cue that the caller gives,
+What a prediction starts from, in this order: what the digital twin says of this very thing (the mass that CRAM gives to every body counts as not said), what was felt of this very thing, the average of others of its kind, and a cue that the caller gives,
 for example from the property system. A thing that nobody knows anything of has no predicted value.
 
 | what happened | what is remembered |

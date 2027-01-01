@@ -53,7 +53,8 @@ from scipy.spatial.transform import Rotation
 from kr_systems.careful_execution.tilt_until_it_runs import STOPPED, TILT_AT_MOST, Poured, can_be_watched, vessel_of
 
 from kr_systems.knowledge_systems.sensorimotor import Action as SensorimotorAction
-from kr_systems.knowledge_systems.sensorimotor import FlowBegins, FlowEnds, Movement, Outcome, SensorimotorSystem, compare
+from kr_systems.knowledge_systems.sensorimotor import FlowBegins, FlowEnds, Movement, Outcome, compare
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
 from kr_systems.knowledge_systems.sensorimotor.digital_twin import StreamObserver
 
 FULL = 0.9

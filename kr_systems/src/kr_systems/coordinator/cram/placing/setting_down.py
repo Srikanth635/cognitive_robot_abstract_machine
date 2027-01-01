@@ -49,9 +49,9 @@ from kr_systems.knowledge_systems.sensorimotor import (
     Movement,
     Observation,
     SensorimotorEvent,
-    SensorimotorSystem,
     compare,
 )
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
 from kr_systems.knowledge_systems.sensorimotor.digital_twin.movements import metres_left, seconds_at_full_speed
 from typing_extensions import Any
 

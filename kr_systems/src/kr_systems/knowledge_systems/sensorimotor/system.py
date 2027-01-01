@@ -54,12 +54,17 @@ class SensorimotorSystem(KnowledgeSystem):
         expected = self._phases_of(action, things)
         expected.kind = kind
         thing = expected.things.get(Role.OBJECT)
+        told = {} if thing is None else self._told_by_world(thing=thing)
         for event in (*expected.events, *expected.disturbances):
             for property in {*event.depends_on, *event.tells} if thing is not None else ():
-                event.beliefs[property] = self.memory.believe(thing, property, kind=kind, cue=(cues or {}).get(property))
+                event.beliefs[property] = self.memory.believe(thing, property, kind=kind, cue=(cues or {}).get(property), told=told.get(property))
             if thing is not None:
                 event.beliefs["pace"] = self.memory.believe(thing, pace_of(event.phase), kind=kind)
         return expected
+
+    def _told_by_world(self, *, thing: typing.Any) -> Mapping[str, float]:
+        """What the world says of a thing, by the property and in SI units.  This system knows no world, see the one in ``digital_twin``."""
+        return {}
 
     def learn_from(self, action: Action) -> list[Remembered]:
         """Corrects what is remembered by an action that is over and was compared, for the next time.  It gives back what is new."""

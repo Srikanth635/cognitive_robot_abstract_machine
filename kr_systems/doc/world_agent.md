@@ -35,6 +35,7 @@ fact.holds, fact.source                                                    # 0.5
 | Which of the places are right of the vase? | `FreePlacesOn(around=vase)`, and CRAM's `RightOf`, `LeftOf`, `InFrontOf`, `Behind` |
 | Who holds it, and which hand is free? | Coraplex's `GripperHolds`, CRAM's `is_gripper_holding_something` |
 | Is it upright? | `IsUpright`, `TiltOf` |
+| Can it be a hand, and can a hand take it? | `CanAct`, `CanBeTaken` |
 | What is it part of? | `ShelvesOf`, `DoorsOf`, `IsHousingOf`, `PartsOf`, `WholesOf`, `HangsFrom`, `AnnotationsOf` |
 | How large, heavy and full is it, and which colour has it? | `BoxAround`, `HeightOfTopOf`, `MassOf`, `MassDensityOf`, `MaterialElasticityOf`, `RoomInside`, `ShownColor` |
 | What did somebody note of it? | `NamesNotedOf`, `NotedOf`, `NotesOn` |

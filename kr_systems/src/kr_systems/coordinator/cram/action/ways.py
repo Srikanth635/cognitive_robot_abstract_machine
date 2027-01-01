@@ -31,7 +31,7 @@ from krrood.patterns.called_positionally import called_positionally
 from kr_systems.careful_execution.leeway import MARGINS, Leeway
 from kr_systems.knowledge_systems.properties.digital_twin import Properties
 from kr_systems.careful_execution.release_on_contact import contact_before_letting_go
-from kr_systems.knowledge_systems.sensorimotor import SensorimotorSystem
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
 from typing_extensions import TYPE_CHECKING, Any, Mapping, Self, Sequence
 from kr_systems.careful_execution.what_happens import steps_in
 

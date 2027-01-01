@@ -52,9 +52,9 @@ from kr_systems.knowledge_systems.sensorimotor import (
     MakesContact,
     Observation,
     SensorimotorEvent,
-    SensorimotorSystem,
     compare,
 )
+from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
 
 LOWER_AT_MOST = 0.03
 """How far the hand goes down beyond the place it was told, in m.  Our own estimate of how wrong the height of a surface may be."""
