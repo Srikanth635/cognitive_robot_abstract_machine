@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import enum
+import math
+import typing
 from dataclasses import dataclass
 
 from krrood.exceptions import DataclassException
@@ -57,6 +59,33 @@ class CannotTakePart(SensorimotorError, DataclassException):
 
     def suggest_correction(self) -> str:
         return f"Name another thing as the {self.role}, or correct what the digital twin says of this one."
+
+
+@dataclass(kw_only=True)
+class NoSuchProperty(SensorimotorError, DataclassException):
+    """Somebody asked about a property that no prediction rests on, which would otherwise look as if nothing was known of it."""
+
+    name: str
+
+    def error_message(self) -> str:
+        return f"There is no property {self.name!r}."
+
+    def suggest_correction(self) -> str:
+        return f"Use one of these: {', '.join(Property)}."
+
+
+@dataclass(kw_only=True)
+class ImpossibleValue(SensorimotorError, DataclassException):
+    """Somebody gave a value for a property that no thing can have."""
+
+    property: str
+    value: typing.Any
+
+    def error_message(self) -> str:
+        return f"The {self.property} cannot be {self.value!r}."
+
+    def suggest_correction(self) -> str:
+        return "Give a number in SI units, such as 0.3 for a weight of 300 g, and a fill level from 0 to 1."
 
 
 class Sense(enum.StrEnum):
@@ -126,6 +155,25 @@ class Property(enum.StrEnum):
     POSITION = "position"
     FILL_LEVEL = "fill level"
     STIFFNESS = "stiffness"
+
+    def can_be(self, value: typing.Any) -> bool:
+        """Whether a value is a number in SI units that a thing can have."""
+        if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+            return False
+        match self:
+            case Property.POSITION:
+                return True
+            case Property.FILL_LEVEL:
+                return 0 <= value <= 1
+            case _:
+                return value > 0
+
+
+def property_called(name: str) -> Property:
+    """:raises NoSuchProperty: if there is none of that name."""
+    if name not in {*Property}:
+        raise NoSuchProperty(name=name)
+    return Property(name)
 
 
 class Source(enum.StrEnum):

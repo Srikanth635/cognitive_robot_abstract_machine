@@ -153,6 +153,9 @@ for example from the property system. A thing that nobody knows anything of has 
 | it slipped | less friction than predicted, if there was a value |
 | something was poured | the carton weighs less than before and the mug more, until they are lifted again |
 
+A cue that no thing can have, such as a weight below zero, is refused with `ImpossibleValue`, and what a sensor says of that sort is not learned. If one entry of a file cannot be right, only
+that one is left out. `system.memory.unusable` and `system.unusable` name them, and they stay in the file so that somebody can put them right. Two programs can share the files.
+
 How each action went is kept too, with `SensorimotorSystem(seen="seen.json")` and `system.remember(action)`, which the watcher calls. From then on it is evidence for or against the phases
 that a model named, so `system.stored` no longer only holds guesses. A run that went wrong does not count once more runs went well, and runs of a real robot and simulated ones are
 weighed apart. `compare(..., is_simulation=False)` and `EventWatcher(is_simulation=False)` say that a real robot was watched. Without it everything is taken for a simulation, and what a

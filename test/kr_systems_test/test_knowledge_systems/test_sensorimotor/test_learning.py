@@ -6,6 +6,7 @@ import json
 import pytest
 
 from kr_systems.knowledge_systems.sensorimotor import (
+    Action,
     LiftOff,
     NoAnswer,
     NoSuchAction,
@@ -198,3 +199,17 @@ def test_a_file_keeps_what_was_learned(tmp_path):
     file.write_text("{")
     with pytest.raises(SensorimotorError, match="damaged"):
         SensorimotorSystem(learned=file)
+
+
+@pytest.mark.parametrize("bad", [{"found": "done with the hand"}, changed(phases=[REACH, SWING])])
+def test_one_bad_answer_spoils_nothing_else(tmp_path, bad):
+    file = tmp_path / "learned.json"
+    entry = {"model": "somebody", "when": ""}
+    file.write_text(json.dumps({"actions": {NAIL: entry | {"answer": HAMMER}, "bad": entry | {"answer": bad}, "Placing": entry | {"answer": bad}}}))
+    system = SensorimotorSystem(learned=file)
+    assert {*system.unusable} == {"bad", "Placing"}
+    said_by = {each.name: each.said_by for each in system.stored if isinstance(each, Action)}
+    assert said_by.keys() == {"PickingUp", "Placing", "Pouring", "Carrying", NAIL}
+    assert said_by["Placing"] == SensorimotorSystem().expect("Placing").said_by, "what the system came with counts then"
+    with pytest.raises(NoSuchAction, match="cannot be right"):
+        system.expect("bad")

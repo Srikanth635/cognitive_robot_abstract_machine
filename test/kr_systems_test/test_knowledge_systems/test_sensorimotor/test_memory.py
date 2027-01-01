@@ -1,6 +1,7 @@
 """What is remembered of a thing, and how it changes the next prediction."""
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from krrood.entity_query_language.factories import entity, variable
@@ -10,6 +11,7 @@ from kr_systems.knowledge_systems.sensorimotor import (
     FLANAGAN_2006,
     OURS,
     HappenedAsPredicted,
+    ImpossibleValue,
     LiftOff,
     Movement,
     Observation,
@@ -217,3 +219,43 @@ def test_a_file_from_before_is_still_read(system, tmp_path):
     (tmp_path / "felt.json").write_text(json.dumps({"remembered": [entry]}))
     [kept] = SensorimotorSystem(remembered=tmp_path / "felt.json").memory.entries
     assert (kept.value, kept.source) == (0.3, OURS)
+
+
+# What cannot be right
+
+
+def test_one_bad_entry_is_left_out_and_stays_to_be_put_right(tmp_path):
+    felt = tmp_path / "felt.json"
+    good = {"thing": "cup", "kind": "Mug", "property": "weight", "value": 0.2}
+    bad = [good | {"value": -3}, good | {"value": "heavy"}, good | {"colour": "red"}, {"thing": "cup"}, "cup", good | {"property": "smell"}]
+    felt.write_text(json.dumps({"remembered": [*bad, good | {"thing": "jug"}]}))
+    system = SensorimotorSystem(remembered=felt)
+    assert [each.thing for each in system.memory.entries] == ["jug"] and system.memory.unusable == bad
+    lift(system, weighs=0.3)
+    kept = json.loads(felt.read_text())["remembered"]
+    assert [each for each in bad if each not in kept] == []
+
+
+@pytest.mark.parametrize("weighs", [-3, float("nan"), "heavy"])
+def test_what_no_thing_can_weigh_is_not_learned(system, weighs):
+    picking_up, _ = lift(system, weighs=weighs, cues={"weight": 0.3})
+    assert picking_up.problems == [] and not any(each.property == "weight" for each in system.memory.entries)
+
+
+@pytest.mark.parametrize("value", [-3, 0, "heavy", True])
+def test_no_cue_is_taken_that_no_thing_can_have(system, value):
+    with pytest.raises(ImpossibleValue) as refused:
+        weight(system, cues={"weight": value})
+    assert refused.value.property == "weight"
+
+
+def test_no_lift_is_lost_if_two_learn_at_the_same_time(tmp_path):
+    things = [f"mug {number}" for number in range(12)]
+
+    def lift_one(thing):
+        lift(SensorimotorSystem(remembered=tmp_path / "felt.json"), thing=thing, weighs=0.3)
+
+    with ThreadPoolExecutor(max_workers=6) as several:
+        list(several.map(lift_one, things))
+    known = SensorimotorSystem(remembered=tmp_path / "felt.json").memory.entries
+    assert {each.thing for each in known if each.property == "weight"} == {*things}

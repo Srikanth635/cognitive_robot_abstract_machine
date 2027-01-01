@@ -14,19 +14,18 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import json
-import os
-import tempfile
 import typing
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
 from kr_systems import Evidence, Statement
+from kr_systems.learned import nobody_else_changes, write_json
 
 from kr_systems.knowledge_systems.sensorimotor.comparing import got_out_of_hand
 from kr_systems.knowledge_systems.sensorimotor.events import DELAY, OBSERVED, Belief, FlowBegins, FlowEnds, GoalStateReached, LiftOff, SensorimotorEvent, name_of
 from kr_systems.knowledge_systems.sensorimotor.phases import Action
-from kr_systems.knowledge_systems.sensorimotor.words import FLANAGAN_2006, OURS, Outcome, Role, SensorimotorError, Source
+from kr_systems.knowledge_systems.sensorimotor.words import FLANAGAN_2006, OURS, Outcome, Property, Role, SensorimotorError, Source
 
 KEPT = ("weight", "friction", "shape")
 """What is remembered of a thing."""
@@ -63,6 +62,29 @@ class Remembered(Statement):
     def evidence(self) -> list[Evidence]:
         return [Evidence(agrees=True, what=self.because, source=OBSERVED, is_simulation=self.is_simulation)]
 
+    @classmethod
+    def from_entry(cls, entry: typing.Any) -> Remembered | None:
+        """
+        :param entry: what a file holds of it.  Files from before called the source ``said_by``.
+        :return: None if it cannot be right.
+        """
+        if not isinstance(entry, dict):
+            return None
+        entry = {("source" if name == "said_by" else name): value for name, value in entry.items()}
+        needed, known = {"thing", "kind", "property"}, {each.name for each in dataclasses.fields(cls)}
+        if not needed <= entry.keys() <= known or not isinstance(entry["thing"], str) or not isinstance(entry["property"], str):
+            return None
+        made = cls(**entry)
+        return made if made.can_be_right else None
+
+    @property
+    def can_be_right(self) -> bool:
+        """Whether its numbers are some that a thing can have, and there is one."""
+        numbers = [each for each in (self.value, self.more_than, self.less_than, self.took) if each is not None]
+        if self.property.startswith(PACE):  # an event can come right when its movement begins
+            return bool(numbers) and all(each == 0 or Property.WEIGHT.can_be(each) for each in numbers)
+        return self.property in KEPT and bool(numbers) and all(Property(self.property).can_be(each) for each in numbers)
+
     def allows(self, value: float) -> bool:
         return (self.more_than is None or value > self.more_than) and (self.less_than is None or value < self.less_than)
 
@@ -78,6 +100,8 @@ class SensorimotorMemory:
 
     def __init__(self, path: Path | str | None = None):
         self.path = None if path is None else Path(path)
+        self.unusable: list[typing.Any] = []
+        """The entries of the file that cannot be right, such as a weight below zero.  They are left out, and stay in the file so that somebody can put them right."""
         self._entries: dict[tuple[str, str], Remembered] = {}
         self._read()
 
@@ -126,7 +150,11 @@ class SensorimotorMemory:
         thing = action.things.get(Role.OBJECT)
         if thing is None:
             return []
-        self._read()  # somebody else may have remembered something meanwhile
+        with nobody_else_changes(self.path):
+            self._read()  # somebody else may have remembered something meanwhile
+            return self._learn_about(thing, action)
+
+    def _learn_about(self, thing: typing.Any, action: Action) -> list[Remembered]:
         felt = [*self._felt(action, thing), *self._slipped(action, thing), *self._timed(action, thing)]
         known = {(each.thing, each.property) for each in felt}
         new = felt + [each for each in self._poured(action, thing) if (each.thing, each.property) not in known]
@@ -145,7 +173,7 @@ class SensorimotorMemory:
 
     def _felt(self, action: Action, thing: typing.Any) -> Iterator[Remembered]:
         for event in action.events:
-            measured = (event.observed.measured if event.observed else None) or {}
+            measured = event.observed.usable if event.observed else {}
             for property in KEPT:
                 belief = event.beliefs.get(property)
                 if property not in event.tells or belief is None:
@@ -228,35 +256,30 @@ class SensorimotorMemory:
 
     def forget(self, thing: typing.Any, property: str | None = None) -> int:
         """Drops what is remembered of a thing, and says how much that was."""
-        self._read()
-        drop = [key for key in self._entries if key[0] == name_of(thing) and property in (None, key[1])]
-        for key in drop:
-            del self._entries[key]
-        self._write()
+        with nobody_else_changes(self.path):
+            self._read()
+            drop = [key for key in self._entries if key[0] == name_of(thing) and property in (None, key[1])]
+            for key in drop:
+                del self._entries[key]
+            self._write()
         return len(drop)
 
     def _read(self) -> None:
         if self.path is None or not self.path.exists():
             return
         try:
-            entries = [_from_entry(each) for each in json.loads(self.path.read_text(encoding="utf-8"))["remembered"]]
+            found = [(each, Remembered.from_entry(each)) for each in json.loads(self.path.read_text(encoding="utf-8"))["remembered"]]
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise SensorimotorError(f"{self.path} does not hold what was remembered, or is damaged: {error!r}.") from error
+        self.unusable = [each for each, remembered in found if remembered is None]
+        entries = [remembered for _, remembered in found if remembered is not None]
         # a pace from before it was noted how long the movement took does not say for which movements it holds
         self._entries = {(each.thing, each.property): each for each in entries if each.took is not None or not each.property.startswith(PACE)}
 
     def _write(self) -> None:
         if self.path is None:
             return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=self.path.parent, delete=False) as file:
-            file.write(json.dumps({"remembered": [dataclasses.asdict(each) for each in self.entries]}, indent=2, ensure_ascii=False) + "\n")
-        os.replace(file.name, self.path)  # so that nobody ever reads half of it
-
-
-def _from_entry(entry: dict[str, typing.Any]) -> Remembered:
-    """Files from before called the source ``said_by``."""
-    return Remembered(**{("source" if name == "said_by" else name): value for name, value in entry.items()})
+        write_json(self.path, {"remembered": [*(dataclasses.asdict(each) for each in self.entries), *self.unusable]})
 
 
 def pace_of(phase: str) -> str:

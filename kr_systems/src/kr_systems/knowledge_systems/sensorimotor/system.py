@@ -6,7 +6,7 @@ import typing
 from collections.abc import Mapping
 from pathlib import Path
 
-from kr_systems import KnowledgeSystem, Learned, Statement
+from kr_systems import KnowledgeSystem, Learned, NoAnswer, Statement
 
 from kr_systems.knowledge_systems.sensorimotor import actions as known
 from kr_systems.knowledge_systems.sensorimotor.building import build, join
@@ -16,7 +16,7 @@ from kr_systems.knowledge_systems.sensorimotor.memory import Remembered, Sensori
 from kr_systems.knowledge_systems.sensorimotor.phases import Action
 from kr_systems.knowledge_systems.sensorimotor.questions import AskedAction, PhasesOfAnAction
 from kr_systems.knowledge_systems.sensorimotor.runs import Run, hold_against
-from kr_systems.knowledge_systems.sensorimotor.words import Role, SensorimotorError
+from kr_systems.knowledge_systems.sensorimotor.words import ImpossibleValue, Role, SensorimotorError, property_called
 
 
 class SensorimotorSystem(KnowledgeSystem):
@@ -54,7 +54,12 @@ class SensorimotorSystem(KnowledgeSystem):
         :param kind: what kind of thing the object is, such as "Mug", so that what was felt of others of its kind can help.
         :param cues: what somebody takes properties of the object to be without touching it, such as ``{"weight": 0.3}``, in SI units.
         :raises NoSuchAction: if there are no phases for it.
+        :raises NoSuchProperty: if a cue is for something that is no property.
+        :raises ImpossibleValue: if no thing can have the value of a cue.
         """
+        for name, value in (cues or {}).items():
+            if not property_called(name).can_be(value):
+                raise ImpossibleValue(property=name, value=value)
         expected = self._phases_of(action, things)
         expected.kind = kind
         thing = expected.things.get(Role.OBJECT)
@@ -108,8 +113,15 @@ class SensorimotorSystem(KnowledgeSystem):
         return " ".join((action if isinstance(action, str) else action.__name__).lower().split())
 
     def _entry(self, name: str) -> typing.Any:
-        """What was learned counts more than what the system came with."""
-        return self._learned["actions"].get(name) or self._library["actions"].get(name)
+        """What was learned counts more than what the system came with, unless it cannot be right."""
+        learned, came_with = self._learned["actions"].get(name), self._library["actions"].get(name)
+        return learned if came_with is None or (learned is not None and not _why_unusable(learned)) else came_with
+
+    @property
+    def unusable(self) -> dict[str, str]:
+        """Why an answer that was learned is not used, by the name of its action.  Somebody changed the file, or there are new checks."""
+        found = {name: _why_unusable(entry) for name, entry in self._learned["actions"].items()}
+        return {name: why for name, why in found.items() if why}
 
     def _phases_of(self, action: str | type[Action], things: Mapping[str, typing.Any]) -> Action:
         roles = {Role(role.replace("_", " ")): thing for role, thing in things.items() if thing is not None}
@@ -141,11 +153,11 @@ class SensorimotorSystem(KnowledgeSystem):
             entry = self._learned["actions"][name]
         if entry is None:
             known.no_action(name, self._asking.problems.get(name) if self._asking else None)
+        if why := _why_unusable(entry):
+            known.no_action(name, f"What is known of it cannot be right. {why}")
         said = read(entry["answer"])
         if said.found != FOUND[0]:
             known.no_action(name, f"{entry['model']} says that this is {said.found!r}.")
-        if problems := problems_of(said):  # somebody changed the file
-            known.no_action(name, " ".join(problems))
         made = build((kind or Action)(name=name, things=roles, said_by=entry["model"], description=entry["answer"]), said.put_on(put_on))
         hold_against(made, self.runs_of(name))
         return made
@@ -178,6 +190,16 @@ class SensorimotorSystem(KnowledgeSystem):
     @property
     def stored(self) -> list[Statement]:
         """Everything that is said of any known action, as the domain of a variable.  Roles stand for the things."""
-        names = dict.fromkeys([*self._library["actions"], *self._learned["actions"]])
+        left_out = self.unusable.keys() - self._library["actions"].keys()
+        names = [each for each in dict.fromkeys([*self._library["actions"], *self._learned["actions"]]) if each not in left_out]
         found = [name for name in names if self._entry(name)["answer"]["found"] == FOUND[0]]
         return [each for name in found for each in self._made(name, {}).everything]
+
+
+def _why_unusable(entry: dict[str, typing.Any]) -> str:
+    """Empty if nothing is wrong with it."""
+    try:
+        said = read(entry["answer"])
+    except NoAnswer as error:
+        return str(error)
+    return " ".join(problems_of(said)) if said.found == FOUND[0] else ""

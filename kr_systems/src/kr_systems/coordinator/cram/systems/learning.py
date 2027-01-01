@@ -260,7 +260,7 @@ class PhaseFollower(GoesAlong):
             each: self.one.reliable_number(property_name=each.replace(" ", "_"))
             for each in Property
         }
-        return {each: number for each, number in told.items() if number is not None}
+        return {each: number for each, number in told.items() if number is not None and each.can_be(number)}
 
     def _felt(self, seen: Observation) -> Mapping[str, float] | None:
         """

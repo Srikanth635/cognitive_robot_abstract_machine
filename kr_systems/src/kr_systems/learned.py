@@ -56,7 +56,7 @@ class Learned:
 
         :param answer: what to note, given the entry that is in the file now, or None.
         """
-        with self._alone():
+        with nobody_else_changes(self.path):
             self._read()  # somebody else may have learned something meanwhile
             when = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
             entry = {"model": model, "when": when, "answer": answer(self._entries[sort].get(name))}
@@ -66,25 +66,11 @@ class Learned:
 
     def forget(self, sort: str, name: str) -> bool:
         """Whether there was anything to forget."""
-        with self._alone():
+        with nobody_else_changes(self.path):
             self._read()
             was_there = self._entries[sort].pop(name, None) is not None
             self._write()
         return was_there
-
-    @contextlib.contextmanager
-    def _alone(self) -> Iterator[None]:
-        """Lets nobody else change the file meanwhile.  Its folder is locked, since the file itself is replaced each time."""
-        if self.path is None:
-            yield
-            return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        folder = os.open(self.path.parent, os.O_RDONLY)
-        try:
-            fcntl.flock(folder, fcntl.LOCK_EX)
-            yield
-        finally:
-            os.close(folder)
 
     def _read(self) -> None:
         if self.path is None or not self.path.exists():
@@ -102,6 +88,21 @@ class Learned:
     def _write(self) -> None:
         if self.path is not None:
             write_json(self.path, self._entries)
+
+
+@contextlib.contextmanager
+def nobody_else_changes(path: Path | None) -> Iterator[None]:
+    """Lets nobody else change a file meanwhile, if there is one.  Its folder is locked, since the file itself is replaced each time."""
+    if path is None:
+        yield
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    folder = os.open(path.parent, os.O_RDONLY)
+    try:
+        fcntl.flock(folder, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(folder)
 
 
 def write_json(path: Path, data: typing.Any) -> None:

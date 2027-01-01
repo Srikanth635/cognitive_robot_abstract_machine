@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 from kr_systems import Evidence, Statement
 
-from kr_systems.knowledge_systems.sensorimotor.words import FLANAGAN_2006, JOHANSSON_2009, OURS, Change, Force, Outcome, Role, Sense, Source
+from kr_systems.knowledge_systems.sensorimotor.words import FLANAGAN_2006, JOHANSSON_2009, OURS, Change, Force, Outcome, Property, Role, Sense, Source
 
 
 class Expectation(Statement):
@@ -162,6 +162,11 @@ class Observation:
     """What was felt of the thing at it, in SI units, such as ``{"weight": 0.45}`` from the load when it left the table."""
     arrived: str | None = None
     """For a goal state, the phase whose movement got to where it was to go."""
+
+    @property
+    def usable(self) -> dict[str, float]:
+        """What was measured, without what no thing can have, such as a weight below zero from a sensor that is not set to zero."""
+        return {name: value for name, value in (self.measured or {}).items() if name in {*Property} and Property(name).can_be(value)}
 
 
 @dataclass(kw_only=True)

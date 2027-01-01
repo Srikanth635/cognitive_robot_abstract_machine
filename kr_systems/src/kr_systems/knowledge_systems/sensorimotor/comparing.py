@@ -204,7 +204,7 @@ def look_before(action: Action, touches: Callable[[typing.Any, typing.Any], bool
 
 def _surprises(event: SensorimotorEvent) -> list[Surprise]:
     """What was felt at an event, and is not what the prediction rested on."""
-    measured, found = event.observed.measured or {}, []
+    measured, found = event.observed.usable, []
     if isinstance(event, FlowEnds):  # it weighs less than before because something ran out, which is no surprise
         return found
     for property, belief in event.beliefs.items():
