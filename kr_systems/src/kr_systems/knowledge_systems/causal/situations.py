@@ -5,11 +5,11 @@ from __future__ import annotations
 import itertools
 import math
 import typing
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property
 
-from kr_systems import Evidence, Statement
+from kr_systems import NOT_KNOWN, Evidence, NotKnown, Statement
 
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel, CausalVariable, Mechanism
 from kr_systems.knowledge_systems.causal.equations import MOST_CONTEXTS, actual_causes, distance
@@ -34,7 +34,7 @@ class Fact(Statement):
 
     @property
     def is_wanted(self) -> bool | None:
-        """None if nobody cares."""
+        """Whether it would be a success, also if it only follows from the model and nobody saw it, see :attr:`known`.  None if nobody cares."""
         return self.value in self.variable.wanted if self.variable.is_outcome else None
 
     @property
@@ -150,11 +150,14 @@ class OpenQuestion(Statement):
     """The value with which it goes wrong."""
     then: Situation = field(repr=False)
     """The same time with that."""
+    together_with: dict[str, str] = field(default_factory=dict)
+    """What else would have to be otherwise than assumed for it to go wrong.  Usually nothing."""
     said_by: str | None = None
     evidence: list[Evidence] = field(default_factory=list, repr=False)
 
     def __str__(self) -> str:
-        return f"Is {self.fact.variable} really {self.fact.value}? If it is {self.if_it_is}, {' and '.join(map(str, self.then.failures))}"
+        also = "".join(f" and {name} is {value}" for name, value in self.together_with.items())
+        return f"Is {self.fact.variable} really {self.fact.value}? If it is {self.if_it_is}{also}, {' and '.join(map(str, self.then.failures))}"
 
 
 @dataclass(eq=False, kw_only=True)
@@ -175,13 +178,17 @@ class Situation(Statement):
     do: dict[str, str] = field(default_factory=dict)
     """What was set from outside."""
     observed: dict[str, str] = field(default_factory=dict, repr=False)
+    really: Situation | None = field(default=None, repr=False)
+    """What really happened, if this is the same time with something done otherwise.  What was seen of it still says what can have been the case."""
     said_by: str | None = None
     evidence: list[Evidence] = field(default_factory=list, repr=False)
 
     @classmethod
-    def of(cls, model: CausalModel, context: Mapping[str, str], observed: Mapping[str, str], do: Mapping[str, str]) -> typing.Self:
+    def of(
+        cls, model: CausalModel, context: Mapping[str, str], observed: Mapping[str, str], do: Mapping[str, str], really: Situation | None = None
+    ) -> typing.Self:
         return cls(
-            model=model, values=model.equations.solve(context, do), context=dict(context), do=dict(do), observed=dict(observed), said_by=model.said_by
+            model=model, values=model.equations.solve(context, do), context=dict(context), do=dict(do), observed=dict(observed), really=really, said_by=model.said_by
         )  # fmt: skip
 
     @cached_property
@@ -213,7 +220,19 @@ class Situation(Statement):
 
     @property
     def is_success(self) -> bool:
+        """Whether every outcome is as wanted as far as the model can tell.  It is what to expect, and not what anybody saw, see :attr:`went_well`."""
         return not self.failures
+
+    @property
+    def went_well(self) -> bool | NotKnown:
+        """Whether it was seen to go well.  One bad outcome is enough for no, and yes needs all of them to be seen."""
+        went_well = success_of(self.observed, {each.name: each.wanted for each in self.model.outcomes})
+        return NOT_KNOWN if went_well is None else went_well
+
+    @property
+    def unseen_outcomes(self) -> list[Fact]:
+        """The outcomes that nobody looked at, with what the model expects of them."""
+        return [each for each in self.facts if each.variable.is_outcome and each.known is not Known.OBSERVED]
 
     # Why ----------------------------------------------------------------------------------------------
 
@@ -268,7 +287,7 @@ class Situation(Statement):
         happened, and only then something is changed.
         """
         do = {**self.do, **self.model.values_from(set_to)}
-        return Situation.of(self.model, self.context, self._seen_before, do)
+        return Situation.of(self.model, self.context, self._seen_before, do, really=self.really or self)
 
     @property
     def _seen_before(self) -> dict[str, str]:
@@ -283,19 +302,43 @@ class Situation(Statement):
         return [each for each in self.facts if each.variable.role is Role.GIVEN and each.known is Known.ASSUMED]
 
     def _if(self, setting: Mapping[str, str]) -> Situation:
-        return Situation.of(self.model, {**self.context, **setting}, self.observed, self.do)
+        return Situation.of(self.model, {**self.context, **setting}, self.observed, self.do, really=self.really)
+
+    def _can_be(self, setting: Mapping[str, str]) -> bool:
+        """Whether something that nobody has seen can be so, given everything that was seen."""
+        real = self.really or self
+        then = self.model.equations.solve({**real.context, **setting}, real.do)
+        return all(then[name] == value for name, value in real.observed.items())
+
+    def _possible(self, names: Iterable[str]) -> Iterator[dict[str, str]]:
+        """Every combination of values of what nobody has seen that fits what was seen."""
+        return (each for each in self.model.equations.settings(names) if self._can_be(each))
 
     @cached_property
     def open_questions(self) -> list[OpenQuestion]:
-        """What is worth finding out before acting: everything that is only assumed, and with which it would go wrong, or go wrong in another way, if it were otherwise."""
-        found = []
+        """
+        What is worth finding out before acting: everything that is only assumed, and with which it would go wrong, or go wrong in another way, if it were otherwise.  If it takes
+        two or three things together, each of them is asked about.  What cannot be so given what was seen is no question.
+        """
+        found: dict[tuple[str, str], OpenQuestion] = {}
+        harmful: list[dict[str, str]] = []
         failed = {(each.variable.name, each.value) for each in self.failures}
-        for fact in self._unseen:
-            for value in fact.variable.values:
-                then = self._if({fact.variable.name: value})
-                if {(each.variable.name, each.value) for each in then.failures} - failed:
-                    found.append(OpenQuestion(fact=fact, if_it_is=value, then=then, said_by=self.said_by))
-        return found
+        unseen = {each.variable.name: each for each in self._unseen}
+        for size in (1, 2, 3):
+            for some in itertools.combinations(unseen, size):
+                for setting in self._possible(some):
+                    if any(unseen[name].value == value for name, value in setting.items()) or any(each.items() <= setting.items() for each in harmful):
+                        continue
+                    then = self._if(setting)
+                    if not {(each.variable.name, each.value) for each in then.failures} - failed:
+                        continue
+                    harmful.append(setting)
+                    for name, value in setting.items():
+                        others = {other: is_then for other, is_then in setting.items() if other != name}
+                        found.setdefault(
+                            (name, value), OpenQuestion(fact=unseen[name], if_it_is=value, then=then, together_with=others, said_by=self.said_by)
+                        )  # fmt: skip
+        return [*found.values()]
 
     @cached_property
     def is_safe(self) -> bool:
@@ -308,8 +351,8 @@ class Situation(Statement):
         names = [each.variable.name for each in self._unseen]
         equations = self.model.equations
         if math.prod(len(equations.values[each]) for each in names) <= MOST_CONTEXTS:
-            return all(self._if(setting).is_success for setting in equations.settings(names))
-        return all(self._if(setting).is_success for size in (1, 2, 3) for some in itertools.combinations(names, size) for setting in equations.settings(some))
+            return all(self._if(setting).is_success for setting in self._possible(names))
+        return all(self._if(setting).is_success for size in (1, 2, 3) for some in itertools.combinations(names, size) for setting in self._possible(some))
 
     # What to do -----------------------------------------------------------------------------------------
 

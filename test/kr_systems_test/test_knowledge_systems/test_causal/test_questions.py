@@ -3,7 +3,7 @@
 import pytest
 from kr_systems import Standing
 
-from kr_systems.knowledge_systems.causal import CausalError, Known, compare
+from kr_systems.knowledge_systems.causal import CausalError, CausalSystem, Known, compare
 
 
 def causes(situation, name):
@@ -115,3 +115,36 @@ def test_to_be_bad_in_another_way_is_not_prevented(answer):
     assert time.value_of("spilled") == "little" and time.change(pot_moved_closer="yes").after.value_of("spilled") == "much"
     assert not time.change(pot_moved_closer="yes").prevents(time.fact("spilled"))
     assert time.change(tilt_speed="slow").prevents(time.fact("spilled"))
+
+
+# What nobody saw --------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("seen", "went_well"),
+    [({}, None), ({"object_ends_up": "in place"}, None), ({"object_ends_up": "fallen off"}, False), ({"object_ends_up": "in place", "object_broken": "no"}, True)],
+)
+def test_it_only_went_well_if_every_outcome_was_seen(seen, went_well):
+    placing = CausalSystem().model_of("Placing")
+    time = placing.explain(**seen)[0]
+    assert time.went_well == went_well
+    assert {each.variable.name.replace(" ", "_") for each in time.unseen_outcomes} == {"object_ends_up", "object_broken"} - {*seen}
+
+
+def test_what_was_seen_is_not_overturned():
+    lifting = CausalSystem().model_of("PickingUp")
+    [time] = lifting.explain(lift_result="comes away", object_damage="none")
+    assert time.is_safe and time.open_questions == []
+
+
+def test_what_was_seen_still_counts_if_something_were_done_otherwise(watering):
+    """It went well at medium speed with a small pot, so the can was not full."""
+    [time] = watering.explain(tilt_speed="medium", spilled="nothing")
+    assert time.had(pot_moved_closer="no").is_safe
+
+
+def test_it_says_what_is_dangerous_only_together():
+    [soon] = CausalSystem().model_of("Placing").explain()
+    asked = {(each.fact.variable.name, each.if_it_is): each.together_with for each in soon.open_questions}
+    assert not soon.is_safe
+    assert asked["object shape", "round"] == {"support slope": "sloped"}

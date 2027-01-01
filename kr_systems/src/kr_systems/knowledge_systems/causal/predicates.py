@@ -12,11 +12,11 @@ from __future__ import annotations
 import typing
 from dataclasses import dataclass
 
-from kr_systems import YesOrNo
+from kr_systems import NotKnown, YesOrNo
 from krrood.entity_query_language.predicate import Triple
 
 from kr_systems.knowledge_systems.causal.causal_model import CausalVariable
-from kr_systems.knowledge_systems.causal.situations import ActualCause, Change, Fact
+from kr_systems.knowledge_systems.causal.situations import ActualCause, Change, Fact, Situation
 from kr_systems.knowledge_systems.causal.words import Known, Role
 
 
@@ -149,7 +149,7 @@ class IsUnusual(YesOrNo):
 
 @dataclass(kw_only=True, eq=False)
 class IsWanted(YesOrNo):
-    """Whether an outcome is as wanted.  ``None`` for what nobody cares about."""
+    """Whether an outcome is as wanted, seen or only expected, which :class:`IsObserved` tells apart.  ``None`` for what nobody cares about."""
 
     about: typing.ClassVar[str] = "fact"
     fact: Fact
@@ -169,3 +169,15 @@ class IsObserved(YesOrNo):
     @property
     def said(self) -> bool:
         return self.fact.known is Known.OBSERVED
+
+
+@dataclass(kw_only=True, eq=False)
+class WentWell(YesOrNo):
+    """Whether an action was seen to go well.  ``None`` if nobody saw all of its outcomes, and none that was bad."""
+
+    about: typing.ClassVar[str] = "situation"
+    situation: Situation
+
+    @property
+    def said(self) -> bool | NotKnown:
+        return self.situation.went_well

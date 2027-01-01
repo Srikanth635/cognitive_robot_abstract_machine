@@ -18,6 +18,7 @@ from kr_systems.knowledge_systems.causal.predicates import (
     IsWanted,
     IsWorthFindingOut,
     Prevents,
+    WentWell,
 )
 from kr_systems.knowledge_systems.causal.runs import Run, Strategy
 from kr_systems.knowledge_systems.causal.situations import ActualCause, Change, Fact, OpenQuestion, Situation
