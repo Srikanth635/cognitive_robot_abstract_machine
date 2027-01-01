@@ -1,6 +1,7 @@
 {
-  "9ca49dab94bd324a303283a86baff349fd30eb19b6bb5027a7142bd8b0d0f085": {
+  "34f9dfff1b338fd783dc11394b81b5dbbba7ac1b4979a2cba6fdc50ef858f5b0": {
     "subject": "TableContract: a table for soup",
+    "note": "Recorded for an earlier wording of this question, in which the facts about Lid, PanLid and PotLid were different. The model was not asked again.",
     "answer": {
       "occasion": "soup",
       "summary": "Soup is eaten from a bowl with a spoon, with bread alongside, at a table set for one person per place.",
@@ -304,8 +305,9 @@
       ]
     }
   },
-  "d47f90c6e3081c9f480a4dcef654c012222b574640835994c8418e2e35546d2a": {
+  "018ede9ba8f02fe8ca5b78ab5bd24773e1c0a40a2eaefc50b6b21b5dec278b82": {
     "subject": "StateContract: a room that is childproof",
+    "note": "Recorded for an earlier wording of this question, in which the facts about Lid, PanLid, PotLid and Fridge were different. The model was not asked again.",
     "answer": {
       "word": "childproof",
       "parent": null,
