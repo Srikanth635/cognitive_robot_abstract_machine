@@ -382,3 +382,8 @@ def name_of(thing: typing.Any) -> str:
         return str(thing)
     name = getattr(thing, "name", thing)
     return str(getattr(name, "name", name))
+
+
+def full_name_of(thing: typing.Any) -> str:
+    """The name by which a thing is told from others: with what stands in front of it in a world, since two kitchens can each have a mug."""
+    return str(thing if isinstance(thing, (str, Role)) else getattr(thing, "name", thing))

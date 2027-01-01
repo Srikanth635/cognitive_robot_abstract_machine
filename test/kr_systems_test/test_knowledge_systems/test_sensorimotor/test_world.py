@@ -259,3 +259,17 @@ def test_the_level_in_the_digital_twin_comes_before_a_cue(vessels):
     pouring = SensorimotorSystem().expect("Pouring", object=source, goal=receiver, cues={"fill level": 0.5})
     [belief] = {each.beliefs["fill level"].value for each in pouring.events if "fill level" in each.beliefs}
     assert belief == pytest.approx(0.8)
+
+
+def test_two_things_of_the_same_name_are_remembered_apart():
+    system = SensorimotorSystem()
+    mugs = [Body(name=PrefixedName(name="mug", prefix=kitchen)) for kitchen in ("upstairs", "downstairs")]
+    for mug, weighs in zip(mugs, (0.2, 0.5), strict=True):
+        picking_up = system.expect("PickingUp", object=mug, hand="hand", support="table")
+        seen = [
+            Observation(makes_contact=True, tracked_object=mug, with_object="hand", at=1.0),
+            Observation(makes_contact=False, tracked_object=mug, with_object="table", at=2.0, measured={"weight": weighs}),
+        ]
+        compare(picking_up, seen, is_over=True)
+        system.learn_from(picking_up)
+    assert [weight(system, each).value for each in mugs] == [0.2, 0.5]

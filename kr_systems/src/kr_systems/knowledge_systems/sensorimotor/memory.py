@@ -23,7 +23,7 @@ from kr_systems import Evidence, Statement
 from kr_systems.learned import nobody_else_changes, write_json
 
 from kr_systems.knowledge_systems.sensorimotor.comparing import got_out_of_hand
-from kr_systems.knowledge_systems.sensorimotor.events import DELAY, OBSERVED, Belief, FlowBegins, FlowEnds, GoalStateReached, LiftOff, SensorimotorEvent, name_of
+from kr_systems.knowledge_systems.sensorimotor.events import DELAY, OBSERVED, Belief, FlowBegins, FlowEnds, GoalStateReached, LiftOff, SensorimotorEvent, full_name_of
 from kr_systems.knowledge_systems.sensorimotor.phases import Action
 from kr_systems.knowledge_systems.sensorimotor.words import FLANAGAN_2006, OURS, Outcome, Property, Role, SensorimotorError, Source
 
@@ -40,7 +40,7 @@ class Remembered(Statement):
     """What is remembered of one property of one thing.  It was felt or concluded from what happened, so it is no word of a model."""
 
     thing: str
-    """Its name, by which it is recognised."""
+    """Its full name, by which it is recognised."""
     kind: str | None
     property: str
     value: float | None = None
@@ -111,7 +111,7 @@ class SensorimotorMemory:
         return list(self._entries.values())
 
     def of(self, thing: typing.Any, property: str) -> Remembered | None:
-        return self._entries.get((name_of(thing), property))
+        return self._entries.get((full_name_of(thing), property))
 
     def believe(self, thing: typing.Any, property: str, *, kind: str | None = None, cue: float | None = None, told: float | None = None) -> Belief:
         """
@@ -179,7 +179,7 @@ class SensorimotorMemory:
                 if property not in event.tells or belief is None:
                     continue
                 own = self.of(thing, property)
-                known = {"thing": name_of(thing), "kind": action.kind, "property": property, "because": f"{event.phase}: {event.outcome}"}
+                known = {"thing": full_name_of(thing), "kind": action.kind, "property": property, "because": f"{event.phase}: {event.outcome}"}
                 if property in measured:
                     if belief.source is not Source.THIS_THING or belief.value is None or isinstance(event, FlowEnds) or _differ(event, property):
                         yield Remembered(**known, value=measured[property], source=FLANAGAN_2006)
@@ -205,7 +205,7 @@ class SensorimotorMemory:
     def _slipped(action: Action, thing: typing.Any) -> Iterator[Remembered]:
         belief = next((each.beliefs["friction"] for each in action.events if "friction" in each.beliefs), None)
         if belief is not None and belief.value is not None and any(got_out_of_hand(action, each) for each in action.unexpected):
-            yield Remembered(thing=name_of(thing), kind=action.kind, property="friction", less_than=belief.value, because="it slipped", source=OURS)
+            yield Remembered(thing=full_name_of(thing), kind=action.kind, property="friction", less_than=belief.value, because="it slipped", source=OURS)
 
     @staticmethod
     def _something_else_was_wrong(event: SensorimotorEvent) -> bool:
@@ -236,7 +236,7 @@ class SensorimotorMemory:
                     continue
                 pace = (pace + belief.value) / 2
             yield Remembered(
-                thing=name_of(thing), kind=action.kind, property=pace_of(event.phase), value=pace, took=move.takes, because=f"{event.phase}: {event.outcome}", source=OURS
+                thing=full_name_of(thing), kind=action.kind, property=pace_of(event.phase), value=pace, took=move.takes, because=f"{event.phase}: {event.outcome}", source=OURS
             )
 
     def _poured(self, action: Action, thing: typing.Any) -> Iterator[Remembered]:
@@ -258,7 +258,7 @@ class SensorimotorMemory:
         """Drops what is remembered of a thing, and says how much that was."""
         with nobody_else_changes(self.path):
             self._read()
-            drop = [key for key in self._entries if key[0] == name_of(thing) and property in (None, key[1])]
+            drop = [key for key in self._entries if key[0] == full_name_of(thing) and property in (None, key[1])]
             for key in drop:
                 del self._entries[key]
             self._write()

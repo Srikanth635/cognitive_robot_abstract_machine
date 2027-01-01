@@ -49,7 +49,7 @@ from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import World
 from kr_systems.knowledge_systems.sensorimotor import Action as PredictedAction
 from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
-from kr_systems.knowledge_systems.sensorimotor.events import FlowEnds
+from kr_systems.knowledge_systems.sensorimotor.events import FlowEnds, full_name_of
 from kr_systems.knowledge_systems.sensorimotor.memory import KEPT
 from kr_systems.knowledge_systems.sensorimotor.words import Source as Remembered
 from typing_extensions import TYPE_CHECKING, Any, Mapping, Sequence
@@ -1030,17 +1030,17 @@ class FlanaganExpert(FollowingExpert):
         """
         What it remembers to have felt of this very thing.
         """
-        name = step.given.thing_name
+        full_name = full_name_of(step.given.thing.root)
         return [
             Value(
-                thing=name,
+                thing=step.given.thing_name,
                 kind=step.given.kind_of_thing,
                 property_name=each.property.replace(" ", "_"),
                 value=each.value,
                 source=self.name,
             )
             for each in self.system.memory.entries
-            if each.thing == name and each.property in KEPT and each.value is not None
+            if each.thing == full_name and each.property in KEPT and each.value is not None
         ]
 
     def learn(self, *, step: Step, ending: Ending, source: Source) -> list[str]:

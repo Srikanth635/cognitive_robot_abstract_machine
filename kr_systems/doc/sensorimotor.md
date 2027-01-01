@@ -312,7 +312,7 @@ For the library, Sonnet's first answers for picking up and placing broke a check
 * Too early and too late need the movement (`event.movement`), or somebody who gives the times (`expected_between`). Without that only the order counts.
 * A heavier thing should also leave the table later. Nothing here calculates how much, since that needs the force with which the hand pulls.
 * `EventWatcher` notices in time, but it does not stop the hand.
-* A thing is recognised by its name. Two things with the same name are one to the memory, and a thing that was swapped unnoticed is wrong for one lift.
+* A thing is recognised by its full name in the world, so two kitchens can each have a mug. Two things with the same full name are one to the memory, and a thing that was swapped unnoticed is wrong for one lift.
 * People need several lifts for a thing whose look misleads or that moves oddly, says the paper. Here one is always enough.
 * Friction and shape are a single number each, and that is little for a shape.
 
