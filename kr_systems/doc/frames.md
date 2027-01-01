@@ -246,7 +246,7 @@ what is said of the family has to be corrected in one place. In short:
 Item       Vessel (StorageVessel: Bottle, Jar, Carton, Can, ...; Cookware; UtilityVessel; Cup; Glass; Bowl; Jug), Food (Fruit, Vegetable,
            BakedGoods, Meat, PreparedMeal), Cutlery, KitchenUtensil, DryContainer (Bag, Basket, Box), CleaningTool, ElectricDevice, Textile,
            Disposable, Plant, ReadingMatter, PersonalItem, Tray, Lid
-Surface    Furniture (Table, Shelf, Cabinet, ...), LargeAppliance, Fixture (Countertop, Sink, ...), Receptacle
+Surface    Furniture (Table, Shelf, Countertop, Cabinet, ...), LargeAppliance, Fixture (Sink, ...), Receptacle
 Substance  Liquid (Drink, LiquidIngredient, Soup, Sauce), DryFood, Seasoning (Spice, Condiment), Spread, CleaningAgent
 ```
 

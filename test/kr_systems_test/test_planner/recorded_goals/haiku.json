@@ -305,9 +305,9 @@
       ]
     }
   },
-  "20b4a6dbe20ff69476731e1ee9bd5ad6c46af1b74e3aa092d2783cd1a5047d61": {
+  "f88eacfb9c2a4a7fbb9d0db4b0d3d1ed019a9c55e4b2fa7904e54fb9624255e4": {
     "subject": "StateContract: a room that is childproof",
-    "note": "Recorded for an earlier wording of this question, in which the facts about Tomato, Cucumber, Fridge, KitchenIsland, TrashCan and RecyclingBin were different. The model was not asked again.",
+    "note": "Recorded for an earlier wording of this question, in which the facts about Tomato, Cucumber, Fridge, Countertop, KitchenIsland, TrashCan and RecyclingBin were different. The model was not asked again.",
     "answer": {
       "word": "childproof",
       "parent": null,

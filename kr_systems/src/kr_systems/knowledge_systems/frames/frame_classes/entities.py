@@ -120,7 +120,7 @@ class Floor(Fixture):
 
 
 @dataclass(kw_only=True, eq=False)
-class Countertop(Fixture):
+class Countertop(Furniture):
     """A work surface along the wall."""
 
 

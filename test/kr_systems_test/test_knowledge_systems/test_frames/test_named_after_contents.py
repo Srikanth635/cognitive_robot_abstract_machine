@@ -100,11 +100,12 @@ def test_what_was_met_first_makes_no_difference():
     assert {n: found[n] for n in names if n in found} == {n: whole[n] for n in names if n in found}
 
 
-@pytest.mark.parametrize("annotation", [Cucumber, Fridge, KitchenIsland, Lid, Tomato, TrashCan])
+@pytest.mark.parametrize("annotation", [CounterTop, Cucumber, Fridge, KitchenIsland, Lid, Tomato, TrashCan])
 @pytest.mark.parametrize("is_met_first", [True, False])
 def test_the_annotation_says_the_family_before_the_library(annotation, is_met_first):
     knowledge = HOW["a fresh one" if is_met_first else "all of it"]()
-    name, correspondence = annotation.__name__, Correspondence()
+    correspondence = Correspondence()
+    name = correspondence.frame_name(annotation)
     knowledge.kind_or_new(name, knowledge.kind("Item" if issubclass(annotation, IsGraspable) else "Surface"))
     general = [correspondence.frame_name(each) for each in correspondence.lineage(annotation)[1:]]
     assert general and all(knowledge.is_kind_of(name, each) for each in general if knowledge.knows(each))
