@@ -12,6 +12,7 @@ import trimesh
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
+from kr_systems import NOT_KNOWN  # noqa: E402
 from kr_systems.coordinator import Coordinator, OpenChoice  # noqa: E402
 from kr_systems.coordinator.cram import (  # noqa: E402
     FingerInTheContents,
@@ -42,6 +43,7 @@ from semantic_digital_twin.datastructures.definitions import TorsoState  # noqa:
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate  # noqa: E402
 from semantic_digital_twin.robots.hsrb import HSRB  # noqa: E402
 from semantic_digital_twin.robots.pr2 import PR2  # noqa: E402
+from semantic_digital_twin.robots.unitree_g1 import UnitreeG1  # noqa: E402
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (  # noqa: E402
     Floor,
     Handle,
@@ -254,6 +256,13 @@ def test_a_way_that_the_arm_never_reaches_is_ruled_out():
     (above,), side = facts(one, ABOVE), facts(one, SIDE)
     assert above.rules_out and above.what == IsWithinReach()
     assert not any(each.rules_out for each in side)
+
+
+def test_nobody_can_tell_how_a_hand_with_many_fingers_holds_something():
+    one = taking(room(Mug, vessel(), robot_type=UnitreeG1))
+    for name in (RIM, SIDE, ABOVE):
+        (fact,) = facts(one, name)
+        assert fact.holds is NOT_KNOWN and not fact.rules_out
 
 
 def test_the_hand_leans_only_as_far_as_the_arm_needs_it():

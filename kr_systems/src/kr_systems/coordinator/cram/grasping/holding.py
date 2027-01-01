@@ -532,7 +532,16 @@ class WaysOfHolding(OptionsInTurn):
                 option=way.name,
                 what=FitsBetweenTheFingers(),
             )
-        opening = max(each.end_effector.separation_when_open for each in arms)
+        hands = [each.end_effector for each in arms]
+        if not all(isinstance(each, HasTwoFingers) for each in hands):
+            return Fact(
+                words=f"{way.name}, nobody can tell how far every free hand opens",
+                holds=NOT_KNOWN,
+                grade=Grade.NOT_SEEN,
+                option=way.name,
+                what=FitsBetweenTheFingers(width=Amount(value=width, unit="m")),
+            )
+        opening = max(each.separation_when_open for each in hands)
         return Fact(
             words=f"{way.name}, what the fingers close on is {width * 1000:.0f} mm "
             f"thick, and the hand opens {opening * 1000:.0f} mm, so it does not get around it",

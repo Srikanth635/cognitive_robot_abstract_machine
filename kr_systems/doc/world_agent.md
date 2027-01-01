@@ -77,6 +77,8 @@ Added on 31 December 2026 for the base version of the planner. They count for an
 - **Tall things** are held 7 cm or more above what they stand on, but at least 2 cm below their top, so that the hand has room below it.
 - **From above** the hand stays so high that nothing of it gets closer than 5 mm to the bottom of the thing while it closes. Fingers on a linkage
   reach further out while they close, which CRAM's model of the hand tells. Something flat is held with the ends of the fingers then.
+- **Every robot is taken as SDT describes it.** One with a mobile base (`HasMobileBase`) can stand anywhere, and one without reaches what is around it.
+  For a hand without two fingers CRAM does not tell where it holds something, so what depends on the hand is not known (`NOT_KNOWN`).
 - **Something high up** is reached with a hand that leans by 22.5 or 45 degrees if no arm gets straight over it (`CanReach`, `GraspsOn(lean=...)`).
   The hand leans only as far as it has to.
 - **Free places** need the whole foot of the thing on the surface (`HasWholeFootOn`), not only its middle.
