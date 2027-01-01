@@ -204,7 +204,7 @@ def test_in_queries(world, at):
     ]
     kind = variable(properties.kind("SaltContainer"), properties.stored)
     assert len(entity(kind).where(CanHarm(action=PickingUp, thing=kind)).tolist()) == 1
-    assert set_of(vessel, anything).where(vessel.weight < anything.weight).tolist()
+    assert set_of(vessel, anything).where(vessel.weight != None, anything.weight != None, vessel.weight < anything.weight).tolist()
 
 
 def test_a_whole_world_at_once(world, at):

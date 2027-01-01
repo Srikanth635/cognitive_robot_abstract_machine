@@ -67,7 +67,8 @@ class KnownWord(str):
         return str(self) == other
 
     def __ne__(self, other: object) -> bool:
-        return other is not NOT_KNOWN and not self == other
+        """What is not known is different as well."""
+        return not self == other
 
     def __lt__(self, other: object) -> bool:
         return self._compared(other, operator.lt)

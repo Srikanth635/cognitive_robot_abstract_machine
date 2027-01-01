@@ -57,7 +57,7 @@ def test_only_what_is_of_the_same_sort_can_be_compared():
 
 def test_a_range_that_nobody_gave_is_not_known():
     weight = Mass(0.3)
-    assert weight.low is NOT_KNOWN and not weight.high < 1 and not weight.high > 1
+    assert weight.low is NOT_KNOWN and weight.high is NOT_KNOWN
 
 
 def test_the_digital_twin_gets_metres_and_kelvin():
@@ -102,7 +102,7 @@ def test_a_copy_is_the_same(value):
 
 def test_ranges_and_words_in_queries(frames):
     thing = frames.things()
-    never_heavy = {each.name for each in entity(thing).where(thing.is_a("Vessel"), thing.weight.high < 1).tolist()}
+    never_heavy = {each.name for each in entity(thing).where(thing.is_a("Vessel"), thing.weight.high != None, thing.weight.high < 1).tolist()}
     assert "Mug" in never_heavy and "Bucket" not in never_heavy
     red = entity(thing).where(thing.colour == "red").tolist()
     assert "Tomato" in red and red == entity(thing).where(thing.colour == Colour.RED).tolist()

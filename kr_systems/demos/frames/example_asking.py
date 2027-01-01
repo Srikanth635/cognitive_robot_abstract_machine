@@ -51,7 +51,9 @@ def queries(frames: Frames) -> dict:
     breaks = falling.chance_of("broken", of=vessel)
     return {
         # Attributes, and the frames before and after
-        "Which vessels are never heavier than a kilogram, not even full?": entity(vessel).where(vessel.weight.high < 1),
+        "Which vessels are never heavier than a kilogram, not even full?": entity(vessel).where(
+            vessel.weight.high != None, vessel.weight.high < 1  # noqa: E711
+        ),
         "Which vessels need much care when they are washed?": entity(vessel).where(vessel.washing_care == "much"),
         "What comes in something made of glass?": entity(thing).where(thing.kept_in.material == "glass"),
         "What is always of wood, and not only usually?": entity(thing).where(

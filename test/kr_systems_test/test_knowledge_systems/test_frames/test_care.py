@@ -104,13 +104,13 @@ def test_nobody_is_refused_who_washes_a_paper_cup(knowledge):
 
 def test_queries(frames):
     thing = frames.things()
-    found = names(entity(thing).where(thing.is_a("Vessel"), thing.washing_care > "some"))
+    found = names(entity(thing).where(thing.is_a("Vessel"), thing.washing_care != None, thing.washing_care > "some"))
     assert {"Glass", "WineGlass", "Vase"} <= found and not {"Mug", "Pot", "PaperCup"} & found
     assert frames.frame("Apple").washing_care is NOT_KNOWN
     with pytest.raises(NoSuchName, match="gentle"):
         entity(thing).where(thing.washing_care == "gentle").tolist()
     with pytest.raises(NoSuchName, match="gentle"):
-        entity(thing).where(thing.washing_care > "gentle").tolist()
+        entity(thing).where(thing.washing_care != None, thing.washing_care > "gentle").tolist()
 
 
 @pytest.mark.parametrize("ending", ["json", "db"])

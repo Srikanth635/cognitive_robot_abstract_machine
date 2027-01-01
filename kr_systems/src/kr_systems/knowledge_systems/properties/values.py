@@ -89,7 +89,8 @@ class Quantity(float):
         return (not isinstance(other, Quantity) or type(other) is type(self)) and float(self) == other
 
     def __ne__(self, other: object) -> bool:
-        return other is not NOT_KNOWN and not self == other
+        """What is not known is different as well."""
+        return not self == other
 
     def __lt__(self, other: typing.Any) -> bool:
         return float(self) < self._number(other)
@@ -154,7 +155,8 @@ class Word(enum.StrEnum):
         return str(self) == other
 
     def __ne__(self, other: object) -> bool:
-        return other is not NOT_KNOWN and not self == other
+        """What is not known is different as well."""
+        return not self == other
 
     __hash__ = str.__hash__
 

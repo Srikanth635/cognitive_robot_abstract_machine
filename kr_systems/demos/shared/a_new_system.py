@@ -116,7 +116,7 @@ class IsLoud(YesOrNo):
 if __name__ == "__main__":
     noises, model = Noises(), Prepared(answers={"noise of Pillow": {"found": "thing", "decibels": 30}})
     thing = variable(str, ["Pan", "Pillow"])
-    quiet = entity(thing).where(not_(IsLoud(thing=thing)), LoudnessOf(thing=thing) < 50)
+    quiet = entity(thing).where(LoudnessOf(thing=thing) != None, not_(IsLoud(thing=thing)), LoudnessOf(thing=thing) < 50)
     print(verbalize_expression(quiet))
     print("without a model:", quiet.tolist())
     with noises.asking(model) as asked:

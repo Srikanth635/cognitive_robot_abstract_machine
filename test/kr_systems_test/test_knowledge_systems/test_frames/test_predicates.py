@@ -280,7 +280,8 @@ def test_together_with_the_property_system(item, table, frames):
         "mug",
         "mug on the floor",
     }
-    assert found(item, or_(fragile, frames.frame(item).weight < 0.5)) == {"mug", "apple", "mug on the floor"}
+    weight = frames.frame(item).weight
+    assert found(item, or_(fragile, and_(weight != None, weight < 0.5))) == {"mug", "apple", "mug on the floor"}
 
 
 def test_a_kind_of_one_system_is_found_in_the_other_by_its_name(frames):

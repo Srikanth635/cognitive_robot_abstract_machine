@@ -186,7 +186,7 @@ def test_a_query_goes_on_with_what_was_found(frames, samovar):
 def test_not_more_is_looked_for_than_allowed(frames):
     with frames.asking(model := StandIn(), most=3) as asked:
         thing = frames.things()
-        entity(thing).where(thing.capacity > 100).tolist()
+        entity(thing).where(thing.capacity != None, thing.capacity > 100).tolist()
     assert len(model.asked) <= 3 and asked.left_open and "not looked for any more" in str(asked)
 
 

@@ -53,7 +53,7 @@ def test_a_variable_of_a_class_stands_for_the_frames_of_such_things(frames):
 def test_a_variable_of_a_class_can_be_asked_everything(frames):
     vessel, fridge, action = (variable(kind, frames.stored) for kind in (Vessel, frames.kind("Fridge"), KnownAction))
     assert vessel.weight._type_ is Mass and vessel.material._type_ is MaterialWord  # known before it is evaluated
-    assert names(entity(vessel).where(vessel.weight < 0.1)) == {"PaperCup"}
+    assert names(entity(vessel).where(vessel.weight != None, vessel.weight < 0.1)) == {"PaperCup"}
     assert verbalize_expression(entity(vessel).where(vessel.weight < 0.1)).startswith("Find a Vessel whose weight")
     pairs = set_of(vessel, fridge).where(BelongsIn(thing=vessel, place=fridge)).tolist()
     assert "MilkCarton" in {pair[vessel].name for pair in pairs}
@@ -91,7 +91,7 @@ def test_what_nobody_has_said_is_none(frames):
     assert {"Pot", "Apple"} <= unknown and "PaperCup" in known
     assert not unknown & known and unknown | known == names(entity(thing))
     assert NOT_KNOWN == None and DOES_NOT_APPLY == None  # noqa: E711
-    assert not NOT_KNOWN == NOT_KNOWN and not NOT_KNOWN != "red" and not NOT_KNOWN == False  # noqa: E712
+    assert NOT_KNOWN == DOES_NOT_APPLY and NOT_KNOWN != "red" and not NOT_KNOWN == False  # noqa: E712
     assert average(entity(thing.weight).where(thing.weight != None)).tolist()[0] > 0  # noqa: E711
 
 

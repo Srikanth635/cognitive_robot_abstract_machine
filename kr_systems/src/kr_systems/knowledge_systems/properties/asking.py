@@ -6,7 +6,7 @@ holds what is usual of every kind of thing, and all actions, and variables stand
     vessel, thing = variable(Vessel, properties.stored), variable(Thing, properties.stored)
     action = variable(Action, properties.stored)
 
-    entity(vessel).where(vessel.weight < 0.1)                                   # light vessels
+    entity(vessel).where(vessel.weight != None, vessel.weight < 0.1)            # light vessels
     entity(thing).where(IsFragile(thing=thing))                                 # what breaks
     set_of(action, thing).where(CanHarm(action=action, thing=thing))            # what can go wrong with what
 

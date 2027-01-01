@@ -24,7 +24,7 @@ query language (EQL), and changes nothing in CRAM.
 | `YesOrNo`, `ValueOf` | predicates with the form and the behaviour of CRAM's own | what is looked up |
 | `Learned` | answers in a file, so that nobody is asked twice | the sorts of answers |
 | `Model` | who is asked: `Claude`, `Prepared`, `Recorded`, `Journal` | nothing |
-| `NOT_KNOWN`, `DOES_NOT_APPLY` | what nobody has said, the same object in all systems | nothing |
+| `NOT_KNOWN`, `DOES_NOT_APPLY` | what nobody has said, the same object in all systems, which a query treats as CRAM treats `None` | nothing |
 
 ## Strict in form, open in content
 
@@ -62,7 +62,8 @@ A predicate is a class with named arguments that KRROOD evaluates inside of a qu
 
 * `YesOrNo`: `IsFragile(thing=mug)`. It holds only if it is known to be so. `not_` turns that around. `== False` finds what is known not to be so, and
   `== None` what is not known.
-* `ValueOf`: `WeightOf(thing=mug) < 0.5`.
+* `ValueOf`: `WeightOf(thing=mug) < 0.5`. If the weight may be unknown, `WeightOf(thing=mug) != None` has to come first, since `<`, `>` and sorting are
+  errors then, as in CRAM. `!= 0.5` also finds what is not known.
 * What is asked about two things at once is a `Triple` of KRROOD, as it is.
 
 `made(...)` makes such a class from a name, for systems whose predicates follow from what their objects have. `InUse` is what the predicates of a system go by.

@@ -64,7 +64,7 @@ def test_a_model_is_only_asked_when_told_to(tmp_path):
     noises = Noises(learned=tmp_path / "file")
     model = Prepared(answers={"noise of Pillow": {"found": "thing", "decibels": 30}, "noise of Xyz": {"found": "no such thing", "decibels": 0}})
     thing = variable(str, ["Pan", "Pillow", "Xyz"])
-    quiet = entity(thing).where(LoudnessOf(thing=thing) < 50)
+    quiet = entity(thing).where(LoudnessOf(thing=thing) != None, LoudnessOf(thing=thing) < 50)
     assert quiet.tolist() == [] and not model.asked and Noises.in_use() is not noises
     with noises.asking(model) as asked:
         assert Noises.in_use() is noises and quiet.tolist() == ["Pillow"]
@@ -106,4 +106,4 @@ def test_predicates_can_be_made_from_names():
 def test_what_is_not_known_is_one_object():
     assert pickle.loads(pickle.dumps(NOT_KNOWN)) is copy.deepcopy(NOT_KNOWN) is NOT_KNOWN
     assert pickle.loads(pickle.dumps(DOES_NOT_APPLY)) is DOES_NOT_APPLY
-    assert NOT_KNOWN == None and not NOT_KNOWN and not NOT_KNOWN < 1 and not NOT_KNOWN != 1 and NOT_KNOWN.anything is NOT_KNOWN
+    assert NOT_KNOWN == None and not NOT_KNOWN and NOT_KNOWN != 1 and NOT_KNOWN.anything is NOT_KNOWN

@@ -300,7 +300,7 @@ class _Working:
         density, form = self["density"], self["form"]
         if (
             "weight" in self.said or not {"density", *SIZES} & set(self.said) or not density.is_known
-            or self["hollow"].value != False or form.value not in tuple(FILLS_ITS_BOX) or not isinstance(self.thing, Item)
+            or self["hollow"].value == True or form.value not in tuple(FILLS_ITS_BOX) or not isinstance(self.thing, Item)
         ):  # fmt: skip
             return
         if self["weight"].said_by and "density" not in self.said:

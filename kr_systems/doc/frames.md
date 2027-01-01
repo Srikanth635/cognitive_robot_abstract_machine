@@ -251,7 +251,7 @@ Substance  Liquid (Drink, LiquidIngredient, Soup, Sauce), DryFood, Seasoning (Sp
 
 ```python
 entity(thing).where(thing.is_a("StorageVessel"), thing.belongs_in("Fridge"))
-entity(thing).where(thing.is_a("ElectricDevice"), thing.weight > 2)
+entity(thing).where(thing.is_a("ElectricDevice"), thing.weight != None, thing.weight > 2)
 ```
 
 `knowledge/placing.py` holds every new frame to this, whether a person or a language model describes it, also one that a query asked for:
@@ -404,7 +404,7 @@ thing, anything = variable(KnownThing, frames.stored), variable(KnownFrame, fram
 action, other = variable(KnownAction, frames.stored), variable(KnownAction, frames.stored)
 step, state = variable_from(action.steps), frames.states()
 
-entity(vessel).where(vessel.weight < 0.1)  # Find a Vessel whose weight is less than 0.1
+entity(vessel).where(vessel.weight != None, vessel.weight < 0.1)  # light vessels of which the weight is known
 entity(thing).where(thing.material == "cardboard", BelongsIn(thing=thing, place=fridge))
 entity(place).where(BelongsIn(thing=plate, place=place))  # where plates are kept
 entity(anything).where(Causes(frame=anything, state="clean", value=False))  # what makes something dirty, done or not
@@ -456,7 +456,7 @@ What stands second is a variable, a class, a frame, a name such as `"Fridge"`, o
 ```python
 thing, action, other = frames.things(), frames.actions(), frames.actions()
 
-entity(thing).where(thing.is_a("Vessel"), thing.weight < 0.1)
+entity(thing).where(thing.is_a("Vessel"), thing.weight != None, thing.weight < 0.1)
 entity(thing).where(thing.belongs_in("Fridge"), thing.material == "cardboard")
 set_of(action, other).where(action.enables(other))
 ```
@@ -540,13 +540,14 @@ poured from: both fit a vessel. `of=thing` says it for one kind or one annotatio
 answer the roles are filled, and `enables`, `causes` and `requires` say whether it *is* the same one: picking up the mug enables putting down that mug, and not another.
 
 * `thing.has_slot("open")` finds what is open or closed, and `thing.open == True` what is usually open. A state that a thing cannot be in is `does not apply`:
-  `mug.peeled`. In a query that is passed over like what is not known.
+  `mug.peeled`. In a query that is like what is not known.
 * `IsFixed(frame=thing, slot="material")` finds what is always of the same material: a wooden spoon is of wood, or it would be something else. A `Glass` is not
   among them, since some are of plastic. The few such facts are listed in `frame_classes/fixed.py`, and only a person adds to them. They are inherited, and neither a
   description, an observation nor an answer changes them. If something is clearly seen to be otherwise, it is another kind of thing: a "paper cup" of ceramic with
   the size of a mug is held against the other frames, taken for the one that fits, and nothing is learned from it. That a thing `IsA` vessel is always so as well,
   and `change.is_certain` says the same of what an action brings about.
-* `thing.washing_care` says how careful one usually is when washing it: `little`, `some` or `much`, in that order, so `thing.washing_care > "some"` works.
+* `thing.washing_care` says how careful one usually is when washing it: `little`, `some` or `much`, in that order, so `thing.washing_care > "some"` works
+  for what it is known of.
   It follows from what the thing is usually made of, and is as sure as the material is (glass 0.93, much care for glass 0.85, so 0.79 for a `Glass`). A new kind of
   glass needs no entry. What is said of a kind itself counts more: a `CuttingKnife` is steel, but sharp. If the material of one thing was seen or said, that counts for it.
 * `thing.single_use == True` finds what is usually thrown away after use, such as a paper cup or an empty can. `has_slot("washed")` does not hold for these, although it does for other vessels.
@@ -557,8 +558,9 @@ answer the roles are filled, and `enables`, `causes` and `requires` say whether 
   (`knowledge/physics.py`), which no query finds and no model is told. A material that a model describes itself is not in it, so weights are not checked against that one.
 * Care and single use are advice. They are shown when something is washed, and change neither the steps nor what is refused.
 * A word that is in no list is an error: `thing.colour == "redd"`.
-* What nobody has said is `not known`. That is neither equal (except to `None`), more nor less than anything, so `thing.single_use == False` finds what is known to be kept.
-  `not_(thing.single_use)` also finds everything of which it is not known.
+* What nobody has said is `not known`. In a query it is what `None` is in CRAM. `thing.single_use == False` finds what is known to be kept.
+  `not_(thing.single_use)` and `thing.single_use != True` also find everything of which it is not known. To ask whether it is more or less, or to sort by it, is an
+  error, so ask for what is known first: `where(thing.weight != None, thing.weight < 0.1)`.
 * A state by itself says nothing of the role: `held == True` is the same for the source of pouring and the target of picking up. So a query that joins `causes` and `requires`
   needs `of=thing` in both, or `enables`. A state that is about two things, such as `robot.location == target.location`, is only equal to one with the same roles.
   `enables` compares what these roles stand for.

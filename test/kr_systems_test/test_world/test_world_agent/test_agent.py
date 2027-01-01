@@ -225,7 +225,11 @@ def test_who_relied_on_what_was_only_noted_can_be_queried(world, kitchen):
 
 def test_a_query_says_if_its_predicates_have_sources_of_their_own(world, kitchen):
     thing = variable(HasRootBody, [kitchen.mug, kitchen.vase])
-    assert world.ask(entity(thing).where(FillLevelOf(thing=thing) > 0.1)).source is FactSource.SEVERAL
+    filled = entity(thing).where(
+        FillLevelOf(thing=thing) != None,  # noqa: E711
+        FillLevelOf(thing=thing) > 0.1,
+    )
+    assert world.ask(filled).source is FactSource.SEVERAL
     assert world.ask(entity(thing).where(IsUpright(thing=thing))).source is FactSource.MEASURED
 
 

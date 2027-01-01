@@ -114,7 +114,7 @@ def test_what_is_not_known(item):
     assert found(item, IsFragile(thing=item) == False) == {"apple", "table", "steel mug"}
     assert found(item, not_(IsFragile(thing=item))) == {"apple", "table", "steel mug", "salt"}, "as not_ is in CRAM"
     assert found(item, IsFragile(thing=item) != None) == everything - {"salt"}
-    assert found(item, IsFragile(thing=item) != False) == {"mug", "mug on the floor"}
+    assert found(item, IsFragile(thing=item) != False) == {"mug", "mug on the floor", "salt"}
     assert found(item, MaterialOf(thing=item) == None) == {"salt"}
     assert found(item, not_(IsSticky(thing=item))) == everything
 

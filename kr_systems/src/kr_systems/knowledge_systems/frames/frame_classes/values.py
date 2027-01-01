@@ -94,7 +94,8 @@ class Quantity(float):
         return one == two
 
     def __ne__(self, other: object) -> bool:
-        return other is not NOT_KNOWN and not self == other
+        """What is not known is different as well."""
+        return not self == other
 
     def __lt__(self, other: typing.Any) -> bool:
         one, two = self._both(other)

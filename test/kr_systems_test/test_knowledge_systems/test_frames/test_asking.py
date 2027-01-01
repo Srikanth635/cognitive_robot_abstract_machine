@@ -23,6 +23,7 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
 )
 from .small_worlds import world_with
 
+from kr_systems import UnknownHasNoOrder
 from kr_systems.knowledge_systems.frames import (
     FrameGenerator,
     KnowledgeBase,
@@ -133,13 +134,16 @@ def test_a_slip_is_pointed_out_instead_of_finding_nothing(frames):
         entity(action).where(action.causes("claen")).tolist()
 
 
-def test_what_nobody_said_is_passed_over(frames):
+def test_what_nobody_said_is_different_from_every_value(frames):
     thing = frames.things()
     unknown = next(frame for frame in every(frames, KnownFrame) if frame.sort == "thing" and frame.weight is NOT_KNOWN)
-    for query in (thing.weight < 1, thing.weight >= 1, thing.weight == 1, thing.weight != 1):
-        assert unknown.name not in names(entity(thing).where(query))
+    assert unknown.name not in names(entity(thing).where(thing.weight == 1))
+    assert unknown.name in names(entity(thing).where(thing.weight != 1)) & names(entity(thing).where(not_(thing.weight == 1)))
+    for query in (thing.weight < 1, thing.weight >= 1):
+        with pytest.raises(UnknownHasNoOrder):
+            entity(thing).where(query).tolist()
+        assert unknown.name not in names(entity(thing).where(thing.weight != None, query))  # noqa: E711
     assert not unknown.weight and not unknown.weight.anything and list(unknown.weight) == []
-    assert unknown.name in names(entity(thing).where(not_(thing.weight < 1)))
 
 
 # Actions, their conditions and their steps ------------------------------------------------------

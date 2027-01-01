@@ -6,7 +6,7 @@ all frames, and variables stand for those of a class::
     vessel, fridge = variable(Vessel, frames.stored), variable(frames.kind("Fridge"), frames.stored)
     action, other = variable(KnownAction, frames.stored), variable(KnownAction, frames.stored)
 
-    entity(vessel).where(vessel.weight < 0.1)                               # light vessels
+    entity(vessel).where(vessel.weight != None, vessel.weight < 0.1)        # light vessels
     entity(vessel).where(BelongsIn(thing=vessel, place=fridge))             # those that are kept in a fridge
     entity(action).where(action.after.robot.hand_empty == True)             # after which the hand is empty
     set_of(action, other).where(Enables(first=action, then=other))          # what makes what possible

@@ -9,7 +9,8 @@ properties = Properties()
 vessel, thing = variable(Vessel, properties.stored), variable(Thing, properties.stored)
 other, action = variable(Thing, properties.stored), variable(Action, properties.stored)
 
-print("Light vessels:", entity(vessel).where(vessel.weight < 0.1).tolist())
+light = entity(vessel).where(vessel.weight != None, vessel.weight < 0.1)  # noqa: E711
+print("Light vessels:", light.tolist())
 print("What breaks:", entity(thing).where(IsFragile(thing=thing)).tolist())
 query = entity(other).where(Matches(one=properties.of("Milk"), other=other, action=Pouring))
 print("What milk can be poured into or from:", query.tolist())
@@ -19,7 +20,7 @@ print(
 )
 pairs = set_of(action, thing).where(CanHarm(action=action, thing=thing, because="tippable"))
 print("What topples, and when:", [(each[action], each[thing]) for each in pairs.tolist()])
-print("The same in English:", verbalize_expression(entity(vessel).where(vessel.weight < 0.1)))
+print("The same in English:", verbalize_expression(light))
 
 print("\nThe usual mug, and one that the world says is made of steel:")
 for mug in (properties.of("Mug"), Mug(name="mug_3", material="steel")):

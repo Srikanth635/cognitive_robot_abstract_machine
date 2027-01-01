@@ -84,7 +84,7 @@ def test_what_is_not_known_or_does_not_apply_is_none(properties):
     thing = properties.things()
     assert {"Water", "Milk"} <= names(entity(thing).where(thing.weight == None))
     assert not {"Water", "Milk"} & names(entity(thing).where(thing.weight != None))
-    assert not {"Water", "Milk"} & names(entity(thing).where(thing.weight > 0))
+    assert not {"Water", "Milk"} & names(entity(thing).where(thing.weight != None, thing.weight > 0))
 
 
 def test_two_things_at_once(properties):
@@ -93,7 +93,7 @@ def test_two_things_at_once(properties):
     found = {(pair[one].name, pair[other].name) for pair in pairs}
     assert ("Mug", "Table") in found and ("Apple", "Plate") in found
     assert not {("Table", "Floor"), ("Mug", "Bowl"), ("Milk", "Table")} & found
-    pairs = set_of(one, other).where(one.fragile == True, other.fragile == True, one.weight < other.weight)
+    pairs = set_of(one, other).where(one.fragile == True, other.fragile == True, one.weight != None, other.weight != None, one.weight < other.weight)
     assert ("Glass", "Plate") in {(pair[one].name, pair[other].name) for pair in pairs.tolist()}
 
 
