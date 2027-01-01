@@ -234,6 +234,8 @@ step.learn_from_try(worked=False, source=watch.source, causes=watch.causes(failu
    it is the distance to obstacles. Otherwise it is only noted for the place or the grasp, which stays possible, since another spot may do.
    An action that is done can still end badly: `watch.leaning_at_the_end` says what the robot has touched and is still not free from then, so that
    no other action can begin.
+   The causes are asked as well (`Expert.explain_failure`). They say which of the decided numbers brought about what was seen, and which way to go. What the
+   onlooker found about the same number counts more.
 2. **It is kept** as a `FailedValue`: the sort of step, the value, what went wrong (`WentWrong`), where to look instead (higher, lower,
    another), who has seen it, and the evidence. One more failure speaks for it, and a try in which the same value works speaks against it.
 3. **Something else is taken.** The model hears what failed and why, and an answer that is too close to it is refused (within a tenth of the
