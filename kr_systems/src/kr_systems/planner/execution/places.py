@@ -224,7 +224,8 @@ class PlacesInSpot:
         low = np.array([area.min_x, area.min_y], dtype=float) + half_size
         high = np.array([area.max_x, area.max_y], dtype=float) - half_size
         sides = [
-            np.arange(0, max(end, 0) + 1e-9, self.step) for end in np.maximum(high, -low)
+            np.arange(0, max(end, 0) + 1e-9, self.step)
+            for end in np.maximum(high, -low)
         ]
         points = np.array(
             [
@@ -277,8 +278,14 @@ class PlacesInSpot:
         box = self._own_box(thing=thing)
         half_size = max(float(box.max_x - box.min_x), float(box.max_y - box.min_y)) / 2
         obstacles = self._obstacles(thing=thing)
-        free = self._free_event(half_size=half_size, obstacles=obstacles)
-        if free.is_empty():
+        events = (
+            self._free_event(
+                half_size=half_size, obstacles=obstacles, gap_to_seats=each
+            )
+            for each in (self.least_gap, 0.0)
+        )
+        free = next((each for each in events if not each.is_empty()), None)
+        if free is None:
             return []
         points = uniform_measure_of_event(free).sample(amount=self.sampled_points)
         top = self.comparison.layout.top
@@ -312,15 +319,24 @@ class PlacesInSpot:
         return min(float(each) for each in sides)
 
     def _free_event(
-        self, *, half_size: float, obstacles: list[VolumetricBoundingBox]
+        self,
+        *,
+        half_size: float,
+        obstacles: list[VolumetricBoundingBox],
+        gap_to_seats: float,
     ) -> Event:
         """
+        :param gap_to_seats: How far the thing stays away from what belongs to the
+            seats, in metres, so that what comes there has room in its whole spot.
         :return: Where the middle of a thing can be.
         """
-        free = self.comparison.layout.shared_area(clearance=half_size)
+        free = self.comparison.layout.shared_area(clearance=half_size + gap_to_seats)
         for obstacle in obstacles:
-            obstacle.enlarge_all(amount=half_size + self.least_gap)
-            taken = obstacle.simple_event.as_composite_set()
+            enlarged = obstacle.bloat(
+                x_amount=half_size + self.least_gap,
+                y_amount=half_size + self.least_gap,
+            )
+            taken = enlarged.simple_event.as_composite_set()
             free = free - taken.marginal(variables=SpatialVariables.xy)
         return free
 
