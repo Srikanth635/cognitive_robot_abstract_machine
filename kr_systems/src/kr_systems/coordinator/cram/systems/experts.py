@@ -1129,7 +1129,7 @@ class ImageSchemasExpert(Expert):
         }
         if following.unseen and changing - told:
             return []
-        run = dataclasses.replace(following.summary, source=source.name)
+        run = following.summary
         self.system.remember(following)
         words = f"of {event.name} that {len(run.seen)} of {len(event.scenes)} scenes were seen"
         if run.missing:

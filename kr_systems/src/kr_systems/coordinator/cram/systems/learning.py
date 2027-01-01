@@ -12,11 +12,19 @@ from kr_systems.cram_interface.statecharts import (
     LifeCycleValue,
     TickingExecutorExtension,
 )
-from kr_systems.knowledge_systems.image_schemas import Following, ImageSchemas, ImageSchemaError
+from kr_systems.cram_interface.things import HasSupportingSurface
+from kr_systems.knowledge_systems.image_schemas import (
+    Following,
+    ImageSchemas,
+    ImageSchemaError,
+)
 from kr_systems.knowledge_systems.image_schemas.actions import action_called
-from kr_systems.knowledge_systems.image_schemas.digital_twin.watching import SceneWatcher
+from kr_systems.knowledge_systems.image_schemas.digital_twin.watching import (
+    SceneWatcher,
+)
 from kr_systems import TEXT, Contract, list_of, one_of, record
-from typing_extensions import TYPE_CHECKING, Any, Mapping, Self
+from kr_systems.world.world_agent import CarrierOf
+from typing_extensions import TYPE_CHECKING, Any, Mapping, Self, Sequence
 
 from kr_systems.coordinator import Result, Structure
 from kr_systems.coordinator.words import Requirement
@@ -97,14 +105,45 @@ class SceneFollower(TickingExecutorExtension):
 
         :return: The roles that somebody can be named for.
         """
-        hand = self.one.arm.end_effector
-        found = {"hand": hand, "object": self.one.thing.root}
-        if self.one.open is not None and self.one.places is None:
-            found["goal"] = body_behind(vars(node)[self.one.open])
-        known = action_called(self.one.action)
+        one = self.one
+        known = action_called(one.action)
+        roles = () if known is None else known.roles
+        found = {"hand": one.arm.end_effector, "object": one.thing.root}
+        if one.open is not None and one.places is None:
+            found["goal"] = body_behind(vars(node)[one.open])
         if known is None:
             return found
-        return {role: each for role, each in found.items() if role in known.roles}
+        found |= self._surfaces(node=node, roles=roles)
+        return {role: each for role, each in found.items() if role in roles}
+
+    def _surfaces(self, *, node: Action, roles: Sequence[str]) -> Mapping[str, Any]:
+        """
+        :param roles: What the event calls those who take part.
+        :return: What the thing stands on before the action, and what it is put on, as
+            far as somebody knows that.
+        """
+        stands_on, is_put_on = "support", "support"
+        if "other support" in roles:
+            is_put_on = "other support"
+        found = {stands_on: self._carrier()}
+        if self.one.places is not None:
+            option = self.one.places.option_behind(pose=vars(node)[self.one.open])
+            found[is_put_on] = None if option is None else option.thing
+        return {role: each for role, each in found.items() if each is not None}
+
+    def _carrier(self) -> HasSupportingSurface | None:
+        """
+        :return: What the thing stands on now.
+        """
+        thing = self.one.thing
+        own = (thing.root, *thing.root.child_kinematic_structure_entities)
+        surfaces = [
+            each
+            for each in self.one.world.world.semantic_annotations
+            if isinstance(each, HasSupportingSurface) and each.root not in own
+        ]
+        question = CarrierOf(thing=thing, among=surfaces)
+        return self.one.world.ask(question, asked_by="image schemas").holds
 
 
 # %% what a result means for the causes
