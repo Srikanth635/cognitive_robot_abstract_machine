@@ -1,8 +1,11 @@
 """What is remembered of a thing, and how it changes the next prediction."""
 
+import json
+
 import pytest
 from krrood.entity_query_language.factories import entity, variable
 
+from kr_systems import Trust
 from kr_systems.knowledge_systems.sensorimotor import (
     FLANAGAN_2006,
     OURS,
@@ -54,7 +57,7 @@ def test_one_lift_is_enough(system):
     assert (weight(system).value, weight(system).source) == (0.3, Source.THIS_THING)
     heavier, [new] = lift(system, weighs=0.45)
     assert heavier.event_ending("Lift").outcome is Outcome.TOO_LATE and "heavier" in advice(heavier)[0]
-    assert (new.value, new.said_by) == (0.45, FLANAGAN_2006) and weight(system).value == 0.45
+    assert (new.value, new.source) == (0.45, FLANAGAN_2006) and weight(system).value == 0.45
     again, new = lift(system, weighs=0.45)
     assert new == [] and advice(again) == [] and again.problems == []
 
@@ -92,7 +95,7 @@ def test_others_of_its_kind(system):
 def test_without_a_sensor_only_the_side_is_known(system):
     late = {"expected_between": {"Lift": (1.5, 2.5)}, "cues": {"weight": 0.3}}
     _, [new] = lift(system, at=3.5, **late)
-    assert (new.value, new.more_than, new.said_by) == (None, 0.3, OURS)
+    assert (new.value, new.more_than, new.source) == (None, 0.3, OURS)
     assert weight(system, cues={"weight": 0.3}).value is None  # the cue was wrong
     assert weight(system, cues={"weight": 0.6}).value == 0.6
     _, [new] = lift(system, at=1.2, expected_between=late["expected_between"], cues={"weight": 0.6})
@@ -184,3 +187,33 @@ def test_a_lift_that_never_began_says_nothing_of_the_weight(system):
     action.event_ending("Reach").movement = Movement(begins=0.0, ends=1.0)
     compare(action, [Observation(makes_contact=True, tracked_object="mug", with_object=HAND, at=1.0)], is_over=True)
     assert action.event_of(LiftOff).outcome is Outcome.MISSING and system.learn_from(action) == []
+
+
+# What was only simulated
+
+
+def test_what_a_robot_felt_is_not_replaced_by_a_simulation(system):
+    for weighs, is_simulation in ((0.4, False), (0.9, True)):
+        picking_up = system.expect("PickingUp", object="mug", support=TABLE, hand=HAND)
+        seen = [
+            Observation(makes_contact=True, tracked_object="mug", with_object=HAND, at=1.0),
+            Observation(makes_contact=False, tracked_object="mug", with_object=TABLE, at=2.0, measured={"weight": weighs}),
+        ]
+        compare(picking_up, seen, is_over=True, is_simulation=is_simulation)
+        system.learn_from(picking_up)
+    assert weight(system).value == 0.4
+    [kept] = [each for each in system.memory.entries if each.property == "weight"]
+    assert kept.trust is Trust.SEEN and not kept.is_hypothesis
+
+
+def test_what_was_felt_in_a_simulation_says_so(system):
+    lift(system, weighs=0.3)
+    [kept] = [each for each in system.memory.entries if each.property == "weight"]
+    assert kept.trust is Trust.SIMULATED and kept.said_by is None
+
+
+def test_a_file_from_before_is_still_read(system, tmp_path):
+    entry = {"thing": "mug", "kind": "Mug", "property": "weight", "value": 0.3, "said_by": OURS}
+    (tmp_path / "felt.json").write_text(json.dumps({"remembered": [entry]}))
+    [kept] = SensorimotorSystem(remembered=tmp_path / "felt.json").memory.entries
+    assert (kept.value, kept.source) == (0.3, OURS)

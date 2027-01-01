@@ -50,12 +50,14 @@ class Condition(Expectation):
     """What tells so.  None if it is only supposed."""
     looked: bool | None = None
     """Whether it was so when somebody looked at the world before the action.  None if nobody did."""
+    is_simulation: bool = True
+    """Whether the world that was looked at is only a simulation."""
 
     @property
     def evidence(self) -> list[Evidence]:
         if self.observed is not None:
-            return [Evidence(agrees=self.holds, what=f"observed at {self.observed.at:g} s", source=OBSERVED)]
-        return [] if self.looked is None else [Evidence(agrees=self.looked, what="a look before the action", source="the world")]
+            return [Evidence(agrees=self.holds, what=f"observed at {self.observed.at:g} s", source=OBSERVED, is_simulation=self.is_simulation)]
+        return [] if self.looked is None else [Evidence(agrees=self.looked, what="a look before the action", source="the world", is_simulation=self.is_simulation)]
 
     @property
     def is_from_before(self) -> bool:
@@ -166,6 +168,10 @@ class Action(Expectation):
     phases: list[Phase] = field(default_factory=list)
     unexpected: list[Observation] = field(default_factory=list)
     """What happened to something held in it without being predicted."""
+    is_simulation: bool = True
+    """Whether what it was compared with is only a simulation."""
+    description: typing.Any = field(default=None, repr=False)
+    """The answer that its phases are from, unchanged.  None for an action that is joined from others."""
 
     @property
     def events(self) -> list[SensorimotorEvent]:

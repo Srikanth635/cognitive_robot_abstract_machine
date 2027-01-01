@@ -54,6 +54,7 @@ def compare(
     expected_between: Mapping[str, tuple[float, float]] | None = None,
     now: float | None = None,
     watched: Collection[typing.Any] | None = None,
+    is_simulation: bool = True,
 ) -> Action:
     """
     Notes at each event of the action what became of it.  It can be called again and again while the action goes on, with everything that was
@@ -65,7 +66,9 @@ def compare(
         of what follows from the movements (:attr:`SensorimotorEvent.predicted`).  Without either nothing is too early or too late.
     :param now: the time by that clock, so that something can be missing before the action is over.
     :param watched: the things that somebody looked at.  Nothing is missing that is about others only.  Without it everything was looked at.
+    :param is_simulation: whether nothing real was looked at.  Whoever follows a real robot has to say so.
     """
+    _note_who_looked(action, is_simulation)
     watched = () if observed is None else watched
     seen, windows, cast = sorted(observed or (), key=lambda each: each.at), expected_between or {}, Cast(things=dict(action.things))
     left, latest = list(seen), float("-inf")
@@ -94,6 +97,11 @@ def compare(
     for event in action.events:
         _before_its_turn(action, event)
     return action
+
+
+def _note_who_looked(action: Action, is_simulation: bool) -> None:
+    for each in (action, *action.events, *action.disturbances, *action.conditions):
+        each.is_simulation = is_simulation
 
 
 def _that_lasted(touches: list[Observation], seen: list[Observation]) -> list[Observation]:
@@ -177,14 +185,16 @@ def _before_its_turn(action: Action, event: SensorimotorEvent) -> None:
     )  # fmt: skip
 
 
-def look_before(action: Action, touches: Callable[[typing.Any, typing.Any], bool | None]) -> list[Condition]:
+def look_before(action: Action, touches: Callable[[typing.Any, typing.Any], bool | None], *, is_simulation: bool = True) -> list[Condition]:
     """
     Checks what an action needs from before it, by the world as it is.  What only words say, such as a state, stays as it is supposed.
 
     :param touches: whether two things touch now, or None if nobody can tell.
+    :param is_simulation: whether that world is only a simulation.
     :return: what is not so.
     """
     for each in action.needed_before:
+        each.is_simulation = is_simulation
         if each.is_about_contact and not isinstance(each.first, Role) and not isinstance(each.second, Role):
             do_touch = touches(each.first, each.second)
             each.looked = None if do_touch is None else do_touch is (each.relation is not Relation.IS_FREE_OF)

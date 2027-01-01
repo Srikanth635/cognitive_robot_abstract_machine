@@ -90,6 +90,8 @@ class EventWatcher(TickingExecutorExtension):
     """
     cues: Callable[[CoraplexAction], Mapping[str, float] | None] | None = None
     """What somebody takes the properties of the thing to be before an action, such as ``{"fill level": 0.9}``.  They can come from another system."""
+    is_simulation: bool = True
+    """Whether the world is only simulated.  Whoever follows a real robot has to say so."""
     every: int = 5
     """After how many ticks of the plan to look.  While an event is due it looks at every tick."""
     actions: list[Action] = field(default_factory=list)
@@ -134,9 +136,10 @@ class EventWatcher(TickingExecutorExtension):
                 if is_over and id(action) not in self._over:
                     self._over.add(id(action))
                     self.learned += self.system.learn_from(action)
+                    self.system.remember(action)
 
     def _compare(self, action: Action, is_over: bool, now: float) -> None:
-        compare(action, self.observer.seen[self._first[id(action)] :], is_over=is_over, now=now, watched=self._watched)
+        compare(action, self.observer.seen[self._first[id(action)] :], is_over=is_over, now=now, watched=self._watched, is_simulation=self.is_simulation)
 
     @property
     def _watched(self) -> list[Body]:
@@ -261,7 +264,7 @@ class EventWatcher(TickingExecutorExtension):
             type(node).__name__, object=body, hand=node.arm.end_effector.tool_frame, support=support, kind=_kind_of(node),
             cues=None if self.cues is None else self.cues(node), **more
         )
-        self.not_ready += [(action, each) for each in look_before(action, self.touch)]
+        self.not_ready += [(action, each) for each in look_before(action, self.touch, is_simulation=self.is_simulation)]
         self._begun[id(node)], self._nodes[id(action)] = action, node
         self._steps[id(action)] = movements_of(node, action)
         self._first[id(action)] = len(self.observer.seen)

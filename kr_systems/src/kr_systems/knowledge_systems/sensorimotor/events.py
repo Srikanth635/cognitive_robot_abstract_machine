@@ -55,7 +55,7 @@ class SensoryPrediction(Expectation):
         seen = self.event.observed if self.event is not None else None
         if seen is None or seen.senses is None:
             return []
-        return [Evidence(agrees=self.sense in seen.senses, what=f"sensed by {' and '.join(sorted(seen.senses)) or 'nothing'}", source=OBSERVED)]
+        return [Evidence(agrees=self.sense in seen.senses, what=f"sensed by {' and '.join(sorted(seen.senses)) or 'nothing'}", source=OBSERVED, is_simulation=self.event.is_simulation)]
 
 
 @dataclass(eq=False, kw_only=True)
@@ -225,6 +225,10 @@ class SensorimotorEvent(Expectation):
     outcome: Outcome = Outcome.NOT_YET
     observed: Observation | None = None
     surprises: list[Surprise] = field(default_factory=list)
+    is_simulation: bool = True
+    """Whether what it was compared with is only a simulation."""
+    earlier: list[Evidence] = field(default_factory=list)
+    """What was seen when the same was done before."""
 
     def __post_init__(self) -> None:
         for each in self.predictions:
@@ -233,8 +237,10 @@ class SensorimotorEvent(Expectation):
     @property
     def evidence(self) -> list[Evidence]:
         if self.outcome in (Outcome.NOT_YET, Outcome.NOT_SAID):
-            return []
-        return [Evidence(agrees=self.outcome is Outcome.AS_PREDICTED, what=f"{self}: {self.outcome}", source=OBSERVED), *(Evidence(agrees=False, what=str(each), source=OBSERVED) for each in self.surprises)]
+            return [*self.earlier]
+        against = [*map(str, self.surprises), *(f"it was not noticed by {each}" for each in sorted(self.missed_senses))]
+        now = [(self.outcome is Outcome.AS_PREDICTED, f"{self}: {self.outcome}"), *((False, each) for each in against)]
+        return [*self.earlier, *(Evidence(agrees=agrees, what=what, source=OBSERVED, is_simulation=self.is_simulation) for agrees, what in now)]
 
     @property
     def predicted(self) -> PredictedTime | None:

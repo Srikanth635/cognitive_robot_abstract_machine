@@ -25,7 +25,7 @@ from kr_systems.knowledge_systems.causal.runs import Run
 from kr_systems.knowledge_systems.causal.words import Role
 from kr_systems.knowledge_systems.image_schemas.actions import action_called
 from kr_systems.knowledge_systems.image_schemas.digital_twin import ImageSchemas
-from kr_systems import NOT_KNOWN, Happening, Learned, Standing, Statement
+from kr_systems import NOT_KNOWN, Happening, Learned, Statement
 from kr_systems.learned import write_json
 from kr_systems.knowledge_systems.frames.coraplex import Advice, DesignatorAdvisor
 from kr_systems.knowledge_systems.frames import FrameGenerator, KnowledgeBase, household
@@ -977,13 +977,11 @@ class FlanaganExpert(FollowingExpert):
         not come true leads to that value, and from there to whoever it is from.
         """
         found = []
-        phases = (each for one in self._followed(step=step) for each in one.phases)
-        for phase in phases:
-            event = phase.ends_with
-            if event.standing is not Standing.DISAGREED:
-                continue
+        for event in (
+            each for one in self._followed(step=step) for each in one.problems
+        ):
             words = (
-                f"{phase.name}: predicted {event}, and it came out as {event.outcome}"
+                f"{event.phase}: predicted {event}, and it came out as {event.outcome}"
             )
             went_by = self._value_behind(step=step, event=event)
             found.append(
@@ -1321,7 +1319,9 @@ def all_five(
         ),
         FlanaganExpert(
             system=SensorimotorSystem(
-                learned=file_named("flanagan"), remembered=file_named("flanagan felt")
+                learned=file_named("flanagan"),
+                remembered=file_named("flanagan felt"),
+                seen=file_named("flanagan seen"),
             )
         ),
         ImageSchemasExpert(system=schemas),

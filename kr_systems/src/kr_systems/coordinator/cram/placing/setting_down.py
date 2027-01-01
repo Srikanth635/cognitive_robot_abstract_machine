@@ -260,6 +260,11 @@ class SetDownUntilItStands(
     What tells whether it stands.
     """
 
+    is_simulation: bool
+    """
+    Whether nothing real is touched.
+    """
+
     further_at_most: float
     """
     How much lower than believed a surface may be, in m.
@@ -447,7 +452,11 @@ class SetDownUntilItStands(
                 )
             )
         compare(
-            self._placing, seen, now=seconds, expected_between=self._expected_between()
+            self._placing,
+            seen,
+            now=seconds,
+            expected_between=self._expected_between(),
+            is_simulation=self.is_simulation,
         )
         self.system.learn_from(self._placing)
 
@@ -490,6 +499,11 @@ class OpenOnlyIfItStands(PlanTransformation[PlaceAction]):
     What tells whether the thing stands.
     """
 
+    is_simulation: bool = True
+    """
+    Whether nothing real is touched. Whoever moves a real robot has to say so.
+    """
+
     further_at_most: float = 0.03
     """
     How much lower than believed a surface may be, in m.
@@ -519,6 +533,7 @@ class OpenOnlyIfItStands(PlanTransformation[PlaceAction]):
             report=self.report,
             system=self.system,
             touch=self.touch,
+            is_simulation=self.is_simulation,
             further_at_most=self.further_at_most,
             higher_at_most=self.higher_at_most,
             feeling_speed=min(self.feeling_speed, speed),

@@ -41,7 +41,7 @@ from krrood.symbolic_math.symbolic_math import (
     trinary_if_cases,
 )
 from krrood_spatial_math.spatial_types import Pose3Dimensional
-from kr_systems.knowledge_systems.sensorimotor import FlowBegins, Movement, compare
+from kr_systems.knowledge_systems.sensorimotor import FlowBegins, FlowEnds, Movement, compare
 from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem, StreamObserver
 from kr_systems.careful_execution.tilt_until_it_runs import can_be_watched, vessel_of
 from typing_extensions import Any
@@ -333,6 +333,11 @@ class PourUntilThereIsEnough(
     Who predicted when it runs, and learns from what came.
     """
 
+    is_simulation: bool
+    """
+    Whether nothing real is poured.
+    """
+
     flow: Flow = field(default_factory=Flow)
     """
     How it is to run.
@@ -479,11 +484,13 @@ class PourUntilThereIsEnough(
         result.level = result.receiver.fill_level
         result.arrived = result.level - self._level_before
         never = (float("inf"), float("inf"))
+        stops = result.pouring.event_of(FlowEnds)
         compare(
             result.pouring,
             self.is_over.stream.seen,
             is_over=result.arrived > 0 or is_empty,
-            expected_between={"Pour": never} if is_empty else {},
+            expected_between={stops.phase: never} if is_empty else {},
+            is_simulation=self.is_simulation,
         )
         self.system.learn_from(result.pouring)
         self.report.append(result)
@@ -518,6 +525,11 @@ class StopTiltingAtTheLevel(PlanTransformation[PouringAction]):
     Who predicts when it runs.
     """
 
+    is_simulation: bool = True
+    """
+    Whether nothing real is poured. Whoever moves a real robot has to say so.
+    """
+
     def is_applicable(self, *, plan_node: PouringAction) -> bool:
         return can_be_watched(plan_node)
 
@@ -540,6 +552,7 @@ class StopTiltingAtTheLevel(PlanTransformation[PouringAction]):
             result=self._expected(pour=plan_node),
             report=self.report,
             system=self.system,
+            is_simulation=self.is_simulation,
             flow=flow,
             turning_speed=min(flow.fastest_tilting, tilting.cruise_angular_velocity),
         )

@@ -248,6 +248,7 @@ class PhaseFollower(GoesAlong):
             only_in=node,
             cues=self._said_by_others,
             feel=self._felt,
+            is_simulation=self.one.source.is_simulation,
         )
 
     def _said_by_others(self, node: Action) -> Mapping[str, float]:

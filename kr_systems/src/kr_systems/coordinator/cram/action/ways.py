@@ -723,6 +723,7 @@ class StopAtTheLevel(Way):
                 wanted=wanted,
                 report=helpers.poured,
                 system=helpers.flanagan,
+                is_simulation=one.source.is_simulation,
                 said_level=one.reliable_number(property_name="fill_level"),
             )
         ]
@@ -789,6 +790,7 @@ class LetGoOnlyOnContact(Way):
                 one=one,
                 report=helpers.put_down,
                 system=helpers.flanagan,
+                is_simulation=one.source.is_simulation,
                 touch=helpers.touch,
             )
         ]

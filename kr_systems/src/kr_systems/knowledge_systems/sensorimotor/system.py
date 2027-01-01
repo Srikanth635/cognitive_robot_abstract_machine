@@ -11,9 +11,11 @@ from kr_systems import KnowledgeSystem, Learned, Statement
 from kr_systems.knowledge_systems.sensorimotor import actions as known
 from kr_systems.knowledge_systems.sensorimotor.building import build, join
 from kr_systems.knowledge_systems.sensorimotor.checks import FOUND, problems_of, read
+from kr_systems.knowledge_systems.sensorimotor.events import OBSERVED
 from kr_systems.knowledge_systems.sensorimotor.memory import Remembered, SensorimotorMemory, pace_of
 from kr_systems.knowledge_systems.sensorimotor.phases import Action
 from kr_systems.knowledge_systems.sensorimotor.questions import AskedAction, PhasesOfAnAction
+from kr_systems.knowledge_systems.sensorimotor.runs import Run, hold_against
 from kr_systems.knowledge_systems.sensorimotor.words import Role, SensorimotorError
 
 
@@ -29,11 +31,13 @@ class SensorimotorSystem(KnowledgeSystem):
     All of it is a hypothesis: a model said what is to be expected, and it is compared with what happened.  Whoever acts decides what to do about it.
     """
 
-    def __init__(self, learned: Path | str | None = None, remembered: Path | str | None = None):
+    def __init__(self, learned: Path | str | None = None, remembered: Path | str | None = None, seen: Path | str | None = None):
         """
         :param learned: a file for what models say.  Without one it is forgotten with this object.
         :param remembered: the same for what was felt of things.
+        :param seen: the same for how actions went, see :meth:`remember`.
         """
+        self._seen = Learned(seen, sorts=("actions",), needs=("said", "runs"), error=SensorimotorError)
         self.memory = SensorimotorMemory(remembered)
         self._learned = Learned(learned, sorts=("actions",), needs=("found",), error=SensorimotorError)
         self._library = Learned(known.LIBRARY, sorts=("actions",), needs=("found",), error=SensorimotorError)
@@ -70,6 +74,43 @@ class SensorimotorSystem(KnowledgeSystem):
         """Corrects what is remembered by an action that is over and was compared, for the next time.  It gives back what is new."""
         return self.memory.learn_from(action)
 
+    def remember(self, action: Action) -> bool:
+        """
+        Keeps how an action went that is over and was compared, as evidence for or against the phases that it is said to have.
+
+        :return: Whether it was kept.  It is not if nobody saw any of its events, if it is described in another way by now, or if it is joined from others.
+        """
+        name, run, said = action.name, Run.from_action(action), action.description
+        if not run.came or said is None or said != self._entry(name)["answer"]:
+            return False
+
+        def with_this_run(before: dict[str, typing.Any] | None) -> dict[str, typing.Any]:
+            runs = before["answer"]["runs"] if before is not None and before["answer"]["said"] == said else []
+            return {"said": said, "runs": [*runs, run.to_json()]}
+
+        self._seen.change(sort="actions", name=name, answer=with_this_run, model=OBSERVED)
+        return True
+
+    def runs_of(self, action: str | type[Action]) -> list[Run]:
+        """How an action went so far, as long as it is still described as it was then."""
+        name = self._name_of(action)
+        entry, seen = self._entry(name), self._seen["actions"].get(name)
+        if entry is None or seen is None or seen["answer"]["said"] != entry["answer"]:
+            return []
+        return [Run(**each) for each in seen["answer"]["runs"]]
+
+    @staticmethod
+    def _name_of(action: str | type[Action]) -> str:
+        """An action has one name, however it was called."""
+        kind = known.class_of(action)
+        if kind is not None:
+            return kind.__name__
+        return " ".join((action if isinstance(action, str) else action.__name__).lower().split())
+
+    def _entry(self, name: str) -> typing.Any:
+        """What was learned counts more than what the system came with."""
+        return self._learned["actions"].get(name) or self._library["actions"].get(name)
+
     def _phases_of(self, action: str | type[Action], things: Mapping[str, typing.Any]) -> Action:
         roles = {Role(role.replace("_", " ")): thing for role, thing in things.items() if thing is not None}
         kind = known.class_of(action)
@@ -78,7 +119,7 @@ class SensorimotorSystem(KnowledgeSystem):
             known.no_action(name, why)
         if kind is not None and issubclass(kind, known.JoinedAction):
             return self._joined(kind, roles)
-        return self._made(kind.__name__ if kind is not None else " ".join(name.lower().split()), roles)
+        return self._made(self._name_of(action), roles)
 
     def _joined(self, kind: type[known.JoinedAction], roles: dict[Role, typing.Any]) -> Action:
         """What puts a thing down that an earlier part has taken puts it on the other support, unless that is the same one."""
@@ -92,14 +133,10 @@ class SensorimotorSystem(KnowledgeSystem):
 
     def _made(self, name: str, roles: dict[Role, typing.Any], *, put_on: Role = Role.SUPPORT) -> Action:
         """
-        What was learned counts more than what the system came with.
-
         :param put_on: what to call the support that the answer speaks of.
         """
         kind = known.class_of(name)
-        entry = self._learned["actions"].get(name)
-        if entry is None and kind is not None:
-            entry = self._library["actions"].get(name)
+        entry = self._entry(name)
         if entry is None and self._asking is not None and self._ask(name, None if kind is None else kind.ASKED_AS):
             entry = self._learned["actions"][name]
         if entry is None:
@@ -109,7 +146,9 @@ class SensorimotorSystem(KnowledgeSystem):
             known.no_action(name, f"{entry['model']} says that this is {said.found!r}.")
         if problems := problems_of(said):  # somebody changed the file
             known.no_action(name, " ".join(problems))
-        return build((kind or Action)(name=name, things=roles, said_by=entry["model"]), said.put_on(put_on))
+        made = build((kind or Action)(name=name, things=roles, said_by=entry["model"], description=entry["answer"]), said.put_on(put_on))
+        hold_against(made, self.runs_of(name))
+        return made
 
     def _ask(self, name: str, described_as: str | None) -> bool:
         answer = self._asking.put(PhasesOfAnAction(), AskedAction(name=name, described_as=described_as))
@@ -127,18 +166,18 @@ class SensorimotorSystem(KnowledgeSystem):
         kind = known.class_of(action)
         if kind is not None and issubclass(kind, known.JoinedAction):
             return all([self.ask_again(each) for each in kind.PARTS])
-        return self._ask(kind.__name__, kind.ASKED_AS) if kind is not None else self._ask(" ".join(action.lower().split()), None)
+        return self._ask(self._name_of(action), None if kind is None else kind.ASKED_AS)
 
     def forget(self, action: str) -> bool:
         """Drops what was learned of an action, and says whether there was anything.  What the system came with then counts again."""
         kind = known.class_of(action)
         if kind is not None and issubclass(kind, known.JoinedAction):
             return any([self.forget(each.__name__) for each in kind.PARTS])
-        return self._learned.forget("actions", kind.__name__ if kind is not None else " ".join(action.lower().split()))
+        return self._learned.forget("actions", self._name_of(action))
 
     @property
     def stored(self) -> list[Statement]:
         """Everything that is said of any known action, as the domain of a variable.  Roles stand for the things."""
         names = dict.fromkeys([*self._library["actions"], *self._learned["actions"]])
-        found = [name for name in names if (self._learned["actions"].get(name) or self._library["actions"][name])["answer"]["found"] == FOUND[0]]
+        found = [name for name in names if self._entry(name)["answer"]["found"] == FOUND[0]]
         return [each for name in found for each in self._made(name, {}).everything]

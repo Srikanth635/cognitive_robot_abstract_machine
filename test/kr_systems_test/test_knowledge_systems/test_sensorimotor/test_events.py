@@ -3,6 +3,7 @@
 import pytest
 from krrood.entity_query_language.factories import entity, not_, set_of, variable, variable_from
 
+from kr_systems import Trust
 from kr_systems.knowledge_systems.sensorimotor import (
     FLANAGAN_2006,
     JOHANSSON_2009,
@@ -435,3 +436,47 @@ def test_a_thing_can_be_put_back_on_the_same_support():
 
 def test_no_model_is_offered_the_other_support():
     assert Role.OTHER_SUPPORT not in FORM["properties"]["parts"]["properties"]
+
+
+# What an earlier run says about the phases
+
+
+def went(system, *seen, is_simulation=True):
+    picking_up = system.expect("PickingUp", object=MUG, support=TABLE, hand=HAND)
+    compare(picking_up, seen, is_over=True, is_simulation=is_simulation)
+    assert system.remember(picking_up)
+
+
+GOOD = made(MUG, HAND, 1.0), broken(MUG, TABLE, 2.0)
+
+
+@pytest.mark.parametrize("is_simulation, trust", [(True, Trust.SIMULATED), (False, Trust.SEEN)])
+def test_what_is_stored_is_no_guess_any_more_once_it_was_seen(tmp_path, is_simulation, trust):
+    went(SensorimotorSystem(seen=tmp_path / "seen.json"), *GOOD, is_simulation=is_simulation)
+    said = variable(LiftOff, SensorimotorSystem(seen=tmp_path / "seen.json").stored)
+    [lifted] = entity(said).where(said.phase == "Lift", StandingOf(statement=said) == Standing.AGREED).tolist()
+    assert lifted.trust is trust
+    others = [each for each in SensorimotorSystem().stored if isinstance(each, LiftOff)]
+    assert {each.trust for each in others} == {Trust.GUESSED}
+
+
+def test_one_lift_that_went_wrong_does_not_outweigh_those_that_went_well(system):
+    went(system, GOOD[0])
+    assert system.expect("PickingUp").event_of(LiftOff).standing is Standing.DISAGREED
+    for _ in range(2):
+        went(system, *GOOD)
+    assert system.expect("PickingUp").event_of(LiftOff).standing is Standing.AGREED
+    went(system, GOOD[0], is_simulation=False)
+    assert system.expect("PickingUp").event_of(LiftOff).trust is Trust.DOUBTED, "a real robot counts more"
+
+
+def test_nothing_is_kept_if_nobody_looked(system):
+    picking_up = system.expect("PickingUp", object=MUG)
+    compare(picking_up, None, is_over=True)
+    assert not system.remember(picking_up) and system.runs_of("PickingUp") == []
+
+
+def test_a_sense_that_did_not_notice_it_speaks_against_it(picking_up):
+    compare(picking_up, [made(MUG, HAND, 1.0, senses=frozenset({Sense.SIGHT})), GOOD[1]], is_over=True)
+    grasped, lifted = (picking_up.event_of(each) for each in (GraspContact, LiftOff))
+    assert (grasped.standing, lifted.standing) == (Standing.MIXED, Standing.AGREED)

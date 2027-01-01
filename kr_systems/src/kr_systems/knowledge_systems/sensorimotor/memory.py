@@ -21,8 +21,10 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+from kr_systems import Evidence, Statement
+
 from kr_systems.knowledge_systems.sensorimotor.comparing import got_out_of_hand
-from kr_systems.knowledge_systems.sensorimotor.events import DELAY, Belief, FlowBegins, FlowEnds, GoalStateReached, LiftOff, SensorimotorEvent, name_of
+from kr_systems.knowledge_systems.sensorimotor.events import DELAY, OBSERVED, Belief, FlowBegins, FlowEnds, GoalStateReached, LiftOff, SensorimotorEvent, name_of
 from kr_systems.knowledge_systems.sensorimotor.phases import Action
 from kr_systems.knowledge_systems.sensorimotor.words import FLANAGAN_2006, OURS, Outcome, Role, SensorimotorError, Source
 
@@ -35,8 +37,8 @@ THERE = 0.005
 
 
 @dataclass(eq=False, kw_only=True)
-class Remembered:
-    """What is remembered of one property of one thing."""
+class Remembered(Statement):
+    """What is remembered of one property of one thing.  It was felt or concluded from what happened, so it is no word of a model."""
 
     thing: str
     """Its name, by which it is recognised."""
@@ -51,9 +53,15 @@ class Remembered:
     """Only for the pace: how long that movement was to take at full speed, in s.  A pace says little about one that is much faster or slower."""
     because: str = ""
     """Which event told it, and how."""
-    said_by: str = FLANAGAN_2006
-    """Who says that this is remembered then."""
+    source: str = FLANAGAN_2006
+    """Who says that this is remembered then, one of the papers or ours."""
+    is_simulation: bool = True
+    """Whether nothing real was touched."""
     when: str = ""
+
+    @property
+    def evidence(self) -> list[Evidence]:
+        return [Evidence(agrees=True, what=self.because, source=OBSERVED, is_simulation=self.is_simulation)]
 
     def allows(self, value: float) -> bool:
         return (self.more_than is None or value > self.more_than) and (self.less_than is None or value < self.less_than)
@@ -107,10 +115,11 @@ class SensorimotorMemory:
 
     def _average_of(self, kind: str | None, property: str, own: Remembered | None, of: str = "value") -> float | None:
         alike = [
-            getattr(each, of) for each in self.entries
+            each for each in self.entries
             if kind is not None and each.kind == kind and each.property == property and getattr(each, of) is not None and (own is None or each.value is None or own.allows(each.value))
         ]  # fmt: skip
-        return sum(alike) / len(alike) if alike else None
+        counting = [getattr(each, of) for each in [each for each in alike if not each.is_simulation] or alike]
+        return sum(counting) / len(counting) if counting else None
 
     def learn_from(self, action: Action) -> list[Remembered]:
         """Remembers what an action told that was compared with what happened, and gives back what is new."""
@@ -121,12 +130,18 @@ class SensorimotorMemory:
         felt = [*self._felt(action, thing), *self._slipped(action, thing), *self._timed(action, thing)]
         known = {(each.thing, each.property) for each in felt}
         new = felt + [each for each in self._poured(action, thing) if (each.thing, each.property) not in known]
+        new = [each for each in new if not (action.is_simulation and self._is_from_a_robot(each))]
         for each in new:
-            each.when = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
+            each.when, each.is_simulation = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"), action.is_simulation
             self._entries[each.thing, each.property] = each
         if new:
             self._write()
         return new
+
+    def _is_from_a_robot(self, new: Remembered) -> bool:
+        """Whether a real robot has told the same before, so that no simulation takes its place."""
+        known = self._entries.get((new.thing, new.property))
+        return known is not None and not known.is_simulation
 
     def _felt(self, action: Action, thing: typing.Any) -> Iterator[Remembered]:
         for event in action.events:
@@ -139,12 +154,12 @@ class SensorimotorMemory:
                 known = {"thing": name_of(thing), "kind": action.kind, "property": property, "because": f"{event.phase}: {event.outcome}"}
                 if property in measured:
                     if belief.source is not Source.THIS_THING or belief.value is None or isinstance(event, FlowEnds) or _differ(event, property):
-                        yield Remembered(**known, value=measured[property], said_by=FLANAGAN_2006)
+                        yield Remembered(**known, value=measured[property], source=FLANAGAN_2006)
                 elif isinstance(event, LiftOff) and belief.value is not None and self._was_tried(action, event):
                     if event.outcome in (Outcome.MISSING, Outcome.TOO_LATE):
-                        yield Remembered(**known, more_than=belief.value, less_than=own and own.less_than, said_by=OURS)
+                        yield Remembered(**known, more_than=belief.value, less_than=own and own.less_than, source=OURS)
                     elif event.outcome is Outcome.TOO_EARLY:
-                        yield Remembered(**known, less_than=belief.value, more_than=own and own.more_than, said_by=OURS)
+                        yield Remembered(**known, less_than=belief.value, more_than=own and own.more_than, source=OURS)
 
     @staticmethod
     def _was_tried(action: Action, event: SensorimotorEvent) -> bool:
@@ -162,7 +177,7 @@ class SensorimotorMemory:
     def _slipped(action: Action, thing: typing.Any) -> Iterator[Remembered]:
         belief = next((each.beliefs["friction"] for each in action.events if "friction" in each.beliefs), None)
         if belief is not None and belief.value is not None and any(got_out_of_hand(action, each) for each in action.unexpected):
-            yield Remembered(thing=name_of(thing), kind=action.kind, property="friction", less_than=belief.value, because="it slipped", said_by=OURS)
+            yield Remembered(thing=name_of(thing), kind=action.kind, property="friction", less_than=belief.value, because="it slipped", source=OURS)
 
     @staticmethod
     def _something_else_was_wrong(event: SensorimotorEvent) -> bool:
@@ -193,7 +208,7 @@ class SensorimotorMemory:
                     continue
                 pace = (pace + belief.value) / 2
             yield Remembered(
-                thing=name_of(thing), kind=action.kind, property=pace_of(event.phase), value=pace, took=move.takes, because=f"{event.phase}: {event.outcome}", said_by=OURS
+                thing=name_of(thing), kind=action.kind, property=pace_of(event.phase), value=pace, took=move.takes, because=f"{event.phase}: {event.outcome}", source=OURS
             )
 
     def _poured(self, action: Action, thing: typing.Any) -> Iterator[Remembered]:
@@ -206,7 +221,7 @@ class SensorimotorMemory:
                 bound = before.value if before.value is not None else getattr(before, side)
                 if bound is not None:
                     yield Remembered(
-                        thing=before.thing, kind=before.kind, property="weight", because="something was poured", said_by=OURS, **{side: bound}
+                        thing=before.thing, kind=before.kind, property="weight", because="something was poured", source=OURS, **{side: bound}
                     )
                 else:  # a bound on the other side does not hold any more
                     self._entries.pop((before.thing, "weight"))
@@ -224,7 +239,7 @@ class SensorimotorMemory:
         if self.path is None or not self.path.exists():
             return
         try:
-            entries = [Remembered(**each) for each in json.loads(self.path.read_text(encoding="utf-8"))["remembered"]]
+            entries = [_from_entry(each) for each in json.loads(self.path.read_text(encoding="utf-8"))["remembered"]]
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise SensorimotorError(f"{self.path} does not hold what was remembered, or is damaged: {error!r}.") from error
         # a pace from before it was noted how long the movement took does not say for which movements it holds
@@ -237,6 +252,11 @@ class SensorimotorMemory:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=self.path.parent, delete=False) as file:
             file.write(json.dumps({"remembered": [dataclasses.asdict(each) for each in self.entries]}, indent=2, ensure_ascii=False) + "\n")
         os.replace(file.name, self.path)  # so that nobody ever reads half of it
+
+
+def _from_entry(entry: dict[str, typing.Any]) -> Remembered:
+    """Files from before called the source ``said_by``."""
+    return Remembered(**{("source" if name == "said_by" else name): value for name, value in entry.items()})
 
 
 def pace_of(phase: str) -> str:

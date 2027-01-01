@@ -82,7 +82,7 @@ Unload cannot start yet: it needs that hand holds mug
 | nothing leaves what it does not touch, moves without a hand, or hangs in the air at the end | ours |
 
 What passes can still be wrong. It is a **hypothesis** and stays one. `said_by` names the model that said it. The few things that no model said, such as slips, have a `source`
-instead: one of the papers, or ours. Observations only change its `standing`: open, agreed, disagreed or mixed.
+instead: one of the papers, or ours. Observations only change its `standing`: open, agreed, disagreed or mixed. An event that came, but was not noticed by a sense that was predicted, is mixed.
 Most of it stays open for ever in the simulation, such as everything about forces.
 
 The system comes with `library.json`, in which Claude Sonnet 5.6 described picking up, placing, pouring and carrying on 27 December 2026. It holds the answers unchanged, so nobody is asked while
@@ -152,6 +152,11 @@ for example from the property system. A thing that nobody knows anything of has 
 | it left too early, and nothing was measured | it weighs less than predicted |
 | it slipped | less friction than predicted, if there was a value |
 | something was poured | the carton weighs less than before and the mug more, until they are lifted again |
+
+How each action went is kept too, with `SensorimotorSystem(seen="seen.json")` and `system.remember(action)`, which the watcher calls. From then on it is evidence for or against the phases
+that a model named, so `system.stored` no longer only holds guesses. A run that went wrong does not count once more runs went well, and runs of a real robot and simulated ones are
+weighed apart. `compare(..., is_simulation=False)` and `EventWatcher(is_simulation=False)` say that a real robot was watched. Without it everything is taken for a simulation, and what a
+simulation felt never takes the place of what a robot felt.
 
 `examples/lift_and_remember.py` has the PR2 lift the same mug three times, each time in a new program that shares only the file. The simulation has no
 forces, so **the felt weight is given by hand**. "Too late" in the second lift follows from that weight. The mug itself left the island at the predicted moment.
@@ -241,7 +246,7 @@ thing is out of the hand, but the contact as soon as it is there. So the contact
 `EventWatcher` goes along with a plan. It names what a thing rests on, and for placing the surface below the place that it is brought to. When an action begins it also checks what the action needs from before it, and keeps in `not_ready` what is not so. segmind tells of contacts, and the fill level in CRAM of contents.
 
 With the coordinator nobody has to add the watcher. `FlanaganExpert` goes along with each action that a step is about, and with the pickings up, placings and pourings inside it
-(`only_in`). Afterwards the coordinator hears what did not come as predicted and which value that rested on, and what was felt. What is remembered is kept in `flanagan felt.json`, in the
+(`only_in`). Afterwards the coordinator hears what did not come as predicted and which value that rested on, and what was felt. What is remembered is kept in `flanagan felt.json` and how the actions went in `flanagan seen.json`, in the
 folder in which the systems keep what they find out. The cues for a prediction are the values that the coordinator holds for reliable.
 
 When a goal state counts as reached:
