@@ -31,10 +31,17 @@ from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
 from kr_systems.language_model_backend import LanguageModelBackend
-from kr_systems.knowledge_systems.frames.digital_twin import BreadBasket, Frames, Glass, JamJar, Jug
+from kr_systems.knowledge_systems.frames.digital_twin import (
+    BreadBasket,
+    Frames,
+    Glass,
+    JamJar,
+    Jug,
+)
 from scipy.spatial import ConvexHull
 from semantic_digital_twin.reasoning.world_reasoner import WorldReasoner
 from semantic_digital_twin.robots.pr2 import PR2
+from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Cup,
@@ -64,7 +71,11 @@ from kr_systems.world.world_agent import OpeningOf
 
 from kr_systems.planner.execution.advised_carrying import AdvisedCarrier, AdvisedErrand
 from kr_systems.planner.execution.backend_carrying import BackendCarrier, DoneErrand
-from kr_systems.planner.execution.carrying_out import CoraplexCarrier, Report, TableSetter
+from kr_systems.planner.execution.carrying_out import (
+    CoraplexCarrier,
+    Report,
+    TableSetter,
+)
 from kr_systems.planner.table_setting.comparison import Comparison
 from kr_systems.planner.plans.frame_actions import FrameAction
 from kr_systems.planner.table_setting.goals import BreakfastTable, SetTable
@@ -197,7 +208,7 @@ class Bar:
 @dataclass(kw_only=True)
 class Kitchen:
     """
-    The apartment with a PR2, and with simple things of a usual size.
+    The apartment with a robot, and with simple things of a usual size.
     """
 
     world: World
@@ -228,16 +239,29 @@ class Kitchen:
     What the things look like.
     """
 
-    @classmethod
-    def create_apartment(cls) -> Kitchen:
+    @property
+    def robot(self) -> AbstractRobot:
         """
-        :return: The apartment with a PR2 between the kitchen island and the table.
+        The robot that sets the table, whichever it is.
+        """
+        (robot,) = self.world.get_semantic_annotations_by_type(
+            semantic_annotation_type=AbstractRobot
+        )
+        return robot
+
+    @classmethod
+    def create_apartment(
+        cls, *, robot_type: type[AbstractRobot] = PR2, floor_height: float = -0.012
+    ) -> Kitchen:
+        """
+        :param floor_height: Where the middle of the floor is, in metres.
+        :return: The apartment with a robot between the kitchen island and the table.
         """
         world = WorldSpecification.from_urdf(
             file_path="package://iai_apartment/urdf/apartment.urdf"
         ).create_world()
         RobotSpecification(
-            semantic_annotation_type=PR2,
+            semantic_annotation_type=robot_type,
             localization_pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
                 x=3.9, y=2.5, yaw=-np.pi / 2
             ),
@@ -245,17 +269,17 @@ class Kitchen:
         with world.modify_world():
             WorldReasoner(world=world).reason()
         kitchen = cls(world=world)
-        kitchen.lay_floor()
+        kitchen.lay_floor(height=floor_height)
         return kitchen
 
-    def lay_floor(self) -> None:
+    def lay_floor(self, *, height: float) -> None:
         """
         Put a floor under everything, since the apartment has none and Coraplex plans
         the ways of the robot on it.
+
+        :param height: Where its middle is, in metres.
         """
-        (robot,) = self.world.get_semantic_annotations_by_type(
-            semantic_annotation_type=PR2
-        )
+        robot = self.robot
         origin = HomogeneousTransformationMatrix3Dimensional(
             reference_frame=self.world.root
         )
@@ -279,7 +303,7 @@ class Kitchen:
             world=self.world,
             parent=self.world.root,
             parent_T_self=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                x=middle[0], y=middle[1], z=-0.012
+                x=middle[0], y=middle[1], z=height
             ),
         )
         floor.navigable_space(robot=robot, margin=0.0)
@@ -573,7 +597,7 @@ def describe_bound(*, bound: Bound) -> dict:
 
 
 def advised_carrier(
-    *, robot: PR2, watcher: Watcher, memory: Path, physics: Physics
+    *, robot: AbstractRobot, watcher: Watcher, memory: Path, physics: Physics
 ) -> AdvisedCarrier:
     """
     :param memory: Where the coordinator and the systems keep what they find out.
@@ -603,7 +627,7 @@ def advised_carrier(
 
 
 def backend_carrier(
-    *, robot: PR2, watcher: Watcher, memory: Path, physics: Physics
+    *, robot: AbstractRobot, watcher: Watcher, memory: Path, physics: Physics
 ) -> BackendCarrier:
     """
     :param memory: As in :func:`advised_carrier`.
@@ -681,9 +705,7 @@ def main() -> None:
                 kitchen.world.remove_semantic_annotation(semantic_annotation=each)
     comparison = Comparison(goal=goal, settings=settings)
     planned = [str(step) for step in Planner(comparison=comparison).plan().steps]
-    (robot,) = kitchen.world.get_semantic_annotations_by_type(
-        semantic_annotation_type=PR2
-    )
+    robot = kitchen.robot
     watcher = Watcher(
         robot=robot,
         things=[

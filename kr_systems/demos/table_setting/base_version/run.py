@@ -2,6 +2,7 @@
 Sets one of the two tables from the environment of ``scene.py``, with our systems::
 
     python run.py dinner 1 results
+    python run.py dinner 1 results HSRB
 
 The goal is all that our systems are given.
 """
@@ -26,7 +27,6 @@ warnings.filterwarnings("ignore")
 from judge import INTO_FURNITURE, INTO_LOOSE, TOO_HARD, Judge  # noqa: E402
 from krrood.entity_query_language.factories import a  # noqa: E402
 from kr_systems.knowledge_systems.frames.digital_twin import Frames  # noqa: E402
-from semantic_digital_twin.robots.pr2 import PR2  # noqa: E402
 from set_table_with_pr2 import (  # noqa: E402
     Kitchen,
     Physics,
@@ -35,6 +35,7 @@ from set_table_with_pr2 import (  # noqa: E402
     describe_handling,
     draw,
 )
+from stock import ROBOTS, floor_height_below  # noqa: E402
 from watching import Watcher  # noqa: E402
 from kr_systems.world.world_agent import HasWholeFootOn  # noqa: E402
 
@@ -48,7 +49,9 @@ GOALS = {"dinner": SetTable, "breakfast": BreakfastTable}
 
 MINUTES = 60
 """
-How long a run may take. After that it is judged as it stands.
+How long a run may take.
+
+After that it is judged as it stands.
 """
 
 TOO_TILTED = 45.0
@@ -119,7 +122,10 @@ class JudgeOfEverything(Judge):
 def main() -> None:
     meal, number, folder = sys.argv[1], int(sys.argv[2]), Path(sys.argv[3])
     folder.mkdir(parents=True, exist_ok=True)
-    kitchen = Kitchen.create_apartment()
+    robot_type = ROBOTS[sys.argv[4] if len(sys.argv) > 4 else "PR2"]
+    kitchen = Kitchen.create_apartment(
+        robot_type=robot_type, floor_height=floor_height_below(robot_type=robot_type)
+    )
     scene = SpreadOut(kitchen=kitchen, number=number)
     scene.fill()
     scene.draw(path=folder / "before.png")
@@ -128,7 +134,7 @@ def main() -> None:
     settings = SettingsFromFrames(frames=Frames())
     possible = PossibleTables(world=world, settings=settings, meals=(meal,))
     goal = a(GOALS[meal])(people=2, table=...).from_(domain=possible.goals).first()
-    (robot,) = world.get_semantic_annotations_by_type(semantic_annotation_type=PR2)
+    robot = kitchen.robot
     watcher = Watcher(robot=robot, things=list(things.values()))
     own = {*robot.bodies, *(each.root for each in things.values())}
     judge = JudgeOfEverything(
@@ -177,6 +183,7 @@ def main() -> None:
     names = {each["thing"] for each in handled}
     result = {
         "meal": meal,
+        "robot": robot_type.__name__,
         "environment": number,
         "reached": not missing and not sticks_out,
         "claims": bool(report and report.reached_goal),

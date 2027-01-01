@@ -54,9 +54,7 @@ from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import Scale
 
 logging.disable(logging.WARNING)
-OBJECTS = Path(
-    CompositePathResolver().resolve(uri="package://iai_objects/objects")
-)
+OBJECTS = Path(CompositePathResolver().resolve(uri="package://iai_objects/objects"))
 KITCHENS = {
     "apartment": "package://iai_apartment/urdf/apartment.urdf",
     "pr2_kitchen": str(
@@ -124,7 +122,9 @@ TOOL_TASKS = {
 }
 """
 States that a tool brings about for which CRAM has an action: the tool, and what they
-can be asked of. None stands for what carries things.
+can be asked of.
+
+None stands for what carries things.
 """
 
 TOOLS = {
@@ -144,8 +144,9 @@ NO_ACTION = {
     "locked": (None,),
 }
 """
-States for which CRAM has no action, and what they can be asked of. None stands for a
-piece of furniture with a door.
+States for which CRAM has no action, and what they can be asked of.
+
+None stands for a piece of furniture with a door.
 """
 
 ONLY_FOR_STATES = {
@@ -180,9 +181,7 @@ class Room:
 
     @classmethod
     def of(cls, *, kitchen: str, meshes: Path) -> Room:
-        world = WorldSpecification.from_urdf(
-            file_path=KITCHENS[kitchen]
-        ).create_world()
+        world = WorldSpecification.from_urdf(file_path=KITCHENS[kitchen]).create_world()
         with world.modify_world():
             WorldReasoner(world=world).reason()
         return cls(kitchen=kitchen, world=world, meshes=meshes)
@@ -262,16 +261,13 @@ class Room:
         ).spawn(
             world=self.world,
             parent=self.world.root,
-            parent_T_self=pose(float(middle[0]), float(middle[1]), self._floor_height()),
+            parent_T_self=pose(
+                float(middle[0]),
+                float(middle[1]),
+                floor_height_below(robot_type=type(self.robot)),
+            ),
         )
         floor.navigable_space(robot=self.robot, margin=0.0)
-
-    def _floor_height(self) -> float:
-        """
-        The base of the HSR is 1 cm over the floor and the collision avoidance of
-        Coraplex wants 3, so its floor is told lower than it is, for both sides.
-        """
-        return -0.035 if isinstance(self.robot, HSRB) else -0.012
 
     def add_robot(self, *, name: str, x: float, y: float, yaw: float) -> None:
         RobotSpecification(
@@ -320,6 +316,16 @@ class Room:
             if each.root.name.name == name
         ]
         return made
+
+
+def floor_height_below(*, robot_type: type[AbstractRobot]) -> float:
+    """
+    The base of the HSR is 1 cm over the floor and the collision avoidance of Coraplex
+    wants 3, so its floor is told lower than it is, for both sides.
+
+    :return: Where the middle of the floor is, in metres.
+    """
+    return -0.035 if issubclass(robot_type, HSRB) else -0.012
 
 
 def pose(
