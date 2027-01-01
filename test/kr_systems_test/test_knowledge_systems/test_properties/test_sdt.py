@@ -1,5 +1,6 @@
 """The properties and the semantic digital twin: what it says counts more than what is usual."""
 
+import math
 from dataclasses import dataclass, field
 
 import pytest
@@ -168,6 +169,26 @@ def test_a_note_counts_more_than_what_the_digital_twin_says_of_every_such_thing(
         name=PrefixedName(name="other"), root=fork.root, material_elasticity=MaterialElasticity.glass
     )
     assert said_of(add(world, other))["material"] == "glass", "that was said of this one"
+
+
+@pytest.mark.parametrize(
+    "impossible",
+    [{"weight": math.nan}, {"weight": -1.0}, {"weight": 2000.0}, {"fill_level": 90.0}, {"fragile": "yes"}, {"sharp": 1.0}, {"capacity": "big"}],
+    ids=str,
+)
+def test_only_the_note_that_cannot_be_is_left_out(world, at, properties, impossible):
+    [(name, _)] = impossible.items()
+    add(world, SeenProperties(name=PrefixedName(name="seen"), root=at["mug_1"].root, material="steel", **impossible))
+    found = properties.of(at["mug_1"])
+    assert found.details(name).origin != Origin.WORLD and found.material == "steel"
+    assert name not in said_of(at["mug_1"])
+
+
+def test_the_weight_that_is_noted_of_a_vessel_is_that_of_the_empty_one(world, at, properties):
+    add(world, SeenProperties(name=PrefixedName(name="seen"), root=at["mug_1"].root, weight=0.3, fill_level=0.5))
+    found = properties.of(at["mug_1"])
+    assert found.empty_weight == 0.3
+    assert found.weight == pytest.approx(0.3 + 0.5 * found.capacity / 1000)
 
 
 def test_white_that_nobody_chose_says_nothing(world, at, properties):

@@ -10,6 +10,7 @@ more, and left as not known if it is still wrong.  What is left is kept, and alw
 from __future__ import annotations
 
 import difflib
+import math
 import re
 import typing
 from collections.abc import Mapping
@@ -17,7 +18,7 @@ from dataclasses import dataclass, field
 
 from kr_systems import NUMBER, TEXT, Asking, Contract, NoAnswer, list_of, one_of, record
 
-from kr_systems.knowledge_systems.properties.deriving import QUANTITIES, WORDS, typed
+from kr_systems.knowledge_systems.properties.deriving import QUANTITIES, WORDS, is_number, typed
 from kr_systems.knowledge_systems.properties.materials import SAME_MATERIAL, Material, SuggestedMaterial, materials
 from kr_systems.knowledge_systems.properties.property import Usual
 from kr_systems.knowledge_systems.properties.things import Furniture, Item, Liquid, Paste, Powder, Surface, Thing, Vessel, make_kind, plain
@@ -73,6 +74,18 @@ SPREAD_AT_MOST = 100
 """How many times as much the largest can be as the smallest."""
 LIGHTEST = 0.002
 """Kilograms for each litre of the box around a thing.  Even a balloon with its skin has more."""
+
+
+def is_possible(*, name: str, value: typing.Any) -> bool:
+    """Whether a thing in a household can have such a value there.  It can be anything that somebody has noted, such as 90 for 90 %."""
+    if name in QUANTITIES:
+        if not is_number(value):
+            return False
+        smallest, largest = (0, 1) if name == "fill_level" else LIMITS.get(name, (0, math.inf))
+        return smallest <= value <= largest
+    if name in WORDS:
+        return str(value) in {str(word) for word in WORDS[name]}
+    return isinstance(value, str) if name == "material" else isinstance(value, bool)
 
 
 # Questions -----------------------------------------------------------------------------------------

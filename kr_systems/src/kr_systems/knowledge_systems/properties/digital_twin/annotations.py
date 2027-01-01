@@ -23,7 +23,7 @@ class SeenProperties(HasRootBody):
     """Also for something that is white: a body of which no colour was said is white as well, so that alone says nothing."""
     material: str | None = field(default=None, hash=False)
     weight: float | None = field(default=None, hash=False)
-    """In kg, without what is in it."""
+    """In kg, without what is in it, so for a vessel its ``empty_weight``."""
     capacity: float | None = field(default=None, hash=False)
     """In cubic metres."""
     has_handle: bool | None = field(default=None, hash=False)

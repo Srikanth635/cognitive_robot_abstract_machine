@@ -24,7 +24,7 @@ class About(enum.StrEnum):
     DOES_NOT_SUIT = "does not suit"
     """Something that the thing would need for its role, but does not have, or that keeps it from playing it now, such as being full."""
     NOT_KNOWN = "not known"
-    """The same, but nobody can say."""
+    """The same, or whether something can go wrong, but nobody can say."""
     CARE = "care"
     """Something can go wrong, and this is what prevents it."""
     MEASURE = "measure"
@@ -115,7 +115,9 @@ def _hindered(action: Action, need: Need, thing: Thing) -> typing.Iterator[Advic
 
 
 def _careful(action: Action, things: Mapping[str, Thing]) -> typing.Iterator[Advice]:
+    """What can go wrong with the things and how to prevent it, and of what nobody can say whether it could."""
     done: set[tuple[str, type[Hazard]]] = set()
+    yield from _not_known(action=action, things=things)
     for danger in action.dangers:
         thing = things.get(danger.role)
         if thing is None or (danger.role, danger.hazard) in done:
@@ -124,6 +126,19 @@ def _careful(action: Action, things: Mapping[str, Thing]) -> typing.Iterator[Adv
         for hazard in thing.hazards:
             if isinstance(hazard, danger.hazard) and (advice := _against(action, danger, hazard, things)):
                 yield advice
+
+
+def _not_known(*, action: Action, things: Mapping[str, Thing]) -> typing.Iterator[Advice]:
+    """For each thing, the dangers of which nobody can say whether there are any, so that saying nothing means that there are none."""
+    for role, thing in things.items():
+        traits = dict.fromkeys(danger.hazard.trait for danger in action.dangers if danger.role == role)
+        open_ones = [found for trait in traits if not (found := thing.details(trait)).is_known]
+        if open_ones:
+            yield Advice(
+                action=action, role=role, thing=thing, about=About.NOT_KNOWN,
+                words=f"nobody can say whether it is {' or '.join(each.name for each in open_ones)}",
+                because="; ".join(dict.fromkeys(each.because for each in open_ones)), confidence=0.0,
+            )  # fmt: skip
 
 
 def _against(action: Action, danger: Danger, hazard: Hazard, things: Mapping[str, Thing]) -> Advice | None:

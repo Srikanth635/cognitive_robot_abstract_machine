@@ -143,7 +143,7 @@ class Disposition:
             return (
                 NOT_KNOWN,
                 0.0,
-                f"nobody has said anything of {' and '.join(in_words(each.property) for each in unknown)}",
+                f"nobody has said anything of {' and '.join(_open(thing, each.property) for each in unknown)}",
             )
         sure = 1.0
         for condition in cls.rests_on:
@@ -162,6 +162,12 @@ def _why(thing: Thing, name: str) -> str:
     """The reason for one property, unless that is no more than what is usual."""
     found = thing.properties[name]
     return "" if found.origin == Origin.ASSUMED or not found.is_known else f" ({found.because})"
+
+
+def _open(thing: Thing, name: str) -> str:
+    """A property that is not known, with the reason if it would follow from another one."""
+    found = thing.properties[name]
+    return f"{in_words(name)} ({found.because})" if found.rests_on else in_words(name)
 
 
 class Blockage(Disposition):

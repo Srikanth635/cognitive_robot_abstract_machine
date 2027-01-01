@@ -234,3 +234,14 @@ def test_a_danger_that_takes_a_state_is_unseen_until_the_world_tells():
     from kr_systems.knowledge_systems.properties.dispositions import Breaking, GettingHot, Spilling
 
     assert GettingHot.needs_a_state and Spilling.needs_a_state and not Breaking.needs_a_state
+
+
+def test_advice_says_when_nobody_knows_whether_something_breaks():
+    properties, bamboo = Properties(), Mug(name="bamboo mug", material="bamboo")
+    [said] = [each for each in properties.advice(PickingUp, target=bamboo) if each.about is About.NOT_KNOWN]
+    assert "fragile" in said.words and "bamboo" in said.because and not said.care
+    assert About.NOT_KNOWN not in {each.about for each in properties.advice(PickingUp, target="Mug")}
+
+
+def test_a_material_is_the_same_with_a_space_or_a_capital():
+    assert Mug(name="it", material=" Stainless  Steel ").material == "steel"

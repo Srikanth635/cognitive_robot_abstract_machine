@@ -234,7 +234,8 @@ picking up and placing.
 ```
 
 gives a list of `Advice`: what does not suit its role, what to be careful about, and measures that are good to know. Care is given in
-words, such as `gently` or `upright`, and never in newtons or degrees.
+words, such as `gently` or `upright`, and never in newtons or degrees. If nobody can say whether a thing is fragile or the like, such as a mug of bamboo, the
+advice says that as `About.NOT_KNOWN`. So if it says nothing of a danger, there is none that is known.
 
 ## What is read from the world
 
@@ -254,6 +255,8 @@ words, such as `gently` or `upright`, and never in newtons or degrees.
   such as `SeenProperties(material="steel")`, and then the density and elasticity that every such annotation has from the start. So a wine bottle is of glass, as the SDT says of
   all of them, unless it was noted that this one is of steel. What is laid down here comes last.
 * The density of a vessel is not used, since in the SDT that can be about the vessel, as for a wine bottle, or about what is in it, as for a milk carton.
+* A note that cannot be right is left out, and the rest still counts: a weight of -1 or of 2000 kg does not count, and neither do a fill level of 90
+  or `fragile="yes"`. The weight that is noted of a vessel is that of the empty one.
 * The SDT has no place for the material yet, so `SeenProperties` adds one, without changing CRAM.
 * Every shape in the SDT is plain white until somebody gives it a colour, so plain white counts as not said. For a thing that is
   really white, use `SeenProperties(colour="white")`.

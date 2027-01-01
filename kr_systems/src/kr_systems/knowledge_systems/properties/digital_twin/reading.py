@@ -38,8 +38,8 @@ from kr_systems.world.world_agent import (
 )
 
 from kr_systems.knowledge_systems.properties import Colour, Item, Substance, Surface, Thing, Vessel
-from kr_systems.knowledge_systems.properties.deriving import QUANTITIES, WORDS
-from kr_systems.knowledge_systems.properties.learning import GENERAL_KINDS, Hint
+from kr_systems.knowledge_systems.properties.deriving import QUANTITIES, is_number
+from kr_systems.knowledge_systems.properties.learning import GENERAL_KINDS, Hint, is_possible
 from kr_systems.knowledge_systems.properties.materials import CardboardMaterial, GlassMaterial, SteelMaterial
 from kr_systems.knowledge_systems.properties.things import kinds, plain, property_names
 
@@ -119,7 +119,7 @@ def said_of(
     if issubclass(kind, Substance):
         kind = kind.usual_vessel  # the body of milk is that of its carton
     ask = _Asking(world=world or agent_for(annotation._world))
-    noted, own = _noted(annotation, ask), _qualities(annotation=annotation, kind=kind, ask=ask, is_of_its_class=False)
+    noted, own = _noted(annotation=annotation, kind=kind, ask=ask), _qualities(annotation=annotation, kind=kind, ask=ask, is_of_its_class=False)
     if not {"material", "density"} & {*noted, *own}:
         said.update(_qualities(annotation=annotation, kind=kind, ask=ask, is_of_its_class=True))
     said.update(noted)
@@ -129,13 +129,20 @@ def said_of(
         said["colour"] = word_for(color)
     if isinstance(annotation, HasHandle) and any(isinstance(each, twin.Handle) for each in ask(PartsOf(whole=annotation))):
         said["has_handle"] = True  # a missing one only says that none was found yet
-    if issubclass(kind, Item) and (mass := ask(MassOf(thing=annotation))) is not None:
-        said["weight"] = mass
-    if (capacity := ask(RoomInside(thing=annotation))) is not None:
-        said["capacity"] = _from_si("capacity", capacity)
-    if (level := ask(FillLevelOf(thing=annotation))) is not None:
-        said["fill_level"] = level
+    said.update(_measured(annotation=annotation, kind=kind, ask=ask))
     return said
+
+
+def _measured(*, annotation: HasRootBody, kind: type[Thing], ask: _Asking) -> dict[str, typing.Any]:
+    """What the digital twin has of its mass, and of how much it holds, as far as that can be."""
+    mass = ask(MassOf(thing=annotation)) if issubclass(kind, Item) else None
+    capacity = ask(RoomInside(thing=annotation))
+    found = {
+        "weight": mass,
+        "capacity": None if capacity is None else _from_si("capacity", capacity),
+        "fill_level": ask(FillLevelOf(thing=annotation)),
+    }
+    return {name: value for name, value in found.items() if value is not None and is_possible(name=name, value=value)}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -232,17 +239,20 @@ def _density(density: MassDensity) -> typing.Any:
     return QUANTITIES["density"].from_si(float(density.value.center()), float(low), float(high))
 
 
-def _noted(annotation: HasRootBody, ask: _Asking) -> dict[str, typing.Any]:
+def _noted(*, annotation: HasRootBody, kind: type[Thing], ask: _Asking) -> dict[str, typing.Any]:
     """
     What somebody noted under the name of a property.  So other annotations can be used too, such as the ones that the frame generator brings
-    along, without knowing them.
+    along, without knowing them.  What cannot be is left out, and so is what no property here can hold, such as the colour lilac.
     """
     noted = {}
     for name in set(property_names()).intersection(ask(NamesNotedOf(thing=annotation))):
         value = ask(NotedOf(thing=annotation, name=name))
-        if name in WORDS and str(value).lower() not in {str(word) for word in WORDS[name]}:
-            continue  # such as lilac, which no property here can hold
-        noted[name] = (
-            _from_si(name, value) if name in QUANTITIES else value.lower() if isinstance(value, str) else value
-        )
+        if name in QUANTITIES and is_number(value):
+            value = _from_si(name, value)
+        elif isinstance(value, str):
+            value = value.lower()
+        if is_possible(name=name, value=value):
+            noted[name] = value
+    if "weight" in noted and issubclass(kind, Vessel):  # what was noted is without what is in it
+        noted.setdefault("empty_weight", noted.pop("weight"))
     return noted

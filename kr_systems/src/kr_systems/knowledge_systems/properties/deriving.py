@@ -51,6 +51,11 @@ CONTENTS = Density(1.0, 0.5, 1.4)
 WORLD_SAYS = "the world says so"
 
 
+def is_number(value: typing.Any) -> bool:
+    """Whether it is a number, which yes and no are not."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
 def typed(name: str, value: typing.Any) -> typing.Any:
     """
     A bare number or word as what it is in that property.
@@ -58,7 +63,7 @@ def typed(name: str, value: typing.Any) -> typing.Any:
     :raises PropertyError: if it can be nothing of the kind.
     """
     if sort := QUANTITIES.get(name):
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
+        if not is_number(value):
             raise PropertyError(f"The {name} is a number in {sort.UNIT or 'no unit'}, and not {value!r}.")
         if isinstance(value, Quantity) and type(value) is not sort:
             raise PropertyError(f"The {name} is a {sort.__name__}, and not {value!r}.")
@@ -68,7 +73,8 @@ def typed(name: str, value: typing.Any) -> typing.Any:
             raise PropertyError(f"The {name} is one of {', '.join(map(str, words))}, and not {value!r}.")
         return words(str(value))
     if name == "material":
-        return SAME_MATERIAL.get(str(value).lower(), str(value).lower())
+        word = " ".join(str(value).lower().split())
+        return SAME_MATERIAL.get(word, word)
     if not isinstance(value, bool):
         raise PropertyError(f"{name} is either True or False, and not {value!r}.")
     return value
@@ -215,7 +221,7 @@ class _Working:
                 chances[not known.value] = chances.get(not known.value, 0.0) + chance * (1 - known.confidence)
         words = material.value
         if not chances:
-            self.put(name, NOT_KNOWN, None, 0.0, f"nothing is known of the material {words}")
+            self.put(name, NOT_KNOWN, None, 0.0, f"nothing is known of the material {words}", ("material",))
             return
         value = max(chances, key=chances.__getitem__)
         if name == "density":
