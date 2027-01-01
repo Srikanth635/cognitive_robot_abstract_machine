@@ -284,6 +284,17 @@ class Defaults:
                 return claim, seen
         return None, []
 
+    def said_before_looking(self, *, kind: type[Frame], slot: str) -> Claim | Slot | None:
+        """What the default of a slot was before anything was observed: the word of a model, or else what was written.  None if nobody said anything."""
+        for ancestor in kind.lineage():
+            if claim := self.claim(ancestor.__name__, slot):
+                return claim
+            learned = self._store.learned_slots.get(ancestor.__name__, [])
+            for written in (*own_slots(ancestor).values(), *learned):
+                if written.name == slot and written.typical is not None:
+                    return written
+        return None
+
     def _borne_out(self, claim: Claim | None, seen: list[Evidence]) -> Trust:
         """What observations make of a claim.  What a person said last settles it."""
         if claim is None or any(e.source is Source.PERSON for e in seen):

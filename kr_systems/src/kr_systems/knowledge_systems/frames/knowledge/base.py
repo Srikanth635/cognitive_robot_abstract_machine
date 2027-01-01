@@ -390,6 +390,10 @@ class KnowledgeBase(Store):
     def basis(self, kind: type[Frame], slot: str) -> tuple[Claim | None, list[Evidence]]:
         return self._defaults.basis(kind, slot)
 
+    def said_before_looking(self, *, kind: type[Frame], slot: str) -> Claim | Slot | None:
+        """What the default of a slot was before anything was observed.  None if nobody said anything."""
+        return self._defaults.said_before_looking(kind=kind, slot=slot)
+
     def is_of_its_own(self, kind: type[Frame], slot: str) -> bool:
         return self._defaults.is_of_its_own(kind, slot)
 

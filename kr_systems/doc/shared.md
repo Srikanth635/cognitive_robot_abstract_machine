@@ -52,7 +52,8 @@ entity(said).where(SaidBy(statement=said) == "claude-haiku-5-5", StandingOf(stat
 
 How each system gets its observations:
 
-* The frames compare what they know with what was seen of several things, and `advisor.check` holds what they expected of one action against the world.
+* The frames compare what they know with what was seen of several things, be it written by a person or said by a model. What a real robot saw gives the trust
+  `SEEN`, a simulation `SIMULATED`, and anything that was seen otherwise `DOUBTED`. Everything within what was written as usual agrees with it. And `advisor.check` holds what they expected of one action against the world.
 * The properties take in what is given to `properties.observe(thing, "fill_level", 0.5, source="simulation")`.
 * The Flanagan system compares each event with its prediction while the action runs.
 

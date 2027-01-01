@@ -20,7 +20,7 @@ from kr_systems.knowledge_systems.frames.frame_classes.generated import Generate
 from kr_systems.knowledge_systems.frames.frame_classes.materials import Material
 from kr_systems.knowledge_systems.frames.frame_classes.movements import MOVEMENTS
 from kr_systems.knowledge_systems.frames.frame_classes.scenarios import SetTable
-from kr_systems.knowledge_systems.frames.frame_classes.slots import Slot, accepted_kind
+from kr_systems.knowledge_systems.frames.frame_classes.slots import Slot, Value, accepted_kind
 from kr_systems.knowledge_systems.frames.frame_classes.states import StateDescription
 from kr_systems.knowledge_systems.frames.frame_classes.transitions import Snapshot, Transition
 from kr_systems.knowledge_systems.frames.frame_classes.values import FrameWord
@@ -31,6 +31,7 @@ from kr_systems.knowledge_systems.frames.knowledge.doubting import Doubts
 from kr_systems.knowledge_systems.frames.knowledge.evidence import Source, agree
 from kr_systems.knowledge_systems.frames.knowledge.specific import GENERAL
 from kr_systems.knowledge_systems.frames.knowledge.suitability import suited_for
+from kr_systems.knowledge_systems.frames.knowledge.trust import Claim
 from kr_systems.knowledge_systems.frames.knowledge.wording import Wording
 from kr_systems.knowledge_systems.frames.asking.known import (
     NOT_KNOWN,
@@ -87,14 +88,23 @@ class Layout:
         return {(doubt.frame, doubt.slot): doubt.why for doubt in Doubts(self.knowledge).all()}
 
     def _find_basis(self, slot: KnownSlot) -> tuple[str | None, tuple[core.Evidence, ...]]:
-        claim, seen = self.knowledge.basis(self._kind(slot.frame), slot.name)
-        if claim is None or any(each.source is Source.PERSON for each in seen):  # what a person said takes the place of it
+        """The model that said so, if one did, and what was seen, held against what was said before anybody looked."""
+        kind = self._kind(slot.frame)
+        claim, seen = self.knowledge.basis(kind, slot.name)
+        if any(each.source is Source.PERSON for each in seen):  # what a person said takes the place of it
             return None, ()
+        said = claim or self.knowledge.said_before_looking(kind=kind, slot=slot.name)
         tolerance = self.knowledge.settings.learning.tolerance
-        return claim.by, tuple(
-            core.Evidence(agrees=agree(each.value, claim.value, tolerance), what=f"{slot.name} {each.value}", source=each.source.value)
+        evidence = tuple(
+            core.Evidence(
+                agrees=_bears_out(seen=each.value, said=said, now=slot.typical, tolerance=tolerance),
+                what=f"{slot.name} {each.value}",
+                source=each.source.value,
+                is_simulation=each.source is Source.SIMULATION,
+            )
             for each in seen
         )
+        return said.by if isinstance(said, Claim) else None, evidence
 
     def _is_borrowed(self, slot: KnownSlot) -> bool:
         """Whether it rests on nothing but a guessed family: nobody said it of the thing, and it was not seen."""
@@ -406,3 +416,17 @@ LAID_OUT: dict[type[KnownFrame], typing.Callable[[Layout, typing.Any], None]] = 
     KnownEndState: Layout.end_state,
 }
 """What each sort of frame says besides its slots."""
+
+
+def _bears_out(*, seen: Value, said: Claim | Slot | None, now: Value | None, tolerance: float) -> bool:
+    """
+    :param said: What was said before anybody looked, if anything was.
+    :param now: What counts as typical by now.
+    :return: Whether an observation agrees with what was said, or with what is typical if that only comes from observations.
+    """
+    if not isinstance(said, Slot):
+        return agree(seen, now if said is None else said.value, tolerance)
+    least, most = said.usual_range or (said.typical, said.typical)
+    if isinstance(seen, float) and isinstance(least, float) and least <= seen <= most:
+        return True
+    return any(agree(seen, usual, tolerance) for usual in said.usual)
