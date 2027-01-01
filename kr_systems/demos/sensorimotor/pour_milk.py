@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from scene import *
 from coraplex.plans.context_extensions import RobotAccess, StatementGrounding
 from coraplex.plans.executors import KinematicallySimulatedPlanExecutor
+from coraplex.plans.plan_transformation import PlanRewriting
 from coraplex.robot_plans.actions.base import SequentialAction
 from coraplex.robot_plans.actions.composite.carrying import CarryAction
 from coraplex.robot_plans.actions.composite.tool_based import PouringAction
@@ -24,6 +25,7 @@ from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from semantic_digital_twin.datastructures.definitions import TorsoState
 from semantic_digital_twin.semantic_annotations.mixins import HasFillLevel
 from semantic_digital_twin.semantic_annotations.semantic_annotations import MilkCarton, Mug
+from kr_systems.careful_execution.turn_upright_after_pouring import TurnUprightAfterPouring
 from kr_systems.knowledge_systems.sensorimotor.digital_twin import EventWatcher
 
 
@@ -47,7 +49,8 @@ mug.initialize_fill_level(initial_fill=0.0)
 mug.receive_outflow_from(source=milk)
 watcher = EventWatcher(bodies=[milk.root])
 executor = KinematicallySimulatedPlanExecutor(
-    context=StatechartContext.with_extensions(world=world, extensions=[RobotAccess(robot=robot), StatementGrounding(sampling_seed=0)]),
+    context=StatechartContext.with_extensions(world=world, extensions=[
+        RobotAccess(robot=robot), StatementGrounding(sampling_seed=0), PlanRewriting(transformations=[TurnUprightAfterPouring()])]),
     collision_avoidance=True,
 )
 executor.extensions.append(watcher)

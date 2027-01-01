@@ -418,7 +418,7 @@ Our systems say things in words, and set speeds, how full, and how far to stay a
 | by which part something is held, and from where the hand comes | our systems, if it is left open |
 | the exact grasp for that | CRAM's `GraspCandidate`s and `GraspCloseness`, and Coraplex tries them |
 | where to stand, with which arm | Coraplex's `ReachabilityLocation`, of which the digital twin leaves those where the robot fits (`is_pose_free_for_robot`) and that it has a way to (`navigable_space`). For something held from above, it stands closer, since a hand that points down does not lengthen the arm. Coraplex tries each |
-| over the mug, tilted, upright again | the two poses of Coraplex's `PouringAction`. Ours only says when to wait and when it is enough (`pouring.py`) |
+| over the mug, tilted, upright again | the two poses of Coraplex's `PouringAction`. Ours says when to wait and when it is enough (`pouring.py`). Where no level can be measured, the vessel is tilted by Coraplex's angle, and ours adds the way back to its first pose (`careful_execution/turn_upright_after_pouring.py`) |
 | where and how it is set down | Coraplex's `PlaceAction`. Ours only says to stop once it stands, and to go on down for up to 3 cm if it does not. Giskard moves the hand, and Coraplex works out from where the thing really stands how the hand leaves (`setting_down.py`) |
 
 ```python

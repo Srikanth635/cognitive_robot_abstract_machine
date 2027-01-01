@@ -144,8 +144,17 @@ def _by_event(node: PickUpAction | PlaceAction | PouringAction, steps: list[Stat
     if isinstance(node, PlaceAction):
         goal = node._tool_goals.grasp if node._tool_goals is not None else None
         return {SurfaceContact: _first_to(goal, steps), LettingGo: _of_the_fingers(steps)}
+    return {FlowBegins: next((each for each in steps if isinstance(each, TellsHowLong)), None) or _tilting(steps)}
+
+
+def _tilting(steps: list[StatechartNode]) -> CartesianPose | None:
+    """
+    The last step to a pose, unless it only takes the hand back upright to where it was before.  That one is not said to end the stream: the vessel can run
+    empty while it is still tilted.
+    """
     to_a_pose = [each for each in steps if isinstance(each, CartesianPose)]
-    return {FlowBegins: next((each for each in steps if isinstance(each, TellsHowLong)), None) or (to_a_pose[-1] if to_a_pose else None)}
+    first = to_a_pose[0].goal_pose if to_a_pose else None
+    return next((each for each in reversed(to_a_pose) if each.goal_pose is not first), None) or next(iter(to_a_pose), None)
 
 
 def _first_to(goal: typing.Any, steps: list[StatechartNode]) -> CartesianPose | None:

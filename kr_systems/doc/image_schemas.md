@@ -141,7 +141,7 @@ its arm or robot, and a table also as its `supporting_surface`.
 
 A vessel is above another one if its middle or the lip that it pours over is, since Coraplex tips it beside the rim. `Milk` has the same body as its carton, so that it has left the carton
 is seen by the fill levels. Whoever looks once sees whether the carton is empty. `MovingLooks` compares with the beginning, so it also sees when a part is poured, or into a mug that is not empty.
-Without a measured level nothing is said of it. `PouringAction` of Coraplex ends with the vessel tipped, so the scenes in which it is turned upright again do not come there.
+Without a measured level nothing is said of it. `PouringAction` of Coraplex ends with the vessel tipped. The scenes in which it is turned upright again come only with `TurnUprightAfterPouring` (`careful_execution/turn_upright_after_pouring.py`), which the coordinator always adds.
 
 `opening_ratio` of CRAM is 1.0 for the right cupboard door of that kitchen while it is closed, because that door turns the other way. So the world agent works out the share from the
 position where the door is mounted (`OpeningOf`).

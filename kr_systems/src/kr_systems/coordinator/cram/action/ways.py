@@ -33,6 +33,9 @@ from kr_systems.knowledge_systems.properties.digital_twin import Properties
 from kr_systems.careful_execution.release_on_contact import contact_before_letting_go
 from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
 from typing_extensions import TYPE_CHECKING, Any, Mapping, Self, Sequence
+from kr_systems.careful_execution.turn_upright_after_pouring import (
+    TurnUprightAfterPouring,
+)
 from kr_systems.careful_execution.what_happens import steps_in
 
 from kr_systems.coordinator import Coordinator, OpenNumber, OpenWay
@@ -630,6 +633,27 @@ class Turning(care_settings.TurnSlowly):
         self.one.note(action=plan_node, done=done)
 
 
+@dataclass(kw_only=True)
+class UprightInTheEnd(TurnUprightAfterPouring):
+    """
+    Nobody decides about it: what was poured from is always turned upright again.
+    """
+
+    one: OneAction = field(repr=False)
+    """
+    The action.
+    """
+
+    def __deepcopy__(self, memo: dict) -> Self:
+        """
+        Trials share it with the plan, so that nothing gets lost in a copy.
+        """
+        return self
+
+    def is_applicable(self, *, plan_node: PouringAction) -> bool:
+        return self.one.is_meant(node=plan_node)
+
+
 # %% the ways themselves
 
 
@@ -1010,6 +1034,7 @@ def transformations(one: OneAction, helpers: Helpers) -> list[PlanTransformation
             found += built
     if Happening.EMPTIED in one.happens:
         found.append(Turning(one=one, **helpers.care))
+        last = [*last, UprightInTheEnd(one=one)]
     care = {"properties": helpers.properties, "report": helpers.applied}
     found.append(OthersUpright(one=one, leeway=helpers.leeway, **care))
     if Happening.SET_DOWN in one.happens:

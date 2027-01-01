@@ -21,6 +21,9 @@ from coraplex.robot_plans.actions.core.navigation import (  # noqa: E402
     PathPlanningNavigateAction,
 )
 
+from kr_systems.careful_execution.turn_upright_after_pouring import (  # noqa: E402
+    TurnUprightAfterPouring,
+)
 from kr_systems.coordinator import By, Coordinator, Decision, Grade, Says  # noqa: E402
 from kr_systems.coordinator.cram import (  # noqa: E402
     NumberName,
@@ -28,6 +31,10 @@ from kr_systems.coordinator.cram import (  # noqa: E402
     PuttingAway,
     all_five,
     described,
+)
+from kr_systems.coordinator.cram.action.ways import (  # noqa: E402
+    Helpers,
+    transformations,
 )
 
 
@@ -86,6 +93,13 @@ def pouring(one):
         "target_container",
         told={"substance": "Milk"},
     )
+
+
+def test_what_was_poured_from_is_turned_upright_after_everything_else(one):
+    pour = pouring(one)
+    helpers = Helpers.from_coordinator(coordinator=pour.coordinator)
+    (*_, last) = transformations(pour, helpers)
+    assert isinstance(last, TurnUprightAfterPouring)
 
 
 def test_picking_up_leaves_only_numbers_open(one):
