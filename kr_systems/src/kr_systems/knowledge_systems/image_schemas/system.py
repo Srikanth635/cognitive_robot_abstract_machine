@@ -51,11 +51,14 @@ class ImageSchemas(KnowledgeSystem):
         :param event: what happens, in plain words, such as "pour milk from a carton into a mug", or an action such as "PickingUp", also as CRAM calls it.
             The class of any action of Coraplex can be given too, and then the model reads its description.
         :param things: what the participants are, by the names that the scenes use for them.  None is like leaving it out.  If a model is asked now, it is told to use these names.
+            An event in plain words that is known with other names is then described once more with these, under a name of its own.
         :raises NoSuchEvent: if there are no scenes for it.
         :raises ImageSchemaError: if nobody of that name takes part.
         """
         name, action = _called(event), action_called(event)
         named = {each.replace("_", " "): thing for each, thing in things.items() if thing is not None}
+        if action is None or not action.roles:
+            name = self._name_with(name=name, participants=set(named))
         entry = self._entry(name)
         if entry is None and self._asking is not None and self._ask(name, tuple(named), action):
             entry = self._entry(name)
@@ -144,6 +147,21 @@ class ImageSchemas(KnowledgeSystem):
     def stored(self) -> list[Statement]:
         """Everything that is said of any known event, and the laws, as the domain of a variable."""
         return [*(each for event in self.events for each in event.everything), *self.laws]
+
+    def _name_with(self, *, name: str, participants: set[str]) -> str:
+        """
+        Under which name an event is known whose participants are called like this.  Nobody can tell from the names alone who takes the place of whom, so a description with other
+        names is left as it is.
+        """
+
+        def has_all(entry: dict[str, typing.Any]) -> bool:
+            return bool(_why_unusable(entry)) or entry["answer"]["found"] != FOUND[0] or participants <= {*read(entry["answer"]).participants}
+
+        known = self._entry(name)
+        if known is None or has_all(known):
+            return name
+        others = (each for each, entry in self._learned["events"].items() if each.startswith(f"{name} (") and has_all(entry))
+        return next(others, name if self._asking is None else f"{name} ({', '.join(sorted(participants))})")
 
     def _entry(self, name: str) -> typing.Any:
         """What was learned counts more than what the system came with, unless it cannot be right."""

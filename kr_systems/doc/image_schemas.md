@@ -63,6 +63,8 @@ system.imagine("PickUpAction", hand=robot_hand, object=carton, support=table)   
 These are `Navigating`, `PickingUp`, `Placing`, `MovingAndPickingUp`, `MovingAndPlacing`, `PickingAndPlacing`, `Pouring`, `Carrying`, `Transporting`, `Opening` and `Closing`, in `actions.json`. Only the question is written there. The scenes are a model's, as for
 any event. The class of any other action of Coraplex can be given instead of a name. Its description is then the question.
 
+An event in plain words can have other names for its participants than the first one who asked used. Then a model describes it once more with these, which costs another question, and both are kept.
+
 For an event that nobody has described yet, a model is asked inside of `with system.asking(Claude(client=anthropic.Anthropic())):`, as in the other systems.
 
 ## What is laid down, and what a model says
@@ -185,7 +187,14 @@ with system.asking(model):
     system.reconsider("Transporting")        # is the description wrong, or did the run go wrong?
 ```
 
-If a model describes the event in the same way again, what was seen still counts. If it changes the description, evidence starts anew. Nothing becomes a fact.
+If a model describes the event in the same way again, what was seen still counts. If it changes the description, evidence starts anew, and a run that began before is not kept. Nothing
+becomes a fact.
+
+What was seen counts as simulated unless whoever follows says `is_simulation=False`. The coordinator takes that from its source. A run that does not end as described went wrong and says
+little about how the event goes, so it only counts as long as not more runs ended as described. `runs_of` still has it. After something was picked up, the hand may go on with it: that it is
+no longer above what it stood on is not missing then.
+
+Several programs can share these files. An entry that cannot be used hides no others, and `system.unusable` says why it is left out.
 
 ## How well a model does it
 

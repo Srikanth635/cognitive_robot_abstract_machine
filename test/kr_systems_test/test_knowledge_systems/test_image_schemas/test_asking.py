@@ -1,11 +1,13 @@
 """What a model is asked, and what of its answers is refused.  The answers are written down here."""
 
 import copy
+import functools
+import json
 
 import pytest
 from kr_systems import violations
 
-from kr_systems.knowledge_systems.image_schemas import ACTIONS, ImageSchemas, NoSuchEvent, Prepared, Support
+from kr_systems.knowledge_systems.image_schemas import ACTIONS, ImageSchemaError, ImageSchemas, NoSuchEvent, Prepared, Support
 from kr_systems.knowledge_systems.image_schemas.checks import problems_of, read
 from kr_systems.knowledge_systems.image_schemas.playing import played
 from kr_systems.knowledge_systems.image_schemas.questions import FORM, AskedEvent, ScenesOfAnEvent
@@ -195,3 +197,31 @@ def test_moving_first_changes_nothing_in_how_it_ends():
     for alone, moving in (("PickUpAction", "MoveAndPickUpAction"), ("PlaceAction", "MoveAndPlaceAction"), ("TransportAction", "PickAndPlaceAction")):
         ends = [{*map(str, system.imagine(each).scenes[-1].relations)} for each in (alone, moving)]
         assert ends[1] - ends[0] <= {"PartWhole(hand, robot)"} and ends[0] <= ends[1]
+
+
+def with_names(**names):
+    """The ball and the box under other names."""
+    return json.loads(functools.reduce(lambda text, each: text.replace(f'"{each[0]}"', f'"{each[1]}"'), names.items(), json.dumps(BALL)))
+
+
+def test_who_asks_first_does_not_fix_the_names_for_all_others(tmp_path):
+    file, toy, said = tmp_path / "learned.json", object(), "put it away"
+    others = f"{said} (bin, toy)"
+    system = ImageSchemas(learned=file)
+    with system.asking(Prepared(answers={said: BALL, others: with_names(ball="toy", box="bin")})) as asked:
+        first = system.imagine(said, ball=object(), box=object())
+        for _ in range(2):
+            second = system.imagine(said, toy=toy, bin="bin")
+    assert asked.learned == [said, others], "nobody is asked twice"
+    assert set(first.participants) >= {"ball", "box"} and second.participants["toy"] is toy
+    again = ImageSchemas(learned=file)
+    assert again.imagine(said, toy=toy).name == others and again.imagine(said, ball=toy).name == said
+    with pytest.raises(ImageSchemaError, match="Nobody called car"):
+        again.imagine(said, car=toy)
+
+
+def test_a_wrong_role_of_an_action_is_no_reason_to_ask():
+    system = ImageSchemas()
+    with system.asking(Prepared(answers={})) as asked, pytest.raises(ImageSchemaError, match="Nobody called cup"):
+        system.imagine("PickUpAction", cup=object())
+    assert asked.calls == []
