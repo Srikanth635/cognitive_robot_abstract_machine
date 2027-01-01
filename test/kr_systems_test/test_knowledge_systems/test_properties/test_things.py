@@ -258,3 +258,17 @@ def test_what_a_model_was_asked_once_says_so():
     bread = kind_called("Bread")(name="Bread")
     assert bread.details("length").origin == Origin.SUGGESTED and "claude" in bread.details("length").said_by
     assert Mug(name="Mug").details("length").said_by is None
+
+
+@pytest.mark.parametrize("kind", ["Plate", "PotLid", "PanLid", "Cloth", "Apple"])
+def test_something_of_the_usual_size_weighs_what_is_usual(kind):
+    usual = kind_called(kind)
+    sizes = {name: usual.usual(name).value for name in ("length", "width", "height")}
+    assert usual(name="it", **sizes).weight == pytest.approx(usual.usual("weight").value)
+
+
+def test_a_larger_plate_weighs_more_and_a_density_that_is_said_counts():
+    usual = Plate(name="Plate")
+    larger = Plate(name="larger", length=2 * usual.length, width=2 * usual.width, height=usual.height)
+    assert larger.weight == pytest.approx(4 * usual.weight)
+    assert Apple(name="it", length=100, width=100, height=100, density=1.0).weight == pytest.approx(0.524)

@@ -298,15 +298,18 @@ class _Working:
         self.put("grip_width", least.value, Origin.DERIVED, least.confidence, because, (least.name,))
 
     def from_density(self) -> None:
-        """What a solid weighs, if the world says how large and dense it is."""
+        """
+        What a solid weighs, if the world says how dense it is, or how large it is and nobody has said what such things weigh.  A plate does not fill
+        the box around it, so what is usual says more than how dense ceramic is.
+        """
         density, form = self["density"], self["form"]
         if (
             "weight" in self.said or not {"density", *SIZES} & set(self.said) or not density.is_known
             or self["hollow"].value == True or form.value not in tuple(FILLS_ITS_BOX) or not isinstance(self.thing, Item)
         ):  # fmt: skip
             return
-        if self["weight"].said_by and "density" not in self.said:
-            return  # it was weighed as a whole, and a toaster is no block of steel
+        if self["weight"].is_known and "density" not in self.said:
+            return
         litres = float(self["length"].value) * float(self["width"].value) * float(self["height"].value) / 1e6
         value = density.value.times(litres * FILLS_ITS_BOX[form.value])
         sure = density.confidence * form.confidence * min(self[name].confidence for name in SIZES) * ROUGHLY
