@@ -30,6 +30,7 @@ from kr_systems.cram_interface.things import HasRootBody, HasSupportingSurface
 from kr_systems.cram_interface.world import Body, World, WorldEntity
 from typing_extensions import Any, ClassVar
 
+from kr_systems.world.world_agent.earlier_steps import KeptStep
 from kr_systems.world.world_agent.exceptions import (
     AskedAboutAnotherWorld,
     AskingChangedTheWorld,
@@ -71,6 +72,17 @@ class WorldAgent(WorldFacts):
     In which worlds CRAM is asked what the furniture is.
     """
 
+    most_steps: int = 100
+    """
+    How many steps are kept at most, the latest ones.
+    """
+
+    steps: list[KeptStep] = field(default_factory=list, init=False)
+    """
+    The steps that were taken so far, the first one first, which can be the domain of a
+    variable.
+    """
+
     _living: ClassVar[list[ReferenceType[WorldAgent]]] = []
     """
     All agents that somebody still has, the newest last.
@@ -103,10 +115,7 @@ class WorldAgent(WorldFacts):
 
     @property
     def moment(self) -> Moment:
-        return Moment(
-            model_version=self.world.get_world_model_manager().version,
-            state_version=self.world.state.version,
-        )
+        return Snapshot.moment_of(world=self.world)
 
     # %% when a step begins
 
@@ -129,7 +138,26 @@ class WorldAgent(WorldFacts):
                 each.root for each in missing if each.supporting_surface is None
             }
         self._measure_hands()
-        return Snapshot.from_world(world=self.world, moment=self.moment)
+        return Snapshot.from_world(world=self.world)
+
+    def begin_step(self, *, step: Any) -> KeptStep:
+        """
+        Keeps what is so now, before the robot moves for a step.
+
+        If it is begun once more, such as with another try, the first beginning counts.
+
+        :param step: The step, as whoever takes it has it.
+        :return: What is kept of it.
+        """
+        now = Snapshot.from_world(world=self.world)
+        if self.steps:
+            latest = self.steps[-1]
+            if latest.belongs_to is step:
+                return latest
+            latest.after = now
+        begun = KeptStep.from_world(belongs_to=step, world=self.world, before=now)
+        self.steps = [*self.steps, begun][-self.most_steps :]
+        return begun
 
     def _recognise_furniture(self) -> None:
         """

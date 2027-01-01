@@ -12,6 +12,12 @@ query of the entity query language with any of them::
 from __future__ import annotations
 
 from kr_systems.world.world_agent.agent import WorldAgent, agent_for
+from kr_systems.world.world_agent.earlier_steps import (
+    CarrierBefore,
+    ChangedDuring,
+    KeptStep,
+    PositionBefore,
+)
 from kr_systems.world.world_agent.exceptions import (
     AskedAboutAnotherWorld,
     AskingChangedTheWorld,

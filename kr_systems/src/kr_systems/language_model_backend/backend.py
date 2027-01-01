@@ -707,10 +707,13 @@ class LanguageModelBackend(GenerativeBackend):
 
     def _before_the_attempt(self, *, thought: Thought) -> WorldBeforeTheAttempt | None:
         """
+        Has the world agent keep how the world is at the beginning of the step.
+
         :return: How the world is now; none in a trial, where nothing can be damaged.
         """
         if self.is_in_trial:
             return None
+        self.shared.world_agent.begin_step(step=thought.one.step)
         pours = thought.filling.lets_something_out
         return WorldBeforeTheAttempt.from_robot(robot=self.robot, pours=pours)
 

@@ -34,15 +34,20 @@ class Snapshot:
     Where the root of each thing was, in the world.
     """
 
+    rotations: dict[Body, np.ndarray]
+    """
+    How the root of each thing was turned in the world, as a matrix, since a door turns
+    without its hinge moving.
+    """
+
     levels: dict[Body, float]
     """
     How full each vessel was whose level is measured.
     """
 
     @classmethod
-    def from_world(cls, *, world: World, moment: Moment) -> Self:
+    def from_world(cls, *, world: World) -> Self:
         """
-        :param moment: The moment of the world now.
         :return: What the world is like now.
         """
         things = [
@@ -53,9 +58,23 @@ class Snapshot:
             if (level := cls.measured_level_of(thing=each)) is not None:
                 levels[each.root] = level
         return cls(
-            moment=moment,
+            moment=cls.moment_of(world=world),
             positions={each.root: cls.position_of(body=each.root) for each in things},
+            rotations={
+                each.root: each.root.global_transform.to_np()[:3, :3].copy()
+                for each in things
+            },
             levels=levels,
+        )
+
+    @staticmethod
+    def moment_of(*, world: World) -> Moment:
+        """
+        :return: The moment of a world now.
+        """
+        return Moment(
+            model_version=world.get_world_model_manager().version,
+            state_version=world.state.version,
         )
 
     @staticmethod

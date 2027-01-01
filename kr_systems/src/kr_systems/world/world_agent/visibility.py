@@ -18,6 +18,7 @@ from kr_systems.cram_interface.robots import (
 )
 from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import Body, KinematicStructureEntity
+from kr_systems.world.world_agent.snapshot import Snapshot
 from kr_systems.world.world_agent.things import body_of
 
 
@@ -48,11 +49,11 @@ class Shot:
         :return: What a camera would see now.
         """
         world = camera._world
-        moment = Moment(
-            model_version=world.get_world_model_manager().version,
-            state_version=world.state.version,
+        return cls(
+            camera=camera,
+            world_number=id(world),
+            moment=Snapshot.moment_of(world=world),
         )
-        return cls(camera=camera, world_number=id(world), moment=moment)
 
 
 @functools.lru_cache(maxsize=16)

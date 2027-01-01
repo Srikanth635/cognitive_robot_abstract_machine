@@ -20,6 +20,7 @@ from semantic_digital_twin.robots.pr2 import PR2
 
 from kr_systems.planner.execution.backend_carrying import BackendCarrier, DoneErrand
 from kr_systems.planner.plans.planning import Planner
+from kr_systems.world.world_agent import CarrierBefore, ChangedDuring
 
 from .carriers import put_in_hand
 from .test_advised_carrying import Silent
@@ -64,6 +65,10 @@ def test_knife_is_brought_as_the_backend_says(remembering, breakfast):
     value = variable(ResolvedValue, domain=remembering.backend.memory.values)
     grasps = entity(value).where(value.field_name == "grasp_candidate").tolist()
     assert grasps and all(each.basis is not Basis.GIVEN for each in grasps)
+    steps = remembering.backend.shared.world_agent.steps
+    thing = step.action.thing
+    assert any(thing in ChangedDuring(step=each)() for each in steps)
+    assert CarrierBefore(thing=thing, step=steps[0])() is not None
 
 
 def test_nothing_is_picked_up_that_is_held_already(robot, tmp_path, breakfast):

@@ -55,6 +55,8 @@ fact.holds, fact.source                                                    # 0.5
 | Can a robot stand there, and can it drive there? | `CanStandAt`, `HasWayTo` |
 | How high does an arm hold something at most, coming from above or from the side? | `HighestReachOf` |
 | Does a finger reach into what is in it, or is the hand over its opening? | `ReachesIntoContents`, `ShareOfOpeningCovered` |
+| Where was it when an earlier step began, and on what or in which hand? | `PositionBefore`, `CarrierBefore`, each with a `KeptStep` |
+| What has changed during a step? | `ChangedDuring` |
 | What has changed since the step began? | `HasMovedSince`, `RiseSince`, `FillLevelGainSince`, each with what `prepare()` gave |
 
 ## What it takes care of
@@ -76,6 +78,17 @@ world.ask(entity(grasp).where(HasRoomForHand(grasp=grasp, end_effector=hand), Ap
 ```
 
 * **The shape of a body** has to be changed within `modify_world()`. Otherwise its new size is not noticed before the next change of the model.
+
+## Earlier steps
+
+`begin_step(step=...)` keeps where everything is and what carries it, right before the robot moves. The language model backend calls it for each action in the real world, and not for what Coraplex only tries in a copy. The steps are in `world.steps`, the latest 100 unless the agent is made with another `most_steps`, and only as long as the agent is there.
+
+```python
+step = variable(KeptStep, domain=world.steps)
+mug = variable(Mug, twin.semantic_annotations)
+world.ask(entity(mug).where(CarrierBefore(thing=mug, step=step) == shelf))   # what stood on the shelf
+world.ask(ChangedDuring(step=world.steps[-1]))                               # what the last step has changed
+```
 
 The coordinator, properties, image schemas and frames ask it. The coordinator's language model can pick from a list of its questions, see "When the model would have to know more" in the README of the coordinator. It does not take questions in words yet.
 
