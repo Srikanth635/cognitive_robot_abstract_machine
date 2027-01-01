@@ -211,9 +211,8 @@ class Thing:
 
     @property
     def affordances(self) -> list[Affordance]:
-        """What it affords, together with what it is called after.  See :class:`~kr_systems.knowledge_systems.properties.dispositions.Affordance`."""
-        inside = [] if self.contents is None else self.contents.affordances
-        return [*(each.affordance for each in self.dispositions if each.affordance), *inside]
+        """What it affords.  See :class:`~kr_systems.knowledge_systems.properties.dispositions.Affordance`."""
+        return [each.affordance for each in self.dispositions if each.affordance]
 
     @property
     def hazards(self) -> list[Disposition]:

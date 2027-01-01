@@ -95,6 +95,8 @@ def work_out(thing: Thing, said: Mapping[str, typing.Any]) -> None:
 
 
 class _Working:
+    """Fills in everything that is known of one thing, layer by layer."""
+
     def __init__(self, thing: Thing, said: Mapping[str, typing.Any]):
         self.thing, self.said, self.kind = thing, said, type(thing)
         self.materials = {**thing.further_materials, **_materials()}
@@ -344,6 +346,14 @@ class _Working:
             weight = Mass(float(empty.value), least(empty.value), heaviest)
             self.put("weight", weight, Origin.DERIVED, empty.confidence / 2, because, ("empty_weight",))
 
+    def from_contents(self, *, trait: str) -> None:
+        """What something called after its contents can be used for because of these: what the world calls milk can be poured."""
+        contents = self.thing.contents
+        if trait in self.said or contents is None or (found := contents.details(trait)).value is not True:
+            return
+        because = f"that is so for the {contents.name} in it: {found.because}"
+        self.put(trait, True, Origin.DERIVED, found.confidence, because, (), None, found.said_by)
+
     def is_stated(self, kind: type[Disposition]) -> bool:
         """
         Whether it is said of such things by themselves, since it does not follow from the rest: a lamp breaks, although most of it is steel.
@@ -353,6 +363,7 @@ class _Working:
         return self.kind.usual(kind.trait).value is not None and not (by_material and self.is_unusual_material)
 
     def dispositions(self) -> None:
+        """What it can be used for, and what can happen to it, by the rules, as far as nobody has said it."""
         from kr_systems.knowledge_systems.properties.dispositions import DISPOSITIONS
 
         for kind in DISPOSITIONS:
@@ -361,6 +372,8 @@ class _Working:
                 rests_on = tuple(dict.fromkeys(each.property for each in kind.rests_on if self[each.property].is_known))
                 origin = None if value is NOT_KNOWN else Origin.DERIVED
                 self.put(kind.trait, value, origin, sure, because, rests_on if origin else ())
+            if kind.affords and self[kind.trait].value is not True:
+                self.from_contents(trait=kind.trait)
             found = self[kind.trait]
             if found.value is True:
                 self.thing.dispositions.append(
