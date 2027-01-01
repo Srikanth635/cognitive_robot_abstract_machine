@@ -31,6 +31,7 @@ class Learned:
         needs: Sequence[str] = (),
         error: type[KnowledgeError] = DamagedFile,
         added_later: Sequence[str] = (),
+        sets_damaged_aside: bool = False,
     ):
         """
         :param path: the file, or None to forget everything with this object.
@@ -38,10 +39,14 @@ class Learned:
         :param needs: the fields that every answer has.
         :param error: what is raised if the file is damaged.
         :param added_later: those of the sorts that files from before do not have, which is no damage.
+        :param sets_damaged_aside: whether an entry that lacks something is only left out, see :attr:`damaged`, and not raised as an error.
         """
         self.path = None if path is None else Path(path)
         self._needs, self._error, self._added_later = needs, error, frozenset(added_later)
+        self._sets_damaged_aside = sets_damaged_aside
         self._entries: dict[str, dict[str, Entry]] = {sort: {} for sort in sorts}
+        self.damaged: dict[str, dict[str, typing.Any]] = {sort: {} for sort in sorts}
+        """The entries that lack something, by their sort and name.  They stay in the file, so that somebody can put them right."""
         self._read()
 
     def __getitem__(self, sort: str) -> Mapping[str, Entry]:
@@ -61,6 +66,7 @@ class Learned:
             when = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
             entry = {"model": model, "when": when, "answer": answer(self._entries[sort].get(name))}
             self._entries[sort][name] = entry
+            self.damaged[sort].pop(name, None)
             self._write()
         return entry
 
@@ -68,7 +74,7 @@ class Learned:
         """Whether there was anything to forget."""
         with nobody_else_changes(self.path):
             self._read()
-            was_there = self._entries[sort].pop(name, None) is not None
+            was_there = any(each[sort].pop(name, None) is not None for each in (self._entries, self.damaged))
             self._write()
         return was_there
 
@@ -79,15 +85,26 @@ class Learned:
             data = json.loads(self.path.read_text(encoding="utf-8"))
             data = {sort: {} for sort in self._added_later} | data
             found = {sort: dict(data[sort]) for sort in self._entries}
-            for entry in (each for entries in found.values() for each in entries.values()):
-                entry["model"], [entry["answer"][field] for field in self._needs]  # noqa: B018
+            damaged = {sort: {name: each for name, each in entries.items() if not self._is_whole(entry=each)} for sort, entries in found.items()}
+            if any(damaged.values()) and not self._sets_damaged_aside:
+                raise ValueError(f"something is missing in {', '.join(name for entries in damaged.values() for name in entries)}")
         except (OSError, ValueError, KeyError, TypeError) as error:
             raise self._error(f"{self.path} does not hold what was learned, or is damaged: {error!r}.") from error
-        self._entries = found  # what somebody else forgot is gone here too
+        self.damaged = damaged
+        # what somebody else forgot is gone here too
+        self._entries = {sort: {name: each for name, each in entries.items() if name not in damaged[sort]} for sort, entries in found.items()}
+
+    def _is_whole(self, *, entry: typing.Any) -> bool:
+        """
+        :return: Whether an entry says who gave the answer, and the answer has every field that it needs.
+        """
+        if not isinstance(entry, dict) or not {"model", "answer"} <= entry.keys():
+            return False
+        return not self._needs or (isinstance(entry["answer"], dict) and {*self._needs} <= entry["answer"].keys())
 
     def _write(self) -> None:
         if self.path is not None:
-            write_json(self.path, self._entries)
+            write_json(self.path, {sort: self.damaged[sort] | entries for sort, entries in self._entries.items()})
 
 
 @contextlib.contextmanager

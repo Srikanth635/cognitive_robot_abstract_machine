@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import dataclasses
+import functools
+import json
 import typing
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -13,7 +15,7 @@ from kr_systems.knowledge_systems.causal.actions import JoinedAction, NamedActio
 from kr_systems.knowledge_systems.causal.building import build
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel
 from kr_systems.knowledge_systems.causal.checks import FOUND, Said, problems_of, read
-from kr_systems.knowledge_systems.causal.questions import AskedAction, CausesOfAnAction
+from kr_systems.knowledge_systems.causal.questions import AskedAction, CausesOfAnAction, form_problems
 from kr_systems.knowledge_systems.causal.revising import AskedRevision, Happened, RevisedCauses, WhatHappened, can_explain
 from kr_systems.knowledge_systems.causal.runs import Run, RunBook, Runs
 from kr_systems.knowledge_systems.causal.scales import Quantity, Scale, readable_scales
@@ -50,12 +52,12 @@ class CausalSystem(KnowledgeSystem):
             beside it.
         :param library: answers from before, which count until there are others.  None to begin with nothing.
         """
-        self._learned = Learned(learned, sorts=("actions", "earlier"), needs=("found",), error=CausalError)
+        self._learned = Learned(learned, sorts=("actions", "earlier"), needs=("found",), sets_damaged_aside=True, error=CausalError)
         self._library = Learned(library, sorts=("actions",), needs=("found",), error=CausalError)
         self._scales = Learned(None if library is None else Path(__file__).with_name("scales.json"), sorts=("scales",), error=CausalError)
         self._known_links = Learned(None if library is None else Path(__file__).with_name("links.json"), sorts=("links",), needs=("links",), error=CausalError)
-        self._links = Learned(_beside(learned, "links"), sorts=("sequences",), needs=("links",), error=CausalError)
-        self._runs = RunBook(Learned(_beside(learned, "runs"), sorts=("runs",), needs=("action", "observed"), error=CausalError))
+        self._links = Learned(_beside(learned, "links"), sorts=("sequences",), needs=("links",), sets_damaged_aside=True, error=CausalError)
+        self._runs = RunBook(Learned(_beside(learned, "runs"), sorts=("runs",), needs=("action", "observed"), sets_damaged_aside=True, error=CausalError))
 
     def model_of(self, action: str, **things: typing.Any) -> CausalModel:
         """
@@ -75,6 +77,8 @@ class CausalSystem(KnowledgeSystem):
             entry = self._entry(name)
         if entry is None:
             why = self._asking.problems.get(name) if self._asking else None
+            if name in (unusable := self.unusable):
+                raise NoSuchModel(f"What is known of {name!r} cannot be right. {unusable[name]}")
             raise NoSuchModel(f"There is no causal model of {action!r}. " + (why or "A model can be asked inside of `with system.asking(...)`."))
         return self._made(name, entry, named)
 
@@ -153,7 +157,7 @@ class CausalSystem(KnowledgeSystem):
     def earlier(self, action: str) -> list[CausalModel]:
         """What was said of an action before it was revised, the oldest first."""
         name = _called(action)
-        entries = [entry for key, entry in self._learned["earlier"].items() if key.startswith(f"{name} until ")]
+        entries = [entry for key, entry in self._learned["earlier"].items() if key.startswith(f"{name} until ") and not _why_unusable(entry=entry)]
         return [self._made(name, each, {}) for each in sorted(entries, key=lambda each: each["when"])]
 
     # Several actions ----------------------------------------------------------------------------------
@@ -191,7 +195,7 @@ class CausalSystem(KnowledgeSystem):
         subject = contract.subject(about)
         name = name or subject
         entry = self._links["sequences"].get(subject)
-        if entry is None or contract.check(about, contract.read(about, entry["answer"])):  # a step may have been revised since
+        if entry is None or contract.broken(about, entry["answer"]) or contract.check(about, contract.read(about, entry["answer"])):  # a step may have been revised since
             entry = None
             if (known := self._links_from_library(steps=about)) is not None:
                 entry = known
@@ -254,16 +258,30 @@ class CausalSystem(KnowledgeSystem):
     def models(self) -> list[CausalModel]:
         """The causal model of every known action, with names in the place of things."""
         names = dict.fromkeys([*self._library["actions"], *self._learned["actions"]])
-        return [self._made(each, self._entry(each), {}) for each in names if self._entry(each)["answer"]["found"] == FOUND[0]]
+        entries = {each: entry for each in names if (entry := self._entry(each)) is not None}
+        return [self._made(name, entry, {}) for name, entry in entries.items() if entry["answer"]["found"] == FOUND[0]]
 
     @property
     def stored(self) -> list[Statement]:
         """Every known causal model with its variables and mechanisms, as the domain of a variable."""
         return [each for model in self.models for each in model.everything]
 
+    @property
+    def unusable(self) -> dict[str, str]:
+        """Why an answer that was learned is not used, by the name of its action.  Somebody changed the file, or there are new checks."""
+        found = {name: _why_unusable(entry=entry) for name, entry in self._learned["actions"].items()}
+        found |= {name: "It does not say what was found, or who said it." for name in self._learned.damaged["actions"]}
+        return {name: why for name, why in found.items() if why}
+
+    @property
+    def unusable_runs(self) -> dict[str, typing.Any]:
+        """What the file of the runs holds that is no run, by its key."""
+        return self._runs.unusable
+
     def _entry(self, name: str) -> typing.Any:
-        """What was learned counts more than what the system came with."""
-        return self._learned["actions"].get(name) or self._library["actions"].get(name)
+        """What was learned counts more than what the system came with, unless it cannot be right.  None if there is nothing that can be used."""
+        entries = (stored["actions"].get(name) for stored in (self._learned, self._library))
+        return next((each for each in entries if each is not None and not _why_unusable(entry=each)), None)
 
     def _made(self, name: str, entry: typing.Any, things: dict[str, typing.Any]) -> CausalModel:
         said = read(entry["answer"])
@@ -271,8 +289,6 @@ class CausalSystem(KnowledgeSystem):
             raise NoSuchModel(f"There is no causal model of {name!r}: {entry['model']} says that this is {said.found!r}.")
         if unknown := [each for each in things if each not in said.participants]:
             raise CausalError(f"Nobody called {', '.join(unknown)} takes part in {name!r}, only {', '.join(said.participants)}.")
-        if problems := problems_of(said):  # somebody changed the file, or there are new checks
-            raise NoSuchModel(f"What is known of {name!r} cannot be right. {' '.join(problems)}")
         model = build(name, said, things, entry["model"], self._runs_of(name), self._scales_of(name=name, said=said))
         if (known := action_called(name)) is not None:
             model.signs = {mishap: shown for mishap, shown in known.signs.items() if all(value in model.equations.values.get(each, ()) for each, value in shown.items())}
@@ -305,6 +321,28 @@ class CausalSystem(KnowledgeSystem):
             self._learned.note("actions", name, answer, self._asking.model.name)
             self._asking.learned.append(name)
         return answer is not None
+
+
+def _why_unusable(*, entry: dict[str, typing.Any]) -> str:
+    """
+    :param entry: what is kept of an action.
+    :return: What is wrong with it.  Empty if nothing is.
+    """
+    return _problems_in(json.dumps(entry["answer"]))
+
+
+@functools.lru_cache(maxsize=256)
+def _problems_in(answer: str) -> str:
+    """
+    To check an answer takes longer than to make a model of it, so each is checked once.
+
+    :param answer: what is kept, written as JSON.
+    """
+    data = json.loads(answer)
+    if problems := form_problems(data=data):
+        return " ".join(problems)
+    said = read(data)
+    return " ".join(problems_of(said)) if said.found == FOUND[0] else ""
 
 
 def _called(action: str) -> str:

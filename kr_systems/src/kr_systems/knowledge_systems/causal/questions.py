@@ -10,6 +10,7 @@ import typing
 from dataclasses import dataclass
 
 from kr_systems import TEXT, Contract, one_of, record
+from kr_systems.forms import violations
 
 from kr_systems.knowledge_systems.causal.checks import FOUND, MOST_CAUSES, NONE, Said, problems_of, read
 from kr_systems.knowledge_systems.causal.words import Role
@@ -78,6 +79,14 @@ FORM = record(
     mechanisms=several(record(effect=TEXT, how=TEXT, rules=several(RULE), otherwise=TEXT)),
 )
 """The JSON schema of an answer."""
+
+
+def form_problems(*, data: typing.Any) -> list[str]:
+    """
+    :param data: an answer that was kept, whatever was to be considered when it was asked for.
+    :return: How it departs from the form.
+    """
+    return violations(FORM | {"properties": FORM["properties"] | {"left_out": WORDS}}, data)
 
 
 @dataclass(frozen=True, kw_only=True)

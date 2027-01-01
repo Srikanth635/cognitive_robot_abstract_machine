@@ -49,6 +49,22 @@ class Run:
         )  # fmt: skip
 
 
+    @staticmethod
+    def is_readable(data: Mapping[str, typing.Any]) -> bool:
+        """
+        :param data: what a file holds of a run.
+        :return: Whether a run can be made of it.
+        """
+        observed, rests_on = data["observed"], data.get("rests_on", [])
+        return (
+            isinstance(observed, dict)
+            and isinstance(rests_on, list)
+            and isinstance(data.get("noticed", ""), str)
+            and isinstance(data.get("is_simulation", True), bool)
+            and all(isinstance(each, str) for each in (*observed.values(), *rests_on))
+        )
+
+
 @dataclass(eq=False)
 class Runs:
     """The runs of one action.  To add one is to keep it for all models of that action, also later ones."""
@@ -82,7 +98,7 @@ class RunBook:
     def of(self, action: str, also: Callable[[Run], None] = lambda run: None) -> Runs:
         """:param also: is told of every new run too."""
         if action not in self._runs:
-            entries = [each for each in self._file["runs"].values() if each["answer"]["action"] == action]
+            entries = [each for each in self._file["runs"].values() if each["answer"]["action"] == action and Run.is_readable(each["answer"])]
             kept = [Run.from_json(each["answer"], source=each["model"]) for each in entries]
 
             def keep(run: Run) -> None:
@@ -91,6 +107,12 @@ class RunBook:
 
             self._runs[action] = Runs(kept, keep)
         return self._runs[action]
+
+    @property
+    def unusable(self) -> dict[str, typing.Any]:
+        """What the file holds that is no run, by its key.  It is left out, and stays in the file so that somebody can put it right."""
+        unreadable = {key: each for key, each in self._file["runs"].items() if not Run.is_readable(each["answer"])}
+        return self._file.damaged["runs"] | unreadable
 
 
 def evidence_on(equations: Equations, effect: str, runs: typing.Iterable[Run]) -> list[Evidence]:
