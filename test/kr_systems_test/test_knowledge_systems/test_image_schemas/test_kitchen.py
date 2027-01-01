@@ -28,6 +28,7 @@ from semantic_digital_twin.world_description.geometry import Scale  # noqa: E402
 from kr_systems.knowledge_systems.image_schemas import (  # noqa: E402
     CannotTakePart,
     Covering,
+    Following,
     GoesOutOf,
     ImageSchema,
     Link,
@@ -176,6 +177,24 @@ def test_what_the_world_cannot_tell(kitchen):
     assert looks(PartWhole(locatum=kitchen.door, relatum=kitchen.fridge)) is True
     assert looks(PartWhole(locatum=kitchen.carton, relatum=kitchen.fridge)) is False
     assert looks(Opening(locatum=kitchen.carton)) is None
+
+
+def test_a_robot_drives_up_and_picks_up(kitchen):
+    kitchen.put_on_the_table()
+    [robot] = kitchen.of(PR2)
+    event = ImageSchemas().imagine("MoveAndPickUpAction", robot=robot, hand=kitchen.hand, object=kitchen.carton, support=kitchen.table)
+    following = Following(event=event, looks=WorldLooks(), source="a test")
+    following.look(at=0)
+    kitchen.put_on_the_table(higher=0.3)
+    with kitchen.held():
+        assert following.finish(at=1) == []
+    assert [each.number + 1 for each in following.seen] == [1, 3]
+    assert following.untold == []
+
+
+def test_only_a_robot_or_somebody_drives(kitchen):
+    with pytest.raises(CannotTakePart):
+        ImageSchemas().imagine("NavigateAction", robot=kitchen.fridge)
 
 
 # %% what the digital twin says that a thing is

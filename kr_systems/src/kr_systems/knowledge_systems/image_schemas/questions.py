@@ -31,7 +31,7 @@ RULES = (
     "Give no numbers. Write short, plain English.",
 )
 KINDS = f"""{Kind.HAND}: a hand that does something. It moves by itself
-{Kind.LIVING}: a person or an animal that moves by itself. Name a person only if it matters more than the hand
+{Kind.LIVING}: a person, an animal or a whole robot that moves by itself. Name a person only if it matters more than the hand
 {Kind.THING}: a solid thing that can move, also a door, a lid or a drawer
 {Kind.SUBSTANCE}: something that runs, such as milk or flour
 {Kind.PLACE}: something that stays where it is in this event, such as a table, the floor, or a fridge"""

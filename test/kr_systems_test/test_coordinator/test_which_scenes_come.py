@@ -80,7 +80,7 @@ def follower_of(room, action, *, goes_to=None):
         places = Some(option_behind=lambda *, pose: Some(thing=goes_to))
     one = Some(
         action=action,
-        arm=Some(end_effector="hand"),
+        arm=Some(end_effector="hand", _robot="robot"),
         thing=room.milk,
         open=None if places is None else "goal_pose",
         places=places,

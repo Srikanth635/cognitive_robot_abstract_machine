@@ -108,7 +108,11 @@ class SceneFollower(TickingExecutorExtension):
         one = self.one
         known = action_called(one.action)
         roles = () if known is None else known.roles
-        found = {"hand": one.arm.end_effector, "object": one.thing.root}
+        found = {
+            "robot": one.arm._robot,
+            "hand": one.arm.end_effector,
+            "object": one.thing.root,
+        }
         if one.open is not None and one.places is None:
             found["goal"] = body_behind(vars(node)[one.open])
         if known is None:

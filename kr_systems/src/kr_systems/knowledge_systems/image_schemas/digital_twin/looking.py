@@ -8,7 +8,7 @@ image schema     what the world agent is asked
 ``Support``      ``StandsOn``, so CRAM's ``SupportedBy`` for the thing or one of its parts
 ``Contact``      CRAM's ``InContactWith``
 ``Link``         ``GripperHolds`` of Coraplex, if one of the two is an ``EndEffector``
-``PartWhole``    ``WholesOf``, so the ``parts`` of the annotation
+``PartWhole``    ``WholesOf``, so the ``parts`` of the annotation, and the hands of a robot
 ``Opening``      ``StandsOpen``: whether one of its doors, or the drawer itself, stands open.  That is from half of the way on, as for all systems.
                  A vessel that CRAM calls an open one is open, unless its cap is shut or a lid lies on it
 ``Covering``     ``IsOpen``: a door or a cap that is not open covers, and so does a lid that lies on a vessel.  Of other covers nothing is said
@@ -165,6 +165,8 @@ def _hands(thing: typing.Any) -> list[EndEffector]:
 
 
 def _is_part(looks: WorldLooks, part: typing.Any, whole: typing.Any) -> bool | None:
+    if isinstance(whole, AbstractRobot) and (hands := _hands(part)):
+        return all(hand in whole.all_end_effectors for hand in hands)
     body, wholes = _body(part), _annotated(whole, HasParts)
     if body is None or not wholes:
         return None

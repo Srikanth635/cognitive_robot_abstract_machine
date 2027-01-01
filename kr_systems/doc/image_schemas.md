@@ -54,13 +54,13 @@ set_of(one, other).where(ResemblesEvent(event=one, other=other), one.name != oth
 
 What is asked about two things is a `Triple` of KRROOD, as `SupportedBy` is in CRAM. A participant is whatever the caller gave for it, such as a `Body`, and else its name.
 
-Seven actions can also be asked for by name, as the other systems or CRAM call them. Their roles are always the same, whatever plays them:
+Eleven actions can also be asked for by name, as the other systems or CRAM call them. Their roles are always the same, whatever plays them:
 
 ```python
 system.imagine("PickUpAction", hand=robot_hand, object=carton, support=table)      # the same as "PickingUp"
 ```
 
-These are `PickingUp`, `Placing`, `Pouring`, `Carrying`, `Transporting`, `Opening` and `Closing`, in `actions.json`. Only the question is written there. The scenes are a model's, as for
+These are `Navigating`, `PickingUp`, `Placing`, `MovingAndPickingUp`, `MovingAndPlacing`, `PickingAndPlacing`, `Pouring`, `Carrying`, `Transporting`, `Opening` and `Closing`, in `actions.json`. Only the question is written there. The scenes are a model's, as for
 any event. The class of any other action of Coraplex can be given instead of a name. Its description is then the question.
 
 For an event that nobody has described yet, a model is asked inside of `with system.asking(Claude(client=anthropic.Anthropic())):`, as in the other systems.

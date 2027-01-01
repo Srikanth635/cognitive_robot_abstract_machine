@@ -184,7 +184,7 @@ def _hold_against(event: Event, run: Run) -> None:
 
 
 def _called(event: str | type) -> str:
-    """An action has one name, however it was called."""
+    """An action has one name, however it was called.  Of an event in plain words, neither capitals and spaces nor what ends the sentence matter."""
     if (action := action_called(event)) is not None:
         return action.name
-    return " ".join(str(event).lower().split())
+    return " ".join(str(event).lower().split()).rstrip(" .!?")

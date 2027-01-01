@@ -176,3 +176,22 @@ def test_the_system_comes_with_every_action_that_has_a_name():
     system = ImageSchemas()
     for each in ACTIONS:
         assert set(each.roles) <= set(system.imagine(each.name).participants)
+
+
+def test_capitals_spaces_and_a_full_stop_make_no_other_event():
+    system, said = ImageSchemas(), "pour milk from a carton into a mug"
+    assert system.imagine(" Pour milk  from a carton into a mug. ").name == system.imagine(said).name == said
+
+
+@pytest.mark.parametrize("name", ["NavigateAction", "MoveAndPickUpAction", "MoveAndPlaceAction", "PickAndPlaceAction"])
+def test_the_model_would_be_asked_for_the_same_roles_as_the_scenes_have(name):
+    system = ImageSchemas()
+    [action] = [each for each in ACTIONS if each.also_called == name]
+    assert list(system.imagine(name).participants) == list(action.roles)
+
+
+def test_moving_first_changes_nothing_in_how_it_ends():
+    system = ImageSchemas()
+    for alone, moving in (("PickUpAction", "MoveAndPickUpAction"), ("PlaceAction", "MoveAndPlaceAction"), ("TransportAction", "PickAndPlaceAction")):
+        ends = [{*map(str, system.imagine(each).scenes[-1].relations)} for each in (alone, moving)]
+        assert ends[1] - ends[0] <= {"PartWhole(hand, robot)"} and ends[0] <= ends[1]

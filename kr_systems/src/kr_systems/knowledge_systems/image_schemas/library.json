@@ -3784,6 +3784,392 @@
           }
         ]
       }
+    },
+    "Navigating": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T12:22:47+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "robot",
+            "kind": "living being"
+          },
+          {
+            "name": "place",
+            "kind": "place"
+          },
+          {
+            "name": "other place",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "robot",
+            "second": "place"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the robot stands at the place",
+            "ends": [],
+            "begins": [],
+            "moves": []
+          },
+          {
+            "words": "the robot drives to the other place",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "robot",
+                "second": "place"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "robot",
+                "start": "place",
+                "goal": "other place",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the robot stands at the other place",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "robot",
+                "second": "other place"
+              }
+            ],
+            "moves": []
+          }
+        ]
+      }
+    },
+    "MovingAndPickingUp": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T12:22:47+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "robot",
+            "kind": "living being"
+          },
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "object",
+            "kind": "thing"
+          },
+          {
+            "name": "support",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "object",
+            "second": "support"
+          },
+          {
+            "schema": "PartWhole",
+            "first": "hand",
+            "second": "robot"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the robot drives to the support, and its free hand reaches to the object",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "robot",
+                "start": "none",
+                "goal": "support",
+                "way": "along a path"
+              },
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "object",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand grips the object",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "object",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "the hand lifts the object off the support",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "support",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "MovingAndPlacing": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T12:22:47+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "robot",
+            "kind": "living being"
+          },
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "object",
+            "kind": "thing"
+          },
+          {
+            "name": "support",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Link",
+            "first": "object",
+            "second": "hand"
+          },
+          {
+            "schema": "PartWhole",
+            "first": "hand",
+            "second": "robot"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the robot drives to the support, with the object in its hand",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "robot",
+                "start": "none",
+                "goal": "support",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand has the object over the support and lowers it",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "support",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the object comes to rest on the support",
+            "ends": [
+              {
+                "schema": "Above",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "the hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "object",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "object",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "PickingAndPlacing": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T12:22:47+00:00",
+      "answer": {
+        "found": "event with things",
+        "participants": [
+          {
+            "name": "hand",
+            "kind": "hand"
+          },
+          {
+            "name": "object",
+            "kind": "thing"
+          },
+          {
+            "name": "support",
+            "kind": "place"
+          },
+          {
+            "name": "other support",
+            "kind": "place"
+          }
+        ],
+        "at_start": [
+          {
+            "schema": "Support",
+            "first": "object",
+            "second": "support"
+          }
+        ],
+        "scenes": [
+          {
+            "words": "the hand reaches for the object",
+            "ends": [],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "object",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand grips the object",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Link",
+                "first": "object",
+                "second": "hand"
+              }
+            ],
+            "moves": []
+          },
+          {
+            "words": "the hand lifts the object and moves it over to the other support",
+            "ends": [
+              {
+                "schema": "Support",
+                "first": "object",
+                "second": "support"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "support",
+                "goal": "other support",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand sets the object down",
+            "ends": [],
+            "begins": [
+              {
+                "schema": "Support",
+                "first": "object",
+                "second": "other support"
+              }
+            ],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "none",
+                "goal": "other support",
+                "way": "along a path"
+              }
+            ]
+          },
+          {
+            "words": "the hand lets go and moves away",
+            "ends": [
+              {
+                "schema": "Link",
+                "first": "object",
+                "second": "hand"
+              }
+            ],
+            "begins": [],
+            "moves": [
+              {
+                "mover": "hand",
+                "start": "object",
+                "goal": "none",
+                "way": "along a path"
+              }
+            ]
+          }
+        ]
+      }
     }
   }
 }

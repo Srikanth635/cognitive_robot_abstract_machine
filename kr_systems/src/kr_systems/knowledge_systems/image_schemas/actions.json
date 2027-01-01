@@ -71,5 +71,48 @@
       "door",
       "container"
     ]
+  },
+  {
+    "name": "Navigating",
+    "also_called": "NavigateAction",
+    "asked_as": "a robot drives from one place to another place, and stays there",
+    "roles": [
+      "robot",
+      "place",
+      "other place"
+    ]
+  },
+  {
+    "name": "MovingAndPickingUp",
+    "also_called": "MoveAndPickUpAction",
+    "asked_as": "a robot with a free hand drives to a support, and the hand takes an object that rests on it, and lifts it off. The hand is a part of the robot",
+    "roles": [
+      "robot",
+      "hand",
+      "object",
+      "support"
+    ]
+  },
+  {
+    "name": "MovingAndPlacing",
+    "also_called": "MoveAndPlaceAction",
+    "asked_as": "a robot drives to a support with an object that its hand already holds, and the hand puts the object down on the support, and lets go of it. The hand is a part of the robot",
+    "roles": [
+      "robot",
+      "hand",
+      "object",
+      "support"
+    ]
+  },
+  {
+    "name": "PickingAndPlacing",
+    "also_called": "PickAndPlaceAction",
+    "asked_as": "a free hand takes an object from one support and puts it down on another support, and lets go of it there. The robot itself stays where it is",
+    "roles": [
+      "hand",
+      "object",
+      "support",
+      "other support"
+    ]
   }
 ]
