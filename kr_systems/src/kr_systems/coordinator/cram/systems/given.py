@@ -148,7 +148,13 @@ class GivenWithStep:
         if self.open_field is None:
             found["support"] = "what it stands on"
         elif self.is_a_place:
-            found["support"] = "what it is put on"
+            known = action_called(self.action)
+            is_taken_from_elsewhere = known is not None and "other support" in known.roles
+            if is_taken_from_elsewhere:
+                found["support"] = "what it stands on"
+            found["other support" if is_taken_from_elsewhere else "support"] = (
+                "what it is put on"
+            )
         else:
             role = "goal" if self._is_a_body(field_name=self.open_field) else "tool"
             field_words = self.open_field.replace("_", " ")

@@ -29,6 +29,7 @@ from kr_systems.knowledge_systems.sensorimotor import (
     Outcome,
     Phase,
     Prepares,
+    Relation,
     Role,
     SaidBy,
     Sense,
@@ -42,6 +43,7 @@ from kr_systems.knowledge_systems.sensorimotor import (
     compare,
     look_before,
 )
+from kr_systems.knowledge_systems.sensorimotor.questions import FORM
 
 HAND, MUG, TABLE = "gripper", "mug", "table"
 
@@ -378,3 +380,58 @@ def test_nobody_looked_at_this_thing(picking_up):
 def test_somebody_looked_and_saw_nothing(picking_up):
     compare(picking_up, [], is_over=True, watched=[MUG])
     assert outcomes(picking_up) == [Outcome.MISSING, Outcome.MISSING]
+
+
+# The actions that CRAM joins from others
+
+
+@pytest.mark.parametrize(
+    "called, parts",
+    [
+        ("CarryAction", ["Carrying"]),
+        ("MoveAndPickUpAction", ["PickingUp"]),
+        ("MoveAndPlaceAction", ["Carrying", "Placing"]),
+        ("PickAndPlaceAction", ["PickingUp", "Placing"]),
+        ("TransportAction", ["PickingUp", "Carrying", "Placing"]),
+    ],
+)
+def test_a_joined_action_has_the_phases_of_its_parts(called, parts):
+    system = SensorimotorSystem()
+    joined = system.expect(called, object=MUG)
+    alone = [event for part in parts for event in system.expect(part, object=MUG).events]
+    assert [type(each) for each in joined.events] == [type(each) for each in alone]
+    assert [each.number for each in joined.phases] == [*range(1, len(alone) + 1)]
+    assert len({each.name for each in joined.phases}) == len(alone)
+    assert [each.phase for each in joined.events] == [each.name for each in joined.phases]
+
+
+def test_what_one_part_needs_another_brings_about():
+    joined = SensorimotorSystem().expect("TransportAction", object=MUG, support="island", other_support=TABLE, hand=HAND)
+    lowering = next(each for each in joined.phases if isinstance(each.ends_with, SurfaceContact))
+    held = next(each for each in lowering.preconditions if each.relation is Relation.HOLDS)
+    assert held.brought_about_by is joined.phases[0], "the fingers touched it there"
+    assert not any(each.relation is Relation.HOLDS for each in joined.needed_before)
+
+
+def test_a_thing_is_taken_from_one_support_and_put_on_the_other():
+    joined = SensorimotorSystem().expect("TransportAction", object=MUG, support="island", other_support=TABLE, hand=HAND)
+    lifted, landed = joined.event_of(LiftOff), joined.event_of(SurfaceContact)
+    assert (lifted.with_object, landed.with_object) == ("island", TABLE)
+    seen = [made(MUG, HAND, 1.0), broken(MUG, "island", 2.0), made(MUG, TABLE, 9.0), broken(MUG, HAND, 10.0)]
+    compare(joined, seen, is_over=True)
+    assert joined.problems == [] and joined.unexpected == []
+    compare(joined, [*seen[:2], made(MUG, "island", 9.0), broken(MUG, HAND, 10.0)], is_over=True)
+    assert landed.outcome is Outcome.MISSING, "it was put back where it came from"
+
+
+def test_a_thing_can_be_put_back_on_the_same_support():
+    joined = SensorimotorSystem().expect("PickAndPlaceAction", object=MUG, support=TABLE, other_support=TABLE, hand=HAND)
+    compare(joined, [made(MUG, HAND, 1.0), broken(MUG, TABLE, 2.0), made(MUG, TABLE, 9.0), broken(MUG, HAND, 10.0)], is_over=True)
+    assert joined.problems == []
+    lowering = next(each for each in joined.phases if isinstance(each.ends_with, SurfaceContact))
+    free = next(each for each in lowering.preconditions if each.relation is Relation.IS_FREE_OF)
+    assert isinstance(free.brought_about_by.ends_with, LiftOff)
+
+
+def test_no_model_is_offered_the_other_support():
+    assert Role.OTHER_SUPPORT not in FORM["properties"]["parts"]["properties"]

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import typing
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from kr_systems import NoAnswer
 
@@ -128,6 +128,25 @@ class Described:
     """What plays each part, in the words of the model."""
     at_start: list[Pair]
     phases: list[SaidPhase]
+
+    def put_on(self, role: Role) -> Described:
+        """The same with something else in the place of the support."""
+
+        def played(each: Role | None) -> Role | None:
+            return role if each is Role.SUPPORT else each
+
+        def condition(each: SaidCondition) -> SaidCondition:
+            return replace(each, first=played(each.first), second=played(each.second))
+
+        phases = [
+            replace(
+                each, needs=tuple(map(condition, each.needs)), subgoal=condition(each.subgoal), moves=played(each.moves), first=played(each.first), second=played(each.second)
+            )
+            for each in self.phases
+        ]
+        return replace(
+            self, names={played(each): words for each, words in self.names.items()}, at_start=[frozenset(map(played, pair)) for pair in self.at_start], phases=phases
+        )
 
 
 def read(answer: typing.Any) -> Described:

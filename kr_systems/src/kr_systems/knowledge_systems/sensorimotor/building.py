@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import typing
+from collections import Counter
 
 from kr_systems.knowledge_systems.sensorimotor.checks import (
     BEGINS,
@@ -44,7 +45,7 @@ def kind_of(phase: SaidPhase) -> type[SensorimotorEvent]:
     begins = phase.happens == BEGINS
     if HAND in phase.pair:
         return GraspContact if begins else LettingGo
-    if Role.SUPPORT in phase.pair:
+    if phase.pair & {Role.SUPPORT, Role.OTHER_SUPPORT}:
         return SurfaceContact if begins else LiftOff
     return ContactMade if begins else ContactBroken
 
@@ -74,6 +75,27 @@ def build(action: Action, said: Described) -> Action:
     return action
 
 
+def join(*, action: Action, parts: list[Action]) -> Action:
+    """
+    Gives an action the phases of others, one after the other, so that what one of them needs can be brought about by another.  A name that several of them have for a
+    phase gets the action in front of it.
+    """
+    names = Counter(phase.name for part in parts for phase in part.phases)
+    for part in parts:
+        for phase in part.phases:
+            if names[phase.name] > 1:
+                phase.name = f"{part.name}: {phase.name}"
+                for event in (phase.ends_with, *phase.disturbances):
+                    event.phase = phase.name
+            for need in phase.preconditions:
+                if need.is_from_before:
+                    _look_for_who_brings_it_about(need, action.phases)
+            phase.number = len(action.phases) + 1
+            phase.follows = action.phases[-1] if action.phases else None
+            action.phases.append(phase)
+    return action
+
+
 def _thing(action: Action, role: Role | None) -> typing.Any:
     return None if role is None else action.things.get(role, role)
 
@@ -83,11 +105,15 @@ def _condition(action: Action, said: SaidCondition, earlier: list[Phase]) -> Con
         first=_thing(action, said.first), relation=said.relation, second=_thing(action, said.second), words=said.words,
         roles=(said.first, said.second), said_by=action.said_by,
     )  # fmt: skip
-    for phase in reversed(earlier):
-        if _is_brought_about(made, phase):
-            made.brought_about_by, made.holds = phase, False
-            break
+    _look_for_who_brings_it_about(made, earlier)
     return made
+
+
+def _look_for_who_brings_it_about(need: Condition, earlier: list[Phase]) -> None:
+    for phase in reversed(earlier):
+        if _is_brought_about(need, phase):
+            need.brought_about_by, need.holds = phase, False
+            break
 
 
 def _is_brought_about(need: Condition, phase: Phase) -> bool:

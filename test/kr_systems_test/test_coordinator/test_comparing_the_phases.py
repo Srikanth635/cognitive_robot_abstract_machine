@@ -9,6 +9,10 @@ import pytest
 
 pytest.importorskip("segmind")
 pytest.importorskip("kr_systems.coordinator.cram")
+from coraplex.robot_plans.actions.composite.transporting import (  # noqa: E402
+    MoveAndPlaceAction,
+    TransportAction,
+)
 from krrood.entity_query_language.factories import entity, variable  # noqa: E402
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (  # noqa: E402
     Mug,
@@ -18,6 +22,7 @@ from semantic_digital_twin.world_description.inertial_properties import (  # noq
 )
 
 from kr_systems.coordinator.cram import FlanaganExpert  # noqa: E402
+from kr_systems.coordinator.cram.systems.given import GivenWithStep  # noqa: E402
 from kr_systems.knowledge_systems.sensorimotor import (  # noqa: E402
     GraspContact,
     HappenedAsPredicted,
@@ -25,6 +30,8 @@ from kr_systems.knowledge_systems.sensorimotor import (  # noqa: E402
     Observation,
     Outcome,
     SensorimotorEvent,
+    SensorimotorSystem,
+    SurfaceContact,
     compare,
 )
 
@@ -106,3 +113,28 @@ def test_a_contact_that_never_came_is_said_to_be_wrong(went):
     wrong = {each.original for each in flanagan.look_back(step=step, source=None)}
     assert wrong == {*picking_up.problems}
     assert picking_up.event_of(LiftOff).outcome is Outcome.MISSING
+
+
+@pytest.mark.parametrize(
+    "action, taken_from", [(TransportAction, True), (MoveAndPlaceAction, False)]
+)
+def test_where_a_thing_is_taken_from_is_not_where_it_is_put(action, taken_from):
+    given = GivenWithStep(
+        designator=None,
+        action=action,
+        things={"graspable": Some(root=Some(name=Some(name="mug")))},
+        open_field="goal_pose",
+        is_a_place=True,
+        told={},
+        around=(),
+        arm=None,
+        source=None,
+    )
+    predicted = SensorimotorSystem().expect(action, **given.roles())
+    (put_on,) = [
+        each.with_object for each in predicted.events if isinstance(each, SurfaceContact)
+    ]
+    assert put_on == "what it is put on"
+    lifted = predicted.event_of(LiftOff)
+    assert (lifted is not None) is taken_from
+    assert lifted is None or lifted.with_object == "what it stands on"

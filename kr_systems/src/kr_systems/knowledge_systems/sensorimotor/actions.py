@@ -34,8 +34,46 @@ class Carrying(Action):
     ASKED_AS: typing.ClassVar[str] = "carry a thing that is already in the hand to another place, and keep holding it there"
 
 
+class JoinedAction(Action):
+    """An action of CRAM that does others one after the other.  Nobody is asked about it: its phases are those of its parts."""
+
+    PARTS: typing.ClassVar[tuple[type[Action], ...]]
+    """Those of them that have phases.  Driving with an empty hand has none."""
+
+
+class MovingAndPickingUp(JoinedAction):
+    PARTS = (PickingUp,)
+
+
+class MovingAndPlacing(JoinedAction):
+    PARTS = (Carrying, Placing)
+
+
+class PickingAndPlacing(JoinedAction):
+    """The support is what the thing is taken from, the other support what it is put on."""
+
+    PARTS = (PickingUp, Placing)
+
+
+class Transporting(JoinedAction):
+    """The support is what the thing is taken from, the other support what it is put on."""
+
+    PARTS = (PickingUp, Carrying, Placing)
+
+
 ACTIONS: tuple[type[Action], ...] = (PickingUp, Placing, Pouring, Carrying)
-ALSO_CALLED = {"PickUpAction": PickingUp, "PlaceAction": Placing, "PouringAction": Pouring}
+"""Those that a model has described."""
+JOINED: tuple[type[JoinedAction], ...] = (MovingAndPickingUp, MovingAndPlacing, PickingAndPlacing, Transporting)
+ALSO_CALLED = {
+    "PickUpAction": PickingUp,
+    "PlaceAction": Placing,
+    "PouringAction": Pouring,
+    "CarryAction": Carrying,
+    "MoveAndPickUpAction": MovingAndPickingUp,
+    "MoveAndPlaceAction": MovingAndPlacing,
+    "PickAndPlaceAction": PickingAndPlacing,
+    "TransportAction": Transporting,
+}
 """As CRAM calls them."""
 WITHOUT_PHASES = {
     "navigating": "Driving with an empty hand touches nothing.  With something in the hand it is Carrying.",
@@ -45,8 +83,8 @@ WITHOUT_PHASES |= {"navigate action": WITHOUT_PHASES["navigating"]}
 
 def class_of(name: str | type[Action]) -> type[Action] | None:
     if isinstance(name, type):
-        return name if name in ACTIONS else ALSO_CALLED.get(name.__name__)
-    return next((each for each in ACTIONS if plain(each.__name__) == plain(name)), None) or next(
+        return name if name in (*ACTIONS, *JOINED) else ALSO_CALLED.get(name.__name__)
+    return next((each for each in (*ACTIONS, *JOINED) if plain(each.__name__) == plain(name)), None) or next(
         (each for called, each in ALSO_CALLED.items() if plain(called) == plain(name)), None
     )
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from kr_systems import KnowledgeSystem, Learned, Statement
 
 from kr_systems.knowledge_systems.sensorimotor import actions as known
-from kr_systems.knowledge_systems.sensorimotor.building import build
+from kr_systems.knowledge_systems.sensorimotor.building import build, join
 from kr_systems.knowledge_systems.sensorimotor.checks import FOUND, problems_of, read
 from kr_systems.knowledge_systems.sensorimotor.memory import Remembered, SensorimotorMemory, pace_of
 from kr_systems.knowledge_systems.sensorimotor.phases import Action
@@ -44,9 +44,9 @@ class SensorimotorSystem(KnowledgeSystem):
         """
         The phases of an action before it is done.
 
-        :param action: ``PickingUp``, ``Placing``, ``Pouring`` or ``Carrying``, also as CRAM calls them, or any other in plain words, such as "hang a towel on a hook", if it
+        :param action: ``PickingUp``, ``Placing``, ``Pouring`` or ``Carrying``, those that CRAM joins from them, such as ``Transporting``, also as CRAM calls them, or any other in plain words, such as "hang a towel on a hook", if it
             was learned or can be asked about.
-        :param things: what plays each role: ``hand``, ``object``, ``support``, ``tool``, ``goal`` or ``contents``.  A role that is left out stands for anything.
+        :param things: what plays each role: ``hand``, ``object``, ``support``, ``other_support``, ``tool``, ``goal`` or ``contents``.  A role that is left out stands for anything.
         :param kind: what kind of thing the object is, such as "Mug", so that what was felt of others of its kind can help.
         :param cues: what somebody takes properties of the object to be without touching it, such as ``{"weight": 0.3}``, in SI units.
         :raises NoSuchAction: if there are no phases for it.
@@ -71,15 +71,31 @@ class SensorimotorSystem(KnowledgeSystem):
         return self.memory.learn_from(action)
 
     def _phases_of(self, action: str | type[Action], things: Mapping[str, typing.Any]) -> Action:
-        roles = {Role(role): thing for role, thing in things.items() if thing is not None}
+        roles = {Role(role.replace("_", " ")): thing for role, thing in things.items() if thing is not None}
         kind = known.class_of(action)
         name = action if isinstance(action, str) else action.__name__
         if kind is None and (why := known.reason_for_none(name)):
             known.no_action(name, why)
+        if kind is not None and issubclass(kind, known.JoinedAction):
+            return self._joined(kind, roles)
         return self._made(kind.__name__ if kind is not None else " ".join(name.lower().split()), roles)
 
-    def _made(self, name: str, roles: dict[Role, typing.Any]) -> Action:
-        """What was learned counts more than what the system came with."""
+    def _joined(self, kind: type[known.JoinedAction], roles: dict[Role, typing.Any]) -> Action:
+        """What puts a thing down that an earlier part has taken puts it on the other support, unless that is the same one."""
+        first, other = roles.get(Role.SUPPORT), roles.get(Role.OTHER_SUPPORT)
+        takes_it_away = known.PickingUp in kind.PARTS and (other is None or other is not first)
+        if not takes_it_away:
+            roles = {role: thing for role, thing in roles.items() if role is not Role.OTHER_SUPPORT}
+        parts = [self._made(each.__name__, roles, put_on=Role.OTHER_SUPPORT if takes_it_away and each is known.Placing else Role.SUPPORT) for each in kind.PARTS]
+        said_by = " and ".join(dict.fromkeys(each.said_by for each in parts))
+        return join(action=kind(name=kind.__name__, things=roles, said_by=said_by), parts=parts)
+
+    def _made(self, name: str, roles: dict[Role, typing.Any], *, put_on: Role = Role.SUPPORT) -> Action:
+        """
+        What was learned counts more than what the system came with.
+
+        :param put_on: what to call the support that the answer speaks of.
+        """
         kind = known.class_of(name)
         entry = self._learned["actions"].get(name)
         if entry is None and kind is not None:
@@ -93,7 +109,7 @@ class SensorimotorSystem(KnowledgeSystem):
             known.no_action(name, f"{entry['model']} says that this is {said.found!r}.")
         if problems := problems_of(said):  # somebody changed the file
             known.no_action(name, " ".join(problems))
-        return build((kind or Action)(name=name, things=roles, said_by=entry["model"]), said)
+        return build((kind or Action)(name=name, things=roles, said_by=entry["model"]), said.put_on(put_on))
 
     def _ask(self, name: str, described_as: str | None) -> bool:
         answer = self._asking.put(PhasesOfAnAction(), AskedAction(name=name, described_as=described_as))
@@ -109,11 +125,15 @@ class SensorimotorSystem(KnowledgeSystem):
         if self._asking is None:
             raise SensorimotorError("Nobody can be asked outside of `with system.asking(...)`.")
         kind = known.class_of(action)
+        if kind is not None and issubclass(kind, known.JoinedAction):
+            return all([self.ask_again(each) for each in kind.PARTS])
         return self._ask(kind.__name__, kind.ASKED_AS) if kind is not None else self._ask(" ".join(action.lower().split()), None)
 
     def forget(self, action: str) -> bool:
         """Drops what was learned of an action, and says whether there was anything.  What the system came with then counts again."""
         kind = known.class_of(action)
+        if kind is not None and issubclass(kind, known.JoinedAction):
+            return any([self.forget(each.__name__) for each in kind.PARTS])
         return self._learned.forget("actions", kind.__name__ if kind is not None else " ".join(action.lower().split()))
 
     @property

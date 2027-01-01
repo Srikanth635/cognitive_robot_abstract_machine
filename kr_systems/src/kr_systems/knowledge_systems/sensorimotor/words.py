@@ -31,6 +31,8 @@ class Role(enum.StrEnum):
     """What the action is about."""
     SUPPORT = "support"
     """What a thing rests on."""
+    OTHER_SUPPORT = "other support"
+    """What it is put on in the end, in an action that takes it from one support to another.  No model is asked about it, since such an action is joined from others."""
     TOOL = "tool"
     """What is held to do something to the object."""
     GOAL = "goal"

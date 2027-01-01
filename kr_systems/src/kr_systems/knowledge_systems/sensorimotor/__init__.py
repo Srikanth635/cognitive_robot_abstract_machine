@@ -2,7 +2,7 @@
 
 from kr_systems import Claude, Evidence, IsHypothesis, NoAnswer, Prepared, SaidBy, Standing, StandingOf, Statement
 
-from kr_systems.knowledge_systems.sensorimotor.actions import Carrying, PickingUp, Placing, Pouring
+from kr_systems.knowledge_systems.sensorimotor.actions import Carrying, MovingAndPickingUp, MovingAndPlacing, PickingAndPlacing, PickingUp, Placing, Pouring, Transporting
 from kr_systems.knowledge_systems.sensorimotor.comparing import advice, compare, look_before
 from kr_systems.knowledge_systems.sensorimotor.events import (
     Belief,

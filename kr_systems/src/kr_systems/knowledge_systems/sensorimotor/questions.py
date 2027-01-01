@@ -59,14 +59,15 @@ def several(item: dict[str, typing.Any]) -> dict[str, typing.Any]:
     return {"type": "array", "items": item}
 
 
-PART, PART_OR_NONE, CHANGE = one_of(Role), one_of((*Role, NONE)), one_of(Change)
+ROLES = tuple(role for role in Role if role is not Role.OTHER_SUPPORT)
+PART, PART_OR_NONE, CHANGE = one_of(ROLES), one_of((*ROLES, NONE)), one_of(Change)
 CONDITION = record(first=PART, relation=one_of(Relation), second=PART_OR_NONE, state=TEXT)
 MEANS = record(means=TEXT, response=TEXT, corrects=one_of((*Property, NONE)))
 PROPERTIES = several(one_of(Property))
 
 FORM = record(
     found=one_of(FOUND),
-    parts=record(**{role: TEXT for role in Role if role is not Role.HAND}),
+    parts=record(**{role: TEXT for role in ROLES if role is not Role.HAND}),
     touching_at_start=several(record(first=PART, second=PART)),
     phases=several(
         record(

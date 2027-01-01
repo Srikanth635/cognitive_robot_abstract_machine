@@ -110,6 +110,17 @@ with system.asking(Claude(client=anthropic.Anthropic())) as asked:      # Haiku 
 | | Pour | `FlowEnds`: nothing runs any more | no |
 | `Carrying` | Transport | `GoalStateReached`: it is at the other place | no |
 
+Nobody is asked about the actions that CRAM joins from others. Their phases are those of their parts, and what one part needs an earlier one can bring about:
+
+| CRAM | here | parts with phases |
+|---|---|---|
+| `MoveAndPickUpAction` | `MovingAndPickingUp` | `PickingUp`, since driving with an empty hand has none |
+| `MoveAndPlaceAction` | `MovingAndPlacing` | `Carrying`, `Placing` |
+| `PickAndPlaceAction` | `PickingAndPlacing` | `PickingUp`, `Placing` |
+| `TransportAction` | `Transporting` | `PickingUp`, `Carrying`, `Placing` |
+
+In the last two the thing is taken from the `support` and put on the `other_support`. Two phases of the same name have the action in front, such as "Placing: Transport".
+
 The contact events and their order are those of the papers. The question suggests the names Reach, Lift, Transport, Release, Tilt and Pour for certain events, but not which phases an action has.
 "Unload" is the word of the paper of 2009, although the question does not mention it.
 
