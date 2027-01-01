@@ -1166,6 +1166,7 @@
  },
  "Salt": {
   "kind_of": "Powder",
+  "kept_in": "Shaker",
   "about": "White grains that make things salty.",
   "usual": {
    "colour": {"value": "white", "sure": 0.9},

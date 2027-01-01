@@ -247,6 +247,8 @@ words, such as `gently` or `upright`, and never in newtons or degrees.
 | `mass_density`, the mass of the body, a handle, the fill level | `density`, `weight`, `has_handle`, `fill_level` |
 | any annotation of the same body with a field of the same name, such as `SeenProperties(material="steel")` | that property |
 
+* A body that the SDT calls after a substance, such as `Milk` or `Salt`, is taken for what that is usually kept in: a milk carton or a shaker. `thing.contents` is the substance.
+  It is both for `IsA`, and for pouring it is the source as well as the substance. The class `Milk` itself still stands for the substance.
 * What was noted on purpose counts more than what was measured. Only for the fill level it is the other way around, as for all systems: a level
   that the SDT has counts more than a note.
 * The SDT has no place for the material yet, so `SeenProperties` adds one, without changing CRAM.

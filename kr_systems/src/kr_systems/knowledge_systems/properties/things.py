@@ -18,6 +18,7 @@ import typing
 from dataclasses import dataclass
 from pathlib import Path
 
+from krrood.patterns.classproperty import classproperty
 from krrood.utils import recursive_subclasses
 
 from kr_systems.knowledge_systems.properties.property import (
@@ -47,6 +48,8 @@ class Thing:
     """For what is usual, the name of its class.  For something in a world, what the world calls it."""
     annotation: typing.Any = None
     """For something in a world, the object that stands for it there."""
+    contents: Thing | None = None
+    """For something that the world calls after what is in it, that: the milk for a carton that is annotated as milk."""
     further_materials: typing.Any = dataclasses.field(default_factory=dict)
     """Materials by their words that are known besides those of ``materials.py``, such as learned ones."""
 
@@ -177,7 +180,9 @@ class Thing:
         return type(self).__name__
 
     def is_a(self, kind: str | type) -> bool:
-        """Whether it is such a thing or a special case of it."""
+        """Whether it is such a thing or a special case of it, or is called after such a thing in it."""
+        if self.contents is not None and self.contents.is_a(kind):
+            return True
         if isinstance(kind, type):
             return isinstance(self, kind)
         if any(plain(each.__name__) == meant_by(kind) for each in type(self).__mro__):
@@ -206,8 +211,9 @@ class Thing:
 
     @property
     def affordances(self) -> list[Affordance]:
-        """What it affords.  See :class:`~kr_systems.knowledge_systems.properties.dispositions.Affordance`."""
-        return [each.affordance for each in self.dispositions if each.affordance]
+        """What it affords, together with what it is called after.  See :class:`~kr_systems.knowledge_systems.properties.dispositions.Affordance`."""
+        inside = [] if self.contents is None else self.contents.affordances
+        return [*(each.affordance for each in self.dispositions if each.affordance), *inside]
 
     @property
     def hazards(self) -> list[Disposition]:
@@ -555,6 +561,11 @@ class Substance(Thing):
     fill_level: Ratio = does_not_apply()
     full: bool = does_not_apply()
 
+    @classproperty
+    def usual_vessel(cls) -> type[Vessel]:
+        """What it is usually kept in, as far as anybody has said."""
+        return Vessel
+
 
 @dataclass(kw_only=True, eq=False, repr=False)
 class Liquid(Substance):
@@ -588,24 +599,44 @@ class Water(Liquid):
 
 @dataclass(kw_only=True, eq=False, repr=False)
 class Milk(Liquid):
+    """Milk by itself, without its carton."""
+
     edible: bool = usual(True, sure=1.0)
     colour: Colour = usual("white", sure=0.99)
     transparent: bool = usual(False, sure=0.99)
     density: Density = usual(1.03, 1.02, 1.04, sure=0.98)
     foaming: bool = usual(True, sure=0.8)
 
+    @classproperty
+    def usual_vessel(cls) -> type[Vessel]:
+        """A carton, as it is sold."""
+        return MilkCarton
+
 
 # The rest of the household ---------------------------------------------------------------------------
 
 
-def make_kind(name: str, sort: type[Thing], usual: typing.Mapping[str, Usual], about: str) -> type[Thing]:
-    """A class like those that are written out above."""
+def make_kind(
+    name: str,
+    sort: type[Thing],
+    usual: typing.Mapping[str, Usual],
+    about: str,
+    *,
+    usual_vessel: type[Vessel] | None = None,
+) -> type[Thing]:
+    """
+    A class like those that are written out above.
+
+    :param usual_vessel: for a substance, what it is usually kept in if that is known.
+    """
     fields = [
         (each, Thing.__annotations__[each], dataclasses.field(default=NOT_SAID, metadata={"usual": said}))
         for each, said in usual.items()
     ]
-    text = {"__doc__": about, "__module__": __name__}
-    return dataclasses.make_dataclass(name, fields, bases=(sort,), namespace=text, kw_only=True, eq=False, repr=False)
+    members = {"__doc__": about, "__module__": __name__}
+    if usual_vessel is not None:
+        members["usual_vessel"] = usual_vessel
+    return dataclasses.make_dataclass(name, fields, bases=(sort,), namespace=members, kw_only=True, eq=False, repr=False)
 
 
 def _from_file(written: tuple[type[Thing], ...]) -> tuple[type[Thing], ...]:
@@ -624,7 +655,8 @@ def _from_file(written: tuple[type[Thing], ...]) -> tuple[type[Thing], ...]:
             )
             for each, usual in entry["usual"].items()
         }  # fmt: skip
-        known[name] = make_kind(name, known[entry["kind_of"]], said, entry["about"])
+        vessel = known[entry["kept_in"]] if "kept_in" in entry else None
+        known[name] = make_kind(name, known[entry["kind_of"]], said, entry["about"], usual_vessel=vessel)
     return tuple(kind for kind in known.values() if kind not in written)
 
 

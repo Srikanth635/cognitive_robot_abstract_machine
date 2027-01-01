@@ -70,11 +70,20 @@ def advise(action: typing.Any, things: Mapping[str, Thing | NotKnown]) -> list[A
         role = wanted.role(called).name
         if role in known:
             raise PropertyError(f"The {role} of {wanted} is there twice, once as {called}.")
-        known[role] = thing
+        known[role] = _playing(action=wanted, role=role, thing=thing)
     known = {role: thing for role, thing in known.items() if not isinstance(thing, NotKnown)}
     found = [*_suited(wanted, known), *_careful(wanted, known), *_measures(wanted, known)]
     order = list(About)
     return sorted(found, key=lambda each: (order.index(each.about), -each.confidence))
+
+
+def _playing(*, action: Action, role: str, thing: Thing | NotKnown) -> Thing | NotKnown:
+    """What plays a role when a thing is named for it: of a carton that is called after the milk in it, only the milk can be poured."""
+    if isinstance(thing, NotKnown) or thing.contents is None:
+        return thing
+    needs = [need for need in action.needs if need.role == role]
+    is_about_contents = any(need.is_met_by(thing.contents) and not need.is_met_by(thing) for need in needs)
+    return thing.contents if is_about_contents else thing
 
 
 def _suited(action: Action, things: Mapping[str, Thing]) -> typing.Iterator[Advice]:

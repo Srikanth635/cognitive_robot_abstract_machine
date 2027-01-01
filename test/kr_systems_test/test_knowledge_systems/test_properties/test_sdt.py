@@ -15,7 +15,19 @@ from semantic_digital_twin.world_description.geometry import Color, Scale
 from semantic_digital_twin.world_description.inertial_properties import Inertial
 from kr_systems.world.world_agent import WorldAgent
 
-from kr_systems.knowledge_systems.properties import NOT_KNOWN, CanHarm, MovingAndPlacing, Origin, PickingUp, Thing
+from kr_systems.knowledge_systems.properties import (
+    NOT_KNOWN,
+    About,
+    CanHarm,
+    IsA,
+    Matches,
+    MovingAndPlacing,
+    Origin,
+    PickingUp,
+    Pouring,
+    Thing,
+    Vessel,
+)
 from kr_systems.knowledge_systems.properties.digital_twin import Properties, SeenProperties, kind_of, said_of
 from kr_systems.knowledge_systems.properties.digital_twin.reading import word_for
 
@@ -134,12 +146,32 @@ def test_notes_of_others_are_read_as_well(world, at, properties):
     assert properties.of(at["mug_1"]).fragile is False
 
 
-def test_milk_is_not_its_carton(world, at, properties):
+def test_a_body_called_after_a_substance_is_its_container(world, at, properties):
     milk = add(world, twin.Milk(name=PrefixedName(name="milk"), root=at["carton"].root))
     paint(at["carton"], red=0.1, green=0.2, blue=0.9)
-    assert properties.of(milk).pourable is True and properties.of(milk).colour == "white"
-    carton = properties.of(at["carton"])
-    assert carton.colour == "blue" and carton.pourable is False and carton.details("density").origin == Origin.DERIVED
+    found = properties.of(milk)
+    assert found.kind == "MilkCarton" and found.contents.kind == "Milk"
+    assert found.graspable is True and (found.width, found.height, found.colour) == (70, 200, "blue")
+    assert properties.of(twin.Milk).kind == "Milk", "the class still stands for the substance"
+    assert properties.of(add(world, twin.Salt(name=PrefixedName(name="salt"), root=at["mug_1"].root))).kind == "Shaker"
+
+
+def test_what_is_called_after_its_contents_is_both(world, at, properties):
+    add(world, twin.Milk(name=PrefixedName(name="milk"), root=at["carton"].root))
+    thing = variable(HasRootBody, world.semantic_annotations)
+    for kind in ("Milk", "Liquid"):
+        assert names(entity(thing).where(IsA(thing=thing, kind=kind))) == {"milk"}
+    assert names(entity(thing).where(IsA(thing=thing, kind=Vessel))) == {"mug_1", "mug_2", "carton", "milk"}
+
+
+def test_milk_is_carried_by_its_carton_and_poured_out_of_it(world, at, properties):
+    milk = add(world, twin.Milk(name=PrefixedName(name="milk"), root=at["carton"].root))
+    said = properties.advice(PickingUp, target=milk)
+    assert About.DOES_NOT_SUIT not in {each.about for each in said}
+    assert {each.trait for each in said} == {each.trait for each in properties.advice(PickingUp, target=at["carton"])}
+    poured = properties.advice(Pouring, substance=milk, source=milk, target=at["mug_1"])
+    assert About.DOES_NOT_SUIT not in {each.about for each in poured}
+    assert Matches(one=milk, other=at["mug_1"], action=Pouring)()
 
 
 def test_the_world_stays_as_it_is(world, at, properties):

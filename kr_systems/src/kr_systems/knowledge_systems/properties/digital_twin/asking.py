@@ -14,7 +14,7 @@ from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import SemanticAnnotation, World
 
 from kr_systems.knowledge_systems import properties as property_system
-from kr_systems.knowledge_systems.properties import NOT_KNOWN, Action, Thing
+from kr_systems.knowledge_systems.properties import NOT_KNOWN, Action, Substance, Thing
 from kr_systems.knowledge_systems.properties.asking import use_otherwise
 from kr_systems.knowledge_systems.properties.things import GENERAL
 
@@ -25,6 +25,7 @@ class Properties(property_system.Properties):
     """What is usual of things, and what a world says of those that are in it."""
 
     def _recognise(self, thing: typing.Any) -> Thing:
+        """What is known of an annotation as it is in its world, or of what is usual for a class of these."""
         if isinstance(thing, type) and issubclass(thing, SemanticAnnotation):
             kind = self._kind_for(thing)
             return self._of_kind(kind) if kind else NOT_KNOWN
@@ -33,10 +34,15 @@ class Properties(property_system.Properties):
         kind = self._kind_for(type(thing)) if isinstance(thing, HasRootBody) else None
         if kind is None:
             return NOT_KNOWN
+        contents = None
+        if issubclass(kind, Substance):  # a body is what that is kept in
+            contents, kind = self._of_kind(kind), kind.usual_vessel
         said = said_of(thing, kind)
         if made_of := said.get("material"):
             self._learn_material(made_of)
-        return kind(name=str(thing.name.name), annotation=thing, further_materials=self._materials, **said)
+        return kind(
+            name=str(thing.name.name), annotation=thing, contents=contents, further_materials=self._materials, **said
+        )
 
     def _kind_for(self, annotation: type[SemanticAnnotation]) -> type[Thing] | None:
         """The closest kind that is known.  If that is only a general one, such as Vessel for a vase, a model is asked if there is one."""

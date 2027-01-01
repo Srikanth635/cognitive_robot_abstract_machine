@@ -113,11 +113,12 @@ def said_of(
     said: dict[str, typing.Any] = {}
     if kind is None:
         return said
+    if issubclass(kind, Substance):
+        kind = kind.usual_vessel  # the body of milk is that of its carton
     ask = _Asking(world=world or agent_for(annotation._world))
-    if not issubclass(kind, Substance):  # the body of milk is that of its carton
-        said.update(_shape(annotation, kind, ask))
-        if (color := ask(ShownColor(thing=annotation))) is not None:
-            said["colour"] = word_for(color)
+    said.update(_shape(annotation, kind, ask))
+    if (color := ask(ShownColor(thing=annotation))) is not None:
+        said["colour"] = word_for(color)
     if isinstance(annotation, HasHandle) and any(isinstance(each, twin.Handle) for each in ask(PartsOf(whole=annotation))):
         said["has_handle"] = True  # a missing one only says that none was found yet
     if issubclass(kind, Item) and (mass := ask(MassOf(thing=annotation))) is not None:
