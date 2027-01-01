@@ -17,12 +17,15 @@ import itertools
 import json
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from enum import Enum
 from pathlib import Path
 
-from kr_systems.knowledge_systems.causal import CausalSystem
-from kr_systems.knowledge_systems.causal.causal_model import CausalModel
-from kr_systems.knowledge_systems.causal.runs import Run
-from kr_systems.knowledge_systems.causal.words import Role
+from kr_systems.knowledge_systems.causal import CausalModel, Change, Mishap, Role, Run
+from kr_systems.knowledge_systems.causal import Quantity as WhatIsMeasured
+from kr_systems.knowledge_systems.causal import SourceOfNumber
+from kr_systems.knowledge_systems.causal import action_called as causes_of
+from kr_systems.knowledge_systems.causal import joined_called
+from kr_systems.knowledge_systems.causal.digital_twin import CausalSystem
 from kr_systems.knowledge_systems.image_schemas.actions import action_called
 from kr_systems.knowledge_systems.image_schemas.digital_twin import ImageSchemas
 from kr_systems import NOT_KNOWN, Happening, Learned, Statement
@@ -47,6 +50,7 @@ from kr_systems.knowledge_systems.properties.values import NoSuchName, Quantity
 from kr_systems.knowledge_systems.properties.digital_twin import Properties
 from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import World
+from kr_systems.world.world_agent import annotation_of
 from kr_systems.knowledge_systems.sensorimotor import Action as PredictedAction
 from kr_systems.knowledge_systems.sensorimotor.digital_twin import SensorimotorSystem
 from kr_systems.knowledge_systems.sensorimotor.events import FlowEnds, full_name_of
@@ -55,19 +59,26 @@ from kr_systems.knowledge_systems.sensorimotor.words import Source as Remembered
 from typing_extensions import TYPE_CHECKING, Any, Mapping, Sequence
 
 from kr_systems.coordinator import (
+    Cause,
+    Ended,
     Ending,
     Expert,
     Measured,
     Option,
+    Rather,
+    Result,
     Said,
     Says,
     Source,
     Step,
     Structure,
     Topic,
+    Trouble,
     Value,
     Wanted,
+    WentWrong,
 )
+from kr_systems.coordinator.cram.action.ways import NumberName
 from kr_systems.coordinator.cram.exceptions import FramesCannotSay
 from kr_systems.coordinator.cram.systems.given import GivenWithStep
 from kr_systems.coordinator.cram.systems.learning import (
@@ -78,6 +89,7 @@ from kr_systems.coordinator.cram.systems.learning import (
     ShownVariableReader,
     WhatItShows,
 )
+from kr_systems.coordinator.cram.systems.physics import SettingName, SpeedField
 from kr_systems.coordinator.cram.systems.structures import (
     HazardAround,
     MechanismOf,
@@ -1152,6 +1164,27 @@ class ImageSchemasExpert(FollowingExpert):
 # %% causes
 
 
+class QuantityDecided(Enum):
+    """
+    What the numbers that the robot decides are numbers of, for the causes.
+    """
+
+    LOWERING = SpeedField.LOWER, WhatIsMeasured.LOWERING_SPEED
+    CARRYING = SpeedField.CARRY, WhatIsMeasured.CARRYING_SPEED
+    TURNING = NumberName.TURNING_SPEED, WhatIsMeasured.TURNING_SPEED
+    PRESSING = SettingName.PRESS, WhatIsMeasured.FINGER_PRESS
+    DRIVING = NumberName.OBSTACLE_CLEARANCE, WhatIsMeasured.CLEARANCE_OF_THE_BASE
+    KEEPING_AWAY = NumberName.DISTANCE_TO_KEEP, WhatIsMeasured.DISTANCE_TO_OTHERS
+
+    @classmethod
+    def behind(cls, *, field_name: str) -> WhatIsMeasured | None:
+        """
+        :return: What the number in a field is a number of; none if it is none that the
+            causes know.
+        """
+        return dict(each.value for each in cls).get(field_name)
+
+
 def shown_results(step: Step, source: Source) -> dict[Structure, bool]:
     """
     :return: Everything that the source can show and that can be told, whether it had to
@@ -1207,14 +1240,76 @@ class CausesExpert(Expert):
     What acts on what.
     """
 
+    _noted: list[Step] = field(default_factory=list, init=False, repr=False)
+    """
+    The steps whose latest try was kept already, as it failed.
+    """
+
     def _model(self, *, step: Step) -> CausalModel:
         """
+        What the digital twin has measured of the things counts first, and then what the
+        properties say of them.
+
         :return: What makes such an action turn out as it does.
         """
         name = step.given.action_name
-        known = action_called(name)
+        known = causes_of(name) or joined_called(name)
         roles = step.given.roles(allowed=known.roles if known else None)
-        return self.system.model_of(name, **roles)
+        model = self.system.model_of(name, **roles | self._things(step=step, roles=roles))
+        for property_name, quantity in (
+            ("weight", WhatIsMeasured.MASS),
+            ("slenderness", WhatIsMeasured.SLENDERNESS),
+            ("brittle", WhatIsMeasured.BRITTLENESS),
+        ):
+            value = step.reliable_value(property_name=property_name)
+            if value is not None:
+                model.tell(
+                    quantity=quantity,
+                    number=float(value.value),
+                    source=SourceOfNumber.PROPERTIES,
+                    thing=step.given.thing,
+                )
+        self._tell_decisions(model=model, step=step, shown_by=step.given.source)
+        return model
+
+    @staticmethod
+    def _things(*, step: Step, roles: Mapping[str, str]) -> dict[str, HasRootBody]:
+        """
+        :param roles: Who takes part, in words.
+        :return: Those of them that are known by now, as things of the digital twin.
+        """
+        given = step.given
+        found = {"object": given.thing}
+        decision = step.decisions.get(given.open_field)
+        if decision is not None and decision.chosen is not None:
+            chosen = annotation_of(thing=decision.chosen.thing)
+            last = [each for each in roles if each in ("goal", "support", "other support")]
+            if chosen is not None and last:
+                found[last[-1]] = chosen
+        return {role: thing for role, thing in found.items() if role in roles}
+
+    @staticmethod
+    def _tell_decisions(
+        *, model: CausalModel, step: Step, shown_by: Source | None = None
+    ) -> None:
+        """
+        Tells the numbers that were decided, in the words of the model.
+
+        :param shown_by: Who has seen the run, if only what that one can show a
+            difference of is to be told.
+        """
+        kinds = {each.name: each.shown_by for each in step.numbers}
+        for name, decision in {**step.settings, **step.decisions}.items():
+            quantity = QuantityDecided.behind(field_name=name)
+            if quantity is None or decision.number is None:
+                continue
+            is_shown = shown_by is None or kinds.get(name) in shown_by.shows
+            if is_shown and decision.reached_the_action is not False:
+                model.tell(
+                    quantity=quantity,
+                    number=decision.number,
+                    source=SourceOfNumber.PLAN,
+                )
 
     def answer(self, *, topic: str, step: Step) -> list[Said]:
         model = self._model(step=step)
@@ -1269,29 +1364,137 @@ class CausesExpert(Expert):
         How fast the hand was is left out in a simulation without forces, where nothing
         is spilled at any speed and a wrong mechanism would seem right.
         """
-        if (meanings := step.known_for.get(self.name)) is None:
+        was_noted = any(each is step for each in self._noted)
+        self._noted = [each for each in self._noted if each is not step]
+        observed = self._observed(step=step, source=source)
+        if not observed or (was_noted and ending.ended is Ended.NOT_DONE):
             return []
-        seen = shown_results(step, source)
+        run = self._run(observed=observed, source=source, noticed=ending.because)
+        self._model(step=step).runs.add(run)
+        words = ", ".join(f"{name} was {value}" for name, value in observed.items())
+        return [f"that {words}"]
+
+    @staticmethod
+    def _run(*, observed: Mapping[str, str], source: Source, noticed: str) -> Run:
+        """
+        :return: One time, as its source has seen it.
+        """
+        return Run(
+            observed=observed,
+            source=source.name,
+            noticed=noticed,
+            is_simulation=source.is_simulation,
+            rests_on=source.rests_on,
+        )
+
+    def _observed(self, *, step: Step, source: Source) -> dict[str, str]:
+        """
+        :return: What the results that can be looked up now say of the variables.
+        """
+        meanings = step.known_for.get(self.name) or ()
+        seen = shown_results(step, source) if meanings else {}
         values: dict[str, set[str]] = {}
         for each in meanings:
             if seen.get(each.result) is each.is_so:
                 values.setdefault(each.variable, set()).add(each.value)
         # if two results say something different, nobody can tell
-        observed = {
+        return {
             name: next(iter(found)) for name, found in values.items() if len(found) == 1
         }
+
+    # %% why a try failed
+
+    def explain_failure(
+        self, *, step: Step, source: Source, causes: Sequence[Cause]
+    ) -> list[Cause]:
+        """
+        Works out what caused what was seen, and which of the numbers to change so that
+        it goes well. The failed try is kept too.
+        """
+        model = self._model(step=step)
+        observed = self._seen_of_failure(
+            model=model, step=step, source=source, causes=causes
+        )
         if not observed:
             return []
-        run = Run(
-            observed=observed,
-            source=source.name,
-            noticed=ending.because,
-            is_simulation=source.is_simulation,
-            rests_on=source.rests_on,
+        self._tell_decisions(model=model, step=step)
+        noticed = "; ".join(each.because for each in causes)
+        model.runs.add(self._run(observed=observed, source=source, noticed=noticed))
+        self._noted.append(step)
+        explained = [each for each in model.explain(**observed) if each.failures]
+        if not explained or not explained[0].remedies:
+            return []
+        return self._causes_from(change=explained[0].remedies[0], step=step)
+
+    def _seen_of_failure(
+        self,
+        *,
+        model: CausalModel,
+        step: Step,
+        source: Source,
+        causes: Sequence[Cause],
+    ) -> dict[str, str]:
+        """
+        What is still in the hand that was to let go of it shows that the action was not
+        over, so where the thing is now says nothing of how it turned out.
+
+        :return: What the failure says of the variables.
+        """
+        signs = {
+            name: value
+            for each in causes
+            for name, value in self._signs_of(model=model, cause=each).items()
+        }
+        is_held = any(
+            result == Result(first="object", relation="is held by", second="hand")
+            and holds
+            for result, holds in shown_results(step, source).items()
         )
-        self._model(step=step).runs.add(run)
-        words = ", ".join(f"{name} was {value}" for name, value in observed.items())
-        return [f"that {words}"]
+        if is_held and Happening.LET_GO in step.given.happens:
+            return signs
+        return self._observed(step=step, source=source) | signs
+
+    @staticmethod
+    def _signs_of(*, model: CausalModel, cause: Cause) -> Mapping[str, str]:
+        """
+        :return: What it says of the variables that a thing was lost or touched.
+        """
+        mishaps = {Trouble.LOST: Mishap.LOST, Trouble.TOUCHED: Mishap.TOUCHED}
+        return model.signs.get(mishaps.get(cause.went_wrong.trouble), {})
+
+    @staticmethod
+    def _causes_from(*, change: Change, step: Step) -> list[Cause]:
+        """
+        :param change: What to do otherwise.
+        :return: The decisions that it speaks against, with where to go from them.
+        """
+        found, before = [], change.before
+        decisions = {**step.settings, **step.decisions}
+        for name, value in change.settings.items():
+            reading = before.model.readings.get(name)
+            if reading is None:
+                continue
+            field_name = next(
+                each
+                for each in decisions
+                if QuantityDecided.behind(field_name=each) is reading.scale.quantity
+            )
+            is_higher = reading.scale.intervals[value].least > reading.number
+            because = [
+                str(cause)
+                for failure in before.failures
+                for cause in before.causes_of(failure)
+                if name in {each.variable.name for each in cause.facts}
+            ]
+            found.append(
+                Cause(
+                    decision=decisions[field_name],
+                    went_wrong=WentWrong(trouble=Trouble.NOT_AS_WANTED),
+                    rather=Rather.HIGHER if is_higher else Rather.LOWER,
+                    because=because[0] if because else str(change),
+                )
+            )
+        return found
 
 
 # %% all of them

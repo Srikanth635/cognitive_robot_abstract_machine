@@ -1018,33 +1018,6 @@
         ]
       }
     },
-    "MechanismOf 998d1d18d3": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "is": "MechanismOf",
-        "action": "PickUpAction",
-        "effect": "lift result",
-        "wanted": [
-          "comes away"
-        ],
-        "rules": [
-          {
-            "link": "RuleOf e236d7887f"
-          },
-          {
-            "link": "RuleOf 356270705a"
-          },
-          {
-            "link": "RuleOf 17f610b7c7"
-          },
-          {
-            "link": "RuleOf 5de501e223"
-          }
-        ],
-        "otherwise": "comes away"
-      }
-    },
     "RuleOf e236d7887f": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
@@ -1245,45 +1218,6 @@
         "variable": "lift result",
         "values": [
           "slips out"
-        ]
-      }
-    },
-    "Shown 7c77bcf4e6": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "is": "Shown",
-        "action": "PickingUp",
-        "outcomes": [
-          {
-            "link": "VariableIs 6f2209a3a6"
-          },
-          {
-            "link": "VariableIs 5851002a07"
-          },
-          {
-            "link": "VariableIs 15504a7fe4"
-          }
-        ],
-        "looked_up": [
-          {
-            "link": "Result 6337ca98ad"
-          },
-          {
-            "link": "Result 7d05153fbb"
-          },
-          {
-            "link": "Result 5b6d448dd3"
-          },
-          {
-            "link": "Result a54f925a0f"
-          }
-        ],
-        "source": "CRAM's simulation without forces",
-        "shows": [
-          "liquid",
-          "place",
-          "posture"
         ]
       }
     },
@@ -1899,49 +1833,6 @@
         ]
       }
     },
-    "MechanismOf 7fee6fc17c": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "is": "MechanismOf",
-        "action": "PlaceAction",
-        "effect": "object ends up",
-        "wanted": [
-          "in place"
-        ],
-        "rules": [
-          {
-            "link": "RuleOf 0bedf15963"
-          },
-          {
-            "link": "RuleOf 23f408f7c3"
-          },
-          {
-            "link": "RuleOf b918a43e77"
-          },
-          {
-            "link": "RuleOf 2e7ed83f54"
-          },
-          {
-            "link": "RuleOf 98ab868cb2"
-          }
-        ],
-        "otherwise": "in place"
-      }
-    },
-    "RuleOf 0bedf15963": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "is": "RuleOf",
-        "when": [
-          {
-            "link": "VariableIs 011b613011"
-          }
-        ],
-        "then": "fallen off"
-      }
-    },
     "VariableIs 011b613011": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:40+00:00",
@@ -1951,22 +1842,6 @@
         "values": [
           "past edge"
         ]
-      }
-    },
-    "RuleOf 23f408f7c3": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "is": "RuleOf",
-        "when": [
-          {
-            "link": "VariableIs cb720a5bc3"
-          },
-          {
-            "link": "VariableIs 696853e636"
-          }
-        ],
-        "then": "fallen off"
       }
     },
     "VariableIs cb720a5bc3": {
@@ -1991,22 +1866,6 @@
         ]
       }
     },
-    "RuleOf b918a43e77": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "is": "RuleOf",
-        "when": [
-          {
-            "link": "VariableIs a92226ec59"
-          },
-          {
-            "link": "VariableIs e6e17c4dc0"
-          }
-        ],
-        "then": "tipped over"
-      }
-    },
     "VariableIs a92226ec59": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:40+00:00",
@@ -2027,22 +1886,6 @@
         "values": [
           "tilted"
         ]
-      }
-    },
-    "RuleOf 2e7ed83f54": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "is": "RuleOf",
-        "when": [
-          {
-            "link": "VariableIs a92226ec59"
-          },
-          {
-            "link": "VariableIs 696853e636"
-          }
-        ],
-        "then": "tipped over"
       }
     },
     "RuleOf 98ab868cb2": {
@@ -2148,45 +1991,6 @@
         "then": "yes"
       }
     },
-    "Shown be4eb76444": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:41+00:00",
-      "answer": {
-        "is": "Shown",
-        "action": "Placing",
-        "outcomes": [
-          {
-            "link": "VariableIs f85a64090a"
-          },
-          {
-            "link": "VariableIs 1cfb0f6b5c"
-          },
-          {
-            "link": "VariableIs 8db401357b"
-          }
-        ],
-        "looked_up": [
-          {
-            "link": "Result 6337ca98ad"
-          },
-          {
-            "link": "Result 7d05153fbb"
-          },
-          {
-            "link": "Result 5b6d448dd3"
-          },
-          {
-            "link": "Result a54f925a0f"
-          }
-        ],
-        "source": "CRAM's simulation without forces",
-        "shows": [
-          "liquid",
-          "place",
-          "posture"
-        ]
-      }
-    },
     "VariableIs f85a64090a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:41+00:00",
@@ -2196,19 +2000,6 @@
         "values": [
           "soft",
           "hard"
-        ]
-      }
-    },
-    "VariableIs 1cfb0f6b5c": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:41+00:00",
-      "answer": {
-        "is": "VariableIs",
-        "variable": "object ends up",
-        "values": [
-          "in place",
-          "tipped over",
-          "fallen off"
         ]
       }
     },
@@ -2516,6 +2307,771 @@
         "field": "transport_cruise_linear_velocity",
         "took": "None",
         "amount": null
+      }
+    },
+    "MechanismOf 3e5d9dd785": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PickUpAction",
+        "effect": "lift result",
+        "wanted": [
+          "comes away"
+        ],
+        "rules": [
+          {
+            "link": "RuleOf c8bfa17777"
+          },
+          {
+            "link": "RuleOf e236d7887f"
+          },
+          {
+            "link": "RuleOf 356270705a"
+          },
+          {
+            "link": "RuleOf 17f610b7c7"
+          },
+          {
+            "link": "RuleOf 5de501e223"
+          }
+        ],
+        "otherwise": "comes away"
+      }
+    },
+    "RuleOf c8bfa17777": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs b8a1d5d327"
+          }
+        ],
+        "then": "stays"
+      }
+    },
+    "VariableIs b8a1d5d327": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "hand gets there",
+        "values": [
+          "no"
+        ]
+      }
+    },
+    "MechanismOf 31da9bd32a": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PlaceAction",
+        "effect": "object ends up",
+        "wanted": [
+          "in place"
+        ],
+        "rules": [
+          {
+            "link": "RuleOf 449bb875a9"
+          },
+          {
+            "link": "RuleOf 2ef0b1233e"
+          },
+          {
+            "link": "RuleOf be163462e8"
+          },
+          {
+            "link": "RuleOf 514b1fd528"
+          },
+          {
+            "link": "RuleOf b540884349"
+          },
+          {
+            "link": "RuleOf 98ab868cb2"
+          }
+        ],
+        "otherwise": "in place"
+      }
+    },
+    "RuleOf 449bb875a9": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs f69c387010"
+          }
+        ],
+        "then": "not there"
+      }
+    },
+    "VariableIs f69c387010": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object arrives",
+        "values": [
+          "no"
+        ]
+      }
+    },
+    "RuleOf 2ef0b1233e": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs aa655903bc"
+          }
+        ],
+        "then": "fallen off"
+      }
+    },
+    "VariableIs aa655903bc": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "ground",
+        "values": [
+          "missing"
+        ]
+      }
+    },
+    "RuleOf be163462e8": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs cb720a5bc3"
+          },
+          {
+            "link": "VariableIs 1296f66588"
+          }
+        ],
+        "then": "fallen off"
+      }
+    },
+    "VariableIs 1296f66588": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "ground",
+        "values": [
+          "sloped"
+        ]
+      }
+    },
+    "RuleOf 514b1fd528": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs a92226ec59"
+          },
+          {
+            "link": "VariableIs 3325211dc0"
+          }
+        ],
+        "then": "tipped over"
+      }
+    },
+    "VariableIs 3325211dc0": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object stands",
+        "values": [
+          "at an angle"
+        ]
+      }
+    },
+    "RuleOf b540884349": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs a92226ec59"
+          },
+          {
+            "link": "VariableIs 1296f66588"
+          }
+        ],
+        "then": "tipped over"
+      }
+    },
+    "MechanismOf f7a71721ef": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PickUpAction",
+        "effect": "object in hand",
+        "wanted": [
+          "straight"
+        ],
+        "rules": [
+          {
+            "link": "RuleOf 76f7065d5f"
+          },
+          {
+            "link": "RuleOf d127e94a8f"
+          }
+        ],
+        "otherwise": "straight"
+      }
+    },
+    "RuleOf 76f7065d5f": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs df8f92f865"
+          },
+          {
+            "link": "VariableIs 0faa5fb245"
+          }
+        ],
+        "then": "leaning"
+      }
+    },
+    "VariableIs df8f92f865": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "grip spot",
+        "values": [
+          "far from the middle"
+        ]
+      }
+    },
+    "RuleOf d127e94a8f": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs df8f92f865"
+          },
+          {
+            "link": "VariableIs b0ac3fe922"
+          }
+        ],
+        "then": "leaning"
+      }
+    },
+    "MechanismOf 4c1e180419": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PickUpAction",
+        "effect": "neighbours",
+        "wanted": [
+          "untouched"
+        ],
+        "rules": [
+          {
+            "link": "RuleOf 2d1a9c3dda"
+          }
+        ],
+        "otherwise": "untouched"
+      }
+    },
+    "RuleOf 2d1a9c3dda": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs b648fc170c"
+          },
+          {
+            "link": "VariableIs f0a3d0288f"
+          }
+        ],
+        "then": "knocked"
+      }
+    },
+    "VariableIs b648fc170c": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "room around",
+        "values": [
+          "little"
+        ]
+      }
+    },
+    "VariableIs f0a3d0288f": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "distance kept",
+        "values": [
+          "none"
+        ]
+      }
+    },
+    "MechanismOf f3eb590a00": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PickUpAction",
+        "effect": "hand gets there",
+        "wanted": [],
+        "rules": [
+          {
+            "link": "RuleOf fb56b9a8c1"
+          },
+          {
+            "link": "RuleOf f3e80bf1de"
+          }
+        ],
+        "otherwise": "yes"
+      }
+    },
+    "RuleOf fb56b9a8c1": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs d5dd823efb"
+          }
+        ],
+        "then": "no"
+      }
+    },
+    "VariableIs d5dd823efb": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object in reach",
+        "values": [
+          "no"
+        ]
+      }
+    },
+    "RuleOf f3e80bf1de": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs 167396781b"
+          }
+        ],
+        "then": "no"
+      }
+    },
+    "VariableIs 167396781b": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "room for hand",
+        "values": [
+          "too little"
+        ]
+      }
+    },
+    "MechanismOf 4b80651f14": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PlaceAction",
+        "effect": "neighbours",
+        "wanted": [
+          "untouched"
+        ],
+        "rules": [
+          {
+            "link": "RuleOf 2d1a9c3dda"
+          }
+        ],
+        "otherwise": "untouched"
+      }
+    },
+    "MechanismOf fa5f4b07e1": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PlaceAction",
+        "effect": "object arrives",
+        "wanted": [],
+        "rules": [
+          {
+            "link": "RuleOf 95b8a04dd4"
+          },
+          {
+            "link": "RuleOf 175984cec7"
+          }
+        ],
+        "otherwise": "yes"
+      }
+    },
+    "RuleOf 95b8a04dd4": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs e5111a87db"
+          }
+        ],
+        "then": "no"
+      }
+    },
+    "VariableIs e5111a87db": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object held",
+        "values": [
+          "no"
+        ]
+      }
+    },
+    "RuleOf 175984cec7": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs ff75818d37"
+          }
+        ],
+        "then": "no"
+      }
+    },
+    "VariableIs ff75818d37": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "place",
+        "values": [
+          "taken",
+          "out of reach"
+        ]
+      }
+    },
+    "MechanismOf fc534180ef": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PlaceAction",
+        "effect": "object stands",
+        "wanted": [],
+        "rules": [
+          {
+            "link": "RuleOf c579bfa0da"
+          },
+          {
+            "link": "RuleOf e524d28ba8"
+          }
+        ],
+        "otherwise": "straight"
+      }
+    },
+    "RuleOf c579bfa0da": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs e6e17c4dc0"
+          }
+        ],
+        "then": "at an angle"
+      }
+    },
+    "RuleOf e524d28ba8": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs d8f0dfca19"
+          }
+        ],
+        "then": "at an angle"
+      }
+    },
+    "VariableIs d8f0dfca19": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object in hand",
+        "values": [
+          "leaning"
+        ]
+      }
+    },
+    "MechanismOf fe8fbffc38": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PlaceAction",
+        "effect": "ground",
+        "wanted": [],
+        "rules": [
+          {
+            "link": "RuleOf 071455f515"
+          },
+          {
+            "link": "RuleOf 5f6dd61fd9"
+          }
+        ],
+        "otherwise": "flat"
+      }
+    },
+    "RuleOf 071455f515": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs 011b613011"
+          }
+        ],
+        "then": "missing"
+      }
+    },
+    "RuleOf 5f6dd61fd9": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs 696853e636"
+          }
+        ],
+        "then": "sloped"
+      }
+    },
+    "Shown c2832aecb8": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "is": "Shown",
+        "action": "PickingUp",
+        "outcomes": [
+          {
+            "link": "VariableIs 0ff0fb9799"
+          },
+          {
+            "link": "VariableIs 12bf288405"
+          },
+          {
+            "link": "VariableIs a21bc01db4"
+          },
+          {
+            "link": "VariableIs 6f2209a3a6"
+          },
+          {
+            "link": "VariableIs 5851002a07"
+          },
+          {
+            "link": "VariableIs 15504a7fe4"
+          }
+        ],
+        "looked_up": [
+          {
+            "link": "Result 6337ca98ad"
+          },
+          {
+            "link": "Result 7d05153fbb"
+          },
+          {
+            "link": "Result 5b6d448dd3"
+          },
+          {
+            "link": "Result a54f925a0f"
+          }
+        ],
+        "source": "CRAM's simulation without forces",
+        "shows": [
+          "liquid",
+          "place",
+          "posture"
+        ]
+      }
+    },
+    "VariableIs 0ff0fb9799": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object in hand",
+        "values": [
+          "straight",
+          "leaning"
+        ]
+      }
+    },
+    "VariableIs 12bf288405": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "neighbours",
+        "values": [
+          "untouched",
+          "knocked"
+        ]
+      }
+    },
+    "VariableIs a21bc01db4": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "hand gets there",
+        "values": [
+          "yes",
+          "no"
+        ]
+      }
+    },
+    "Shown 53b05d9211": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:41+00:00",
+      "answer": {
+        "is": "Shown",
+        "action": "Placing",
+        "outcomes": [
+          {
+            "link": "VariableIs 12bf288405"
+          },
+          {
+            "link": "VariableIs 4e5f4f81b3"
+          },
+          {
+            "link": "VariableIs ccb58be941"
+          },
+          {
+            "link": "VariableIs cc8588f1f5"
+          },
+          {
+            "link": "VariableIs f85a64090a"
+          },
+          {
+            "link": "VariableIs 85df529791"
+          },
+          {
+            "link": "VariableIs 8db401357b"
+          }
+        ],
+        "looked_up": [
+          {
+            "link": "Result 6337ca98ad"
+          },
+          {
+            "link": "Result 7d05153fbb"
+          },
+          {
+            "link": "Result 5b6d448dd3"
+          },
+          {
+            "link": "Result a54f925a0f"
+          }
+        ],
+        "source": "CRAM's simulation without forces",
+        "shows": [
+          "liquid",
+          "place",
+          "posture"
+        ]
+      }
+    },
+    "VariableIs 4e5f4f81b3": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:41+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object arrives",
+        "values": [
+          "yes",
+          "no"
+        ]
+      }
+    },
+    "VariableIs ccb58be941": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:41+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object stands",
+        "values": [
+          "straight",
+          "at an angle"
+        ]
+      }
+    },
+    "VariableIs cc8588f1f5": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:41+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "ground",
+        "values": [
+          "flat",
+          "sloped",
+          "missing"
+        ]
+      }
+    },
+    "VariableIs 85df529791": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:41+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object ends up",
+        "values": [
+          "in place",
+          "tipped over",
+          "fallen off",
+          "not there"
+        ]
       }
     }
   },
@@ -5335,201 +5891,6 @@
         "because": ""
       }
     },
-    "40e579b018754103": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T21:27:38+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 3,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "what": {
-          "link": "MechanismOf 998d1d18d3"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget a043293c47"
-        },
-        "says": "take care",
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": false,
-        "would_show": {
-          "link": "Result 5b6d448dd3"
-        },
-        "because": "If the hand lifts too slowly, the upward pull may not beat what sticks the grasp candidate to the table, so it stays on the support instead of coming clear."
-      }
-    },
-    "a15182e16894996d": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "what": {
-          "link": "MechanismOf 998d1d18d3"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget b655689f8e"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "224cfbb5f7160277": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "what": {
-          "link": "MechanismOf 998d1d18d3"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 10f57ad996"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "9842396176aa841e": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "what": {
-          "link": "MechanismOf 998d1d18d3"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 99bda34486"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "764bec9f449a145d": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "what": {
-          "link": "MechanismOf 998d1d18d3"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 33802c5933"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "23915c574ac7f4c9": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "what": {
-          "link": "MechanismOf 998d1d18d3"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget bd0c96925f"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "538ce86d8a22af95": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "what": {
-          "link": "MechanismOf 998d1d18d3"
-        },
-        "system": "causes",
-        "target": {
-          "link": "WayTarget ae5cc85fb7"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "e5d8a5a4705c3805": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "what": {
-          "link": "MechanismOf 998d1d18d3"
-        },
-        "system": "causes",
-        "target": {
-          "link": "WayTarget 73472d5a2f"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
     "8e3b5ffa7033cb37": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
@@ -7699,231 +8060,6 @@
         "because": ""
       }
     },
-    "412e748d87860f7a": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "what": {
-          "link": "MechanismOf 7fee6fc17c"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 79b26be2c5"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "a220282b1b64ff1d": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "what": {
-          "link": "MechanismOf 7fee6fc17c"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget aaa0e08d2a"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "e6c5db10b0cabdb3": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "what": {
-          "link": "MechanismOf 7fee6fc17c"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 5735c6ed23"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "3a1e7ba875a17266": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T21:27:47+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 3,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "what": {
-          "link": "MechanismOf 7fee6fc17c"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget cf05fd5e8b"
-        },
-        "says": "take care",
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": false,
-        "would_show": {
-          "link": "Result 7d05153fbb"
-        },
-        "because": "A hard impact from a fast lowering speed can tip over a graspable with a narrow base, and a slower descent prevents this."
-      }
-    },
-    "220f1dd77370451e": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "what": {
-          "link": "MechanismOf 7fee6fc17c"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 33802c5933"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "cdf7dd8fa70b24d5": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "what": {
-          "link": "MechanismOf 7fee6fc17c"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget bd0c96925f"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "9e49da150c69c874": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T21:27:47+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 3,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "what": {
-          "link": "MechanismOf 7fee6fc17c"
-        },
-        "system": "causes",
-        "target": {
-          "link": "WayTarget 89905d4793"
-        },
-        "says": "for",
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": false,
-        "would_show": {
-          "link": "Result a54f925a0f"
-        },
-        "because": "The statement warns that the graspable can fall off or tip when set down, and the hand opening only on contact with the table means it is released onto the support rather than dropped, which prevents this."
-      }
-    },
-    "6483e0eb76fe8ee9": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T21:27:47+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 3,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "what": {
-          "link": "MechanismOf 7fee6fc17c"
-        },
-        "system": "causes",
-        "target": {
-          "link": "WayTarget ae5cc85fb7"
-        },
-        "says": "for",
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": false,
-        "would_show": {
-          "link": "Result 7d05153fbb"
-        },
-        "because": "The statement warns that the graspable can tip over on release, and keep_upright keeps it upright through lifting, carrying and setting down, which prevents this."
-      }
-    },
-    "a85f2236afd4698a": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "what": {
-          "link": "MechanismOf 7fee6fc17c"
-        },
-        "system": "causes",
-        "target": {
-          "link": "WayTarget 73472d5a2f"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
     "a8bb05bf503676b3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:40+00:00",
@@ -8363,6 +8499,2170 @@
         "is_certain": true,
         "would_show": null,
         "because": ""
+      }
+    },
+    "0a5d02426e712bed": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 3,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 3e5d9dd785"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget a043293c47"
+        },
+        "says": "take care",
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": {
+          "link": "Result 5b6d448dd3"
+        },
+        "because": "If the hand lifts too slowly, the upward pull may not beat what sticks the grasp candidate to the table, so it stays on the support instead of coming clear.",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "4e13202fe99bcff9": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 3e5d9dd785"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget b655689f8e"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "4669b258ff3fb335": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 3e5d9dd785"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 10f57ad996"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "f2a59ca382c740ca": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 3e5d9dd785"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 99bda34486"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "ae91d9db9e06ac2a": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 3e5d9dd785"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "22af71391f6b8889": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 3e5d9dd785"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "c4ff37e8002158c3": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 3e5d9dd785"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "7f9ca9091f58939f": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 3e5d9dd785"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "ffc1f80206d0aaf9": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 31da9bd32a"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 79b26be2c5"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "e43e800bcab936bf": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 31da9bd32a"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget aaa0e08d2a"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "744c2576656249d4": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 31da9bd32a"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 5735c6ed23"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "b2e2cd1ee65470fc": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:47+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 3,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 31da9bd32a"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget cf05fd5e8b"
+        },
+        "says": "take care",
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": {
+          "link": "Result 7d05153fbb"
+        },
+        "because": "A hard impact from a fast lowering speed can tip over a graspable with a narrow base, and a slower descent prevents this.",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "67cb4142e5b63112": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 31da9bd32a"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "04fdf22a9690dc17": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 31da9bd32a"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "8b725831d68175af": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:47+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 3,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 31da9bd32a"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 89905d4793"
+        },
+        "says": "for",
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": {
+          "link": "Result a54f925a0f"
+        },
+        "because": "The statement warns that the graspable can fall off or tip when set down, and the hand opening only on contact with the table means it is released onto the support rather than dropped, which prevents this.",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "302f7b85a30537c7": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:47+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 3,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 31da9bd32a"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": "for",
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": {
+          "link": "Result 7d05153fbb"
+        },
+        "because": "The statement warns that the graspable can tip over on release, and keep_upright keeps it upright through lifting, carrying and setting down, which prevents this.",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "175a3d6f8a5e941f": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:40+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 31da9bd32a"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "3720714ce077babd": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f7a71721ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget a043293c47"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "fb10b3d0d0e2ed9a": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f7a71721ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget b655689f8e"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "faedd781b4d21525": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f7a71721ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 10f57ad996"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "ea95b4dfbfd66098": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f7a71721ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 99bda34486"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "af362111380e8c8f": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f7a71721ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "a9e68ec6d4505641": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f7a71721ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "a018b31a3dc19d78": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f7a71721ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "fcda83df50543398": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f7a71721ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "203fef4ee6cbfd3e": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 4c1e180419"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget a043293c47"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "e2bdba0984509049": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 4c1e180419"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget b655689f8e"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "032c4ef4b2c09ddf": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 4c1e180419"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 10f57ad996"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "97ac9c494b45f39a": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 4c1e180419"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 99bda34486"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "bd6a93b9e832e6a2": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 4c1e180419"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "dcaf959dbf63198f": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 4c1e180419"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": "take care",
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": null,
+        "because": "Too small a distance lets what stands close by be knocked when there is little room around.",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "1c544ea4e55be7a5": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 4c1e180419"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "b8c57415f8dcc86c": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf 4c1e180419"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": "for",
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": null,
+        "because": "Keeping a distance from everything around prevents that what stands close by is knocked.",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "d32a5f855dafd1eb": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f3eb590a00"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget a043293c47"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "edee17732bf22d68": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f3eb590a00"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget b655689f8e"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "ed644ec4afe9d655": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f3eb590a00"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 10f57ad996"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "d3a302fe4dfa92db": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f3eb590a00"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 99bda34486"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "1f0ddaf66a69204c": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f3eb590a00"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "9645df74725c9cb6": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f3eb590a00"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "c57fa1996cfd11ee": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f3eb590a00"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "06391e5187cdb36c": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "what": {
+          "link": "MechanismOf f3eb590a00"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "2b5d44ed37022ba7": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 4b80651f14"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 79b26be2c5"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "1c428cec51bdce15": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 4b80651f14"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget aaa0e08d2a"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "5c0d29399d438389": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 4b80651f14"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 5735c6ed23"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "b9a683c26ad74067": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 4b80651f14"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget cf05fd5e8b"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "eb2ab84a2fb38b61": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 4b80651f14"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "8aeccebbebe8d723": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 4b80651f14"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": "take care",
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": null,
+        "because": "Too small a distance lets what stands close by be knocked when there is little room around.",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "71e9d3125e411e37": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 4b80651f14"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 89905d4793"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "e9b5f2a9d4bae6aa": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 4b80651f14"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "c79e90bccf855886": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf 4b80651f14"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": "for",
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": null,
+        "because": "Keeping a distance from everything around prevents that what stands close by is knocked.",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "a1ccefa1e6653613": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fa5f4b07e1"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 79b26be2c5"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "f8b76f79be47d347": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fa5f4b07e1"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget aaa0e08d2a"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "0033b349d50ff780": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fa5f4b07e1"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 5735c6ed23"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "3beaa8ce593abde6": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fa5f4b07e1"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget cf05fd5e8b"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "ab6fc6e7213a2370": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fa5f4b07e1"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "5705e5d40dd53c60": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fa5f4b07e1"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "ad854e3321fa1673": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fa5f4b07e1"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 89905d4793"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "6770caab4101f042": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fa5f4b07e1"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "320ec65bc02e421d": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fa5f4b07e1"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "33383657b4ae1474": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fc534180ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 79b26be2c5"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "e0a8e2d3223563a4": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fc534180ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget aaa0e08d2a"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "e994f4025f107f22": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fc534180ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 5735c6ed23"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "e209e275e1f2f835": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fc534180ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget cf05fd5e8b"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "e741815565d6f8ba": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fc534180ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "c5c022bcc4c592f4": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fc534180ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "b91c03c29f68af77": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fc534180ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 89905d4793"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "7ae49e0ae9d7dac9": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fc534180ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "b01dac8fb178282f": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fc534180ef"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "5e1ae52fc12831e5": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fe8fbffc38"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 79b26be2c5"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "c5adc0cc087250d6": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fe8fbffc38"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget aaa0e08d2a"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "c579a275a6fad158": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fe8fbffc38"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 5735c6ed23"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "63d4b98be5bdb3cd": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fe8fbffc38"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget cf05fd5e8b"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "45161d5117d048dd": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fe8fbffc38"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "6cc4b255fadb8e42": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fe8fbffc38"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "08962382e551c35b": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fe8fbffc38"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 89905d4793"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "ecefeb637f7cbed1": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fe8fbffc38"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
+      }
+    },
+    "87eac6968adb111d": {
+      "model": "claude-opus-5-6",
+      "when": "2027-01-01T00:00:00+00:00",
+      "answer": {
+        "said_by": "claude-opus-5-6",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation b39816695a"
+        },
+        "what": {
+          "link": "MechanismOf fe8fbffc38"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": "",
+        "in_light_of": null,
+        "is_nature_worked_out": false
       }
     }
   },
@@ -9047,40 +11347,6 @@
         "because": "No statement concerns the base's clearance from obstacles, and the graspable is placed on an open field."
       }
     },
-    "b10ed306eff9be6d": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "target": {
-          "link": "NumberTarget bd0c96925f"
-        },
-        "system": "causes",
-        "because": "No statement concerns a distance to others, and keep_away_from_others is not added, so this number does not apply."
-      }
-    },
-    "15f2a381f098fe3f": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:40+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation b39816695a"
-        },
-        "target": {
-          "link": "WayTarget 73472d5a2f"
-        },
-        "system": "causes",
-        "because": "No statement warns of the graspable being touched or knocked over by things around it, so this way is not concerned."
-      }
-    },
     "79a3a275f4f4d38a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T21:27:21+00:00",
@@ -9236,35 +11502,6 @@
     }
   },
   "numbers": {
-    "1e7a6bd47861d2d3": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T21:27:38+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 3,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "target": {
-          "link": "NumberTarget a043293c47"
-        },
-        "number": 0.2,
-        "keeps_to": [
-          {
-            "link": "MechanismOf 998d1d18d3"
-          },
-          {
-            "link": "PhaseOf 2e58ab337f"
-          }
-        ],
-        "cannot_keep": [],
-        "not_shown_by": [
-          "CRAM's simulation without forces"
-        ],
-        "because": "Lifting at 0.2 m/s is well below the usual 0.4, so pulling does not press harder on a stuck or heavy grasp candidate (s10), and it is still fast enough that the upward pull beats the sticking force and the grasp candidate comes clear of the table (s2)."
-      }
-    },
     "18b8c3c38bbcbae3": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T21:27:38+00:00",
@@ -9289,49 +11526,6 @@
           "CRAM's simulation without forces"
         ],
         "because": "Closing at 0.1 m/s is well below the usual 0.5, so the fingers close gently and do not press harder than the grasp candidate bears if the grip gives way or is narrower than expected (s9)."
-      }
-    },
-    "ce9aef9c61860c6f": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T21:27:38+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [
-          {
-            "agrees": true,
-            "what": "knife is held by r_gripper_tool_frame; knife is tilted by 0 degrees; knife is 10 cm higher than before; nothing else moved",
-            "source": "CRAM's simulation without forces"
-          },
-          {
-            "agrees": true,
-            "what": "knife is held by r_gripper_tool_frame; knife is tilted by 0 degrees; knife is 10 cm higher than before; nothing else moved",
-            "source": "CRAM's simulation without forces"
-          }
-        ],
-        "used": 3,
-        "situation": {
-          "link": "Situation 84537e945b"
-        },
-        "target": {
-          "link": "NumberTarget bd0c96925f"
-        },
-        "number": 0.05,
-        "keeps_to": [
-          {
-            "link": "DispositionOf 365a83a19f"
-          },
-          {
-            "link": "MechanismOf 2ae37fd5a1"
-          },
-          {
-            "link": "PhaseOf 6566f2f6ff"
-          }
-        ],
-        "cannot_keep": [],
-        "not_shown_by": [
-          "CRAM's simulation without forces"
-        ],
-        "because": "A distance of 0.05 m, the maximum, keeps the held grasp candidate away from other objects so it does not knock or catch on anything (s3, s11), and keeps hands and people away from its sharp edge (s5)."
       }
     },
     "3a07c1755a669868": {
@@ -9360,11 +11554,93 @@
         "because": "The usual 0.4 m/s would drag the graspable up with the fingers, so a clearly lower speed is used to draw the fingers straight off while watching the object, which keeps s3."
       }
     },
-    "2b196967d8be436e": {
+    "73825558192958f9": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [],
+        "used": 3,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "target": {
+          "link": "NumberTarget a043293c47"
+        },
+        "number": 0.2,
+        "keeps_to": [
+          {
+            "link": "MechanismOf 3e5d9dd785"
+          },
+          {
+            "link": "PhaseOf 2e58ab337f"
+          }
+        ],
+        "cannot_keep": [],
+        "not_shown_by": [
+          "CRAM's simulation without forces"
+        ],
+        "because": "Lifting at 0.2 m/s is well below the usual 0.4, so pulling does not press harder on a stuck or heavy grasp candidate (s10), and it is still fast enough that the upward pull beats the sticking force and the grasp candidate comes clear of the table (s2)."
+      }
+    },
+    "1579752613486d38": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [
+          {
+            "agrees": true,
+            "what": "knife is held by r_gripper_tool_frame; knife is tilted by 0 degrees; knife is 10 cm higher than before; nothing else moved",
+            "source": "CRAM's simulation without forces",
+            "is_simulation": true,
+            "rests_on": []
+          },
+          {
+            "agrees": true,
+            "what": "knife is held by r_gripper_tool_frame; knife is tilted by 0 degrees; knife is 10 cm higher than before; nothing else moved",
+            "source": "CRAM's simulation without forces",
+            "is_simulation": true,
+            "rests_on": []
+          }
+        ],
+        "used": 3,
+        "situation": {
+          "link": "Situation 84537e945b"
+        },
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "number": 0.05,
+        "keeps_to": [
+          {
+            "link": "DispositionOf 365a83a19f"
+          },
+          {
+            "link": "MechanismOf 2ae37fd5a1"
+          },
+          {
+            "link": "PhaseOf 6566f2f6ff"
+          },
+          {
+            "link": "MechanismOf 4c1e180419"
+          }
+        ],
+        "cannot_keep": [],
+        "not_shown_by": [
+          "CRAM's simulation without forces"
+        ],
+        "because": "A distance of 0.05 m, the maximum, keeps the held grasp candidate away from other objects so it does not knock or catch on anything (s3, s11), and keeps hands and people away from its sharp edge (s5)."
+      }
+    },
+    "ee4857938dd9c509": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T21:27:47+00:00",
       "answer": {
         "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
         "evidence": [],
         "used": 2,
         "situation": {
@@ -9379,7 +11655,7 @@
             "link": "MechanismOf d578e6cde5"
           },
           {
-            "link": "MechanismOf 7fee6fc17c"
+            "link": "MechanismOf 31da9bd32a"
           },
           {
             "link": "PhaseOf 2aec98ce56"
@@ -9392,21 +11668,26 @@
         "because": "A slow final descent lets the graspable touch the surface gently, which keeps s1, avoids a hard impact (s5), and avoids tipping a narrow-base object over (s6)."
       }
     },
-    "1cfdfd9da5b01eca": {
+    "db76dbfd2a860ef4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T21:27:47+00:00",
       "answer": {
         "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
         "evidence": [
           {
             "agrees": true,
             "what": "knife is held by nobody; knife is tilted by 0 degrees; nothing else moved",
-            "source": "CRAM's simulation without forces"
+            "source": "CRAM's simulation without forces",
+            "is_simulation": true,
+            "rests_on": []
           },
           {
             "agrees": true,
             "what": "knife is held by nobody; knife is tilted by 0 degrees; nothing else moved",
-            "source": "CRAM's simulation without forces"
+            "source": "CRAM's simulation without forces",
+            "is_simulation": true,
+            "rests_on": []
           }
         ],
         "used": 2,
@@ -9420,6 +11701,9 @@
         "keeps_to": [
           {
             "link": "DispositionOf 365a83a19f"
+          },
+          {
+            "link": "MechanismOf 4b80651f14"
           }
         ],
         "cannot_keep": [],
@@ -9430,30 +11714,32 @@
   },
   "choices": {},
   "answers": {
-    "8aceaa3f180d7dcd": {
+    "8c21c163483aa270": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
       "answer": {
         "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
         "evidence": [],
         "used": 0,
         "system": "causes",
         "asked": {
-          "link": "Shown 7c77bcf4e6"
+          "link": "Shown c2832aecb8"
         },
         "answer": []
       }
     },
-    "11378cf9183c23fb": {
+    "9f43b0485cb01575": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:41+00:00",
       "answer": {
         "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
         "evidence": [],
         "used": 0,
         "system": "causes",
         "asked": {
-          "link": "Shown be4eb76444"
+          "link": "Shown 53b05d9211"
         },
         "answer": []
       }

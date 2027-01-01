@@ -15,6 +15,7 @@ from kr_systems.coordinator.parts import Measured, Said, Source, Value
 from kr_systems.coordinator.structure import Structure
 
 if TYPE_CHECKING:
+    from kr_systems.coordinator.failing import Cause
     from kr_systems.coordinator.judging import Ending
     from kr_systems.coordinator.step import Step
 
@@ -148,6 +149,17 @@ class Expert(ABC):
         source cannot show.
 
         :return: What it has learned, in words.
+        """
+        return []
+
+    def explain_failure(
+        self, *, step: Step, source: Source, causes: Sequence[Cause]
+    ) -> list[Cause]:
+        """
+        :param source: Who has tried it.
+        :param causes: What whoever looked on has found already.
+        :return: Which of the decisions may have made a try fail, by what the system
+            knows; nothing if it cannot tell.
         """
         return []
 

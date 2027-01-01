@@ -1688,7 +1688,7 @@ class Step:
         if worked:
             return experience.note_what_worked(step=self, source=source)
         kept = []
-        for cause in causes:
+        for cause in [*causes, *self._causes_by_experts(source=source, causes=causes)]:
             decision = cause.decision
             if decision.chosen is not None:
                 self.did_not_work(option=decision.chosen, why=cause.because)
@@ -1703,6 +1703,27 @@ class Step:
         self.failed_now += [each for each in kept if each not in self.failed_now]
         self._find_other_numbers(names={each.target.field for each in kept})
         return kept
+
+    def _causes_by_experts(
+        self, *, source: Source, causes: Sequence[Cause]
+    ) -> list[Cause]:
+        """
+        Has every system say why a try failed. One that breaks says nothing.
+
+        :param causes: What whoever looked on has found. That counts more, so nothing
+            is added about the same decisions.
+        :return: What else may have made it fail.
+        """
+        found: dict[str, Cause] = {}
+        for expert in self.experts:
+            try:
+                said = expert.explain_failure(step=self, source=source, causes=causes)
+            except Exception:  # noqa: BLE001  whatever it is, it is that system's
+                continue
+            for each in said:
+                found.setdefault(each.decision.field, each)
+        seen = {each.decision.field for each in causes}
+        return [each for name, each in found.items() if name not in seen]
 
     def _find_other_numbers(self, *, names: set[str]) -> None:
         """
