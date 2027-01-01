@@ -299,6 +299,12 @@ closer too, and keeps the positions from which
 Only the ways of holding that are in reach from a position are tried there. It takes 5 to 90 s for a thing, more if few positions are good. A
 position is not looked for in this way when the thing is put down, nor by the statements of the planner that work without the backend.
 
+### Looking ahead to where it goes
+
+What is put down in one direction only, such as a fork beside a plate, turns the hand along with it. An HSR can take a fork with the hand leaning
+either way, but puts it down with only some of these grasps. `next_place.py` therefore keeps the grasps with which the arm also gets to the next
+place of the plan, from where the base is free there. If there is none, all of them are tried.
+
 ### Lifting something out
 
 CRAM lifts everything by 10 cm. `lifting_out.py` looks at the wall between a thing and the place where the robot stands, as in a drawer or a box,

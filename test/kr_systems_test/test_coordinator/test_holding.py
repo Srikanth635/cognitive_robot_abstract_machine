@@ -20,6 +20,9 @@ from kr_systems.coordinator.cram import (  # noqa: E402
     OneAction,
     PropertiesExpert,
 )
+from kr_systems.coordinator.cram.action.left_to_coraplex import SampledStanding  # noqa: E402
+from kr_systems.coordinator.cram.grasping.holding import WayOfHolding  # noqa: E402
+from kr_systems.coordinator.cram.grasping.next_place import NextPlace  # noqa: E402
 from coraplex.plans.context_extensions import RobotAccess, StatementGrounding  # noqa: E402
 from coraplex.plans.executors import KinematicallySimulatedPlanExecutor  # noqa: E402
 from coraplex.plans.underspecified import ActionTrial  # noqa: E402
@@ -32,6 +35,7 @@ from cramph.statechart import Statechart  # noqa: E402
 from krrood.entity_query_language.factories import entity, variable  # noqa: E402
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional as Pose,
+    Pose3Dimensional,
 )  # noqa: E402
 from kr_systems.knowledge_systems.properties.digital_twin import SeenProperties  # noqa: E402
 from semantic_digital_twin.datastructures.definitions import TorsoState  # noqa: E402
@@ -261,6 +265,36 @@ def test_the_hand_leans_only_as_far_as_the_arm_needs_it():
         leans[robot_type] = {each.lean for each in found}
     assert leans[PR2] == {0.0}
     assert leans[HSRB] == {np.pi / 4}
+
+
+def grasps_for(scene, *, yaw):
+    """:return: The grasps to try if the thing is put down turned like that."""
+    ways = taking(scene).ways_of_holding
+    way = next(each for each in WayOfHolding.all_of_them() if each.name == ABOVE)
+    x, y, z = scene.thing.root.global_transform.to_np()[:3, 3]
+    ways.next_place = NextPlace(
+        thing=scene.thing.root,
+        pose=Pose3Dimensional.from_xyz_rpy(
+            x=x, y=y, z=z, yaw=yaw, reference_frame=scene.world.root
+        ),
+        standing=SampledStanding(context=scene.context),
+    )
+    (arm,) = ways.arms()
+    possible = [each.grasp for each in ways.possible(way=way)]
+    return possible, ways.grasps_to_try(way=way, arm=arm)
+
+
+def test_a_grasp_that_cannot_put_it_down_next_is_left_out():
+    scene = room(Mug, trimesh.creation.box((0.2, 0.02, 0.06)), robot_type=HSRB)
+    possible, ahead = grasps_for(scene, yaw=0.0)
+    _, turned_around = grasps_for(scene, yaw=np.pi)
+    assert 0 < len(ahead) < len(possible)
+    assert 0 < len(turned_around) < len(possible)
+    poses = [
+        {each.grasp_pose.to_np().round(3).tobytes() for each in found}
+        for found in (ahead, turned_around)
+    ]
+    assert poses[0] != poses[1], "which ones they are depends on how it lies there"
 
 
 def test_what_comes_next_is_part_of_the_step():

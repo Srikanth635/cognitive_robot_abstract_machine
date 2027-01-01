@@ -50,6 +50,7 @@ from kr_systems.world.world_agent import (
 
 from kr_systems.coordinator import Amount, Decision, Fact, Grade, OpenChoice, Option
 from kr_systems.coordinator.cram.action.candidates import OptionsInTurn
+from kr_systems.coordinator.cram.grasping.next_place import NextPlace
 from kr_systems.coordinator.cram.reaching.hand_on_its_way import HandOnItsWay
 from kr_systems.coordinator.cram.reaching.keeping_clear import driving
 from kr_systems.coordinator.cram.action.left_to_coraplex import (
@@ -198,6 +199,11 @@ class WaysOfHolding(OptionsInTurn):
     How far a hand from above may lean, in radians.
 
     It leans only as far as it has to for an arm to reach the thing with room around it.
+    """
+
+    next_place: NextPlace | None = field(default=None, init=False)
+    """
+    Where the thing goes next, if that is known and it can be turned in one way only.
     """
 
     offered: list[OfferedWay] = field(default_factory=list, init=False)
@@ -392,6 +398,36 @@ class WaysOfHolding(OptionsInTurn):
             PossibleGrasp(arm=each[arm], grasp=each[grasp], lean=lean)
             for each in self._ask(question=found)
         ]
+
+    def grasps_to_try(self, *, way: WayOfHolding, arm: Arm) -> list[GraspCandidate]:
+        """
+        :return: The possible grasps of a way with one arm, without those that could not
+            put the thing down where it goes next, if there are others.
+        """
+        grasps = [each.grasp for each in self.possible(way=way) if each.arm is arm]
+        if self.next_place is None or not grasps:
+            return grasps
+        lost_reach = self.lost_reach(way=way, arm=arm)
+        return self.next_place.suitable(arm=arm, grasps=grasps, lost_reach=lost_reach)
+
+    def lost_reach(self, *, way: WayOfHolding, arm: Arm) -> float:
+        """
+        :return: By how much an arm reaches less far along the floor than it is long
+            with the grasp of a way that comes the least from above, in m.
+        """
+        hand = arm.end_effector
+        length = np.linalg.norm(
+            hand.tool_frame.global_transform.to_np()[:3, 3]
+            - hand.root.global_transform.to_np()[:3, 3]
+        )
+        turned = self.thing.root.global_transform.to_np()[:3, :3]
+        approaches = (
+            turned @ each.grasp.grasp_pose.to_np()[:3, 0]
+            for each in self.possible(way=way)
+            if each.arm is arm
+        )
+        along_the_floor = (np.linalg.norm(each[:2]) for each in approaches)
+        return float(length * (1 - max(along_the_floor, default=1.0)))
 
     # %% what the world says of them
 
@@ -695,15 +731,6 @@ class ArmsWithRoom(ValueOf):
         return [*{each.id: each for each in found}.values()]
 
 
-def _grasps_of(
-    *, ways: WaysOfHolding, way: WayOfHolding, arm: Arm
-) -> list[GraspCandidate]:
-    """
-    :return: The possible grasps of one way of holding with one arm.
-    """
-    return [each.grasp for each in ways.possible(way=way) if each.arm is arm]
-
-
 @dataclass(kw_only=True, eq=False)
 class ClosestGrasps(ValueOf):
     """
@@ -755,7 +782,7 @@ class ClosestGrasps(ValueOf):
         standing = world.transform(
             spatial_object=self.standing_position.pose, target_frame=world.root
         )
-        possible = _grasps_of(ways=self.ways, way=self.way, arm=self.arm)
+        possible = self.ways.grasps_to_try(way=self.way, arm=self.arm)
         if self.hand is not None:
             in_reach = self.hand.in_reach(
                 arm=self.arm, grasps=possible, standing=self.standing_position
@@ -794,25 +821,13 @@ class StandingToGrasp(StandingToReach):
         """
         Those of the way that was decided on.
         """
-        return _grasps_of(ways=self.ways, way=self.way, arm=self.arm)
+        return self.ways.grasps_to_try(way=self.way, arm=self.arm)
 
     def _lost_reach(self) -> float:
         """
         It is counted for the grasp that comes the least from above.
         """
-        hand = self.arm.end_effector
-        length = np.linalg.norm(
-            hand.tool_frame.global_transform.to_np()[:3, 3]
-            - hand.root.global_transform.to_np()[:3, 3]
-        )
-        turned = self.ways.thing.root.global_transform.to_np()[:3, :3]
-        approaches = (
-            turned @ each.grasp.grasp_pose.to_np()[:3, 0]
-            for each in self.ways.possible(way=self.way)
-            if each.arm is self.arm
-        )
-        along_the_floor = (np.linalg.norm(each[:2]) for each in approaches)
-        return float(length * (1 - max(along_the_floor, default=1.0)))
+        return self.ways.lost_reach(way=self.way, arm=self.arm)
 
 
 def pick_up_as_decided(

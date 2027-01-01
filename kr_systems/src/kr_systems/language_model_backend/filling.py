@@ -36,6 +36,7 @@ from kr_systems.coordinator.cram.action.left_to_coraplex import (
     arms_that_hold,
     facing,
 )
+from kr_systems.coordinator.cram.grasping.next_place import NextPlace
 from kr_systems.coordinator.cram.grasping.lifting_out import HighEnough, WallsAround
 from kr_systems.cram_interface.actions import (
     Action,
@@ -639,6 +640,7 @@ class Filling:
             grasp = grasp_stated
         else:
             ways = one.ways_of_holding
+            ways.next_place = self._next_place(body=body, standing=standing)
             way = variable(WayOfHolding, domain=[ways.offer(decision=decision)])
             turn = variable_from(TurnsFor(way=way, standing=standing))
             arm = self._arm(
@@ -646,9 +648,7 @@ class Filling:
             )
             position = self._position(
                 usual=variable_from(
-                    StandingToGrasp(
-                        arm=arm, turn=turn, way=way, ways=ways, **reaching
-                    )
+                    StandingToGrasp(arm=arm, turn=turn, way=way, ways=ways, **reaching)
                 )
             )
             grasp = variable_from(
@@ -666,13 +666,26 @@ class Filling:
             if is_listed(value=grasp_stated):
                 self.replaced[id(grasp_stated)] = grasp
         return Worked(
-            values=self._values(arm=arm, chosen={name: grasp}) 
+            values=self._values(arm=arm, chosen={name: grasp})
             | self._lift(body=body, position=position),
             arm=arm,
             position=position,
             standing=standing,
             target=Pose3Dimensional(reference_frame=body),
         )
+
+    def _next_place(self, *, body: Body, standing: SampledStanding) -> NextPlace | None:
+        """
+        :return: Where a thing goes next, or none if that is not known or if it can be
+            turned there as it suits the hand.
+        """
+        if self.followed_by is None or self.followed_by.first_place is None:
+            return None
+        poses = self.followed_by.listed or [self.followed_by.first_place]
+        first, *_ = ListedPlace.sorted_from(poses=poses, world=self.robot._world)
+        if len(first.poses) > 1:
+            return None
+        return NextPlace(thing=body, pose=first.first_pose, standing=standing)
 
     def _at_a_thing(
         self, *, one: OneAction, decision: Decision | None, share: int
@@ -742,7 +755,9 @@ class Filling:
             above the wall between it and the robot, as in a drawer.
         """
         name = "retreat_distance"
-        usual = {each.name: each.default for each in dataclasses.fields(self.core._type_)}
+        usual = {
+            each.name: each.default for each in dataclasses.fields(self.core._type_)
+        }
         lifts = Happening.LIFTED in self.happens and name in usual
         if not lifts or name in self._stated:
             return {}
