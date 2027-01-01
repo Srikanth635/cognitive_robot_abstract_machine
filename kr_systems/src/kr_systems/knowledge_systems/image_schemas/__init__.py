@@ -50,6 +50,7 @@ from kr_systems.knowledge_systems.image_schemas.words import (
     OURS,
     POMARLAN_2023,
     POMARLAN_2024,
+    CannotTakePart,
     ImageSchemaError,
     Kind,
     NoSuchEvent,

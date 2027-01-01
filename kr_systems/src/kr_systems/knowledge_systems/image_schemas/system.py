@@ -50,12 +50,12 @@ class ImageSchemas(KnowledgeSystem):
 
         :param event: what happens, in plain words, such as "pour milk from a carton into a mug", or an action such as "PickingUp", also as CRAM calls it.
             The class of any action of Coraplex can be given too, and then the model reads its description.
-        :param things: what the participants are, by the names that the scenes use for them.  If a model is asked now, it is told to use these names.
+        :param things: what the participants are, by the names that the scenes use for them.  None is like leaving it out.  If a model is asked now, it is told to use these names.
         :raises NoSuchEvent: if there are no scenes for it.
         :raises ImageSchemaError: if nobody of that name takes part.
         """
         name, action = _called(event), action_called(event)
-        named = {each.replace("_", " "): thing for each, thing in things.items()}
+        named = {each.replace("_", " "): thing for each, thing in things.items() if thing is not None}
         entry = self._entry(name)
         if entry is None and self._asking is not None and self._ask(name, tuple(named), action):
             entry = self._entry(name)

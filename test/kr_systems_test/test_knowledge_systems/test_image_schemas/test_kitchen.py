@@ -10,23 +10,35 @@ from krrood.entity_query_language.factories import entity, set_of, variable  # n
 from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix3Dimensional as Transform  # noqa: E402
 from semantic_digital_twin.predefined_maps.kitchen_environment import KitchenEnvironment  # noqa: E402
 from semantic_digital_twin.robots.pr2 import PR2  # noqa: E402
-from semantic_digital_twin.semantic_annotations.semantic_annotations import Cupboard, Fridge, MilkCarton, Table  # noqa: E402
-from semantic_digital_twin.specifications.connections import Connection6DoFSpecification  # noqa: E402
+from semantic_digital_twin.semantic_annotations.semantic_annotations import (  # noqa: E402
+    BottleCap,
+    Bowl,
+    Cupboard,
+    Fridge,
+    Lid,
+    MilkCarton,
+    Pot,
+    Table,
+    WineBottle,
+)
+from semantic_digital_twin.specifications.connections import Connection6DoFSpecification, FixedConnectionSpecification  # noqa: E402
 from semantic_digital_twin.specifications.robots import RobotSpecification  # noqa: E402
 from semantic_digital_twin.world_description.geometry import Scale  # noqa: E402
 
 from kr_systems.knowledge_systems.image_schemas import (  # noqa: E402
+    CannotTakePart,
+    Covering,
     GoesOutOf,
     ImageSchema,
-    ImageSchemas,
     Link,
     Opening,
     PartWhole,
     Requires,
     SourcePathGoal,
+    Support,
     scenes_like_now,
 )
-from kr_systems.knowledge_systems.image_schemas.digital_twin import HoldsNow, WorldLooks  # noqa: E402
+from kr_systems.knowledge_systems.image_schemas.digital_twin import HoldsNow, ImageSchemas, WorldLooks  # noqa: E402
 
 FETCHING = "take the milk out of the closed fridge and put it on the table"
 
@@ -164,3 +176,80 @@ def test_what_the_world_cannot_tell(kitchen):
     assert looks(PartWhole(locatum=kitchen.door, relatum=kitchen.fridge)) is True
     assert looks(PartWhole(locatum=kitchen.carton, relatum=kitchen.fridge)) is False
     assert looks(Opening(locatum=kitchen.carton)) is None
+
+
+# %% what the digital twin says that a thing is
+
+
+def beside(kitchen, kind, name, z, at=(4.0, 4.0), connection=None, **fields):
+    """A new thing of a kind, where nothing else is."""
+    return kind.create_with_new_body_in_world(
+        name=name,
+        world=kitchen.world,
+        scale=Scale(x=0.1, y=0.1, z=0.1),
+        world_root_T_self=kitchen.at(*at, z),
+        parent_connection_specification=connection or Connection6DoFSpecification(),
+        **fields,
+    )
+
+
+def test_a_thing_is_the_same_whether_its_body_or_its_annotation_is_given(kitchen):
+    looks, fridge, door = WorldLooks(), kitchen.fridge, kitchen.door
+    for schema in (Opening(locatum=fridge), Opening(locatum=fridge.root)):
+        assert looks(schema) is False
+    for schema in (PartWhole(locatum=door, relatum=fridge.root), Covering(locatum=door.root, relatum=fridge.root)):
+        assert looks(schema) is True
+
+
+def test_a_hand_can_be_named_by_its_arm_its_robot_or_its_body(kitchen):
+    looks, [robot] = WorldLooks(), kitchen.of(PR2)
+    arm = next(each for each in robot.all_arms if each.end_effector is kitchen.hand)
+    hands = [kitchen.hand, kitchen.hand.root, arm, robot]
+    assert [looks(Link(locatum=kitchen.carton, relatum=each)) for each in hands] == [False] * 4
+    with kitchen.held():
+        assert [looks(Link(locatum=kitchen.carton, relatum=each)) for each in hands] == [True] * 4
+
+
+def test_the_surface_of_a_table_supports_what_the_table_does(kitchen):
+    kitchen.put_on_the_table()
+    with kitchen.world.modify_world():
+        surface = kitchen.table.calculate_supporting_surface()
+    assert WorldLooks()(Support(locatum=kitchen.carton, relatum=surface)) is True
+
+
+def test_an_open_vessel_is_open_until_a_lid_lies_on_it(kitchen):
+    looks = WorldLooks()
+    assert looks(Opening(locatum=beside(kitchen, Bowl, "bowl_to_look_into", 1.0))) is True
+    pot = beside(kitchen, Pot, "pot", 1.0, at=(5.0, 4.0))
+    lid = beside(kitchen, Lid, "lid", 2.0, at=(5.0, 4.0))
+    assert looks(Opening(locatum=pot)) is True
+    assert looks(Covering(locatum=lid, relatum=pot)) is False
+    lid.root.parent_connection.origin = kitchen.at(5.0, 4.0, 1.1005)
+    assert looks(Opening(locatum=pot)) is False
+    assert looks(Covering(locatum=lid, relatum=pot)) is True
+
+
+def test_nothing_is_said_of_a_bottle_whose_cap_nobody_has_found_or_that_cannot_turn(kitchen):
+    looks, bottle = WorldLooks(), beside(kitchen, WineBottle, "bottle", 1.0, at=(6.0, 4.0))
+    assert looks(Opening(locatum=bottle)) is None
+    cap = beside(kitchen, BottleCap, "cap", 1.1, at=(6.0, 4.0), connection=FixedConnectionSpecification())
+    with kitchen.world.modify_world():
+        bottle.bottle_cap = cap
+    assert looks(Opening(locatum=bottle)) is None
+    assert looks(Covering(locatum=cap, relatum=bottle)) is None
+
+
+@pytest.mark.parametrize("wrong", [{"object": "table"}, {"hand": "fridge"}, {"object": "fridge"}])
+def test_nobody_plays_a_part_that_the_digital_twin_rules_out(kitchen, wrong):
+    things = {"hand": kitchen.hand, "object": kitchen.carton, "support": kitchen.table}
+    for role, name in wrong.items():
+        for thing in (getattr(kitchen, name), getattr(kitchen, name).root):
+            with pytest.raises(CannotTakePart):
+                ImageSchemas().imagine("PickUpAction", **things | {role: thing})
+
+
+def test_what_a_hand_opens_and_what_the_digital_twin_says_nothing_of_is_allowed(kitchen):
+    system = ImageSchemas()
+    system.imagine("OpenAction", hand=kitchen.hand, container=kitchen.fridge, door=kitchen.door)
+    unknown = system.imagine("PickUpAction", hand="left hand", object=kitchen.world.root, support=None)
+    assert unknown.participants["support"] == "support"

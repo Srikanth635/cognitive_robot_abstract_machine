@@ -5,6 +5,7 @@ What things are, which parts they have and what is known of their qualities.
 from semantic_digital_twin.semantic_annotations import semantic_annotations
 from semantic_digital_twin.semantic_annotations.mixins import (
     HasCaseAsRootBody,
+    HasContainerOpening,
     HasFillLevel,
     HasMovableJoint,
     HasRootBody,
@@ -58,6 +59,8 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Lid,
     Microwave,
     Oven,
+    Pan,
+    Pot,
     Rim,
     Room,
     ShelfLayer,
@@ -65,6 +68,7 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Table,
     Tableware,
     UnknownObject,
+    Wall,
 )
 
 __all__ = [
@@ -80,6 +84,7 @@ __all__ = [
     "Handle",
     "HasBottleCap",
     "HasCaseAsRootBody",
+    "HasContainerOpening",
     "HasDoors",
     "HasFillLevel",
     "HasHandle",
@@ -101,7 +106,9 @@ __all__ = [
     "NaturalLanguageDescription",
     "NaturalLanguageWithTypeDescription",
     "Oven",
+    "Pan",
     "PhysicalThickness",
+    "Pot",
     "Quality",
     "Rim",
     "Ripeness",
@@ -111,5 +118,6 @@ __all__ = [
     "Table",
     "Tableware",
     "UnknownObject",
+    "Wall",
     "semantic_annotations",
 ]

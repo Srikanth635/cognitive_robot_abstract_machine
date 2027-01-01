@@ -27,6 +27,10 @@ class NoSuchEvent(ImageSchemaError, LookupError):
     """There are no scenes for an event, and the text says why."""
 
 
+class CannotTakePart(ImageSchemaError):
+    """Somebody named a thing for a part that it cannot play, by what the digital twin says that it is."""
+
+
 class Kind(enum.StrEnum):
     """What sort of participant something is.  It only decides what can move by itself, and what does not move at all."""
 

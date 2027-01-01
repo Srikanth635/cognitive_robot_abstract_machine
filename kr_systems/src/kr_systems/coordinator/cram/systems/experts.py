@@ -22,8 +22,8 @@ from kr_systems.knowledge_systems.causal import CausalSystem
 from kr_systems.knowledge_systems.causal.causal_model import CausalModel
 from kr_systems.knowledge_systems.causal.runs import Run
 from kr_systems.knowledge_systems.causal.words import Role
-from kr_systems.knowledge_systems.image_schemas import ImageSchemas
 from kr_systems.knowledge_systems.image_schemas.actions import action_called
+from kr_systems.knowledge_systems.image_schemas.digital_twin import ImageSchemas
 from kr_systems import NOT_KNOWN, Happening, Learned, Standing, Statement
 from kr_systems.learned import write_json
 from kr_systems.knowledge_systems.frames.coraplex import Advice, DesignatorAdvisor

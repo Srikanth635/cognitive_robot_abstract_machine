@@ -129,9 +129,13 @@ set_of(movement, needed).where(                                              # w
 In CRAM's kitchen with a PR2, the last query answers what is still missing: the open fridge and the grip, and only the grip once the door is open. `scenes_like_now` follows the carton
 through the scenes. In `test/test_kitchen.py` the door and the carton are put where they should be, and no robot moves.
 
-The world says nothing (`None`) of `Blockage`, `Compulsion`, lids and what has no body. A door counts as open from half of its way on, as for all systems, and as shut before. A scene counts as like now if nothing speaks against it, so scenes that differ
+The world says nothing (`None`) of `Blockage`, `Compulsion` and what has no body. A door counts as open from half of its way on, as for all systems, and as shut before. A scene counts as like now if nothing speaks against it, so scenes that differ
 only in such things are found together. `MovingLooks` also sees movements, and that a hand holds a door because the two move together. It has to be asked again and again, as a watcher does.
 Because everything moves then, it evaluates the same questions itself and does not go through the agent.
+
+Use `ImageSchemas` from `digital_twin` for things in a world. It is the same system, but what the SDT says that a thing is comes first: a table for the object of `PickUpAction`, or a
+fridge for the hand, is refused with `CannotTakePart`. Bodies without an annotation and plain words are taken as they are. A thing may be given as its annotation or its body, a hand also as
+its arm or robot, and a table also as its `supporting_surface`.
 
 `opening_ratio` of CRAM is 1.0 for the right cupboard door of that kitchen while it is closed, because that door turns the other way. So the world agent works out the share from the
 position where the door is mounted (`OpeningOf`).
@@ -189,7 +193,7 @@ the last scene was judged, and not whether every scene in between is true.
 
 * Two answers can cut the same event into different scenes. Whoever builds on it should look for a schema and not for the number of a scene.
 * Whether an event is refused is decided strictly. The papers let their rules have exceptions.
-* A container without doors, such as a mug, says nothing about being open.
+* A carton, a bottle without a known cap and other vessels that CRAM does not call open say nothing about being open.
 * Two events are alike only if they end in just the same change. A letter from a table and one from a drawer are not alike. What happens in between is not compared.
 * `Containment`, `Support` and `Blockage` are also classes of the property system, where they say what a thing *could* do. Do not import both with `*`.
 
