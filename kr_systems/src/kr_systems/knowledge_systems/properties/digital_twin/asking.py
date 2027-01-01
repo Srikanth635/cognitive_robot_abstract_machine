@@ -10,15 +10,18 @@ from __future__ import annotations
 
 import typing
 
+from krrood.patterns.called_positionally import called_positionally
 from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import SemanticAnnotation, World
 
 from kr_systems.knowledge_systems import properties as property_system
 from kr_systems.knowledge_systems.properties import NOT_KNOWN, Action, Substance, Thing
+from kr_systems.knowledge_systems.properties.advice import Advice
 from kr_systems.knowledge_systems.properties.asking import use_otherwise
 from kr_systems.knowledge_systems.properties.things import GENERAL
+from kr_systems.knowledge_systems.properties.values import NotKnown
 
-from kr_systems.knowledge_systems.properties.digital_twin.reading import PARTS, can_be_asked_about, hint_for, kind_of, said_of
+from kr_systems.knowledge_systems.properties.digital_twin.reading import NOT_ASKED_ABOUT, PARTS, can_be_asked_about, hint_for, kind_of, said_of
 
 
 class Properties(property_system.Properties):
@@ -50,6 +53,18 @@ class Properties(property_system.Properties):
         if (kind is None or kind in GENERAL) and can_be_asked_about(annotation):
             return self._learn(annotation.__name__, hint_for(annotation)) or kind
         return kind
+
+    @called_positionally
+    def advice(self, action: typing.Any, **things: typing.Any) -> list[Advice]:
+        """As :meth:`~kr_systems.knowledge_systems.properties.asking.Properties.advice`, and for what is no kind of thing here it says what nobody knows."""
+        return super().advice(action, **{role: self._thing_or_blank(thing=thing) for role, thing in things.items()})
+
+    def _thing_or_blank(self, *, thing: typing.Any) -> Thing | NotKnown:
+        """What is known of something, or for an annotation that is no kind of thing here, a thing of which nothing is known."""
+        found = self.of(thing)
+        if isinstance(found, NotKnown) and isinstance(thing, HasRootBody) and not isinstance(thing, NOT_ASKED_ABOUT):
+            return Thing(name=str(thing.name.name), annotation=thing)
+        return found
 
     def in_world(self, world: World) -> PropertiesInWorld:
         """

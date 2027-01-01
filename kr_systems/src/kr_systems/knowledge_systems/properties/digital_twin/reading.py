@@ -61,7 +61,7 @@ NOT_ASKED_ABOUT = (
 
 def kind_of(annotation: type[SemanticAnnotation], learned: typing.Iterable[type[Thing]] = ()) -> type[Thing] | None:
     """
-    The closest kind of thing for an annotation, or None if there is none.
+    The closest kind of thing for an annotation, or None if there is none.  What can be grasped is an item at least, unless it is a part of something.
 
     :param learned: kinds that are known besides those that are laid down.
     """
@@ -71,7 +71,7 @@ def kind_of(annotation: type[SemanticAnnotation], learned: typing.Iterable[type[
             break
         if found := by_name.get(plain(SAME.get(each, each.__name__))):
             return found
-    return None
+    return Item if issubclass(annotation, IsGraspable) and can_be_asked_about(annotation) else None
 
 
 def can_be_asked_about(annotation: type[SemanticAnnotation]) -> bool:
@@ -87,7 +87,7 @@ def hint_for(annotation: type[SemanticAnnotation]) -> Hint:
     """What the class of an annotation already says of such things."""
     closest = kind_of(annotation)
     sorts = tuple(kind for kind in GENERAL_KINDS.values() if closest is not None and issubclass(kind, closest))
-    if not sorts and issubclass(annotation, IsGraspable):
+    if closest is Item or not sorts and issubclass(annotation, IsGraspable):
         food = (
             [each for each in GENERAL_KINDS.values() if issubclass(each, Substance)]
             if issubclass(annotation, twin.Food)

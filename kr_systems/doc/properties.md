@@ -261,7 +261,8 @@ words, such as `gently` or `upright`, and never in newtons or degrees.
 
 * The numbers are estimates written down by hand, and not measured. How sure they are is an estimate too.
 * What the world says counts as certain. How far to trust it is not judged here.
-* A thing of a kind that is not listed and was not learned gets the closest general one, such as `Vessel` for a salt container, or `NOT_KNOWN`.
+* A thing of a kind that is not listed and was not learned gets the closest general one, such as `Vessel` for a salt container. Anything else that the SDT says can be
+  grasped is an `Item`, such as a can of tuna. The rest is `NOT_KNOWN`, and the advice says what nobody knows of it.
 * What a model says is only an estimate too, and can differ from one time to the next.
 * The rules take one main material for a whole thing. A plastic kettle therefore does not count as something that gets hot.
 * What can be cut follows from whether a kitchen knife goes through it without much force. How to cut it, and how strong a hand has to be, is not said.

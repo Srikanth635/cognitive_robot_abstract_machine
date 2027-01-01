@@ -213,7 +213,8 @@ def test_a_whole_world_at_once(world, at):
         "mug",
         "vase_1",
         "vase_2",
-    }
+        "whisk",
+    }, "the whisk is no more than an item yet"
     with properties.asking(model):
         here = properties.in_world(world)
     assert {each.name for each in here.stored if isinstance(each, Thing)} == {"mug", "vase_1", "vase_2", "whisk"}
@@ -341,7 +342,7 @@ def test_no_more_questions_than_allowed(world, at):
     with properties.asking(model, most=1) as asked:
         here = properties.in_world(world)
     assert len(model.asked) == 1 and "No more than 1" in asked.problems["thing Whisk"]
-    assert {each.name for each in here.stored if isinstance(each, Thing)} == {"mug", "vase_1", "vase_2"}
+    assert {each.name for each in here.stored if isinstance(each, Thing)} == {"mug", "vase_1", "vase_2", "whisk"}
 
 
 @pytest.mark.parametrize(
@@ -412,7 +413,7 @@ def test_when_nobody_is_there_the_usual_goes_on(world, at):
     with properties.asking(Claude(client=client)) as asked:
         here = properties.in_world(world)
     assert len(client.asked) == 1 and "401" in asked.problems["thing Whisk"]
-    assert {each.kind for each in here.stored if isinstance(each, Thing)} == {"Mug", "Vessel"}
+    assert {each.kind for each in here.stored if isinstance(each, Thing)} == {"Mug", "Vessel", "Item"}
 
 
 def test_files_from_before_the_sizes_were_renamed_can_still_be_read():

@@ -194,6 +194,25 @@ def test_kinds():
     assert kind_of(twin.Door) is None and Properties().of(twin.Door) is NOT_KNOWN
 
 
+def test_what_can_be_grasped_is_an_item_at_least(world, at, properties):
+    soup = add(world, twin.TomatoSoup(name=PrefixedName(name="soup"), root=at["mug_1"].root))
+    found = properties.of(soup)
+    assert found.kind == "Item" and (found.graspable, found.width, found.height) == (True, 80, 100)
+    assert "soup" in {thing.name for thing in properties.in_world(world).stored}
+
+
+@pytest.mark.parametrize("part", [twin.Handle, twin.Door, twin.Rim])
+def test_a_part_that_can_be_grasped_is_no_item(part):
+    assert kind_of(part) is None
+
+
+def test_advice_says_when_nothing_is_known_of_a_thing(world, at, properties):
+    toaster = add(world, twin.Toaster(name=PrefixedName(name="toaster"), root=at["mug_1"].root))
+    assert properties.of(toaster) is NOT_KNOWN
+    [said] = [each for each in properties.advice(PickingUp, target=toaster) if each.trait == "graspable"]
+    assert said.about is About.NOT_KNOWN and said.thing.name == "toaster"
+
+
 @pytest.mark.parametrize(
     ("red", "green", "blue", "word"),
     [(0.8, 0.1, 0.1, "red"), (0.2, 0.7, 0.2, "green"), (0.1, 0.2, 0.9, "blue"), (0.9, 0.8, 0.1, "yellow"),
