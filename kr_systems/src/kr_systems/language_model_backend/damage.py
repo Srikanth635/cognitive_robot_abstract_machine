@@ -6,11 +6,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
 from krrood.entity_query_language.factories import entity, or_, variable
-from kr_systems.cram_interface.filling import MeasuredFilling
 from kr_systems.cram_interface.robots import AbstractRobot
 from kr_systems.cram_interface.things import HasRootBody, IsGraspable
 from kr_systems.cram_interface.world import Body
+from kr_systems.world.world_agent import HeldBy, IsUpright, PositionOf, Snapshot
 from typing_extensions import Self
 
 
@@ -59,9 +60,9 @@ class ThingBefore:
         """
         return cls(
             thing=thing,
-            height=_height(body=thing.root),
-            was_upright=_is_upright(body=thing.root),
-            fill_level=_fill_level(thing=thing),
+            height=cls._height_of(thing=thing),
+            was_upright=cls._is_upright(thing=thing),
+            fill_level=Snapshot.measured_level_of(thing=thing),
         )
 
     @property
@@ -71,7 +72,7 @@ class ThingBefore:
         """
         if self.fill_level is None:
             return False
-        lost = self.fill_level - _fill_level(thing=self.thing)
+        lost = self.fill_level - Snapshot.measured_level_of(thing=self.thing)
         return lost > self.smallest_loss
 
     @property
@@ -79,11 +80,25 @@ class ThingBefore:
         """
         Whether it is no longer held, and lies lower than before or on its side.
         """
-        body = self.thing.root
-        if _is_held(body=body):
+        if HeldBy(thing=self.thing)() is not None:
             return False
-        is_lower = self.height - _height(body=body) > self.lowest_fall
-        return is_lower or (self.was_upright and not _is_upright(body=body))
+        is_lower = self.height - self._height_of(thing=self.thing) > self.lowest_fall
+        return is_lower or (self.was_upright and not self._is_upright(thing=self.thing))
+
+    @staticmethod
+    def _height_of(*, thing: HasRootBody) -> float:
+        """
+        :return: How high a thing is in the world now, in m.
+        """
+        return float(PositionOf(thing=thing)()[2])
+
+    @staticmethod
+    def _is_upright(*, thing: HasRootBody, at_most: float = np.radians(45)) -> bool:
+        """
+        :param at_most: Up to which angle it does not count as lying, in radians.
+        :return: Whether a thing stands now.
+        """
+        return IsUpright(thing=thing, at_most=at_most).said
 
     def __str__(self) -> str:
         """
@@ -166,49 +181,11 @@ class WorldBeforeTheAttempt:
 # %% what is looked at
 
 
-def _height(*, body: Body) -> float:
-    """
-    :return: How high the middle of a body is in the world, in m.
-    """
-    return float(body.global_transform.to_np()[2, 3])
-
-
-def _is_upright(*, body: Body, least: float = 0.7) -> bool:
-    """
-    :param least: How much of its own upward direction has to point up in the world.
-    """
-    return float(body.global_transform.to_np()[2, 2]) > least
-
-
-def _fill_level(*, thing: HasRootBody) -> float | None:
-    """
-    :return: How full something is; none if nobody measures that.
-    """
-    filling = MeasuredFilling.from_thing(thing=thing)
-    return None if filling is None else filling.level
-
-
 def _is_loose(*, body: Body) -> bool:
     """
     :return: Whether nothing holds a body in its place, as furniture holds a drawer.
     """
     world = body._world
-    return body.parent_kinematic_structure_entity in (None, world.root) or _is_held(
-        body=body
+    return body.parent_kinematic_structure_entity in (None, world.root) or (
+        HeldBy(thing=body)() is not None
     )
-
-
-def _is_held(*, body: Body) -> bool:
-    """
-    :return: Whether a body hangs on a robot.
-    """
-    robots = body._world.get_semantic_annotations_by_type(
-        semantic_annotation_type=AbstractRobot
-    )
-    parts = {part for robot in robots for part in robot.bodies}
-    above = body.parent_kinematic_structure_entity
-    while above is not None:
-        if above in parts:
-            return True
-        above = above.parent_kinematic_structure_entity
-    return False

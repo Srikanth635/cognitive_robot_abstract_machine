@@ -53,6 +53,7 @@ from kr_systems.knowledge_systems.properties.values import NotKnown
 from kr_systems.knowledge_systems.properties.digital_twin import Properties
 from kr_systems.knowledge_systems.properties.digital_twin.reading import can_be_asked_about
 from kr_systems.careful_execution.what_happens import BOOK
+from kr_systems.world.world_agent import annotation_of
 
 SETTINGS: dict[tuple[str, str], dict[str, float]] = {
     ("fragile", "gently"): {
@@ -188,13 +189,14 @@ class KeepUprightInsteadOfParking(PlanTransformation[TransportAction]):
 # Pouring ------------------------------------------------------------------------------------------
 
 
-def annotation_of(body: Body) -> HasRootBody | None:
-    """Pouring is given the body of a vessel, and properties are asked of what it is."""
-    found = [
-        each for each in body._world.semantic_annotations
-        if isinstance(each, HasRootBody) and each.root is body and can_be_asked_about(type(each))
-    ]  # fmt: skip
-    return found[0] if found else None
+def vessel_behind(*, body: Body) -> HasRootBody | None:
+    """
+    Pouring is given the body of a vessel, and properties are asked of what it is.
+
+    :return: What a body is, if properties can be asked of it.
+    """
+    found = annotation_of(thing=body)
+    return found if found is not None and can_be_asked_about(type(found)) else None
 
 
 def part_left(tilt: float, radius: float, height: float) -> float:
@@ -229,11 +231,11 @@ class PourWhatFits(ConfigurationTransformation[PouringAction]):
     leeway: Leeway = field(default_factory=Leeway)
 
     def is_applicable(self, *, plan_node: PouringAction) -> bool:
-        return self.leeway.keeps("room") and annotation_of(plan_node.target_container) is not None
+        return self.leeway.keeps("room") and vessel_behind(body=plan_node.target_container) is not None
 
     def apply(self, *, plan_node: PouringAction) -> None:
         self.leeway.changed.append(plan_node)
-        vessel, source = self.properties.of(annotation_of(plan_node.target_container)), self.properties.of(plan_node.source_container)
+        vessel, source = self.properties.of(vessel_behind(body=plan_node.target_container)), self.properties.of(plan_node.source_container)
         applied = Applied("PouringAction", str(plan_node.target_container.name.name))
         if self._is_default(plan_node, "tilt_angle"):
             if (tilt := self._tilt(source, vessel, applied)) is not None:
@@ -481,13 +483,15 @@ class KeepAwayFromOthers(PlanTransformation[Action]):
         return in_the_hand(action)[0]
 
     def _is_fragile(self, body: Body) -> bool:
-        annotation = annotation_of(body)
+        """Whether something breaks so easily that others keep away from it while it is held."""
+        annotation = vessel_behind(body=body)
         return annotation is not None and self.properties.of(annotation).fragile == True and any(
             pair in DISTANCE for pair in words_of_care(self.properties, {Happening.HELD}, annotation)
         )  # fmt: skip
 
     def _is_loose(self, body: Body) -> bool:
-        annotation = annotation_of(body)
+        """Whether something can be pushed away, as furniture cannot."""
+        annotation = vessel_behind(body=body)
         return annotation is not None and self.properties.of(annotation).movable == True  # fmt: skip
 
     @staticmethod

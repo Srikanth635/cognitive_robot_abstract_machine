@@ -2,6 +2,7 @@
 The robot and its parts, and what they can be asked.
 """
 
+from coraplex.querying.predicates import GripperHolds
 from semantic_digital_twin.datastructures.definitions import (
     GripperState,
     StaticJointState,
@@ -31,6 +32,7 @@ __all__ = [
     "Arm",
     "Camera",
     "EndEffector",
+    "GripperHolds",
     "GripperState",
     "HasMobileBase",
     "HasTwoFingers",

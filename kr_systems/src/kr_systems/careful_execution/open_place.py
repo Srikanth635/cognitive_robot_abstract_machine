@@ -43,6 +43,7 @@ from krrood_spatial_math.spatial_types import Pose3Dimensional
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 
 from kr_systems.knowledge_systems.frames.coraplex import Advice, DesignatorAdvisor
+from kr_systems.world.world_agent import IsOpen
 
 ENOUGH_FOR_ALL = 500
 """How many candidates Coraplex may try for this step, so that the less usual places get their turn after the most usual ones."""
@@ -127,7 +128,7 @@ class PlacesFromFrames(Iterable[Pose3Dimensional]):
         """The shut door as high as the place is, since furniture can have one above the other."""
         for door in self._doors_of(surface):
             low, high = box_of(door.root)
-            if low[2] <= place[2] <= high[2] and not is_open(door):
+            if low[2] <= place[2] <= high[2] and not IsOpen(part=door)():
                 return door
         return None
 
@@ -140,14 +141,6 @@ def _without_own_shelves(surfaces: tuple[HasRootBody, ...]) -> tuple[HasRootBody
         for surface in surfaces
         if not (isinstance(surface, ShelfLayer) and surface.root.parent_kinematic_structure_entity in whole)
     )
-
-
-def is_open(door: Door) -> bool:
-    """Whether it is open at least half way."""
-    limits = door.movable_joint.dof.limits
-    way = np.array([limits.lower.position, limits.upper.position])
-    shut, wide_open = way[np.argsort(np.abs(way))]
-    return bool((door.movable_joint.position - shut) / (wide_open - shut) >= 0.5)
 
 
 @dataclass(kw_only=True, eq=False)

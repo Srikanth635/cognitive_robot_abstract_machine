@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from kr_systems.knowledge_systems.physics import Origin, PhysicsSystem, Trait
 from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import Body
+from kr_systems.world.world_agent import annotation_of
 from typing_extensions import Self
 
 try:
@@ -106,7 +107,7 @@ class Facts:
         """
         :return: What the thing weighs, in kilograms.
         """
-        thing = self._annotation_of(body=body)
+        thing = annotation_of(thing=body)
         known = None if thing is None else self.physics.look_up(thing=thing).mass
         if isinstance(known, Trait) and known.origin in (Origin.WORLD, Origin.OBSERVED):
             return LikelyValue.from_trait(trait=known)
@@ -149,7 +150,7 @@ class Facts:
         """
         :return: What the physics system knows of it, or the usual range.
         """
-        thing = self._annotation_of(body=body)
+        thing = annotation_of(thing=body)
         if thing is not None:
             trait = getattr(self.physics.look_up(thing=thing), trait_name)
             if isinstance(trait, Trait):
@@ -162,19 +163,6 @@ class Facts:
             origin=Origin.ESTIMATED,
             said_by="usual for things",
         )
-
-    @staticmethod
-    def _annotation_of(*, body: Body) -> HasRootBody | None:
-        """
-        :return: The thing that the body is the root of. If several annotations share
-            it, the most special one.
-        """
-        found = [
-            each
-            for each in body._world.semantic_annotations
-            if isinstance(each, HasRootBody) and each.root is body
-        ]
-        return max(found, key=lambda each: len(type(each).__mro__), default=None)
 
     @staticmethod
     def _typical_weight(*, thing: HasRootBody | None) -> LikelyValue | None:

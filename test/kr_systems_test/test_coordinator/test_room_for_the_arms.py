@@ -8,7 +8,13 @@ import trimesh
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
-from kr_systems.coordinator.cram.reaching.ways_for_the_robot import WaysForTheRobot  # noqa: E402
+from kr_systems import NOT_KNOWN  # noqa: E402
+from kr_systems.world.world_agent import (  # noqa: E402
+    CanStandAt,
+    HasWayTo,
+    WorldAgent,
+)
+from kr_systems.world.world_agent.ways_for_the_robot import WaysForTheRobot  # noqa: E402
 from krrood_spatial_math.spatial_types import (  # noqa: E402
     HomogeneousTransformationMatrix3Dimensional as Placement,
 )
@@ -90,3 +96,29 @@ def test_it_begins_where_the_robot_gets_on_from(scene):
     assert shut_in.begins
     far = shut_in._found[0]
     assert (far < float("inf")).sum() > free.sum() / 2
+
+
+def inside_the_wall(scene) -> Pose2Dimensional:
+    """
+    :return: A place in the middle of the wall.
+    """
+    pose = Pose3Dimensional.from_xyz_rpy(
+        x=-0.4, y=-3.0, reference_frame=scene.world.root
+    )
+    return Pose2Dimensional.from_pose(pose=pose)
+
+
+def test_the_world_agent_tells_where_the_robot_gets_to(scene):
+    world = WorldAgent(world=scene.world)
+    for place, is_reached in (behind(scene), True), (inside_the_wall(scene), False):
+        where = {"position": place, "robot": scene.robot}
+        assert world.ask(HasWayTo(**where)).holds is is_reached
+        assert world.ask(CanStandAt(**where)).holds is is_reached
+
+
+def test_only_the_base_counts_if_nobody_can_tell_where_a_way_begins(scene, monkeypatch):
+    monkeypatch.setattr(WaysForTheRobot, "begins", False)
+    for place, is_free in (behind(scene), True), (inside_the_wall(scene), False):
+        where = {"position": place, "robot": scene.robot}
+        assert HasWayTo(**where).said is NOT_KNOWN
+        assert CanStandAt(**where).said is is_free

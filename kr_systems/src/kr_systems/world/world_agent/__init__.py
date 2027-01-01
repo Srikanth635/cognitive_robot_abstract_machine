@@ -75,6 +75,7 @@ from kr_systems.world.world_agent.robots import (
     DrivesWhileReaching,
     HandsOf,
     HasCamera,
+    HeldBy,
     HighestReachOf,
     IsFree,
     OpeningWidthOf,
@@ -107,3 +108,4 @@ from kr_systems.world.world_agent.things import (
     WholesOf,
 )
 from kr_systems.world.world_agent.visibility import BodiesInViewOf, HiddenBy, IsVisible
+from kr_systems.world.world_agent.getting_there import CanStandAt, HasWayTo

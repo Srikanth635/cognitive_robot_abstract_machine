@@ -72,7 +72,7 @@ from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from more_itertools import roundrobin
 from scipy.spatial.transform import Rotation
 from typing_extensions import Any, Callable, ClassVar, Iterable, Self
-from kr_systems.world.world_agent import IsFree
+from kr_systems.world.world_agent import CanStandAt, IsFree
 
 from kr_systems.coordinator.cram.exceptions import StandsOnNothingKnown
 from kr_systems.coordinator.cram.reaching.hand_on_its_way import (
@@ -82,7 +82,6 @@ from kr_systems.coordinator.cram.reaching.hand_on_its_way import (
 from kr_systems.coordinator.cram.reaching.keeping_clear import (
     ObstacleClearance,
     driving,
-    has_room_for_the_base,
     is_there_a_way,
 )
 from kr_systems.coordinator.cram.reaching.room_for_the_base import (
@@ -413,7 +412,8 @@ class SampledStanding:
         :return: The first of the positions that there is a way to, and where the base
             of the robot touches nothing.
         """
-        is_free = has_room_for_the_base(clearance=self.clearance, position=position)
+        robot = self.context.require_extension(extension_type=RobotAccess).robot
+        is_free = CanStandAt(position=position, robot=robot)
         has_way = is_there_a_way(clearance=self.clearance, position=position)
         # what takes longest to find out is asked last
         found = entity(position).where(has_way, *conditions, is_free)

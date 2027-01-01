@@ -18,7 +18,7 @@ from kr_systems.cram_interface.things import (
 )
 from kr_systems.cram_interface.world import KinematicStructureEntity, World
 from typing_extensions import Any
-from kr_systems.world.world_agent import RestsOn, StandsOn
+from kr_systems.world.world_agent import RestsOn, StandsOn, annotation_of
 
 from kr_systems.planner.goals.needs import IsInSpot, SpotOn
 from kr_systems.planner.plans.shut_away import PartsBefore
@@ -124,13 +124,7 @@ class Surroundings:
         """
         :return: What a body or region is, a thing that can be taken first.
         """
-        found = [
-            each
-            for each in self.world.semantic_annotations
-            if getattr(each, "root", None) is body
-        ]
-        found.sort(key=lambda each: not self.is_thing(each))
-        return next(iter(found), None)
+        return annotation_of(thing=body)
 
     # %% what is where
 
@@ -222,8 +216,8 @@ class Surroundings:
 
     def _lineage(self, *, annotation: HasRootBody) -> tuple[str, ...]:
         """
-        What can be taken is an item, even if people call it by what is in it, such as
-        a box of cereal.
+        What can be taken is an item, even if people call it by what is in it, such as a
+        box of cereal.
 
         :return: The names of the frames for something, by its own class.
         """

@@ -9,8 +9,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 import numpy as np
-from kr_systems.cram_interface.plans import GripperHolds
-from kr_systems.cram_interface.robots import AbstractRobot, Arm
+from kr_systems.cram_interface.robots import Arm
 from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody
 from kr_systems import NOT_KNOWN, NotKnown
 from kr_systems.happenings import Happening
@@ -20,6 +19,7 @@ from typing_extensions import Any, Callable, Sequence
 from kr_systems.world.world_agent import (
     FillLevelGainSince,
     HasMovedSince,
+    HeldBy,
     IsUpright,
     OpeningOf,
     RiseSince,
@@ -75,13 +75,7 @@ def hand_that_holds(*, thing: HasRootBody, world: WorldAgent) -> Arm | None:
     """
     :return: The arm of a robot in the world that has a thing in its gripper, if any.
     """
-    robots = world.world.get_semantic_annotations_by_type(
-        semantic_annotation_type=AbstractRobot
-    )
-    arm = variable(Arm, domain=[arm for robot in robots for arm in robot.all_arms])
-    holds = GripperHolds(end_effector=arm.end_effector, body=thing.root)
-    found = world.ask(entity(arm).where(holds), asked_by="coordinator")
-    return next(iter(found.holds), None)
+    return world.ask(HeldBy(thing=thing), asked_by="coordinator").holds
 
 
 @dataclass(eq=False, kw_only=True)
@@ -122,7 +116,9 @@ class WorldBefore:
 
     happens: frozenset[Happening] | None = None
     """
-    What happens to the thing in the action. None if nobody has said it.
+    What happens to the thing in the action.
+
+    None if nobody has said it.
     """
 
     others: Sequence[HasRootBody] = ()
@@ -150,7 +146,9 @@ class WorldBefore:
     part: HasMovableJoint | None = field(init=False)
     """
     The door, drawer or whatever else moves and is moved by the thing, such as by its
-    handle. None if there is none.
+    handle.
+
+    None if there is none.
     """
 
     opening_before: float | None = field(init=False)
@@ -190,9 +188,7 @@ class WorldBefore:
         """
         Whether the hand moves the thing where it is attached, and does not lift it.
         """
-        return (
-            Happening.TAKEN in self.happens and Happening.LIFTED not in self.happens
-        )
+        return Happening.TAKEN in self.happens and Happening.LIFTED not in self.happens
 
     def _opening(self) -> float:
         """

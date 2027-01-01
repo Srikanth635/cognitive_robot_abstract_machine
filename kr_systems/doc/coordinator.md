@@ -257,7 +257,7 @@ twin counts its arms to the base. Its arms are part of the way that is planned, 
 ### Ways that the whole robot fits along
 
 With its arms pulled in the PR2 is 1.5 m wide but only 0.8 m deep, and Coraplex plans a way for a circle around the base.
-`ways_for_the_robot.py` holds the shape of the whole robot, with its arms and what it holds, against everything around, in layers of 10 cm, for
+`world/world_agent/ways_for_the_robot.py` holds the shape of the whole robot, with its arms and what it holds, against everything around, in layers of 10 cm, for
 24 ways of being turned. So a base that drives sideways gets through where the circle does not, and one that cannot is not sent there. One look
 at the room tells the way to every place. It takes 1 to 3 s, and nothing as long as nothing has moved. Each part keeps the distance that the
 rules of the digital twin ask for. Where the robot stands with an arm over a table, the layers are too thick, and the straight line to the next

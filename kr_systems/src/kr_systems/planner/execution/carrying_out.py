@@ -12,7 +12,6 @@ from pathlib import Path
 from kr_systems.cram_interface.actions import MoveTorsoAction, ParkArmsAction
 from kr_systems.cram_interface.motions import KeepHeldBodyUpright
 from kr_systems.cram_interface.plans import (
-    GripperHolds,
     KinematicallySimulatedPlanExecutor,
     PlanExecutor,
     RobotAccess,
@@ -31,11 +30,12 @@ from kr_systems.cram_interface.statecharts import (
 from kr_systems.cram_interface.things import HasMovableJoint, HasRootBody, IsGraspable
 from kr_systems.cram_interface.world import World
 from kr_systems import Model
-from krrood.entity_query_language.factories import ConditionType, entity, variable
+from krrood.entity_query_language.factories import ConditionType
 from krrood.entity_query_language.query.match import Match
 from krrood.planning.state import State
 from kr_systems.knowledge_systems.frames.asking.known import KnownAction
 from kr_systems.knowledge_systems.frames.digital_twin import Frames, NamedSpot
+from kr_systems.world.world_agent import HeldBy
 from typing_extensions import Any, Self
 
 from kr_systems.planner.execution.backing_off import BackingOff
@@ -501,9 +501,7 @@ class CoraplexCarrier(Carrier):
         """
         :return: Whether the thing is in a hand of the robot.
         """
-        arm = variable(Arm, domain=self.robot.all_arms)
-        holds = GripperHolds(end_effector=arm.end_effector, body=thing.root)
-        return bool(entity(arm).where(holds).tolist())
+        return HeldBy(thing=thing)() in self.robot.all_arms
 
 
 # %% the whole goal
@@ -522,8 +520,9 @@ class DoneStep:
 
     succeeded: bool
     """
-    Whether the digital twin shows afterwards what the step was for. What nobody can see
-    there counts as done if the robot could do it.
+    Whether the digital twin shows afterwards what the step was for.
+
+    What nobody can see there counts as done if the robot could do it.
     """
 
 
@@ -550,7 +549,8 @@ class Report:
 
     not_met: tuple[Need, ...] = ()
     """
-    What would have been needed for something that is missing, and nothing brought about.
+    What would have been needed for something that is missing, and nothing brought
+    about.
     """
 
     missing_skills: tuple[FrameAction, ...] = ()

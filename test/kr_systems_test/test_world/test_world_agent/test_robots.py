@@ -25,6 +25,7 @@ from kr_systems.world.world_agent import (
     DrivesWhileReaching,
     HandsOf,
     HasCamera,
+    HeldBy,
     HighestReachOf,
     IsFree,
     OpeningWidthOf,
@@ -140,6 +141,9 @@ def test_a_free_hand_that_opens_wide_enough_is_found_in_one_query():
     BodySpecification.box(name="thing", scale=Scale(x=0.02, y=0.02, z=0.02)).spawn(
         world=robot._world, parent=full.end_effector.tool_frame
     )
+    thing = robot._world.get_body_by_name(name="thing")
+    assert world.ask(HeldBy(thing=thing)).holds is full
+    assert world.ask(HeldBy(thing=robot._world.root)).holds is None
     for width, found in ((opening - 0.01, [free]), (opening + 0.01, [])):
         arm = variable(Arm, domain=robot.all_arms)
         query = entity(arm).where(

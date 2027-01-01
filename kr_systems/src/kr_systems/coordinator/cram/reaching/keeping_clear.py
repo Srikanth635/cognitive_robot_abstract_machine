@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from kr_systems import NOT_KNOWN
 from kr_systems.cram_interface.actions import (
     NavigationGoalOutsideFreeSpace,
     PathPlanningNavigateAction,
 )
 from kr_systems.cram_interface.plans import RobotAccess
-from kr_systems.cram_interface.robots import is_pose_free_for_robot
 from kr_systems.cram_interface.statecharts import StatechartContext
 from krrood.entity_query_language.factories import a, variable_from
 from krrood.entity_query_language.predicate import (
@@ -31,7 +31,8 @@ from krrood.entity_query_language.verbalization.vocabulary.parts_of_speech impor
 )
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 
-from kr_systems.coordinator.cram.reaching.ways_for_the_robot import WaysForTheRobot
+from kr_systems.world.world_agent import HasWayTo
+from kr_systems.world.world_agent.ways_for_the_robot import WaysForTheRobot
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
@@ -106,11 +107,9 @@ class ObstacleClearance:
             clearance.
         """
         robot = self.context.require_extension(extension_type=RobotAccess).robot
-        ways = WaysForTheRobot.now(robot=robot, clearance=clearance)
-        if not ways.begins:
-            # with less clearance there may be more to say, and without any a try tells
-            return clearance == 0
-        return ways.leads(to=to)
+        has_way = HasWayTo(position=to, robot=robot, clearance=clearance).said
+        # with less clearance there may be more to say, and without any a try tells
+        return clearance == 0 if has_way is NOT_KNOWN else has_way
 
 
 @symbolic_function
@@ -120,24 +119,6 @@ def is_there_a_way(clearance: ObstacleClearance, position: Pose2Dimensional) -> 
         is behind a wall or inside of furniture.
     """
     return clearance.has_way(to=position)
-
-
-@symbolic_function
-def has_room_for_the_base(
-    clearance: ObstacleClearance, position: Pose2Dimensional
-) -> bool:
-    """
-    Where there is a way to a position, the exact shape of the whole robot was looked at
-    there already. The box around its base has corners that the base does not have, which
-    are in the way beside an open drawer.
-
-    :param position: A position that there is a way to, as far as that is known.
-    :return: Whether the base touches nothing there.
-    """
-    robot = clearance.context.require_extension(extension_type=RobotAccess).robot
-    if WaysForTheRobot.now(robot=robot).begins:
-        return True
-    return is_pose_free_for_robot(robot=robot, pose=position.pose)
 
 
 @dataclass(kw_only=True, eq=False)

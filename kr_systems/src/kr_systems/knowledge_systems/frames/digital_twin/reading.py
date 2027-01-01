@@ -58,7 +58,7 @@ from kr_systems.world.world_agent import (
     IsOpen,
     IsShutAway,
     MassOf,
-    MovesWith,
+    HeldBy,
     NotedOf,
     PartsOf,
     PositionOf,
@@ -362,9 +362,9 @@ class WorldReader:
         return self.sighting(in_hand[0]) if in_hand else None
 
     def _in_hand(self) -> list[HasRootBody]:
-        """What moves along with the robot without being a part of it."""
-        robot = self.robot
-        return [each for each in self.things() if self.ask(MovesWith(thing=each, carrier=robot))] if robot else []
+        """What the robot has in one of its hands."""
+        arms = self.robot.all_arms if self.robot else []
+        return [each for each in self.things() if self.ask(HeldBy(thing=each)) in arms]
 
     # Who is where -------------------------------------------------------------------------
 

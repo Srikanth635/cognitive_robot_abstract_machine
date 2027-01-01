@@ -283,9 +283,7 @@ class WaysForTheRobot:
         for each in self._moving:
             try:
                 other = self.others[0]
-                found.append(
-                    manager.get_violated_distance(body_a=each, body_b=other)
-                )
+                found.append(manager.get_violated_distance(body_a=each, body_b=other))
             except ValueError:  # no rule is about it, such as a thing in a hand
                 found.append(0.0)
         return found
@@ -496,9 +494,7 @@ class WaysForTheRobot:
                 both = self.free[before] & self.free[after]
                 add(before, after, self.cell * math.hypot(x, y), both)
             following = (number + 1) % self.turns
-            both = (
-                self.free[number] & self.free[following] & self.turns_freely[number]
-            )
+            both = self.free[number] & self.free[following] & self.turns_freely[number]
             add(number, following, self.cost_of_turning, both)
         ways = coo_matrix(
             (np.concatenate(costs), (np.concatenate(rows), np.concatenate(columns))),
@@ -573,7 +569,9 @@ class WaysForTheRobot:
                     away = math.hypot(one - middle[0], two - middle[1]) * self.cell
                     if away > self.slack or not among[number, one, two]:
                         continue
-                    node = int(np.ravel_multi_index((number, one, two), self.free.shape))
+                    node = int(
+                        np.ravel_multi_index((number, one, two), self.free.shape)
+                    )
                     cost = away + off * self.cost_of_turning
                     if best is None or cost < best[0]:
                         best = cost, node

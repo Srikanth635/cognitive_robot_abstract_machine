@@ -21,7 +21,7 @@ from krrood.entity_query_language.predicate import symbolic_function
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 
 from kr_systems.coordinator.cram.reaching.reach_before_trying import is_below
-from kr_systems.coordinator.cram.reaching.ways_for_the_robot import WaysForTheRobot
+from kr_systems.world.world_agent.ways_for_the_robot import WaysForTheRobot
 
 
 def _stays_with_the_base(*, robot: AbstractRobot) -> list[Body]:
@@ -88,6 +88,7 @@ class RoomForTheBase:
     room_to_stay: float = 0.9
     """
     The least room, as :meth:`where` counts it, with which the base stays where it is.
+
     What is missing is less than the 1 cm that CRAM lets it be off.
     """
 
@@ -144,9 +145,7 @@ class RoomForTheBase:
         key = stands.round(4).tobytes()
         if key not in self._rooms:
             if self._others is None:
-                robot = self.context.require_extension(
-                    extension_type=RobotAccess
-                ).robot
+                robot = self.context.require_extension(extension_type=RobotAccess).robot
                 self._others = WaysForTheRobot.now(robot=robot).others
             stands_T_world, room = np.linalg.inv(stands), 1.0
             for each in self._others:
@@ -159,8 +158,9 @@ class RoomForTheBase:
 
     def _have_the_rules_ready(self) -> None:
         """
-        A rule of CRAM finds out which bodies it is for when a motion begins. Asked
-        before the first one, it would keep nothing apart.
+        A rule of CRAM finds out which bodies it is for when a motion begins.
+
+        Asked before the first one, it would keep nothing apart.
         """
         world = self.context.world
         for rule in world.collision_manager.rules:

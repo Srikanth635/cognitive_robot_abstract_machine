@@ -22,6 +22,7 @@ fact.holds, fact.source                                                    # 0.5
 
 * **In EQL, as CRAM is.** A question is a predicate, a function, or a query with any of them. Where CRAM has a predicate, that one is asked. `predicates.py` (furniture and what stands on it), `things.py` (single things) and `places.py` (where they are) only have what CRAM lacks. They read the answer from the world of the objects that they are given, as CRAM's do, so they also work in a query without the agent.
 * **By every system in the same way.** The part of a system that is about the twin asks a `WorldFacts` from the common core with these questions; the rest of the system knows neither. A system that is given none, such as when a query has `IsFragile(thing=mug)` in it, gets one with `agent_for(world)`: the newest agent for that world. During a step that is the coordinator's, so all facts of a step are in one place. In a test `GivenFacts` can take its place.
+* **Each question is worked out here only.** The coordinator, planner, careful execution and the record of damage ask for what is held, open, upright or in a body, and for room to stand and drive, instead of working it out themselves.
 * **About now only.** What moves the robot, watches it move or plans ahead uses CRAM directly.
 
 | Question | Asked with |
@@ -33,7 +34,7 @@ fact.holds, fact.source                                                    # 0.5
 | Is there room for this, and where? | `HasRoomFor`, `FreePlacesOn` |
 | Does the whole foot of a thing stand on it, or would it? | `HasWholeFootOn` |
 | Which of the places are right of the vase? | `FreePlacesOn(around=vase)`, and CRAM's `RightOf`, `LeftOf`, `InFrontOf`, `Behind` |
-| Who holds it, and which hand is free? | Coraplex's `GripperHolds`, CRAM's `is_gripper_holding_something` |
+| Which arm holds it? | `HeldBy`, which asks Coraplex's `GripperHolds` of each arm |
 | Is it upright? | `IsUpright`, `TiltOf` |
 | Can it be a hand, and can a hand take it? | `CanAct`, `CanBeTaken` |
 | What is it part of? | `ShelvesOf`, `DoorsOf`, `IsHousingOf`, `PartsOf`, `WholesOf`, `HangsFrom`, `AnnotationsOf` |
@@ -51,6 +52,7 @@ fact.holds, fact.source                                                    # 0.5
 | Which hands does a robot have, which of them are free, and how far do they open? | `HandsOf`, `IsFree`, `OpeningWidthOf` |
 | Does a robot drive, also while its arm moves, and does it have a camera? | `CanDrive`, `DrivesWhileReaching`, `HasCamera` |
 | Does a robot see it now, what does a camera have in view, and what hides it? | `IsVisible`, `BodiesInViewOf`, `HiddenBy` |
+| Can a robot stand there, and can it drive there? | `CanStandAt`, `HasWayTo` |
 | How high does an arm hold something at most, coming from above or from the side? | `HighestReachOf` |
 | Does a finger reach into what is in it, or is the hand over its opening? | `ReachesIntoContents`, `ShareOfOpeningCovered` |
 | What has changed since the step began? | `HasMovedSince`, `RiseSince`, `FillLevelGainSince`, each with what `prepare()` gave |
