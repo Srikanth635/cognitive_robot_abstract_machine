@@ -110,6 +110,10 @@ class CarefulChooser(UnderspecifiedChildChooser):
         return chooser
 
     def choose_child(self, *, node: StatementNode) -> StatechartNode | None:
+        """
+        :return: The first candidate that works in the copy of the world, also if it
+            takes other places or less advice; none if nothing works.
+        """
         self.leeway.step = 0
         if len(self.statements_grounded_with(node=node)) > 1:
             return super().choose_child(node=node)
@@ -119,14 +123,16 @@ class CarefulChooser(UnderspecifiedChildChooser):
         for own, candidate in itertools.chain(((False, c) for c in self._of_the_plan(node)), ((True, c) for c in self._elsewhere(node, failed))):
             outcome.places_tried += 1
             outcome.of_them_our_own += own
-            trial = self._try(node, candidate)
+            trial = self._try(node=node, candidate=candidate)
             if trial is None:
                 return self._chosen(node, candidate)
             failed.append((candidate, trial, self._advice_may_be_why(trial)))
-        candidate = self._with_less_advice(node, [each for each, _, blamed in failed if blamed], outcome)
+        candidate = self._find_with_less_advice(
+            node=node, candidates=[each for each, _, blamed in failed if blamed], outcome=outcome
+        )
         if candidate is not None:
             return self._chosen(node, candidate)
-        outcome.failed_because = self._why(node, failed)
+        outcome.failed_because = self._why(node=node, failed=failed)
         node.stop_grounding()
         return None
 
@@ -174,30 +180,50 @@ class CarefulChooser(UnderspecifiedChildChooser):
 
     # Trying -----------------------------------------------------------------------------------------
 
-    def _try(self, node: StatementNode, candidate: Action) -> WhyNot | None:
+    def _try(self, *, node: StatementNode, candidate: Action) -> WhyNot | None:
         """Carries it out in the copy of the world.  Gives back how it failed, or nothing if it went well."""
         self.leeway.changed.clear()
         known = len(self.trial.failed_trials)
-        rebuild = SubtreeRebuild.unfinished_nodes(root=SubtreeRebuild.root_around(node=node), proposals={node: candidate})
+        rebuild = self._what_to_try(node=node, candidate=candidate)
         if self.trial.succeeds(rebuild=rebuild, tried_statements=frozenset({node})):
             return None
         failed = self.trial.failed_trials[known]
         del self.trial.failed_trials[:-KEPT]
         return WhyNot.of(failed)
 
+    @staticmethod
+    def _what_to_try(*, node: StatementNode, candidate: Action) -> SubtreeRebuild:
+        """
+        :return: The candidate with what runs beside the step, and if another open step
+            comes later in the same sequence, also what the plan does until then, since
+            a candidate that gets stuck there is of no use. Nothing from that step on
+            is tried, since it is not known yet how it will be done.
+        """
+        proposals = {node: candidate}
+        root, plan = SubtreeRebuild.root_around(node=node), node.parent_node
+        is_plan = isinstance(plan, Sequence) and not isinstance(plan, Action)
+        following = plan.nodes[plan.nodes.index(node) + 1 :] if is_plan else []
+        untried = [*itertools.dropwhile(lambda each: not isinstance(each, StatementNode), following)]
+        if root is node and untried:
+            root = plan
+        rebuild = SubtreeRebuild.unfinished_nodes(root=root, proposals=proposals)
+        for each in untried:
+            rebuild.left_out.update([each, *each.descendants])
+        return rebuild
+
     def _advice_may_be_why(self, trial: WhyNot) -> bool:
         """Not if it failed before anything began that the advice has to do with, such as when the robot does not fit where it is to stand."""
         return any(each.life_cycle_state != LifeCycleValue.NOT_STARTED for each in self.leeway.changed)
 
-    def _with_less_advice(self, node: StatementNode, candidates: list[Action], outcome: Outcome) -> Action | None:
+    def _find_with_less_advice(self, *, node: StatementNode, candidates: list[Action], outcome: Outcome) -> Action | None:
         """First finds places that work with the least that has to be kept, and then the one among them that can keep the most."""
         least = len(self.leeway.ladder) - 1
         self.leeway.step = least
-        work = list(itertools.islice((each for each in candidates if self._try(node, each) is None), ENOUGH))
+        work = list(itertools.islice((each for each in candidates if self._try(node=node, candidate=each) is None), ENOUGH))
         for step in range(1, least + 1) if work else ():
             self.leeway.step = step
             for each in work:
-                if step == least or self._try(node, each) is None:
+                if step == least or self._try(node=node, candidate=each) is None:
                     outcome.given_up = self.leeway.given_up(step, self._margins_of(each))
                     return each
         self.leeway.step = 0
@@ -211,7 +237,10 @@ class CarefulChooser(UnderspecifiedChildChooser):
 
     # Saying why -------------------------------------------------------------------------------------
 
-    def _why(self, node: StatementNode, failed: list[tuple[Action, WhyNot, bool]]) -> str:
+    def _why(self, *, node: StatementNode, failed: list[tuple[Action, WhyNot, bool]]) -> str:
+        """
+        :return: What most often stood in the way, and what would have to give way.
+        """
         blamed = [each for each, _, may_be in failed if may_be]
         reasons = Counter(self._in_words(trial) for _, trial, _ in failed)
         said = f"Tried from {len(failed)} places. Most often: " + "; ".join(f"{reason} ({n})" for reason, n in reasons.most_common(3)) + "."
@@ -221,7 +250,7 @@ class CarefulChooser(UnderspecifiedChildChooser):
         for guard, price in GUARDS.items():
             self.leeway.without = guard
             try:
-                if any(self._try(node, each) is None for each in blamed[:15]):
+                if any(self._try(node=node, candidate=each) is None for each in blamed[:15]):
                     said += f" It would work if {price}, which is not done."
                     break
             finally:
