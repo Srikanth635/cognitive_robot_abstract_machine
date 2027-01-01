@@ -35,5 +35,5 @@ print("\nCRAM's own causal query on picking up: what decides best whether the ob
 lifting = system.model_of("PickUpAction")
 tried = a(class_for(lifting))(grip_force=cause, object_weight=cause, lift_effort=cause)
 tried.causes_effect(tried.lift_result == "comes away")
-for each in backend_for(lifting).rank_causes(expression=tried):
+for each in backend_for(lifting, outcomes=["lift_result"]).rank_causes(expression=tried):
     print(f"   {each.cause_variable.name}: {each.effect_probability_given_region:.2f} of all cases at its best value")

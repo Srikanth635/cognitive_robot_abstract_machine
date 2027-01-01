@@ -8,7 +8,7 @@ from krrood.entity_query_language.factories import a, cause
 from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
 
 from kr_systems.knowledge_systems.causal.circuits import backend_for, class_for
-from kr_systems.knowledge_systems.causal import CausalError
+from kr_systems.knowledge_systems.causal import CausalError, CausalSystem
 
 
 def share(model, effect, value, **do):
@@ -46,3 +46,15 @@ def test_how_often_something_is_so_can_be_told(watering):
     assert always.effect_probability_given_region == pytest.approx(1)
     with pytest.raises(CausalError, match="follows from its mechanism"):
         backend_for(watering, {"flow": {"strong": 1}})
+
+
+def test_what_does_not_act_on_what_is_asked_about_makes_no_difference():
+    """With everything that acts on any outcome, lifting has too many cases to list."""
+    lifting = CausalSystem().model_of("PickUpAction")
+    with pytest.raises(CausalError, match="outcomes"):
+        backend_for(lifting)
+    tried = a(class_for(lifting))(grip_force=cause)
+    tried.causes_effect(tried.lift_result == "comes away")
+    [found] = backend_for(lifting, outcomes=["lift_result"]).rank_causes(expression=tried)
+    best = max(share(lifting, "lift result", "comes away", grip_force=each) for each in lifting.variable("grip_force").values)
+    assert found.effect_probability_given_region == pytest.approx(best)

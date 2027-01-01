@@ -12,6 +12,7 @@ from kr_systems.knowledge_systems.causal import (
     Change,
     DirectlyCauses,
     Fact,
+    IsCalled,
     IsCauseOf,
     IsEnough,
     IsHypothesis,
@@ -81,3 +82,31 @@ def test_what_is_safe_and_what_is_worth_finding_out(watering):
     fact, change = variable(Fact, soon.facts), variable(Change, soon.changes)
     assert names(entity(fact).where(IsWorthFindingOut(fact=fact)).tolist()) == {"fill level is half"}
     assert names(entity(change).where(IsSafe(change=change)).tolist()) == {"tilt speed: slow instead of medium"}
+
+
+def test_a_variable_is_found_by_its_name_as_it_is_written_in_code(watering):
+    some = variable(CausalVariable, watering.variables)
+    assert names(entity(some).where(IsCalled(variable=some, name="tilt_speed")).tolist()) == {"tilt speed"}
+    assert names(entity(some).where(IsCalled(variable=some, name="tilt speed")).tolist()) == {"tilt speed"}
+
+
+def test_an_action_that_was_asked_for_twice_has_the_same_causes():
+    """Each part of a query may ask for the model anew."""
+    system = CausalSystem()
+
+    def count(relation, causes, effects):
+        cause, effect = variable(CausalVariable, causes), variable(CausalVariable, effects)
+        return len(set_of(cause, effect).where(relation(cause=cause, effect=effect)).tolist())
+
+    once = system.model_of("Pouring")
+    for relation in (Causes, DirectlyCauses):
+        expected = count(relation, once.variables, once.outcomes)
+        assert expected and count(relation, system.model_of("Pouring").variables, system.model_of("Pouring").outcomes) == expected
+        assert not count(relation, once.variables, system.model_of("Carrying").outcomes)
+
+
+def test_what_is_not_wanted_is_something_else_than_what_nobody_cares_about(watering):
+    [time] = watering.explain(tilt_speed="fast", spilled="little")
+    fact = variable(Fact, time.facts)
+    assert names(entity(fact).where(IsWanted(fact=fact) == False).tolist()) == {"spilled is little"}
+    assert len(entity(fact).where(not_(IsWanted(fact=fact))).tolist()) == len(time.facts)

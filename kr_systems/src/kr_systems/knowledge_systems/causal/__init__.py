@@ -10,6 +10,7 @@ from kr_systems.knowledge_systems.causal.predicates import (
     CanBeChosen,
     Causes,
     DirectlyCauses,
+    IsCalled,
     IsCauseOf,
     IsEnough,
     IsObserved,

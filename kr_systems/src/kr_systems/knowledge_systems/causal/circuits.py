@@ -17,7 +17,7 @@ import enum
 import functools
 import math
 import typing
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, make_dataclass
 
 from kr_systems.knowledge_systems.causal import CausalError, CausalModel
@@ -27,7 +27,7 @@ if typing.TYPE_CHECKING:
 
 Weights = Mapping[str, Mapping[str, float]]
 """How often the values of a variable are the case, by its name."""
-MOST_CASES = 10_000
+MOST_CASES = 3_000
 
 
 def class_for(model: CausalModel) -> type:
@@ -49,20 +49,25 @@ def _field(name: str) -> str:
     return name.replace(" ", "_")
 
 
-def backend_for(model: CausalModel, how_often: Weights | None = None) -> ProbabilisticBackend:
+def backend_for(model: CausalModel, how_often: Weights | None = None, outcomes: Sequence[str] = ()) -> ProbabilisticBackend:
     """
     Answers CRAM's causal queries about :func:`class_for` of this model.
 
     :param how_often: how often what is decided outside of the model has which value, for those of which somebody knows.
+    :param outcomes: what the queries are about.  What does not act on any of these is left out then, which makes no difference to them and is much faster.  Empty for everything.
     :raises CausalError: if there are too many cases to list.
     """
     from krrood.parametrization.model_registries import CausalCircuitRegistry
     from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
 
-    return ProbabilisticBackend(model_registry=CausalCircuitRegistry(circuits={class_for(model): _circuit(model, how_often or {})}))
+    return ProbabilisticBackend(model_registry=CausalCircuitRegistry(circuits={class_for(model): _circuit(model, how_often or {}, outcomes)}))
 
 
-def _circuit(model: CausalModel, how_often: Weights) -> typing.Any:
+def _circuit(model: CausalModel, how_often: Weights, outcomes: Sequence[str]) -> typing.Any:
+    """
+    :param outcomes: as for :func:`backend_for`.
+    :return: The causal circuit of CRAM, with a part for each case.
+    """
     from krrood.probabilistic_models.distributions.distributions import SymbolicDistribution
     from krrood.probabilistic_models.probabilistic_circuit.causal.causal_circuit import (
         CausalCircuit,
@@ -78,28 +83,33 @@ def _circuit(model: CausalModel, how_often: Weights) -> typing.Any:
     from krrood.random_events.variable import Symbolic
 
     made, equations = class_for(model), model.equations
-    if (cases := math.prod(len(equations.values[each]) for each in equations.roots)) > MOST_CASES:
-        raise CausalError(f"{model.name!r} has {cases} different cases, and at most {MOST_CASES} can be listed.")
+    asked = [model.variable(each).name for each in outcomes] or equations.order
+    counted = {*asked}.union(*map(equations.ancestors, asked))
+    order, roots = ([each for each in names if each in counted] for names in (equations.order, equations.roots))
+    if (cases := math.prod(len(equations.values[each]) for each in roots)) > MOST_CASES:
+        raise CausalError(f"{model.name!r} has {cases} different cases, and at most {MOST_CASES} can be listed. Say with `outcomes` what is asked about.")
     weights = {model.variable(name).name: _shares(model, name, some) for name, some in how_often.items()}
-    kinds = {name: made.__dataclass_fields__[_field(name)].type for name in equations.order}
+    kinds = {name: made.__dataclass_fields__[_field(name)].type for name in order}
     variables = {name: Symbolic(name=f"{made.__name__}.{_field(name)}", domain=Set.from_iterable(iterable=kind)) for name, kind in kinds.items()}
     circuit = ProbabilisticCircuit()
     root = SumUnit(probabilistic_circuit=circuit)
-    for context in equations.settings(equations.roots):
+    for context in equations.settings(roots):
         share = math.prod(weights[name][value] if name in weights else 1 / len(equations.values[name]) for name, value in context.items())
         if not share:
             continue
         case = ProductUnit(probabilistic_circuit=circuit)
-        for name, value in equations.solve(context).items():
+        solved = equations.solve(model.usual | context)
+        for name in order:
+            value = solved[name]
             certain = SymbolicDistribution.from_probabilities_of_elements(variable=variables[name], probabilities={kinds[name](value): 1.0})
             case.add_subcircuit(subcircuit=leaf(certain, circuit))
         root.add_subcircuit(subcircuit=case, log_weight=math.log(share))
-    causes = [variables[each] for each in equations.roots]
+    causes = [variables[each] for each in roots]
     return CausalCircuit.from_probabilistic_circuit(
         circuit=circuit,
         marginal_determinism_tree=MarginalDeterminismTreeNode.from_variable_order(causal_variables=causes),
         causal_variables=causes,
-        effect_variables=[variables[each] for each in equations.order if each in equations.equations],
+        effect_variables=[variables[each] for each in order if each in equations.equations],
     )
 
 

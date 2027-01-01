@@ -16,13 +16,16 @@ from kr_systems import NotKnown, YesOrNo
 from krrood.entity_query_language.predicate import Triple
 
 from kr_systems.knowledge_systems.causal.causal_model import CausalVariable
+from kr_systems.knowledge_systems.causal.questions import plain
 from kr_systems.knowledge_systems.causal.situations import ActualCause, Change, Fact, Situation
 from kr_systems.knowledge_systems.causal.words import Known, Role
 
 
 @dataclass(kw_only=True, eq=False)
 class Causes(Triple[CausalVariable, CausalVariable]):
-    """Whether to set one variable can change another, also by way of others."""
+    """
+    Whether to set one variable can change another, also by way of others.  It is about the action in general, so the two can come from a model that was asked for twice.
+    """
 
     cause: CausalVariable
     effect: CausalVariable
@@ -36,7 +39,7 @@ class Causes(Triple[CausalVariable, CausalVariable]):
         return self.effect
 
     def __call__(self) -> bool:
-        return self.cause.model is self.effect.model and self.cause.model.equations.acts_on(self.cause.name, self.effect.name)
+        return self.cause.model.says_the_same(other=self.effect.model) and self.cause.model.equations.acts_on(self.cause.name, self.effect.name)
 
 
 @dataclass(kw_only=True, eq=False)
@@ -44,7 +47,24 @@ class DirectlyCauses(Causes):
     """Whether one variable acts on another without any other in between."""
 
     def __call__(self) -> bool:
-        return self.cause.model is self.effect.model and self.cause in self.effect.causes
+        return self.cause.model.says_the_same(other=self.effect.model) and self.cause.name in {each.name for each in self.effect.causes}
+
+
+@dataclass(kw_only=True, eq=False)
+class IsCalled(YesOrNo):
+    """Whether a variable has a name, which can be written as in code, such as ``tilt_speed`` for "tilt speed"."""
+
+    about: typing.ClassVar[str] = "variable"
+    """The field that says what it is asked about."""
+    variable: CausalVariable
+    """What is asked about."""
+    name: str
+    """What it may be called."""
+
+    @property
+    def said(self) -> bool:
+        """Whether it is the name, however it is written."""
+        return self.variable.name == plain(self.name)
 
 
 @dataclass(kw_only=True, eq=False)
@@ -149,7 +169,11 @@ class IsUnusual(YesOrNo):
 
 @dataclass(kw_only=True, eq=False)
 class IsWanted(YesOrNo):
-    """Whether an outcome is as wanted, seen or only expected, which :class:`IsObserved` tells apart.  ``None`` for what nobody cares about."""
+    """
+    Whether an outcome is as wanted, seen or only expected, which :class:`IsObserved` tells apart.
+
+    It is ``None`` for what nobody cares about, so ``IsWanted(fact=fact) == False`` finds what went wrong, and ``not_`` finds also what is no outcome.
+    """
 
     about: typing.ClassVar[str] = "fact"
     fact: Fact

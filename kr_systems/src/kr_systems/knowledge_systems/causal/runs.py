@@ -50,7 +50,7 @@ class Run:
 
 
     @staticmethod
-    def is_readable(data: Mapping[str, typing.Any]) -> bool:
+    def is_readable(*, data: Mapping[str, typing.Any]) -> bool:
         """
         :param data: what a file holds of a run.
         :return: Whether a run can be made of it.
@@ -98,7 +98,7 @@ class RunBook:
     def of(self, action: str, also: Callable[[Run], None] = lambda run: None) -> Runs:
         """:param also: is told of every new run too."""
         if action not in self._runs:
-            entries = [each for each in self._file["runs"].values() if each["answer"]["action"] == action and Run.is_readable(each["answer"])]
+            entries = [each for each in self._file["runs"].values() if each["answer"]["action"] == action and Run.is_readable(data=each["answer"])]
             kept = [Run.from_json(each["answer"], source=each["model"]) for each in entries]
 
             def keep(run: Run) -> None:
@@ -111,7 +111,7 @@ class RunBook:
     @property
     def unusable(self) -> dict[str, typing.Any]:
         """What the file holds that is no run, by its key.  It is left out, and stays in the file so that somebody can put it right."""
-        unreadable = {key: each for key, each in self._file["runs"].items() if not Run.is_readable(each["answer"])}
+        unreadable = {key: each for key, each in self._file["runs"].items() if not Run.is_readable(data=each["answer"])}
         return self._file.damaged["runs"] | unreadable
 
 

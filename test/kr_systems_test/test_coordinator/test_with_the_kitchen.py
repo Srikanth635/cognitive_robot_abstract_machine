@@ -25,6 +25,10 @@ from kr_systems.coordinator.cram.action.ways import Helpers, open_ways, transfor
 from kr_systems.world.world_agent import DoorsOf, WorldAgent  # noqa: E402
 
 RECORDED = Path(__file__).with_name("recorded")
+REVISED_BY = "claude-opus-5-6"
+"""
+Who has revised the causes of placing and written down what the additions mean.
+"""
 
 
 @pytest.fixture(scope="module")
@@ -144,9 +148,10 @@ def test_each_system_says_what_it_says_itself(put_away):
     )
     assert all(
         each.said_by == "claude-sonnet-5-6"
-        for name in ("flanagan", "causes", "image schemas")
+        for name in ("flanagan", "image schemas")
         for each in said[name]
     )
+    assert {each.said_by for each in said["causes"]} == {REVISED_BY}
 
 
 def test_the_milk_goes_into_the_fridge_and_slowly(put_away):
@@ -251,6 +256,9 @@ def test_where_nothing_is_to_be_minded_the_plan_keeps_its_own_number(put_away):
 
 
 def test_what_was_recorded_is_what_haiku_said():
+    """
+    Only what the revised causes say besides was read by whoever has revised them.
+    """
     known = json.loads((RECORDED / "coordinator experience.json").read_text())
     entries = [
         entry
@@ -258,9 +266,14 @@ def test_what_was_recorded_is_what_haiku_said():
         for entry in known[sort].values()
     ]
     assert entries and all(
-        each["model"] == each["answer"]["said_by"] == "claude-haiku-5-5"
-        for each in entries
+        each["model"] == each["answer"]["said_by"] for each in entries
     )
+    others = [each for each in entries if each["model"] != "claude-haiku-5-5"]
+    assert {each["model"] for each in others} == {REVISED_BY}
+    assert {each["answer"]["system"] for each in others} == {"causes"}
+    revised = {each["answer"]["what"]["link"] for each in others}
+    effects = {known["objects"][each]["answer"]["effect"] for each in revised}
+    assert effects == {"object arrives", "object stands", "ground", "neighbours"}
 
 
 def test_nothing_in_the_coordinator_names_a_thing_or_a_place():

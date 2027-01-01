@@ -143,6 +143,12 @@ class CausalModel(Statement):
     def _mechanisms(self) -> dict[str, Mechanism]:
         return {each.effect.name: each for each in self.mechanisms}
 
+    def says_the_same(self, *, other: CausalModel) -> bool:
+        """
+        :return: Whether both are about the same action and have the same mechanisms.  Who takes part does not matter.
+        """
+        return self is other or (self.name == other.name and self.equations == other.equations)
+
     def mechanism_of(self, variable: CausalVariable) -> Mechanism | None:
         return self._mechanisms.get(variable.name)
 
