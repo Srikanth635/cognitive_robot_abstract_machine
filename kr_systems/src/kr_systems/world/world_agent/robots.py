@@ -27,14 +27,14 @@ from kr_systems.cram_interface.robots import (
     Arm,
     Camera,
     EndEffector,
-    GripperHolds,
     HasMobileBase,
     HasTwoFingers,
     is_gripper_holding_something,
 )
-from kr_systems.cram_interface.things import HasRootBody
+from kr_systems.cram_interface.things import HasRootBody, IsGraspable
 from kr_systems.cram_interface.world import Body
 from kr_systems.world.world_agent.grasps import Approach, open_hand_of
+from kr_systems.world.world_agent.in_hand import IsInHand
 from kr_systems.world.world_agent.reach import reach_from_anywhere_of
 from kr_systems.world.world_agent.things import body_of
 
@@ -86,7 +86,15 @@ class IsFree(YesOrNo):
         """
         Yes or no.
         """
-        return not is_gripper_holding_something(self.hand)
+        return not (
+            is_gripper_holding_something(self.hand)
+            or any(
+                IsInHand(thing=each, hand=self.hand).said
+                for each in self.hand._world.get_semantic_annotations_by_type(
+                    semantic_annotation_type=IsGraspable
+                )
+            )
+        )
 
 
 @dataclass(eq=False, kw_only=True)
@@ -94,7 +102,7 @@ class HeldBy(ValueOf):
     """
     The arm that has something in its hand, or None if none has.
 
-    Any robot in the world counts, and Coraplex's ``GripperHolds`` tells.
+    Any robot in the world counts, and :class:`IsInHand` tells.
     """
 
     thing: HasRootBody | Body
@@ -112,7 +120,7 @@ class HeldBy(ValueOf):
                 arm
                 for robot in robots
                 for arm in robot.all_arms
-                if GripperHolds(end_effector=arm.end_effector, body=body)()
+                if IsInHand(hand=arm.end_effector, thing=body).said
             ),
             None,
         )

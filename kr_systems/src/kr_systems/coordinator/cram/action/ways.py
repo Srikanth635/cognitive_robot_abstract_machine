@@ -47,6 +47,7 @@ from kr_systems.coordinator.cram.action.measuring import Observable
 from kr_systems.coordinator.cram.placing.pouring import StopTiltingAtTheLevel
 from kr_systems.coordinator.cram.placing.setting_down import OpenOnlyIfItStands
 from kr_systems.coordinator.cram.placing.touching import SeenInTheTwin, SenseOfTouch
+from kr_systems.world.world_agent import IsInHand
 
 if TYPE_CHECKING:
     from kr_systems.coordinator.cram.action.one_action import OneAction
@@ -516,8 +517,7 @@ def held_by_other_arms(*, action: Action) -> list[tuple[Arm, IsGraspable]]:
         for arm in action.robot.all_arms
         if arm is not getattr(action, "arm", None)
         for thing in things
-        if thing.root.parent_connection is not None
-        and thing.root.parent_connection.parent is arm.end_effector.tool_frame
+        if IsInHand(thing=thing, hand=arm.end_effector)
     ]
 
 

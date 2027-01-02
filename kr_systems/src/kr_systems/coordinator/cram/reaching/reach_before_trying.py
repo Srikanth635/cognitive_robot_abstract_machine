@@ -42,6 +42,7 @@ from kr_systems.cram_interface.world import (
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from typing_extensions import Self
 
+from kr_systems.world.world_agent import ThingsInHands
 from kr_systems.world.world_agent.reach_of_an_arm import ReachOfAnArm, moved_by
 
 
@@ -596,7 +597,8 @@ class ReachBeforeTrying(PlanTransformation[Action]):
             hand is, however the other joints stand; and how far it is.
         """
         world, hand = robot._world, stop.arm.end_effector
-        tool, own = hand.tool_frame, {*robot.bodies_with_collision}
+        tool = hand.tool_frame
+        own = {*robot.bodies_with_collision, *ThingsInHands(robot=robot)()}
         tool_T_world = np.linalg.inv(tool.global_transform.to_np())
         for wrist in links_behind_the_hand(arm=stop.arm, robot=robot):
             shape = wrist.combined_mesh.copy()

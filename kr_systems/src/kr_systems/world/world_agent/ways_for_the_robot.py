@@ -25,6 +25,7 @@ from scipy.spatial import ConvexHull
 from kr_systems.cram_interface.robots import AbstractRobot
 from kr_systems.cram_interface.things import Floor
 from kr_systems.cram_interface.world import Body, OmniDrive
+from kr_systems.world.world_agent.in_hand import ThingsInHands
 
 Placement = tuple[float, float, float]
 """
@@ -151,8 +152,11 @@ class WaysForTheRobot:
         """
         world = self.robot._world
         branch = world.get_kinematic_structure_entities_of_branch(root=self.robot.root)
+        held = ThingsInHands(robot=self.robot)()
         return [
-            each for each in branch if isinstance(each, Body) and each.has_collision()
+            each
+            for each in dict.fromkeys([*branch, *held])
+            if isinstance(each, Body) and each.has_collision()
         ]
 
     @functools.cached_property

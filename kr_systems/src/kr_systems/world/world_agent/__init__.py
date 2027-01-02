@@ -76,6 +76,7 @@ from kr_systems.world.world_agent.recognition import (
     IsRecognised,
     WhenToRecognise,
 )
+from kr_systems.world.world_agent.in_hand import IsInHand, ThingsInHands
 from kr_systems.world.world_agent.robots import (
     CanDrive,
     DrivesWhileReaching,

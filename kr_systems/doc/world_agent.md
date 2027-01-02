@@ -34,7 +34,7 @@ fact.holds, fact.source                                                    # 0.5
 | Is there room for this, and where? | `HasRoomFor`, `FreePlacesOn` |
 | Does the whole foot of a thing stand on it, or would it? | `HasWholeFootOn` |
 | Which of the places are right of the vase? | `FreePlacesOn(around=vase)`, and CRAM's `RightOf`, `LeftOf`, `InFrontOf`, `Behind` |
-| Which arm holds it? | `HeldBy`, which asks Coraplex's `GripperHolds` of each arm |
+| Which arm holds it? | `HeldBy`, which asks `IsInHand` of each arm: Coraplex's `GripperHolds`, or a loose thing that both fingers touch, since in MuJoCo only the fingers hold it |
 | Is it upright? | `IsUpright`, `TiltOf` |
 | Can it be a hand, and can a hand take it? | `CanAct`, `CanBeTaken` |
 | What is it part of? | `ShelvesOf`, `DoorsOf`, `IsHousingOf`, `PartsOf`, `WholesOf`, `HangsFrom`, `AnnotationsOf` |

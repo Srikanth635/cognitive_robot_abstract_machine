@@ -29,8 +29,9 @@ from kr_systems.cram_interface.statecharts import (
     StatechartNode,
     SucceedsOnObservingTrue,
 )
-from kr_systems.cram_interface.things import Floor, IsGraspable
+from kr_systems.cram_interface.things import Floor
 from kr_systems.cram_interface.world import Body
+from kr_systems.world.world_agent import ThingsInHands
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from trimesh.collision import CollisionManager
 from typing_extensions import Self
@@ -218,20 +219,9 @@ class AlongTheWay:
     @functools.cached_property
     def held(self) -> list[Body]:
         """
-        What hangs on a hand, or touches one and can be grasped, as in a physics that
-        holds things by nothing but contact.
+        What hangs on a hand, or is held by its fingers alone.
         """
-        world, attached = self.robot._world, self._attached
-        loose = [
-            each.root
-            for each in world.get_semantic_annotations_by_type(
-                semantic_annotation_type=IsGraspable
-            )
-            if each.root.has_collision()
-            and each.root not in attached
-            and self._is_held_by_contact(body=each.root)
-        ]
-        return [*dict.fromkeys([*attached, *loose])]
+        return [*dict.fromkeys([*self._attached, *ThingsInHands(robot=self.robot)()])]
 
     @functools.cached_property
     def moving(self) -> list[Body]:
@@ -371,27 +361,6 @@ class AlongTheWay:
             if all(body not in each.bodies for each in arm.end_effector.fingers)
         ]
 
-    @functools.cached_property
-    def _hands(self) -> set[Body]:
-        """
-        The bodies of all hands, without what hangs on them.
-        """
-        return {
-            body
-            for arm in self.robot.all_arms
-            for body in arm.end_effector.bodies_with_collision
-        } - {*self._attached}
-
-    def _is_held_by_contact(self, *, body: Body) -> bool:
-        """
-        :return: Whether a body touches a hand from two sides at least.
-        """
-        hand = self._shapes_of(bodies=[*self._hands])
-        _, names = hand.in_collision_single(
-            body.combined_mesh, body.global_transform.to_np(), return_names=True
-        )
-        return len(names) > 1
-
 
 # %% putting it into a plan
 
@@ -446,7 +415,9 @@ class NothingOnTheWay(SucceedsOnObservingTrue, FailsOnObservingFalse, Statechart
 class LookAlongTheWay(SequentialInsertion[DrivesBase]):
     """
     Has every drive that is only tried out looked at before, so that a candidate whose
-    way is not free is passed over. A robot that really drives goes such a way.
+    way is not free is passed over.
+
+    A robot that really drives goes such a way.
     """
 
     margin: float = AlongTheWay.margin

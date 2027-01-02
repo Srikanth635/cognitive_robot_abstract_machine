@@ -16,6 +16,7 @@ from krrood_spatial_math.spatial_types_2_dimensional import Point2Dimensional
 from kr_systems.cram_interface.robots import AbstractRobot
 from kr_systems.cram_interface.things import Floor
 from kr_systems.cram_interface.world import Body
+from kr_systems.world.world_agent import ThingsInHands
 from trimesh.collision import CollisionManager
 from typing_extensions import Iterable, Sequence
 
@@ -67,7 +68,9 @@ class RoomForTheArms:
         for number, (start, end) in enumerate(zip(points[:-2], points[1:-1])):
             turn = turned[number + 1] - turned[number]
             turn = (turn + np.pi) % (2 * np.pi) - np.pi
-            amount = max(1, round(np.hypot(end[0] - start[0], end[1] - start[1]) / self.step))
+            amount = max(
+                1, round(np.hypot(end[0] - start[0], end[1] - start[1]) / self.step)
+            )
             for part in np.arange(1, amount + 1) / amount:
                 yield (
                     round(start[0] + part * (end[0] - start[0]), 2),
@@ -131,7 +134,10 @@ class RoomForTheArms:
         """
         world = self.robot._world
         branch = world.get_kinematic_structure_entities_of_branch(root=self.robot.root)
-        return [each for each in branch if isinstance(each, Body)]
+        held = ThingsInHands(robot=self.robot)()
+        return [
+            each for each in dict.fromkeys([*branch, *held]) if isinstance(each, Body)
+        ]
 
     @functools.cached_property
     def _parts(self) -> list[tuple[object, np.ndarray]]:

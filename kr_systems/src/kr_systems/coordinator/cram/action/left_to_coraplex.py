@@ -31,7 +31,6 @@ from kr_systems.cram_interface.grasps import GraspCandidate
 from kr_systems.cram_interface.plans import (
     ActionTrial,
     GraspsByCloseness,
-    GripperHolds,
     PlanExecutor,
     ReachabilityLocation,
     ReachFraction,
@@ -72,7 +71,7 @@ from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from more_itertools import roundrobin
 from scipy.spatial.transform import Rotation
 from typing_extensions import Any, Callable, ClassVar, Iterable, Self
-from kr_systems.world.world_agent import CanStandAt, IsFree
+from kr_systems.world.world_agent import CanStandAt, IsFree, IsInHand
 
 from kr_systems.coordinator.cram.exceptions import StandsOnNothingKnown
 from kr_systems.coordinator.cram.reaching.hand_on_its_way import (
@@ -109,7 +108,7 @@ def arms_that_hold(thing: HasRootBody, context: StatechartContext) -> Entity[Arm
     """
     robot = context.require_extension(extension_type=RobotAccess).robot
     arm = variable(Arm, domain=robot.all_arms)
-    holds = GripperHolds(end_effector=arm.end_effector, body=thing.root)
+    holds = IsInHand(hand=arm.end_effector, thing=thing)
     return entity(arm).where(holds)
 
 

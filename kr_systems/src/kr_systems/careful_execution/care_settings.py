@@ -53,7 +53,7 @@ from kr_systems.knowledge_systems.properties.values import NotKnown
 from kr_systems.knowledge_systems.properties.digital_twin import Properties
 from kr_systems.knowledge_systems.properties.digital_twin.reading import can_be_asked_about
 from kr_systems.careful_execution.what_happens import BOOK
-from kr_systems.world.world_agent import annotation_of
+from kr_systems.world.world_agent import IsInHand, annotation_of
 
 SETTINGS: dict[tuple[str, str], dict[str, float]] = {
     ("fragile", "gently"): {
@@ -460,7 +460,7 @@ class KeepAwayFromOthers(PlanTransformation[Action]):
         loose = [each for each in around if each not in fragile and self._is_loose(each)] if self.leeway.keeps("knock") else []
         minded = [*fragile, *loose]
         near = {}
-        if not is_taken and thing.root.parent_connection.parent is plan_node.arm.end_effector.tool_frame:
+        if not is_taken and IsInHand(thing=thing, hand=plan_node.arm.end_effector):
             near = {other: room for other, room, _ in self._at_the_goals(plan_node, thing.root, hand, minded)}
         for other in minded:
             distance = max(min(self.leeway["distance" if other in fragile else "loose"], HAND_AWAY, near.get(other, 1.0) - 0.005), 0.002)
