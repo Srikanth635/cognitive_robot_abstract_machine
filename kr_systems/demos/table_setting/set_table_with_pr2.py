@@ -31,6 +31,7 @@ from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
 from kr_systems.language_model_backend import LanguageModelBackend
+from kr_systems.knowledge_systems.physics.mujoco import FurnitureThatStaysShut
 from kr_systems.knowledge_systems.frames.digital_twin import (
     BreadBasket,
     Frames,
@@ -270,6 +271,7 @@ class Kitchen:
             WorldReasoner(world=world).reason()
         kitchen = cls(world=world)
         kitchen.lay_floor(height=floor_height)
+        FurnitureThatStaysShut(world=world).keep_shut()
         return kitchen
 
     def lay_floor(self, *, height: float) -> None:

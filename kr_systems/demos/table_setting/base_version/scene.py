@@ -15,12 +15,20 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path[:0] = [str(Path(__file__).parents[1]), str(Path(__file__).parents[1] / "unseen")]
+sys.path[:0] = [
+    str(Path(__file__).parents[1]),
+    str(Path(__file__).parents[1] / "unseen"),
+]
 
 from krrood_spatial_math.spatial_types import (  # noqa: E402
     HomogeneousTransformationMatrix3Dimensional,
 )
-from kr_systems.knowledge_systems.frames.digital_twin import BreadBasket, Glass, JamJar, Jug  # noqa: E402
+from kr_systems.knowledge_systems.frames.digital_twin import (  # noqa: E402
+    BreadBasket,
+    Glass,
+    JamJar,
+    Jug,
+)
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody  # noqa: E402
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (  # noqa: E402
     Cup,
@@ -100,8 +108,11 @@ ISLAND_BEHIND = Strip(
     surface="island_countertop", edge=2.32, inwards=1, low=1.5, high=2.6, top=0.9465
 )
 COUNTER = Strip(
-    surface="countertop", edge=0.6, inwards=-1, low=2.85, high=3.7, top=0.92
+    surface="countertop", edge=0.6, inwards=-1, low=2.85, high=3.4, top=0.92
 )
+"""
+The counter up to the coffee machine, which begins at y = 3.42.
+"""
 BEDSIDE = Strip(
     surface="bedside_table", edge=15.905, inwards=1, low=1.76, high=2.0, top=0.46
 )

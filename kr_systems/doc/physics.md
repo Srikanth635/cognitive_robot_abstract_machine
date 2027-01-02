@@ -160,4 +160,4 @@ CRAM_ORM_BUILD=never python -m pytest --confcutdir=test/kr_systems_test test/kr_
 |---|---|
 | `knowledge_systems/physics` | the laws, the question for the model, the system, the predicates |
 | `knowledge_systems/physics/digital_twin` | the same for things in the digital twin |
-| `knowledge_systems/physics/mujoco` | small scenes that try a forecast out, and how hard a simulated hand presses |
+| `knowledge_systems/physics/mujoco` | small scenes that try a forecast out, and how hard a simulated hand presses. `FurnitureThatStaysShut` keeps the drawers and doors of a kitchen from sliding open by themselves, which they do otherwise since MuJoCo takes a cabinet for solid |
