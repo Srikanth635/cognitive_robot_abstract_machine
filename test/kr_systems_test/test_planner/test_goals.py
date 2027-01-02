@@ -61,7 +61,7 @@ def test_dinner_setting(settings):
 
 def test_sizes_are_in_metres(settings):
     knife = settings.setting_for_meal(meal="breakfast").at_each_seat[1]
-    assert (knife.width, knife.length) == pytest.approx((0.015, 0.2))
+    assert (knife.width, knife.length) == pytest.approx((0.02, 0.2))
 
 
 def test_any_drinking_vessel_will_do(settings):

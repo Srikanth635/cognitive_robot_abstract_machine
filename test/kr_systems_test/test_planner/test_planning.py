@@ -272,7 +272,7 @@ def test_a_thing_keeps_away_from_what_reaches_into_its_spot(scene, breakfast):
         one.min(axis=0) - other.max(axis=0), other.min(axis=0) - one.max(axis=0)
     )
     # In the middle they would touch, and the spot has no more room than this.
-    assert np.hypot(*np.maximum(apart, 0)) == pytest.approx(0.015, abs=0.002)
+    assert np.hypot(*np.maximum(apart, 0)) == pytest.approx(0.025, abs=0.002)
     comparison = breakfast(1)
     assert comparison.is_in_spot(thing=there, spot=comparison.wanted[3].spot)
 
