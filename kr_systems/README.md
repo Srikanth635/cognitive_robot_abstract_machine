@@ -27,6 +27,7 @@ kr_systems/
 ├── coordinator/              cram/ (action, systems, grasping, placing, reaching)
 ├── language_model_backend/
 ├── planner/                  goals/, table_setting/, plans/, execution/
+├── cramera/                  what we decide, shown in CRAMERA
 └── careful_execution/
 ```
 
@@ -45,6 +46,7 @@ kr_systems/
 | `coordinator` | brings the systems together for one step of a plan. `cram` connects it to them and to CRAM | [doc](doc/coordinator.md) |
 | `language_model_backend` | the backend of KRROOD | [doc](doc/language_model_backend.md) |
 | `planner` | from a goal to a plan that the robot carries out | [doc](doc/planner.md) |
+| `cramera` | shows in the viewer CRAMERA what the backend decides | [doc](doc/cramera.md) |
 | `careful_execution` | turns the advice into settings and actions of Coraplex | |
 
 No knowledge system imports another one. Its folder `digital_twin` connects it to a world, and is only loaded when it is imported. The tests in `test/kr_systems_test` have the same folders.
