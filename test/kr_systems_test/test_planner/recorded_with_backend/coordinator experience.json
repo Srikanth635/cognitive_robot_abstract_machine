@@ -1319,27 +1319,6 @@
         ]
       }
     },
-    "MechanismOf 2ae37fd5a1": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "is": "MechanismOf",
-        "action": "PickUpAction",
-        "effect": "object damage",
-        "wanted": [
-          "none"
-        ],
-        "rules": [
-          {
-            "link": "RuleOf 05c2dcd8f7"
-          },
-          {
-            "link": "RuleOf 8fe720a4a4"
-          }
-        ],
-        "otherwise": "none"
-      }
-    },
     "RuleOf 05c2dcd8f7": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
@@ -3326,6 +3305,57 @@
           "fallen off",
           "not there"
         ]
+      }
+    },
+    "VariableIs 5d2d2ec2f6": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object softness",
+        "values": [
+          "soft"
+        ]
+      }
+    },
+    "RuleOf 57335c1a9b": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs 5d2d2ec2f6"
+          },
+          {
+            "link": "VariableIs 8384199974"
+          }
+        ],
+        "then": "damaged"
+      }
+    },
+    "MechanismOf 30732ead42": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PickUpAction",
+        "effect": "object damage",
+        "wanted": [
+          "none"
+        ],
+        "rules": [
+          {
+            "link": "RuleOf 05c2dcd8f7"
+          },
+          {
+            "link": "RuleOf 57335c1a9b"
+          },
+          {
+            "link": "RuleOf 8fe720a4a4"
+          }
+        ],
+        "otherwise": "none"
       }
     }
   },
@@ -6432,256 +6462,6 @@
         "is_certain": true,
         "would_show": null,
         "because": ""
-      }
-    },
-    "fa8f11d1a11a2f8a": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "OptionTarget 50e06b3973"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "3a3b89df0af52fcf": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "OptionTarget 9ae0197dce"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "ffe2e4b65f85ef4e": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget a043293c47"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "5b20db4849910afe": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:10:18+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 1,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget b655689f8e"
-        },
-        "says": "take care",
-        "cannot_be_undone": true,
-        "counted_as_damage": "What is spilled counts as damage that cannot be undone, just as what is broken does.",
-        "is_certain": false,
-        "would_show": null,
-        "because": "s3 warns that a fragile object breaks if it is squeezed too hard, and the closing speed of the fingers can drive how hard the squeeze comes on, so a value that is too high may break the grasp candidate if it is fragile, which would be damage that cannot be undone."
-      }
-    },
-    "91da3205bfed8d22": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 10f57ad996"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "e51b43b254cc65d7": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 99bda34486"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "983366014b64d82e": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 33802c5933"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "41c85f360b310976": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget bd0c96925f"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "dafcd3bdfabccf6a": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "WayTarget ae5cc85fb7"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "counted_as_damage": "",
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "0758a45be9756b64": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:10:18+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 1,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "WayTarget 73472d5a2f"
-        },
-        "says": "for",
-        "cannot_be_undone": true,
-        "counted_as_damage": "What is spilled counts as damage that cannot be undone, just as what is broken does.",
-        "is_certain": false,
-        "would_show": null,
-        "because": "s3 warns that a fragile object breaks if it slips from the hand and knocks down onto something, and keeping the hand and the held grasp candidate a distance from everything around that could break prevents that knock, so this way is for avoiding the damage, which would be damage that cannot be undone."
       }
     },
     "f4d117cdef4219f1": {
@@ -11731,6 +11511,256 @@
         "in_light_of": null,
         "is_nature_worked_out": false
       }
+    },
+    "850735df2c0753c6": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "OptionTarget 50e06b3973"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "239c78e3745f0cfa": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "OptionTarget 9ae0197dce"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "e54e02ff3149e73a": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget a043293c47"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "a3b2444c90b36d82": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:10:18+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 1,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget b655689f8e"
+        },
+        "says": "take care",
+        "cannot_be_undone": true,
+        "counted_as_damage": "What is spilled counts as damage that cannot be undone, just as what is broken does.",
+        "is_certain": false,
+        "would_show": null,
+        "because": "s3 warns that a fragile object breaks if it is squeezed too hard, and the closing speed of the fingers can drive how hard the squeeze comes on, so a value that is too high may break the grasp candidate if it is fragile, which would be damage that cannot be undone."
+      }
+    },
+    "f508531643a7082b": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 10f57ad996"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "87b2c0bb5c269235": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 99bda34486"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "4ac62cb038cc0761": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "f53f3f14812ee6d4": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "7a9417fc17236588": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "counted_as_damage": "",
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "c12f291ec7e17d75": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:10:18+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 1,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": "for",
+        "cannot_be_undone": true,
+        "counted_as_damage": "What is spilled counts as damage that cannot be undone, just as what is broken does.",
+        "is_certain": false,
+        "would_show": null,
+        "because": "s3 warns that a fragile object breaks if it slips from the hand and knocks down onto something, and keeping the hand and the held grasp candidate a distance from everything around that could break prevents that knock, so this way is for avoiding the damage, which would be damage that cannot be undone."
+      }
     }
   },
   "nothing to mind": {
@@ -12433,38 +12463,6 @@
     }
   },
   "numbers": {
-    "643cc6d974b31dce": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:10:18+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 1,
-        "situation": {
-          "link": "Situation 35a1d79446"
-        },
-        "target": {
-          "link": "NumberTarget b655689f8e"
-        },
-        "number": 0.25,
-        "keeps_to": [
-          {
-            "link": "MechanismOf ccc9556a42"
-          },
-          {
-            "link": "MechanismOf 2ae37fd5a1"
-          },
-          {
-            "link": "PhaseOf 59014520b1"
-          }
-        ],
-        "cannot_keep": [],
-        "not_shown_by": [
-          "CRAM's simulation without forces"
-        ],
-        "because": "s1 warns that too slow closing may leave the grip too weak, and 0.25 m/s is not that slow. s3 warns that too fast closing can break a fragile object, and 0.25 m/s is moderate, which keeps it safe. s9 asks for gentle closing rather than fast closing that presses the thing until it gives way, and 0.25 m/s meets that. Going below the usual 0.5 m/s avoids pressing too hard without being slower than needed."
-      }
-    },
     "e63c45dd0fb8e1f9": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
@@ -12708,6 +12706,38 @@
         "cannot_keep": [],
         "not_shown_by": [],
         "because": "s8 asks to keep the sharp part of the graspable away from people and hands so nobody is hurt, and room for the graspable on the that one has been measured. The usual 0.05 m is within range and is available."
+      }
+    },
+    "2f36c90a25a4fdaf": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:10:18+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 1,
+        "situation": {
+          "link": "Situation 35a1d79446"
+        },
+        "target": {
+          "link": "NumberTarget b655689f8e"
+        },
+        "number": 0.25,
+        "keeps_to": [
+          {
+            "link": "MechanismOf ccc9556a42"
+          },
+          {
+            "link": "MechanismOf 30732ead42"
+          },
+          {
+            "link": "PhaseOf 59014520b1"
+          }
+        ],
+        "cannot_keep": [],
+        "not_shown_by": [
+          "CRAM's simulation without forces"
+        ],
+        "because": "s1 warns that too slow closing may leave the grip too weak, and 0.25 m/s is not that slow. s3 warns that too fast closing can break a fragile object, and 0.25 m/s is moderate, which keeps it safe. s9 asks for gentle closing rather than fast closing that presses the thing until it gives way, and 0.25 m/s meets that. Going below the usual 0.5 m/s avoids pressing too hard without being slower than needed."
       }
     }
   },

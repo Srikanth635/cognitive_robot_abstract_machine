@@ -1163,27 +1163,6 @@
         ]
       }
     },
-    "MechanismOf 2ae37fd5a1": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "is": "MechanismOf",
-        "action": "PickUpAction",
-        "effect": "object damage",
-        "wanted": [
-          "none"
-        ],
-        "rules": [
-          {
-            "link": "RuleOf 05c2dcd8f7"
-          },
-          {
-            "link": "RuleOf 8fe720a4a4"
-          }
-        ],
-        "otherwise": "none"
-      }
-    },
     "RuleOf 05c2dcd8f7": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
@@ -3100,6 +3079,57 @@
           "fallen off",
           "not there"
         ]
+      }
+    },
+    "VariableIs 5d2d2ec2f6": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "is": "VariableIs",
+        "variable": "object softness",
+        "values": [
+          "soft"
+        ]
+      }
+    },
+    "RuleOf 57335c1a9b": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs 5d2d2ec2f6"
+          },
+          {
+            "link": "VariableIs 8384199974"
+          }
+        ],
+        "then": "damaged"
+      }
+    },
+    "MechanismOf 30732ead42": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "is": "MechanismOf",
+        "action": "PickUpAction",
+        "effect": "object damage",
+        "wanted": [
+          "none"
+        ],
+        "rules": [
+          {
+            "link": "RuleOf 05c2dcd8f7"
+          },
+          {
+            "link": "RuleOf 57335c1a9b"
+          },
+          {
+            "link": "RuleOf 8fe720a4a4"
+          }
+        ],
+        "otherwise": "none"
       }
     }
   },
@@ -5917,204 +5947,6 @@
         "is_certain": true,
         "would_show": null,
         "because": ""
-      }
-    },
-    "08f0315408c7254a": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 105d2bbc74"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget a043293c47"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "96fe605c785e2c40": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 105d2bbc74"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget b655689f8e"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "7ddc12a132b2f4f1": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 105d2bbc74"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 10f57ad996"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "cffcbfd5ee4608ca": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 105d2bbc74"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 99bda34486"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "9d1fbdb2a255297c": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 105d2bbc74"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget 33802c5933"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "5de8e3948e3dd6b8": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T21:27:38+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 3,
-        "situation": {
-          "link": "Situation 105d2bbc74"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "NumberTarget bd0c96925f"
-        },
-        "says": "take care",
-        "cannot_be_undone": true,
-        "counted_as_damage": "",
-        "is_certain": false,
-        "would_show": {
-          "link": "Result a54f925a0f"
-        },
-        "because": "Too small a distance to others lets the held grasp candidate touch and knock against something when it slips, which can break a fragile object that cannot be repaired."
-      }
-    },
-    "cf757862fabc7eee": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 0,
-        "situation": {
-          "link": "Situation 105d2bbc74"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "WayTarget ae5cc85fb7"
-        },
-        "says": null,
-        "cannot_be_undone": false,
-        "is_certain": true,
-        "would_show": null,
-        "because": ""
-      }
-    },
-    "8e23d72aa026239f": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T21:27:38+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "evidence": [],
-        "used": 3,
-        "situation": {
-          "link": "Situation 105d2bbc74"
-        },
-        "what": {
-          "link": "MechanismOf 2ae37fd5a1"
-        },
-        "system": "causes",
-        "target": {
-          "link": "WayTarget 73472d5a2f"
-        },
-        "says": "for",
-        "cannot_be_undone": true,
-        "counted_as_damage": "",
-        "is_certain": false,
-        "would_show": {
-          "link": "Result a54f925a0f"
-        },
-        "because": "Keeping the hand and grasp candidate at a distance from everything around prevents the grasp candidate, if it slips, from knocking down onto something, which could break a fragile object that cannot be repaired."
       }
     },
     "f32a9b344cf8473f": {
@@ -10692,6 +10524,204 @@
         "in_light_of": null,
         "is_nature_worked_out": false
       }
+    },
+    "6a2328533c76685d": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 105d2bbc74"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget a043293c47"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "b6c5a5f85231a3d0": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 105d2bbc74"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget b655689f8e"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "9dc622d33e848dd4": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 105d2bbc74"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 10f57ad996"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "75ff65e2ba29fc5c": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 105d2bbc74"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 99bda34486"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "9d459c08adcd8182": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 105d2bbc74"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget 33802c5933"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "c4089a400cd16970": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 3,
+        "situation": {
+          "link": "Situation 105d2bbc74"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "says": "take care",
+        "cannot_be_undone": true,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": {
+          "link": "Result a54f925a0f"
+        },
+        "because": "Too small a distance to others lets the held grasp candidate touch and knock against something when it slips, which can break a fragile object that cannot be repaired."
+      }
+    },
+    "1a6228620dc7cb83": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 0,
+        "situation": {
+          "link": "Situation 105d2bbc74"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget ae5cc85fb7"
+        },
+        "says": null,
+        "cannot_be_undone": false,
+        "is_certain": true,
+        "would_show": null,
+        "because": ""
+      }
+    },
+    "3d6c2e4a1e5ab084": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "evidence": [],
+        "used": 3,
+        "situation": {
+          "link": "Situation 105d2bbc74"
+        },
+        "what": {
+          "link": "MechanismOf 30732ead42"
+        },
+        "system": "causes",
+        "target": {
+          "link": "WayTarget 73472d5a2f"
+        },
+        "says": "for",
+        "cannot_be_undone": true,
+        "counted_as_damage": "",
+        "is_certain": false,
+        "would_show": {
+          "link": "Result a54f925a0f"
+        },
+        "because": "Keeping the hand and grasp candidate at a distance from everything around prevents the grasp candidate, if it slips, from knocking down onto something, which could break a fragile object that cannot be repaired."
+      }
     }
   },
   "nothing to mind": {
@@ -11612,57 +11642,6 @@
         "because": "Lifting at 0.2 m/s is well below the usual 0.4, so pulling does not press harder on a stuck or heavy grasp candidate (s10), and it is still fast enough that the upward pull beats the sticking force and the grasp candidate comes clear of the table (s2)."
       }
     },
-    "8cbedcba5bf04f90": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T21:27:38+00:00",
-      "answer": {
-        "said_by": "claude-haiku-5-5",
-        "also_said_by": [],
-        "evidence": [
-          {
-            "agrees": true,
-            "what": "knife is held by r_gripper_tool_frame; knife is tilted by 0 degrees; knife is 10 cm higher than before; nothing else moved",
-            "source": "CRAM's simulation without forces",
-            "is_simulation": true,
-            "rests_on": []
-          },
-          {
-            "agrees": true,
-            "what": "knife is held by r_gripper_tool_frame; knife is tilted by 0 degrees; knife is 10 cm higher than before; nothing else moved",
-            "source": "CRAM's simulation without forces",
-            "is_simulation": true,
-            "rests_on": []
-          }
-        ],
-        "used": 3,
-        "situation": {
-          "link": "Situation 105d2bbc74"
-        },
-        "target": {
-          "link": "NumberTarget bd0c96925f"
-        },
-        "number": 0.05,
-        "keeps_to": [
-          {
-            "link": "DispositionOf 365a83a19f"
-          },
-          {
-            "link": "MechanismOf 2ae37fd5a1"
-          },
-          {
-            "link": "PhaseOf 6566f2f6ff"
-          },
-          {
-            "link": "MechanismOf 4c1e180419"
-          }
-        ],
-        "cannot_keep": [],
-        "not_shown_by": [
-          "CRAM's simulation without forces"
-        ],
-        "because": "A distance of 0.05 m, the maximum, keeps the held grasp candidate away from other objects so it does not knock or catch on anything (s3, s11), and keeps hands and people away from its sharp edge (s5)."
-      }
-    },
     "a55440318a9a4a00": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T21:27:47+00:00",
@@ -11737,6 +11716,57 @@
         "cannot_keep": [],
         "not_shown_by": [],
         "because": "Keeping the sharp part at the largest distance in range, 0.05 m, stops a hand or person from reaching the blade, which keeps s4."
+      }
+    },
+    "00d958456bf19f6b": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T21:27:38+00:00",
+      "answer": {
+        "said_by": "claude-haiku-5-5",
+        "also_said_by": [],
+        "evidence": [
+          {
+            "agrees": true,
+            "what": "knife is held by r_gripper_tool_frame; knife is tilted by 0 degrees; knife is 10 cm higher than before; nothing else moved",
+            "source": "CRAM's simulation without forces",
+            "is_simulation": true,
+            "rests_on": []
+          },
+          {
+            "agrees": true,
+            "what": "knife is held by r_gripper_tool_frame; knife is tilted by 0 degrees; knife is 10 cm higher than before; nothing else moved",
+            "source": "CRAM's simulation without forces",
+            "is_simulation": true,
+            "rests_on": []
+          }
+        ],
+        "used": 3,
+        "situation": {
+          "link": "Situation 105d2bbc74"
+        },
+        "target": {
+          "link": "NumberTarget bd0c96925f"
+        },
+        "number": 0.05,
+        "keeps_to": [
+          {
+            "link": "DispositionOf 365a83a19f"
+          },
+          {
+            "link": "MechanismOf 30732ead42"
+          },
+          {
+            "link": "PhaseOf 6566f2f6ff"
+          },
+          {
+            "link": "MechanismOf 4c1e180419"
+          }
+        ],
+        "cannot_keep": [],
+        "not_shown_by": [
+          "CRAM's simulation without forces"
+        ],
+        "because": "A distance of 0.05 m, the maximum, keeps the held grasp candidate away from other objects so it does not knock or catch on anything (s3, s11), and keeps hands and people away from its sharp edge (s5)."
       }
     }
   },

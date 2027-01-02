@@ -1,7 +1,7 @@
 {
-  "b44dd93a22a78ea55116de47f6a5646b7001e124672b5b2457d33be477de36d5": {
+  "6e6d5c3b78bc3f92339d5bfe695ff94ce1d7319e9551b725f4da00566886dd46": {
     "subject": "ActionWithItsSlots: Item.held == True",
-    "note": "The answer was recorded for an earlier wording of this question, in which the facts about Tomato, Cucumber, Fridge, Countertop, KitchenIsland, TrashCan and RecyclingBin were different. Asked once more when only the facts about Countertop and KitchenIsland differed from this wording, claude-haiku-5-5 got it wrong: see rejected_answer.",
+    "note": "The answer was recorded for an earlier wording of this question, in which the facts about Knife, Spoon, Fork, Tomato, Cucumber, Fridge, Countertop, KitchenIsland, TrashCan and RecyclingBin were different. Asked once more when only the facts about Countertop, KitchenIsland, Knife, Spoon and Fork differed from this wording, claude-haiku-5-5 got it wrong: see rejected_answer.",
     "answer": {
       "actions": [
         {
