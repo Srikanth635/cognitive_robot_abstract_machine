@@ -128,6 +128,13 @@ class Bound(Statement):
         return None if self.original is None else self.original.said_by
 
     @property
+    def is_carried_over(self) -> bool:
+        """
+        Whether it rests on what was only said of something more general.
+        """
+        return self.original is not None and self.original.is_carried_over
+
+    @property
     def evidence(self) -> Sequence[Evidence]:
         """
         What was seen for it and against it.

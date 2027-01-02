@@ -7,12 +7,14 @@ import math
 import pytest
 from kr_systems import DOES_NOT_APPLY, NOT_KNOWN, NotKnown
 from kr_systems.knowledge_systems.physics import (
+    CanBeHeldSafely,
     CrushForecast,
     GripForecast,
     LandingForecast,
     NotPositive,
     Origin,
     PhysicalThing,
+    PhysicsSystem,
     PushForecast,
     SpillForecast,
     Trait,
@@ -219,3 +221,21 @@ def test_the_best_case_asks_for_less_and_bears_more():
     least = grip.favourable_setting(wanted_margin=1.0)
     assert least == pytest.approx(grip.careful_setting(wanted_margin=1.0) / 4)
     assert crush.favourable_setting(wanted_margin=1.0) == pytest.approx(40)
+
+
+# %% whether there is a safe press
+
+
+@pytest.mark.parametrize(
+    "bearable, expected",
+    [((200.0, 300.0), True), ((20.0, 30.0), NOT_KNOWN), ((1.0, 2.0), False)],
+)
+def test_no_press_is_safe_only_if_none_is_in_the_best_case(bearable, expected):
+    """
+    It takes 3.7 to 37 newtons to hold it with the usual margin.
+    """
+    held = thing_with(
+        friction_in_hand=(0.1, 1.0), measured_mass=(0.5, 0.5), bearable_press=bearable
+    )
+    with PhysicsSystem.in_use.only(PhysicsSystem()):
+        assert CanBeHeldSafely(thing=held).said is expected

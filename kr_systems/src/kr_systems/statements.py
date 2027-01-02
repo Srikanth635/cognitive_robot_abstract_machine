@@ -68,11 +68,16 @@ class Statement:
     evidence: Sequence[Evidence] = ()
     also_said_by: Sequence[str] = ()
     """Other language models that said the same without knowing of it."""
+    is_carried_over: bool = False
+    """Whether it was said of something more general or similar, and is only taken to hold here."""
 
     @property
     def is_hypothesis(self) -> bool:
-        """Always so for what a model said.  A system can count more as one, such as whatever it expects to happen, whoever that is from."""
-        return self.said_by is not None
+        """
+        Always so for what a model said and for what was carried over.  A system can count more as one, such as whatever it expects to happen,
+        whoever that is from.
+        """
+        return self.said_by is not None or self.is_carried_over
 
     @property
     def counting_evidence(self) -> list[Evidence]:
@@ -88,8 +93,10 @@ class Statement:
         """How far it can be relied on."""
         if self.standing in (Standing.DISAGREED, Standing.MIXED):
             return Trust.DOUBTED
-        if self.standing is Standing.AGREED:
+        if self.standing is Standing.AGREED and not self.is_carried_over:
             return Trust.SIMULATED if all(each.is_simulation for each in self.counting_evidence) else Trust.SEEN
+        if self.is_carried_over:
+            return Trust.GUESSED
         if self.said_by is None:
             return Trust.WRITTEN
         return Trust.AGREED if {*self.also_said_by} - {self.said_by} else Trust.GUESSED

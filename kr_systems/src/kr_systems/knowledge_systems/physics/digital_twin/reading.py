@@ -43,7 +43,7 @@ class MassByDensityOf(ValueOf):
     def __call__(self) -> SimpleInterval:
         body = self.thing.root
         material = self.thing.material_of(body=body)
-        if material is None:
+        if material is None or not body.has_collision():
             return NOT_KNOWN
         lightest = material.mass_when_filling(shapes=body.collision)
         volume = sum(shape.volume for shape in body.collision)
@@ -139,13 +139,19 @@ class PhysicsInWorld(PhysicsSystem):
 
     def describe(self, *, thing: Any) -> Description:
         """
-        As :meth:`PhysicsSystem.describe`, also for an annotation.
+        As :meth:`PhysicsSystem.describe`, also for an annotation or a class of these.
 
         It is asked about by its class and by the material that somebody noted.
         """
+        if isinstance(thing, type) and issubclass(thing, HasRootBody):
+            name, *more_general = self._classes_of(annotation_type=thing)
+            return Description(
+                thing_name=name, sort=name, more_general=tuple(more_general)
+            )
         if not isinstance(thing, HasRootBody):
             return super().describe(thing=thing)
-        words = type(thing).__name__
+        classes = self._classes_of(annotation_type=type(thing))
+        words = classes[0]
         material = self._ask_world(
             question=NotedOf(thing=thing, name="material"), thing=thing
         )
@@ -168,11 +174,29 @@ class PhysicsInWorld(PhysicsSystem):
             )
             for trait_name, answer in answers.items()
             if not isinstance(answer, NotKnown)
+            and trait_name.possible_range.contains(item=answer)
         }
         if TraitName.MEASURED_MASS not in measured_traits:
             measured_traits |= self._mass_by_density(thing=thing)
         return Description(
-            thing_name=thing.root.name.name, sort=words, measured_traits=measured_traits
+            thing_name=thing.root.name.name,
+            sort=words,
+            identity=str(thing.root.name),
+            more_general=classes,
+            material=None if material is NOT_KNOWN else str(material),
+            measured_traits=measured_traits,
+        )
+
+    @staticmethod
+    def _classes_of(*, annotation_type: type[HasRootBody]) -> tuple[str, ...]:
+        """
+        :return: The names of its class and of those that it is derived from, the
+            closest first.
+        """
+        return tuple(
+            each.__name__
+            for each in annotation_type.__mro__
+            if issubclass(each, HasRootBody)
         )
 
     def _mass_by_density(self, *, thing: HasRootBody) -> dict[TraitName, Trait]:

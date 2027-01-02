@@ -15,6 +15,8 @@ from kr_systems import NOT_KNOWN, Evidence, NotKnown, Statement
 from krrood.random_events.interval import Bound, SimpleInterval
 from typing_extensions import Self
 
+from kr_systems.knowledge_systems.physics.exceptions import NoSuchTrait
+
 # %% one trait
 
 
@@ -62,6 +64,50 @@ class TraitName(StrEnum):
     BEARABLE_LANDING_SPEED = "bearable_landing_speed"
     MASS = "mass"
 
+    @classmethod
+    def from_name(cls, *, name: str) -> Self:
+        """
+        :param name: The name of a trait.
+        :raises NoSuchTrait: If there is none of that name.
+        """
+        if name not in cls:
+            raise NoSuchTrait(given=name, possible=tuple(map(str, cls)))
+        return cls(name)
+
+    @property
+    def is_state(self) -> bool:
+        """
+        Whether it says how a single thing is now, so that it tells nothing of others.
+        """
+        return self in (TraitName.MEASURED_MASS, TraitName.FILL_LEVEL, TraitName.MASS)
+
+    @property
+    def depends_on_material(self) -> bool:
+        """
+        Whether it can be very different for a thing of the same form but another
+        material.
+        """
+        forms = (TraitName.BASE_RADIUS, TraitName.INNER_RADIUS, TraitName.INNER_HEIGHT)
+        return not self.is_state and self not in forms
+
+    @property
+    def possible_range(self) -> SimpleInterval:
+        """
+        What it can be at all, in the units of the SI.
+
+        No pair of materials in a household has a friction coefficient above 2.
+        """
+        match self:
+            case TraitName.FRICTION_IN_HAND | TraitName.FRICTION_ON_SURFACE:
+                lowest, highest = Bound.OPEN, 2.0
+            case TraitName.FILL_LEVEL:
+                lowest, highest = Bound.CLOSED, 1.0
+            case _:
+                lowest, highest = Bound.OPEN, math.inf
+        return SimpleInterval.from_data(
+            lower=0.0, upper=highest, left=lowest, right=Bound.CLOSED
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class Trait(Statement):
@@ -94,18 +140,31 @@ class Trait(Statement):
     What was seen for it and against it.
     """
 
+    is_carried_over: bool = False
+    """
+    Whether it was said of a more general kind, or seen on another thing of the same
+    sort, and is only taken to hold here.
+    """
+
     @classmethod
     def from_measurement(
-        cls, *, trait_name: TraitName, measured: float, origin: Origin = Origin.WORLD
+        cls,
+        *,
+        trait_name: TraitName,
+        measured: float,
+        origin: Origin = Origin.WORLD,
+        evidence: tuple[Evidence, ...] = (),
     ) -> Self:
         """
         :param measured: The measured value.
+        :param evidence: Who measured it, if that is known.
         :return: A trait that is known exactly.
         """
         return cls(
             trait_name=trait_name,
             value=Trait.closed_range(lower=measured, upper=measured),
             origin=origin,
+            evidence=evidence,
         )
 
     @staticmethod
@@ -117,12 +176,13 @@ class Trait(Statement):
             lower=lower, upper=upper, left=Bound.CLOSED, right=Bound.CLOSED
         )
 
-    def confront(self, *, observed: float, source: str) -> Self:
+    def confront(self, *, observed: float, source: str, is_simulation: bool) -> Self:
         """
         Holds an observation of a thing of the same sort against the range.
 
         :param observed: What was seen.
         :param source: Who or what has seen it.
+        :param is_simulation: Whether nothing real was looked at.
         :return: The trait with the evidence, and with a range that is wide enough for
             the observation. It never gets narrower, since one thing does not tell how
             much others of its sort differ.
@@ -131,6 +191,7 @@ class Trait(Statement):
             agrees=self.value.contains(item=observed),
             what=f"{self.trait_name} {observed:.3g}",
             source=source,
+            is_simulation=is_simulation,
         )
         widened = Trait.closed_range(
             lower=min(self.value.lower, observed), upper=max(self.value.upper, observed)
@@ -167,6 +228,11 @@ class PhysicalThing:
     sort: str
     """
     The sort of thing that it is, such as ``Mug``.
+    """
+
+    identity: str | None = None
+    """
+    What tells this very thing from all others, or None for a sort of thing.
     """
 
     friction_in_hand: Trait | NotKnown = NOT_KNOWN
@@ -256,6 +322,7 @@ class PhysicalThing:
             ),
             origin=Origin.DERIVED,
             said_by=empty.said_by or full.said_by,
+            is_carried_over=empty.is_carried_over or full.is_carried_over,
         )
 
     @staticmethod
@@ -270,6 +337,14 @@ class PhysicalThing:
         :return: Whether exactly the same is known of both.
         """
         return [*vars(self).values()] == [*vars(other).values()]
+
+    def trait_called(self, *, trait_name: TraitName) -> Trait | NotKnown:
+        """
+        :return: One trait by its name, also one that follows from others.
+        """
+        if trait_name is TraitName.MASS:
+            return self.mass
+        return vars(self)[trait_name]
 
     @property
     def traits(self) -> list[Trait]:

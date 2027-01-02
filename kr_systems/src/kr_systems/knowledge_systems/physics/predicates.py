@@ -16,7 +16,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
-from kr_systems import NotKnown, ValueOf, YesOrNo
+from kr_systems import NOT_KNOWN, NotKnown, ValueOf, YesOrNo
 from krrood.patterns.classproperty import classproperty
 from typing_extensions import Any
 
@@ -303,10 +303,21 @@ class CanBeHeldSafely(YesOrNo):
         """
         Yes, no or not known.
         """
-        needed = PressNeededOf(thing=self.thing, margin=self.margin)()
+        known = PhysicsSystem.in_use().look_up(thing=self.thing)
+        # The margin is in proportion to the setting, so any setting tells the same.
+        grip = GripForecast(thing=known, setting=1.0)
+        crush = CrushForecast(thing=known, setting=1.0)
+        needed = grip.careful_setting(wanted_margin=self.margin)
+        borne = crush.careful_setting(wanted_margin=1.0)
         if isinstance(needed, NotKnown):
             return needed
-        return BearsPress(thing=self.thing, press=needed).said
+        if isinstance(borne, NotKnown):
+            return borne
+        if needed <= borne:
+            return True
+        least_needed = grip.favourable_setting(wanted_margin=self.margin)
+        most_borne = crush.favourable_setting(wanted_margin=1.0)
+        return False if least_needed > most_borne else NOT_KNOWN
 
 
 @dataclass(eq=False, kw_only=True)

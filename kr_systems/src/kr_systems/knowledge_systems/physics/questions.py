@@ -12,17 +12,24 @@ from enum import StrEnum
 
 from kr_systems import (
     DOES_NOT_APPLY,
+    NOT_KNOWN,
     NUMBER,
     Contract,
     NotKnown,
     one_of,
     record,
+    violations,
 )
 from kr_systems.forms import Schema
 from krrood.patterns.called_positionally import called_positionally
 from typing_extensions import Any, Mapping, Sequence
 
-from kr_systems.knowledge_systems.physics.things import Origin, PhysicalThing, Trait, TraitName
+from kr_systems.knowledge_systems.physics.things import (
+    Origin,
+    PhysicalThing,
+    Trait,
+    TraitName,
+)
 
 # %% the form of the answer
 
@@ -90,11 +97,6 @@ class EstimateTraits(Contract[str, PhysicalThing]):
     known: Mapping[TraitName, Trait] = field(default_factory=dict)
     """
     What others know of the thing already, so that nobody is asked for it.
-    """
-
-    highest_friction: float = 2.0
-    """
-    No pair of materials in a household has a higher friction coefficient.
     """
 
     densest_contents: float = 2000.0
@@ -219,9 +221,7 @@ class EstimateTraits(Contract[str, PhysicalThing]):
                 for each in self.estimated_traits
                 if each.trait_name in data
             },
-            **{
-                name: known for name, known in self.known.items() if name not in data
-            },
+            **{name: known for name, known in self.known.items() if name not in data},
         )
 
     @staticmethod
@@ -246,6 +246,26 @@ class EstimateTraits(Contract[str, PhysicalThing]):
     # %% what cannot be right
 
     @called_positionally
+    def can_be_kept(self, about: str, data: Any) -> bool:
+        """
+        :param data: An answer from a file. It may lack what others knew at that time.
+        :return: Whether it has the agreed form, and nothing in it is impossible.
+        """
+        if not isinstance(data, dict):
+            return False
+        spans = {
+            str(each.trait_name): each.schema
+            for each in self.estimated_traits
+            if each.trait_name in data
+        }
+        form = record(**{AnswerField.FOUND: one_of(Found)}, **spans)
+        if violations(form, data):
+            return False
+        return data[AnswerField.FOUND] != Found.THING or not self.check(
+            about, self.read(about, data)
+        )
+
+    @called_positionally
     def check(self, about: str, answer: PhysicalThing) -> list[str]:
         """
         :return: What is wrong with an answer, in sentences for the model.
@@ -253,30 +273,45 @@ class EstimateTraits(Contract[str, PhysicalThing]):
         problems = [
             f"{each.trait_name} has to be more than 0."
             for each in answer.traits
-            if each.value.lower <= 0
+            if not each.value.lower > 0
         ]
         problems += [
-            f"{each.trait_name} cannot be more than {self.highest_friction:g}."
-            for each in (answer.friction_in_hand, answer.friction_on_surface)
-            if each.value.upper > self.highest_friction
+            f"{each.trait_name} cannot be more than {highest:g}."
+            for each in answer.traits
+            if not each.value.upper <= (highest := each.trait_name.possible_range.upper)
         ]
-        empty, full = answer.empty_mass.value, answer.full_mass.value
-        if full.lower < empty.lower or full.upper < empty.upper:
+        if self._is_lighter_when_full(answer=answer):
             problems.append("full_mass cannot be less than empty_mass.")
-        if isinstance(answer.inner_radius, Trait) != isinstance(
-            answer.inner_height, Trait
+        inside = answer.inner_radius, answer.inner_height
+        if (
+            not any(each is NOT_KNOWN for each in inside)
+            and len({*map(type, inside)}) > 1
         ):
             problems.append(
                 "Either both inner_radius and inner_height are null, or neither is."
             )
         return problems or self._problems_with_contents(answer=answer)
 
+    @staticmethod
+    def _is_lighter_when_full(*, answer: PhysicalThing) -> bool:
+        """
+        :return: Whether both masses were given and do not go together.
+        """
+        empty, full = answer.empty_mass, answer.full_mass
+        if not (isinstance(empty, Trait) and isinstance(full, Trait)):
+            return False
+        return (
+            full.value.lower < empty.value.lower or full.value.upper < empty.value.upper
+        )
+
     def _problems_with_contents(self, *, answer: PhysicalThing) -> list[str]:
         """
         :return: What is wrong if the contents would be too heavy for the inside, which
             also finds numbers in a wrong unit.
         """
-        if not isinstance(answer.inner_radius, Trait):
+        inside = answer.inner_radius, answer.inner_height
+        masses = answer.empty_mass, answer.full_mass
+        if not all(isinstance(each, Trait) for each in (*inside, *masses)):
             return []
         radius, height = answer.inner_radius.value, answer.inner_height.value
         largest_volume = math.pi * radius.upper**2 * height.upper

@@ -67,8 +67,9 @@ class Basis(StrEnum):
     @classmethod
     def from_decision(cls, *, decision: Decision) -> Self:
         """
-        One word of a language model among the reasons makes the whole a hypothesis, and
-        the least supported of them says which.
+        One word of a language model among the reasons, or something that was only
+        carried over, makes the whole a hypothesis, and the least supported of them says
+        which.
 
         :return: What a decision of the coordinator rests on.
         """
@@ -82,7 +83,7 @@ class Basis(StrEnum):
             each
             for reason in decision.rests_on
             for each in _statements_behind(reason=reason)
-            if each.said_by is not None
+            if each.said_by is not None or each.is_carried_over
         ]
         if decision.said_by is not None:
             said.append(decision)

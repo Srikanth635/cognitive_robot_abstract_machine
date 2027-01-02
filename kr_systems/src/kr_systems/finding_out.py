@@ -55,10 +55,11 @@ class Trial(enum.StrEnum):
         :return: What would tell it, or None if none of these does.
         """
         told_by = {
-            cls.LIFTING: {"weight", "empty_weight"},
-            cls.GRIPPING: {"deformable", "crushable", "hard", "slippery"},
+            cls.LIFTING: {"weight", "empty_weight", "mass", "empty_mass", "full_mass", "measured_mass"},
+            cls.GRIPPING: {"deformable", "crushable", "hard", "slippery", "friction_in_hand"},
             cls.LOOKING_CLOSELY: {
                 "length", "width", "height", "grip_width", "opening_width", "colour", "form", "has_handle", "opening", "transparent",
+                "fill_level", "base_radius", "inner_radius", "inner_height",
             },
         }  # fmt: skip
         return next(

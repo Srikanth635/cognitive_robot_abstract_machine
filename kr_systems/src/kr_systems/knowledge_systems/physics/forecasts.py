@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from enum import Enum, auto
+from enum import Enum, StrEnum, auto
 
 from kr_systems import (
     DOES_NOT_APPLY,
@@ -58,6 +58,19 @@ class Case(Enum):
         :param trait: A trait of which more is worse.
         """
         return trait.value.upper if self is Case.WORST else trait.value.lower
+
+
+# %% what it matters for
+
+
+class AffectedAction(StrEnum):
+    """
+    The actions that something can go wrong in, as the other systems call them.
+    """
+
+    PICKING_UP = "PickingUp"
+    PLACING = "Placing"
+    TRANSPORTING = "Transporting"
 
 
 # %% what all forecasts have in common
@@ -117,12 +130,21 @@ class Forecast(Statement, ABC):
         The names of the traits that it rests on.
         """
 
+    @classproperty
+    @abstractmethod
+    def affected_actions(cls) -> tuple[AffectedAction, ...]:
+        """
+        The actions that go wrong if it does.
+        """
+
     @property
     def used_traits(self) -> tuple[Trait | NotKnown, ...]:
         """
         The traits that it rests on, also those that are not known.
         """
-        return tuple(getattr(self.thing, each) for each in self.used_trait_names)
+        return tuple(
+            self.thing.trait_called(trait_name=each) for each in self.used_trait_names
+        )
 
     @property
     def missing_traits(self) -> tuple[TraitName, ...]:
@@ -132,7 +154,7 @@ class Forecast(Statement, ABC):
         return tuple(
             name
             for name in self.used_trait_names
-            if getattr(self.thing, name) is NOT_KNOWN
+            if self.thing.trait_called(trait_name=name) is NOT_KNOWN
         )
 
     @abstractmethod
@@ -238,6 +260,16 @@ class Forecast(Statement, ABC):
         return next((each for each in said if each is not None), None)
 
     @property
+    def is_carried_over(self) -> bool:
+        """
+        Whether one of the traits was only said of something more general.
+        """
+        return any(
+            isinstance(each, Trait) and each.is_carried_over
+            for each in self.used_traits
+        )
+
+    @property
     def is_hypothesis(self) -> bool:
         """
         Always, since it is about what has not happened yet.
@@ -330,6 +362,10 @@ class GripForecast(Forecast):
     def used_trait_names(cls) -> tuple[TraitName, ...]:
         return TraitName.FRICTION_IN_HAND, TraitName.MASS
 
+    @classproperty
+    def affected_actions(cls) -> tuple[AffectedAction, ...]:
+        return AffectedAction.PICKING_UP, AffectedAction.TRANSPORTING
+
     def margin_in_case(self, *, case: Case) -> float:
         friction = case.helping_value(trait=self.thing.friction_in_hand)
         mass = case.harming_value(trait=self.thing.mass)
@@ -355,6 +391,10 @@ class CrushForecast(Forecast):
     @classproperty
     def used_trait_names(cls) -> tuple[TraitName, ...]:
         return (TraitName.BEARABLE_PRESS,)
+
+    @classproperty
+    def affected_actions(cls) -> tuple[AffectedAction, ...]:
+        return AffectedAction.PICKING_UP, AffectedAction.TRANSPORTING
 
     def margin_in_case(self, *, case: Case) -> float:
         return case.helping_value(trait=self.thing.bearable_press) / self.setting
@@ -388,6 +428,10 @@ class PushForecast(Forecast):
     def used_trait_names(cls) -> tuple[TraitName, ...]:
         return TraitName.BASE_RADIUS, TraitName.FRICTION_ON_SURFACE
 
+    @classproperty
+    def affected_actions(cls) -> tuple[AffectedAction, ...]:
+        return AffectedAction.PICKING_UP, AffectedAction.PLACING
+
     def margin_in_case(self, *, case: Case) -> float:
         base_radius = case.helping_value(trait=self.thing.base_radius)
         friction = case.harming_value(trait=self.thing.friction_on_surface)
@@ -411,6 +455,10 @@ class LandingForecast(Forecast):
     @classproperty
     def used_trait_names(cls) -> tuple[TraitName, ...]:
         return (TraitName.BEARABLE_LANDING_SPEED,)
+
+    @classproperty
+    def affected_actions(cls) -> tuple[AffectedAction, ...]:
+        return (AffectedAction.PLACING,)
 
     def margin_in_case(self, *, case: Case) -> float:
         bearable = case.helping_value(trait=self.thing.bearable_landing_speed)
@@ -456,6 +504,10 @@ class SpillForecast(Forecast):
     def used_trait_names(cls) -> tuple[TraitName, ...]:
         return TraitName.INNER_RADIUS, TraitName.INNER_HEIGHT, TraitName.FILL_LEVEL
 
+    @classproperty
+    def affected_actions(cls) -> tuple[AffectedAction, ...]:
+        return AffectedAction.PICKING_UP, AffectedAction.TRANSPORTING
+
     @property
     def goes_well(self) -> bool | NotKnown:
         """
@@ -482,6 +534,9 @@ class SpillForecast(Forecast):
         # describes the slowest wave that goes from wall to wall.
         shape = float(jnp_zeros(1, 1)[0])
         frequency = math.sqrt(
-            shape * standard_gravity / inner_radius * math.tanh(shape * depth / inner_radius)
+            shape
+            * standard_gravity
+            / inner_radius
+            * math.tanh(shape * depth / inner_radius)
         )
         return inner_radius * frequency * self.setting / standard_gravity

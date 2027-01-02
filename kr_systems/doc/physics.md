@@ -2,8 +2,8 @@
 
 It says what will physically happen to a thing, and how much is enough: whether it slips out of the hand, breaks under the fingers, tips
 over when something runs into it, lands too hard, or keeps its contents. It is a system of its own beside frames, properties, image schemas
-and causes. It needs none of them, and none of them knows it. The [common core](shared.md) and, for things in the digital
-twin, the [world agent](world_agent.md) have to be installed.
+and causes. It needs none of them, and none of them knows it. It builds on the [common core](shared.md) and, for things in the digital
+twin, on the [world agent](world_agent.md).
 
 It only gives advice, in newtons and metres per second. Positions and movements stay with Coraplex and Giskard.
 
@@ -39,8 +39,23 @@ So every trait is a range. The answer is yes or no only if it is so over the who
 | What counts most | |
 |---|---|
 | 1. The digital twin | mass, how full it is, friction and base, as far as it says so |
-| 2. What was seen on this very thing | `physics.observe(...)` |
-| 3. The estimate for its sort | a hypothesis that names the model, and gets wider with what was seen, never narrower |
+| 2. What was seen on this very thing | `physics.observe(...)` or `learn_by_acting(...)` |
+| 3. What is known of its sort | an estimate that names the model, or what other systems say of its size and weight. It gets wider with what was seen, never narrower |
+| 4. A more general kind | a ceramic mug goes by `Mug`: by its class, by its name, and then by the families that the frames know. Always a guess (`is_carried_over`) |
+| 5. A model | only if a trait is still missing, and only inside of `asking` |
+
+These are the steps that [every system](shared.md) goes through. `find_out` says which one gave the answer:
+
+```python
+found = physics.find_out(thing=mug, property_name="friction_in_hand")
+found.value, found.step, found.trust      # a range, "worked out", GUESSED
+```
+
+* **Another material:** if a thing is made of something that its more general kind usually is not, only its form is carried over. So a paper cup does
+  not bear what a cup bears. Whether a word is a material comes from the other systems or from a note in the digital twin.
+* **What cannot be right is left out:** `observe` refuses a friction of 0 or 5 or a negative mass, and the digital twin is not believed in that either. A
+  kept estimate that is impossible or damaged counts as not there, so it is asked for again, and the rest of the file stays usable.
+* **What one thing is like now**, its weight with contents and how full it is, says nothing of others of its sort.
 
 Everything else is as in the other systems: contracts with fixed checks, asking only inside of `asking`, a file of what was learned,
 predicates and values for EQL, `stored` as the domain of variables, and forecasts that are hypotheses until something was seen.
@@ -76,7 +91,7 @@ with PhysicsSystem.in_use.only(physics), physics.asking(Claude(client=anthropic.
 
 ## How well it does
 
-`comparison/` holds it against MuJoCo, with friction and mass given, so this tests the laws and not the estimates.
+It was held against MuJoCo before it came into this package, with friction and mass given, so this tests the laws and not the estimates.
 
 | | |
 |---|---|
@@ -87,8 +102,8 @@ with PhysicsSystem.in_use.only(physics), physics.asking(Claude(client=anthropic.
 
 ### Is a real movement gentler than the formula?
 
-Hardly. The simulated PR2 has its hand at full speed within one tick of 0.05 s. `comparison/with_recorded_carrying.py` works out how far the
-liquid rises in a mug that is 80 % full while it is carried 25 cm sideways, from the recorded movement:
+Hardly. The simulated PR2 has its hand at full speed within one tick of 0.05 s. From the recorded movement we worked out how far the
+liquid rises in a mug that is 80 % full while it is carried 25 cm sideways:
 
 | Speed | Rise in a narrow and in a wide mug | Room up to the rim | Rise by the formula for one sudden start |
 |---|---|---|---|
@@ -137,10 +152,7 @@ This system does not know the coordinator, and works alone as before.
 ## Try it
 
 ```
-pip install -e ../knowledge-core -e ../world-agent -e .
-python -m pytest test                                      # needs no key
-python comparison/with_small_scenes.py 300                 # about 10 seconds
-python comparison/with_robot_runs.py /mnt/project-files    # the earlier runs
+CRAM_ORM_BUILD=never python -m pytest --confcutdir=test/kr_systems_test test/kr_systems_test/test_knowledge_systems/test_physics    # needs no key
 ```
 
 | Package | |

@@ -17,7 +17,12 @@ from kr_systems.basic_facts import (
 from krrood.patterns.called_positionally import called_positionally
 from typing_extensions import Iterator, Mapping
 
-from kr_systems.knowledge_systems.physics.things import Origin, PhysicalThing, Trait, TraitName
+from kr_systems.knowledge_systems.physics.things import (
+    Origin,
+    PhysicalThing,
+    Trait,
+    TraitName,
+)
 
 TOLD: Mapping[TraitName, tuple[BasicFact, float]] = {
     TraitName.EMPTY_MASS: (BasicFact.EMPTY_MASS, 1.0),
@@ -34,14 +39,14 @@ By the trait, what it means for everybody, and what it is multiplied by for that
 def claims_of(thing: PhysicalThing) -> Iterator[Claim]:
     """
     :param thing: A sort of thing, or a single one.
-    :return: What is known of its size and weight.
+    :return: What is known of its size and weight itself, and not only carried over.
     """
     for name, (fact, factor) in TOLD.items():
         trait = vars(thing).get(name)
-        if isinstance(trait, Trait):
+        if isinstance(trait, Trait) and not trait.is_carried_over:
             yield _claim(thing=thing, trait=trait, fact=fact, factor=factor)
     inside = thing.inner_radius
-    if isinstance(inside, Trait):
+    if isinstance(inside, Trait) and not inside.is_carried_over:
         # whatever has room inside is hollow
         yield Claim(
             kind=thing.sort,
@@ -95,7 +100,7 @@ def _claim(
         value=Extent(low=trait.value.lower * factor, high=trait.value.upper * factor),
         rank=_rank_of(trait=trait),
         told_by="physics",
-        thing=thing.thing_name if is_of_one else None,
+        thing=thing.identity if is_of_one else None,
         said_by=trait.said_by,
         evidence=trait.evidence,
     )

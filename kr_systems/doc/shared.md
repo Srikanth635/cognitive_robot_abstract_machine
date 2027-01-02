@@ -59,7 +59,7 @@ How each system gets its observations:
 
 ## What nobody has said
 
-Every system but the physics goes through the same steps for whatever it is asked. The frames and the properties are asked about a thing (`FindsOut`):
+Every system goes through the same steps for whatever it is asked. The frames, the properties and the physics are asked about a thing (`FindsOut`):
 
 ```python
 found = properties.find_out(thing="coffee mug", property_name="weight")
@@ -68,9 +68,10 @@ found.value, found.step, found.trust, found.because       # of a Mug, "worked ou
 
 1. `LOOKED`: the world says so of this very thing, also if nobody knows what it is.
 2. `TRIED`: it was learned earlier with `learn_by_acting`, such as by lifting it. That is kept as long as the system object.
+   The physics also keeps it for the sort of thing, in its file.
 3. `RECALLED`: it is stored for such things.
 4. `WORKED_OUT`: it follows by rules, or from a more general kind: a coffee mug is a mug. The latter is never more than a guess.
-   The properties also go by the families that the frames know, if both are in the same `BasicFacts`.
+   The properties and the physics also go by the families that the frames know, if they are in the same `BasicFacts`.
    A kind that only other systems know, such as a can, counts there with the size and weight that they tell.
 5. `ASKED`: only now is a model asked, and only inside of `asking`. Its answer is kept, so the next time it is recalled.
 6. `NOT_KNOWN`: then `found.trial` says what could be tried, and `found.affected_actions` where care is needed.

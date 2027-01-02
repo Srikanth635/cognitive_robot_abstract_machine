@@ -63,6 +63,80 @@ class ThingNotRecognized(PhysicsError):
 
 
 @dataclass(kw_only=True)
+class NoSuchTrait(PhysicsError):
+    """
+    Raised when somebody asks about or observes a trait that there is not.
+    """
+
+    given: str
+    """
+    The name that was given.
+    """
+
+    possible: tuple[str, ...]
+    """
+    The names that there are.
+    """
+
+    def error_message(self) -> str:
+        return f"There is no physical trait {self.given!r}."
+
+    def suggest_correction(self) -> str:
+        return f"Use one of {', '.join(self.possible)}."
+
+
+@dataclass(kw_only=True)
+class ImpossibleObservation(PhysicsError):
+    """
+    Raised when something was observed that no thing can have.
+    """
+
+    trait_name: str
+    """
+    The trait.
+    """
+
+    observed: float
+    """
+    What was given for it.
+    """
+
+    possible: str
+    """
+    What it can be, in words.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.trait_name} cannot be {self.observed:g}."
+
+    def suggest_correction(self) -> str:
+        return f"It has to be {self.possible}, in the units of the SI."
+
+
+@dataclass(kw_only=True)
+class StateOfNoSingleThing(PhysicsError):
+    """
+    Raised when something is observed of a sort that only one thing can have at a time.
+    """
+
+    trait_name: str
+    """
+    The trait.
+    """
+
+    sort: str
+    """
+    The sort of thing that it was said of.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.trait_name} says how one thing is now, and nothing of every {self.sort}."
+
+    def suggest_correction(self) -> str:
+        return "Give the thing itself, or observe empty_mass or full_mass of the sort."
+
+
+@dataclass(kw_only=True)
 class NoSingleMotor(PhysicsError):
     """
     Raised when it is not one motor that closes both fingers of a simulated hand.
