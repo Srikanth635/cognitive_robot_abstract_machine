@@ -151,7 +151,7 @@ def test_an_action_inherits_what_it_does_not_change(knowledge):
     assert issubclass(scooping, general) and issubclass(pouring, general) and general.is_general
     assert knowledge.slots(pouring)["amount"].typical == 200.0 and knowledge.slots(scooping)["amount"].typical == 30.0
     conditions = [x.condition for x in knowledge.expectations(pouring)]
-    assert len(conditions) == len(set(conditions)) == 5
+    assert len(conditions) == len(set(conditions)) == 6
     assert conditions.index("source.held == True") < conditions.index("robot.location == target.location")
     action = pouring(robot=Robot(), substance=knowledge.kind("Substance")(), source=Cup(), target=Bowl())
     action.target.observe("capacity", 400.0)
