@@ -1,7 +1,7 @@
 {
-  "05fbb1a87a9cf89b99cf56d9d7ca98d4117fd37a5524f9b9735262e4feb5f150": {
+  "dbbc8cf9601c2ef50b9a95ecde64acf91a34045429696b9f8707273eef620172": {
     "subject": "ActionWithItsSlots: Item.held == True",
-    "note": "The answer was recorded for an earlier wording of this question, in which the facts about Knife, Spoon, Fork, Tomato, Cucumber, Fridge, Countertop, KitchenIsland, TrashCan and RecyclingBin were different, and Pouring, Scooping and Transferring did not expect an open source. Asked once more when only the facts about Countertop, KitchenIsland, Knife, Spoon and Fork differed from this wording, claude-haiku-5-5 got it wrong: see rejected_answer.",
+    "note": "The answer was recorded for an earlier wording of this question, in which the facts about Bottle, WaterBottle, WineBottle, Lid, Peach, Knife, Spoon, Fork, Tomato, Cucumber, Fridge, Countertop, KitchenIsland, TrashCan and RecyclingBin were different, and Pouring, Scooping and Transferring did not expect an open source; there was no Parcel, there was no Carrying, and Brewing, Cooking, Laundering, Packing and Wrapping did not expect what they set down to be held. Asked once more when only the facts about Countertop, KitchenIsland, Knife, Spoon and Fork differed from this wording, claude-haiku-5-5 got it wrong: see rejected_answer.",
     "answer": {
       "actions": [
         {

@@ -1867,50 +1867,74 @@
    ],
    "defaults": {
     "width": {
-     "value": 75.0,
+     "value": 80.0,
      "confidence": 0.6,
-     "least": 56.0,
-     "most": 98.0
+     "least": 60.0,
+     "most": 95.0
     },
     "height": {
-     "value": 280.0,
+     "value": 300.0,
      "confidence": 0.6,
      "least": 200.0,
-     "most": 390.0
+     "most": 350.0
     },
     "length": {
-     "value": 75.0,
+     "value": 80.0,
      "confidence": 0.6,
-     "least": 56.0,
-     "most": 98.0
+     "least": 60.0,
+     "most": 95.0
     },
     "weight": {
      "value": 0.9,
      "confidence": 0.5,
-     "least": 0.36,
-     "most": 1.8
+     "least": 0.1,
+     "most": 1.6
     },
     "capacity": {
-     "value": 750.0,
+     "value": 1000.0,
      "confidence": 0.6,
-     "least": 450.0,
-     "most": 1200.0
+     "least": 500.0,
+     "most": 1500.0
     },
     "location": {
      "value": "Countertop",
      "confidence": 0.6
     },
     "material": {
-     "value": "glass",
-     "confidence": 0.75
+     "value": "plastic",
+     "confidence": 0.55,
+     "others": [
+      [
+       "glass",
+       0.4
+      ],
+      [
+       "steel",
+       0.05
+      ]
+     ]
     },
     "form": {
      "value": "cylinder",
      "confidence": 0.8
     },
     "colour": {
-     "value": "green",
-     "confidence": 0.5
+     "value": "clear",
+     "confidence": 0.55,
+     "others": [
+      [
+       "green",
+       0.2
+      ],
+      [
+       "brown",
+       0.1
+      ],
+      [
+       "blue",
+       0.05
+      ]
+     ]
     }
    },
    "parts": [
@@ -1963,10 +1987,6 @@
     "material": {
      "value": "plastic",
      "confidence": 0.75
-    },
-    "colour": {
-     "value": "clear",
-     "confidence": 0.5
     }
    }
   },
@@ -2003,6 +2023,20 @@
     "location": {
      "value": "Shelf",
      "confidence": 0.6
+    },
+    "capacity": {
+     "value": 750.0,
+     "confidence": 0.6,
+     "least": 450.0,
+     "most": 1200.0
+    },
+    "material": {
+     "value": "glass",
+     "confidence": 0.75
+    },
+    "colour": {
+     "value": "green",
+     "confidence": 0.5
     }
    }
   },
@@ -2027,6 +2061,28 @@
     "colour": {
      "value": "yellow",
      "confidence": 0.5
+    },
+    "width": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 98.0
+    },
+    "length": {
+     "value": 75.0,
+     "confidence": 0.6,
+     "least": 56.0,
+     "most": 98.0
+    },
+    "capacity": {
+     "value": 750.0,
+     "confidence": 0.6,
+     "least": 450.0,
+     "most": 1200.0
+    },
+    "material": {
+     "value": "glass",
+     "confidence": 0.75
     }
    }
   },
@@ -3474,8 +3530,14 @@
      "confidence": 0.6
     },
     "material": {
-     "value": "steel",
-     "confidence": 0.75
+     "value": "glass",
+     "confidence": 0.6,
+     "others": [
+      [
+       "steel",
+       0.3
+      ]
+     ]
     },
     "form": {
      "value": "disc",
@@ -6629,106 +6691,6 @@
    ]
   },
   {
-   "name": "MilkCarton",
-   "parent": "Carton",
-   "summary": "A tall carton of milk.",
-   "origin": "handwritten",
-   "defaults": {
-    "width": {
-     "value": 70.0,
-     "confidence": 0.7,
-     "least": 60.0,
-     "most": 95.0
-    },
-    "height": {
-     "value": 200.0,
-     "confidence": 0.7,
-     "least": 150.0,
-     "most": 250.0
-    },
-    "weight": {
-     "value": 0.7,
-     "confidence": 0.4,
-     "least": 0.1,
-     "most": 1.1
-    },
-    "location": {
-     "value": "Fridge",
-     "confidence": 0.8,
-     "because": "milk goes off",
-     "others": [
-      [
-       "Countertop",
-       0.2
-      ]
-     ]
-    },
-    "material": {
-     "value": "cardboard",
-     "confidence": 0.85,
-     "others": [
-      [
-       "plastic",
-       0.1
-      ]
-     ]
-    },
-    "form": {
-     "value": "box",
-     "confidence": 0.9,
-     "others": [
-      [
-       "cylinder",
-       0.08
-      ]
-     ]
-    },
-    "length": {
-     "value": 75.0,
-     "confidence": 0.6,
-     "least": 60.0,
-     "most": 95.0
-    },
-    "finish": {
-     "value": "matt",
-     "confidence": 0.6
-    },
-    "capacity": {
-     "value": 1000.0,
-     "confidence": 0.7,
-     "least": 500.0,
-     "most": 1500.0
-    }
-   },
-   "parts": [
-    {
-     "name": "cap",
-     "kind": "ScrewCap",
-     "confidence": 0.9
-    }
-   ],
-   "traits": [
-    {
-     "name": "perishable",
-     "value": true,
-     "confidence": 0.95
-    },
-    {
-     "name": "keep_upright",
-     "value": true,
-     "confidence": 0.9
-    },
-    {
-     "name": "lasts_once_open",
-     "value": 4.0,
-     "confidence": 0.6,
-     "unit": "days",
-     "least": 3.0,
-     "most": 7.0
-    }
-   ]
-  },
-  {
    "name": "Condiment",
    "parent": "Seasoning",
    "summary": "A ready-made sauce or paste added to food for flavour.",
@@ -7331,6 +7293,65 @@
    }
   },
   {
+   "name": "Parcel",
+   "parent": "Item",
+   "summary": "Something packed and closed that comes by post.",
+   "origin": "handwritten",
+   "defaults": {
+    "width": {
+     "value": 200.0,
+     "confidence": 0.4,
+     "least": 100.0,
+     "most": 400.0
+    },
+    "height": {
+     "value": 150.0,
+     "confidence": 0.4,
+     "least": 50.0,
+     "most": 300.0
+    },
+    "length": {
+     "value": 300.0,
+     "confidence": 0.4,
+     "least": 150.0,
+     "most": 600.0
+    },
+    "weight": {
+     "value": 2.0,
+     "confidence": 0.4,
+     "least": 0.3,
+     "most": 6.0
+    },
+    "location": {
+     "value": "SideTable",
+     "confidence": 0.4
+    },
+    "material": {
+     "value": "cardboard",
+     "confidence": 0.9
+    },
+    "form": {
+     "value": "box",
+     "confidence": 0.9
+    },
+    "colour": {
+     "value": "brown",
+     "confidence": 0.8,
+     "others": [
+      [
+       "white",
+       0.1
+      ]
+     ]
+    },
+    "has_handle": {
+     "value": false,
+     "confidence": 0.9
+    }
+   },
+   "why_here": "It comes closed, so it is brought somewhere as a whole and nothing is stored in it."
+  },
+  {
    "name": "ToiletPaper",
    "parent": "Disposable",
    "summary": "A roll of thin paper for the toilet.",
@@ -7421,5 +7442,20 @@
    ],
    "defaults": {}
   }
- ]
+ ],
+ "defaults": {
+  "MilkCarton": {
+   "location": {
+    "value": "Fridge",
+    "confidence": 0.8,
+    "because": "milk goes off",
+    "others": [
+     [
+      "Countertop",
+      0.2
+     ]
+    ]
+   }
+  }
+ }
 }

@@ -1,7 +1,7 @@
 {
-  "a3b70847dc528ed1c0cba61d8da38f048dc22731157a5f682642e4c9c72403d4": {
+  "855d38a5bf0d67b44a16b224e0950a18b0c47ad9c74fc115f2dfa88c68697c2b": {
     "subject": "TableContract: a table for soup",
-    "note": "Recorded for an earlier wording of this question, in which the facts about Knife, Spoon, Fork, Tomato and Cucumber were different. The model was not asked again.",
+    "note": "Recorded for an earlier wording of this question, in which the facts about Bottle, WaterBottle, WineBottle, Lid, Peach, Knife, Spoon, Fork, Tomato and Cucumber were different, and there was no Parcel. The model was not asked again.",
     "answer": {
       "occasion": "soup",
       "summary": "Soup is eaten from a bowl with a spoon, with bread alongside, at a table set for one person per place.",
@@ -305,9 +305,9 @@
       ]
     }
   },
-  "a0f799da3306599e170c86f4f10bb7e10a1094d21a24f1f35b4a350250fe4e33": {
+  "3e2fcb1b18c41520fe2a92d2ea35d51d6f8da3eb24b85b2ba6b5f4cc43ef2b2e": {
     "subject": "StateContract: a room that is childproof",
-    "note": "Recorded for an earlier wording of this question, in which the facts about Knife, Spoon, Fork, Tomato, Cucumber, Fridge, Countertop, KitchenIsland, TrashCan and RecyclingBin were different, and Pouring, Scooping and Transferring did not expect an open source. The model was not asked again.",
+    "note": "Recorded for an earlier wording of this question, in which the facts about Bottle, WaterBottle, WineBottle, Lid, Peach, Knife, Spoon, Fork, Tomato, Cucumber, Fridge, Countertop, KitchenIsland, TrashCan and RecyclingBin were different, and Pouring, Scooping and Transferring did not expect an open source; there was no Parcel, there was no Carrying, and Brewing, Cooking, Laundering, Packing and Wrapping did not expect what they set down to be held. The model was not asked again.",
     "answer": {
       "word": "childproof",
       "parent": null,

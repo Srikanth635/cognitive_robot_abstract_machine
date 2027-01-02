@@ -72,7 +72,7 @@
         },
         "colour": {
           "value": "green",
-          "confidence": 0.8,
+          "confidence": 0.6,
           "because": "",
           "others": [
             [
@@ -209,11 +209,11 @@
           "others": [
             [
               "red",
-              0.4
+              0.2
             ],
             [
               "yellow",
-              0.4
+              0.2
             ]
           ]
         },
@@ -615,7 +615,7 @@
       "defaults": {
         "location": {
           "value": "Pantry",
-          "confidence": 0.8,
+          "confidence": 0.6,
           "because": "dried",
           "others": [
             [
@@ -1939,8 +1939,7 @@
         }
       ],
       "topics": [],
-      "formerly": [],
-      "why_here": "It is often made at home, without gas."
+      "formerly": []
     },
     {
       "name": "Broth",
@@ -2389,15 +2388,15 @@
         "others": [
           [
             "plastic",
-            0.4
+            0.3
           ],
           [
             "ceramic",
-            0.2
+            0.15
           ],
           [
             "glass",
-            0.2
+            0.15
           ]
         ]
       },

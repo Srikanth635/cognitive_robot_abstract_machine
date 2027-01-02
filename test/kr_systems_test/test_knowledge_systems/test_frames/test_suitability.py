@@ -31,6 +31,7 @@ OPEN_TO_EVERYTHING = {
     ("Removing", "target"), ("Replacing", "target"), ("Assembling", "target"), ("Fixing", "target"),
     ("Attaching", "target"), ("Attaching", "base"), ("Packing", "target"), ("Inspecting", "target"),
     ("InspectingInLight", "target"), ("LookingInto", "target"), ("MovingFurniture", "destination"),
+    ("Carrying", "target"), ("Carrying", "destination"),
 }  # fmt: skip
 
 

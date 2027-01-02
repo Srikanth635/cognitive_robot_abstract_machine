@@ -24,6 +24,7 @@ from kr_systems.knowledge_systems.frames.frame_classes.exceptions import Describ
 from kr_systems.knowledge_systems.frames.knowledge.checks import check_actions, check_event
 from kr_systems.knowledge_systems.frames.knowledge.describer import Describer
 from kr_systems.knowledge_systems.frames.knowledge.wording import Wording, household_words, misspelled
+from kr_systems.knowledge_systems.frames.writing.library import HERE, Supplement
 
 WORLD = json.loads((pathlib.Path(__file__).parents[4] / "kr_systems" / "demos" / "frames" / "example_world.json").read_text())
 
@@ -365,3 +366,42 @@ def test_everything_in_the_library_passes_the_checks():
 def test_the_same_can_be_said_in_other_ways(text, action, target):
     ((kind, filled),) = goals(shown(text, world=WORLD | {"surfaces": WORLD["surfaces"] | {"shelf_1": "Shelf"}}))
     assert (kind, filled["target"]) == (action, target)
+
+
+# %% one place for each fact
+
+
+def test_nothing_usual_is_said_of_more_than_all_things():
+    library, supplement = Library(), Supplement()
+    described = [*library._kinds.values(), *supplement._kinds.values()]
+    defaults = [each for kind in described for each in kind.defaults.values()]
+    defaults += [each for more in supplement._defaults.values() for each in more.values()]
+    assert all(each.confidence + sum(chance for _, chance in each.others) <= 1 + 1e-9 for each in defaults)
+
+
+def test_no_kind_is_described_in_two_files():
+    names = [
+        kind["name"]
+        for name in ("example_things.json", "household_things.json", "model_things.json")
+        for kind in json.loads((HERE / name).read_text())["kinds"]
+    ]
+    assert len(names) == len(set(names))
+
+
+def test_no_word_leads_away_from_a_frame_of_that_name():
+    words = household_words()["things"]
+    own = {*Library().kind_names, *Supplement().kind_names}
+    assert not [word for word, kind in words.items() if word in own and word != kind]
+
+
+def test_milk_is_in_the_fridge_at_home_and_on_the_countertop_in_the_examples():
+    at_home, example = Library()._kinds["MilkCarton"], ExampleDescriber()._kinds["MilkCarton"]
+    assert (at_home.defaults["location"].value, example.defaults["location"].value) == ("Fridge", "Countertop")
+    assert at_home.defaults["weight"] == example.defaults["weight"]
+
+
+def test_carrying_takes_something_in_the_hand_along():
+    knowledge = KnowledgeBase(describer=Library())
+    carrying = knowledge.action_or_new("Carrying")
+    assert [(each.condition, each.otherwise.action) for each in knowledge.expectations(carrying)] == [("target.held == True", "PickingUp")]
+    assert [each.action for each in carrying.described_by.steps] == ["Navigating"]

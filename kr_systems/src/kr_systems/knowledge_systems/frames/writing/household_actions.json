@@ -2294,6 +2294,15 @@
       "target": "place",
       "others": []
      }
+    },
+    {
+     "condition": "target.held == True",
+     "sentence": "the target is in the hand",
+     "otherwise": {
+      "action": "PickingUp",
+      "target": "target",
+      "others": []
+     }
     }
    ],
    "steps": [
@@ -2337,11 +2346,27 @@
     {
      "slot": "target.cooked",
      "holds": "False"
+    },
+    {
+     "slot": "target.held",
+     "holds": "True"
+    },
+    {
+     "slot": "robot.hand_empty",
+     "holds": "False"
     }
    ],
    "after": [
     {
      "slot": "target.cooked",
+     "holds": "True"
+    },
+    {
+     "slot": "target.held",
+     "holds": "False"
+    },
+    {
+     "slot": "robot.hand_empty",
      "holds": "True"
     }
    ],
@@ -2806,6 +2831,15 @@
       "target": "machine.location",
       "others": []
      }
+    },
+    {
+     "condition": "container.held == True",
+     "sentence": "the container is in the hand",
+     "otherwise": {
+      "action": "PickingUp",
+      "target": "container",
+      "others": []
+     }
     }
    ],
    "steps": [
@@ -2858,11 +2892,27 @@
     {
      "slot": "target.ready",
      "holds": "False"
+    },
+    {
+     "slot": "container.held",
+     "holds": "True"
+    },
+    {
+     "slot": "robot.hand_empty",
+     "holds": "False"
     }
    ],
    "after": [
     {
      "slot": "target.ready",
+     "holds": "True"
+    },
+    {
+     "slot": "container.held",
+     "holds": "False"
+    },
+    {
+     "slot": "robot.hand_empty",
      "holds": "True"
     }
    ],
@@ -5096,6 +5146,15 @@
       "target": "target.location",
       "others": []
      }
+    },
+    {
+     "condition": "target.held == True",
+     "sentence": "the target is in the hand",
+     "otherwise": {
+      "action": "PickingUp",
+      "target": "target",
+      "others": []
+     }
     }
    ],
    "steps": [
@@ -5136,11 +5195,27 @@
     {
      "slot": "target.covered",
      "holds": "False"
+    },
+    {
+     "slot": "target.held",
+     "holds": "True"
+    },
+    {
+     "slot": "robot.hand_empty",
+     "holds": "False"
     }
    ],
    "after": [
     {
      "slot": "target.covered",
+     "holds": "True"
+    },
+    {
+     "slot": "target.held",
+     "holds": "False"
+    },
+    {
+     "slot": "robot.hand_empty",
      "holds": "True"
     }
    ],
@@ -7887,6 +7962,15 @@
       "target": "target.location",
       "others": []
      }
+    },
+    {
+     "condition": "target.held == True",
+     "sentence": "the target is in the hand",
+     "otherwise": {
+      "action": "PickingUp",
+      "target": "target",
+      "others": []
+     }
     }
    ],
    "steps": [
@@ -7907,8 +7991,26 @@
      "words": "lay the target into the container"
     }
    ],
-   "before": [],
-   "after": [],
+   "before": [
+    {
+     "slot": "target.held",
+     "holds": "True"
+    },
+    {
+     "slot": "robot.hand_empty",
+     "holds": "False"
+    }
+   ],
+   "after": [
+    {
+     "slot": "target.held",
+     "holds": "False"
+    },
+    {
+     "slot": "robot.hand_empty",
+     "holds": "True"
+    }
+   ],
    "origin": "handwritten",
    "traits": []
   },
@@ -8189,6 +8291,15 @@
       "target": "place",
       "others": []
      }
+    },
+    {
+     "condition": "target.held == True",
+     "sentence": "the target is in the hand",
+     "otherwise": {
+      "action": "PickingUp",
+      "target": "target",
+      "others": []
+     }
     }
    ],
    "steps": [
@@ -8227,11 +8338,27 @@
     {
      "slot": "target.washed",
      "holds": "False"
+    },
+    {
+     "slot": "target.held",
+     "holds": "True"
+    },
+    {
+     "slot": "robot.hand_empty",
+     "holds": "False"
     }
    ],
    "after": [
     {
      "slot": "target.washed",
+     "holds": "True"
+    },
+    {
+     "slot": "target.held",
+     "holds": "False"
+    },
+    {
+     "slot": "robot.hand_empty",
      "holds": "True"
     }
    ],
@@ -8416,6 +8543,82 @@
     {
      "slot": "target.wet",
      "holds": "False"
+    }
+   ],
+   "origin": "handwritten",
+   "traits": []
+  },
+  {
+   "name": "Carrying",
+   "parent": null,
+   "summary": "Moving to another place with something in the hand.",
+   "roles": [
+    {
+     "name": "target",
+     "kind": "Item",
+     "prepositions": [
+      ""
+     ],
+     "typical": null,
+     "confidence": 0.0,
+     "part_of": null
+    },
+    {
+     "name": "destination",
+     "kind": "Surface",
+     "prepositions": [
+      "to"
+     ],
+     "typical": null,
+     "confidence": 0.0,
+     "part_of": null
+    }
+   ],
+   "parameters": [],
+   "new_slots": [],
+   "expectations": [
+    {
+     "condition": "target.held == True",
+     "sentence": "the target is in the hand",
+     "otherwise": {
+      "action": "PickingUp",
+      "target": "target",
+      "others": []
+     }
+    }
+   ],
+   "steps": [
+    {
+     "action": "Navigating",
+     "roles": [
+      {
+       "name": "target",
+       "value": "destination"
+      }
+     ],
+     "until": null,
+     "repeats": false,
+     "words": "drive to the destination and hold the target still"
+    }
+   ],
+   "before": [
+    {
+     "slot": "target.held",
+     "holds": "True"
+    },
+    {
+     "slot": "robot.hand_empty",
+     "holds": "False"
+    },
+    {
+     "slot": "robot.location",
+     "holds": null
+    }
+   ],
+   "after": [
+    {
+     "slot": "robot.location",
+     "holds": "destination"
     }
    ],
    "origin": "handwritten",

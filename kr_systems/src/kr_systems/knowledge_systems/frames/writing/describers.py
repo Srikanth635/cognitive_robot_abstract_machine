@@ -234,11 +234,19 @@ class ExampleDescriber(Lookalike):
         return self._kinds.get(kind)
 
     def read(self, actions: Path, things: Path) -> dict[str, typing.Any]:
-        """Take in more actions, events and kinds of things.  Returns what else the file of actions says."""
+        """
+        Take in more actions, events and kinds of things, and what is different for kinds that an earlier file described.
+
+        :return: What else the file of actions says.
+        """
         data = json.loads(actions.read_text())
         self._actions += unpack(list[ActionDescription], data.pop("actions"))
         self._events |= {d.name: d for d in unpack(list[EventDescription], data.pop("events"))}
-        self._kinds |= {d.name: d for d in unpack(list[Description], json.loads(things.read_text())["kinds"])}
+        described = json.loads(things.read_text())
+        self._kinds |= {d.name: d for d in unpack(list[Description], described["kinds"])}
+        for name, defaults in unpack(dict[str, dict[str, Default]], described.get("defaults", {})).items():
+            kind = self._kinds[name]
+            self._kinds[name] = dataclasses.replace(kind, defaults={**kind.defaults, **defaults})
         return data
 
     def describe(
