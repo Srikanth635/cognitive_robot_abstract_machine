@@ -44,9 +44,9 @@ from kr_systems.knowledge_systems.properties.learning import (
     thing_from,
 )
 from kr_systems.knowledge_systems.properties.materials import FOLLOWS_FROM_MATERIAL, Material, materials
-from kr_systems.knowledge_systems.properties.property import Origin, Property
+from kr_systems.knowledge_systems.properties.property import Origin, Property, Usual
 from kr_systems.knowledge_systems.properties.telling import claims_of, usual_from
-from kr_systems.knowledge_systems.properties.things import LAID_OUT, Substance, Thing, kind_called, kinds, make_kind, meant_by, plain
+from kr_systems.knowledge_systems.properties.things import LAID_OUT, Substance, Thing, Vessel, kind_called, kinds, make_kind, meant_by, plain
 from kr_systems.knowledge_systems.properties.values import DOES_NOT_APPLY, NoSuchName, NotKnown, PropertyError
 
 
@@ -143,8 +143,20 @@ class Properties(KnowledgeSystem, GoesByBasicFacts, FindsOut):
         own, _ = thing_from(name, answer, model, self._known_materials)
         self._own[name] = own(name=name, further_materials=self._materials)
         kind, _ = thing_from(name, answer, model, self._known_materials, usual_from(self.told_by_others(name)))
+        if issubclass(kind, Vessel) and (weight := self._usual_weight_with_contents(name=name)) is not None:
+            kind = make_kind(name, kind, {"weight": weight}, kind.__doc__)
         self._add(kind=kind)
         return kind
+
+    def _usual_weight_with_contents(self, *, name: str) -> Usual | None:
+        """
+        A model only says what a vessel weighs empty.
+
+        :param name: What the vessel is called.
+        :return: What the closest more general kind weighs as it is usually lifted, or None if nobody has said that of any.
+        """
+        weights = (type(each).usual("weight") for each in self._more_general(thing=name))
+        return next((each for each in weights if each.value is not None), None)
 
     def _add_evidence(self, *, thing: Thing) -> Thing:
         """The same thing, with what was observed of it."""

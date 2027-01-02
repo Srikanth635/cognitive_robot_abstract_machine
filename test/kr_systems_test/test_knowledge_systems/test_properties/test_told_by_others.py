@@ -1,9 +1,9 @@
 """What other systems know of a kind of thing, before a model is asked."""
 
 from kr_systems import BasicFact, BasicFacts, Claim, Extent, Rank, TellsBasicFacts
-from .test_learning import WHISK, prepared
-
+from kr_systems.knowledge_systems.frames.digital_twin import Frames as AllFrames
 from kr_systems.knowledge_systems.properties import Properties
+from .test_learning import WHISK, prepared
 
 
 class Frames(TellsBasicFacts):
@@ -28,3 +28,15 @@ def test_what_is_known_is_not_asked_and_counts_more_than_a_guess(tmp_path):
     BasicFacts(systems=[again, Frames()]).connect()
     assert again.of("Whisk").details("weight").value.high == 0.025
     assert {each.value.high for each in again.basic_facts() if each.kind == "Whisk" and each.fact is BasicFact.MASS} == {0.02}
+
+
+def test_a_can_of_which_a_model_only_gives_the_empty_weight_weighs_what_cans_do():
+    empty = {"name": "empty_weight", "low": 0.015, "typical": 0.025, "high": 0.04, "sure": 0.8}
+    can = {**WHISK, "sort": "Vessel", "quantities": [empty]}
+    properties, model = Properties(), prepared(**{"thing TomatoSoup": can})
+    BasicFacts(systems=[properties, AllFrames()]).connect()
+    with properties.asking(model):
+        soup = properties.of("TomatoSoup")
+    told = properties.told_by_others("Can")[BasicFact.MASS].value
+    assert (soup.weight.low, soup.weight.high) == (told.low, told.high)
+    assert float(soup.empty_weight) == empty["typical"]
