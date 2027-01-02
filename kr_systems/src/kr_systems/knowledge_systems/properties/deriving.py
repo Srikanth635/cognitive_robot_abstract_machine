@@ -348,7 +348,7 @@ class _Working:
             because = f"it is {float(level.value):.0%} full, and that is taken to weigh as much as water"
             sure = empty.confidence * room.confidence * ROUGHLY
             self.put("weight", weight, Origin.DERIVED, sure, because, ("empty_weight", "capacity", "fill_level"))
-        else:
+        elif not self["weight"].is_known:
             heaviest = most(empty.value) + most(room.value) / 1000 * CONTENTS if room.is_known else None
             because = "it weighs that much empty, and nobody has said how full it is"
             weight = Mass(float(empty.value), least(empty.value), heaviest)

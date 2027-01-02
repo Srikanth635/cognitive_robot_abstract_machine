@@ -151,7 +151,7 @@ class Frames(KnowledgeSystem, TellsBasicFacts, TellsFamilies, TellsActions, Find
     def families_of(self, *, kind: str) -> tuple[str, ...]:
         known = self._exactly_named(name=kind)
         if known is not None:
-            return known.lineage[1:]
+            return known.lineage if known.name != kind else known.lineage[1:]
         found = filter(None, map(self.catalogue.find, more_general_names(kind)))
         return tuple(dict.fromkeys(name for each in found for name in each.lineage))
 

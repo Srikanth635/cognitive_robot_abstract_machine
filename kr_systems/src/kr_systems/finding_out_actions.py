@@ -35,6 +35,21 @@ class ActionFinding(Answer):
     taken_from: str | None = None
     """The name of the known action that the answer describes, if that is another one."""
 
+    @property
+    def description(self) -> typing.Any:
+        """
+        :return: What the system says of the action.
+        :raises NotDescribed: If that is nothing.
+        """
+        if self.source is None:
+            raise NotDescribed(self.because)
+        return self.value
+
+    @property
+    def caveat(self) -> str:
+        """What to add to everything that is said of the action, for people.  Empty if it is described itself."""
+        return f" (a guess: {self.because})" if self.is_carried_over else ""
+
 
 # %% Names of actions
 

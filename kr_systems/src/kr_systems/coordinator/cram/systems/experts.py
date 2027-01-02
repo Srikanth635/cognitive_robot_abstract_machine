@@ -28,7 +28,7 @@ from kr_systems.knowledge_systems.causal import joined_called
 from kr_systems.knowledge_systems.causal.digital_twin import CausalSystem
 from kr_systems.knowledge_systems.image_schemas.actions import action_called
 from kr_systems.knowledge_systems.image_schemas.digital_twin import ImageSchemas
-from kr_systems import NOT_KNOWN, Happening, Learned, Statement
+from kr_systems import DOES_NOT_APPLY, NOT_KNOWN, Happening, Learned, Statement
 from kr_systems.learned import write_json
 from kr_systems.knowledge_systems.frames.coraplex import Advice, DesignatorAdvisor
 from kr_systems.knowledge_systems.frames import FrameGenerator, KnowledgeBase, household
@@ -47,7 +47,9 @@ from kr_systems.knowledge_systems.properties import About
 from kr_systems.knowledge_systems.properties.actions import action_with
 from kr_systems.knowledge_systems.properties.advice import Advice as PieceOfAdvice
 from kr_systems.knowledge_systems.properties.values import NoSuchName, Quantity
+from kr_systems.finding_out_actions import ActionFinding
 from kr_systems.knowledge_systems.properties.digital_twin import Properties
+from kr_systems.knowledge_systems.properties.things import GENERAL, Thing
 from kr_systems.cram_interface.things import HasRootBody
 from kr_systems.cram_interface.world import World
 from kr_systems.world.world_agent import annotation_of
@@ -800,18 +802,57 @@ class ValuesOfThing:
     def _thing(self) -> Thing:
         """
         The thing, as the properties see it.
+
+        One of an unknown kind is one of which nothing is known.
         """
-        return self.expert.system.of(self.given.thing)
+        found = self.expert.system.of(self.given.thing)
+        return found if isinstance(found, Thing) else Thing(name=self.given.thing_name)
 
     def values(self) -> list[Value]:
         """
+        If nobody has described such things, the rest is what is usual of a more general
+        kind.
+
         :return: Everything that is known of the thing.
         """
-        return [
-            self._value(name=name)
+        found = {
+            name: each
             for name, each in self._thing.properties.items()
-            if each.is_known and str(each.layer) != "disposition"
+            if str(each.layer) != "disposition"
+        }
+        known = [
+            self._value(name=name) for name, each in found.items() if each.is_known
         ]
+        if type(self._thing) not in GENERAL:
+            return known
+        unknown = (name for name, each in found.items() if not each.is_known)
+        return known + [
+            each for name in unknown if (each := self._general_value(name=name))
+        ]
+
+    def _general_value(self, *, name: str) -> Value | None:
+        """
+        :return: What is usual of a more general kind, or None if nothing is known there
+            either.
+        """
+        found = self.expert.system.find_out(thing=self.given.thing, property_name=name)
+        if not found.is_carried_over or found.value is DOES_NOT_APPLY:
+            return None
+        return Value(
+            thing=self.given.thing_name,
+            kind=self.given.kind_of_thing,
+            property_name=name,
+            value=self._plain(value=found.value),
+            source=self.expert.name,
+            said_by=found.source.said_by,
+        )
+
+    @staticmethod
+    def _plain(*, value: Any) -> Any:
+        """
+        :return: The value without its range and unit, if it has one.
+        """
+        return float(value) if isinstance(value, Quantity) else value
 
     def _value(self, *, name: str) -> Value:
         """
@@ -820,9 +861,7 @@ class ValuesOfThing:
         if name in self._made:
             return self._made[name]
         found = self._thing.details(name)
-        value = found.value if found.is_known else None
-        if isinstance(value, Quantity):
-            value = float(value)
+        value = self._plain(value=found.value) if found.is_known else None
         about = {
             "thing": self.given.thing_name,
             "kind": self.given.kind_of_thing,
@@ -932,20 +971,21 @@ class FlanaganExpert(FollowingExpert):
 
     def answer(self, *, topic: str, step: Step) -> list[Said]:
         given, roles = step.given, step.given.roles()
-        action = self.system.expect(given.action_name, **roles)
+        found = self.system.find_out(action=given.action_name, **roles)
         role_by_name = {name: role for role, name in roles.items()}
         return [
             Said(
                 expert=self,
                 words=f"{phase.name}: {phase.motion}, until {phase.subgoal}. "
-                f"If that does not come: {phase.if_missing}",
+                f"If that does not come: {phase.if_missing}{found.caveat}",
                 original=phase,
                 what=PhaseOf.from_phase(
                     phase=phase, action=step.name, roles=role_by_name
                 ),
                 is_whatever_is_taken=given.is_a_grasp,
+                is_makeshift=found.is_carried_over,
             )
-            for phase in action.phases
+            for phase in found.description.phases
         ]
 
     def make_follower(self, *, one: OneAction) -> PhaseFollower:
@@ -1052,7 +1092,9 @@ class FlanaganExpert(FollowingExpert):
                 source=self.name,
             )
             for each in self.system.memory.entries
-            if each.thing == full_name and each.property in KEPT and each.value is not None
+            if each.thing == full_name
+            and each.property in KEPT
+            and each.value is not None
         ]
 
     def learn(self, *, step: Step, ending: Ending, source: Source) -> list[str]:
@@ -1114,19 +1156,20 @@ class ImageSchemasExpert(FollowingExpert):
     def answer(self, *, topic: str, step: Step) -> list[Said]:
         action = step.given.action
         roles = step.given.roles(allowed=action_called(action).roles or None)
-        event = self.system.imagine(action, **roles)
+        found = self.system.find_out(action=action, **roles)
         role_by_name = {name: role for role, name in roles.items()}
         return [
             Said(
                 expert=self,
-                words=f"scene {scene}",
+                words=f"scene {scene}{found.caveat}",
                 original=scene,
                 what=SceneOf.from_scene(
                     scene=scene, action=step.name, roles=role_by_name
                 ),
                 is_whatever_is_taken=step.given.is_a_grasp,
+                is_makeshift=found.is_carried_over,
             )
-            for scene in event.scenes
+            for scene in found.description.scenes
         ]
 
     def learn(self, *, step: Step, ending: Ending, source: Source) -> list[str]:
@@ -1245,17 +1288,25 @@ class CausesExpert(Expert):
     The steps whose latest try was kept already, as it failed.
     """
 
+    def _find_out(self, *, step: Step) -> ActionFinding:
+        """
+        :return: What makes such an action turn out as it does, and whether that is
+            known of this action or of a similar one.
+        """
+        name = step.given.action_name
+        known = causes_of(name) or joined_called(name)
+        roles = step.given.roles(allowed=known.roles if known else None)
+        things = roles | self._things(step=step, roles=roles)
+        return self.system.find_out(action=name, **things)
+
     def _model(self, *, step: Step) -> CausalModel:
         """
         What the digital twin has measured of the things counts first, and then what the
         properties say of them.
 
-        :return: What makes such an action turn out as it does.
+        :return: What makes such an action turn out as it does, with the numbers.
         """
-        name = step.given.action_name
-        known = causes_of(name) or joined_called(name)
-        roles = step.given.roles(allowed=known.roles if known else None)
-        model = self.system.model_of(name, **roles | self._things(step=step, roles=roles))
+        model = self._find_out(step=step).description
         for property_name, quantity in (
             ("weight", WhatIsMeasured.MASS),
             ("slenderness", WhatIsMeasured.SLENDERNESS),
@@ -1283,7 +1334,9 @@ class CausesExpert(Expert):
         decision = step.decisions.get(given.open_field)
         if decision is not None and decision.chosen is not None:
             chosen = annotation_of(thing=decision.chosen.thing)
-            last = [each for each in roles if each in ("goal", "support", "other support")]
+            last = [
+                each for each in roles if each in ("goal", "support", "other support")
+            ]
             if chosen is not None and last:
                 found[last[-1]] = chosen
         return {role: thing for role, thing in found.items() if role in roles}
@@ -1315,12 +1368,14 @@ class CausesExpert(Expert):
         model = self._model(step=step)
         chosen = [each.name for each in model.variables if each.role is Role.CHOSEN]
         about = f"{', '.join(chosen)} can be chosen"
+        found = self._find_out(step=step)
         return [
             Said(
                 expert=self,
-                words=f"{each} ({about})",
+                words=f"{each} ({about}){found.caveat}",
                 original=each,
                 what=MechanismOf.from_mechanism(mechanism=each, action=step.name),
+                is_makeshift=found.is_carried_over,
             )
             for each in model.mechanisms
         ]
@@ -1362,8 +1417,11 @@ class CausesExpert(Expert):
         Keeps how the run turned out, as far as the source can show it.
 
         How fast the hand was is left out in a simulation without forces, where nothing
-        is spilled at any speed and a wrong mechanism would seem right.
+        is spilled at any speed and a wrong mechanism would seem right. Nothing is kept
+        either where the action only goes by a similar one.
         """
+        if self._find_out(step=step).is_carried_over:
+            return []
         was_noted = any(each is step for each in self._noted)
         self._noted = [each for each in self._noted if each is not step]
         observed = self._observed(step=step, source=source)
@@ -1409,7 +1467,9 @@ class CausesExpert(Expert):
     ) -> list[Cause]:
         """
         Works out what caused what was seen, and which of the numbers to change so that
-        it goes well. The failed try is kept too.
+        it goes well.
+
+        The failed try is kept too.
         """
         model = self._model(step=step)
         observed = self._seen_of_failure(

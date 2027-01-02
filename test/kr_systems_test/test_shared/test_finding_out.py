@@ -11,7 +11,16 @@ from semantic_digital_twin.semantic_annotations import semantic_annotations as t
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import Scale
 
-from kr_systems import DOES_NOT_APPLY, BasicFacts, Model, NoAnswer, Step, Trial, Trust
+from kr_systems import (
+    DOES_NOT_APPLY,
+    BasicFact,
+    BasicFacts,
+    Model,
+    NoAnswer,
+    Step,
+    Trial,
+    Trust,
+)
 from kr_systems.finding_out import describing_words, more_general_names
 from kr_systems.knowledge_systems.frames.digital_twin import Frames
 from kr_systems.knowledge_systems.properties.digital_twin import Properties
@@ -217,3 +226,12 @@ def test_properties_go_by_the_family_that_the_frames_know(frames):
     BasicFacts(systems=[frames, together]).connect()
     assert not alone.find_out(thing=kind, property_name="hollow").is_known
     assert together.find_out(thing=kind, property_name="hollow").step is Step.WORKED_OUT
+
+
+def test_properties_go_by_a_kind_that_only_the_frames_know(frames):
+    properties = Properties()
+    BasicFacts(systems=[frames, properties]).connect()
+    found = properties.find_out(thing="TomatoSoup", property_name="weight")
+    assert found.step is Step.WORKED_OUT and found.is_hypothesis
+    told = properties.told_by_others("Can")[BasicFact.MASS].value
+    assert (found.value.low, found.value.high) == (told.low, told.high)

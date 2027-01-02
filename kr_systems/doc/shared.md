@@ -71,6 +71,7 @@ found.value, found.step, found.trust, found.because       # of a Mug, "worked ou
 3. `RECALLED`: it is stored for such things.
 4. `WORKED_OUT`: it follows by rules, or from a more general kind: a coffee mug is a mug. The latter is never more than a guess.
    The properties also go by the families that the frames know, if both are in the same `BasicFacts`.
+   A kind that only other systems know, such as a can, counts there with the size and weight that they tell.
 5. `ASKED`: only now is a model asked, and only inside of `asking`. Its answer is kept, so the next time it is recalled.
 6. `NOT_KNOWN`: then `found.trial` says what could be tried, and `found.affected_actions` where care is needed.
 
@@ -92,6 +93,8 @@ found.value, found.step, found.taken_from       # the causal model of PickingUp,
 
 `causal.understands_words_by = frames` lets the frames say what other verbs mean, so that "put the mug on the table" goes by `Placing`.
 Several actions in one sentence are never taken for a single general one.
+The coordinator asks in the same order. What a system takes over from a similar action is marked as a guess there, settles nothing by itself, and nothing is learned
+about it. Of a thing that nobody has described it goes by the usual values of the more general kind.
 `expect`, `model_of` and `imagine` stay strict: they only answer for what is described itself, and else ask or raise `NotDescribed`.
 
 ## Queries

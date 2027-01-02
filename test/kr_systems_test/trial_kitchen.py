@@ -83,6 +83,7 @@ MAKE = {
     "soap": lambda x, y, **m: lump(S.SoapBottle, "soap", x, y, 0.03, 0.18, **m),
     "apple": lambda x, y, **m: lump(S.Apple, "apple", x, y, 0.035, 0.07, **m),
     "egg": lambda x, y, **m: lump(S.Egg, "egg", x, y, 0.022, 0.055, **m),
+    "soup": lambda x, y, **m: lump(S.TomatoSoup, "soup", x, y, 0.034, 0.10, **m),
     "book": lambda x, y, **m: flat(S.Book, "book", x, y, (0.20, 0.06, 0.03), **m),
     "bread": lambda x, y, **m: flat(S.Bread, "bread", x, y, (0.20, 0.08, 0.08), **m),
     "knife": lambda x, y, **m: flat(S.CuttingKnife, "knife", x, y, (0.24, 0.03, 0.02), **{"material": "steel"} | m),

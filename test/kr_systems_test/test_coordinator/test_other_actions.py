@@ -5,9 +5,12 @@ apartment.
 No model is asked: these are the parts that need none.
 """
 
+from dataclasses import dataclass
+
 import pytest
 from .. import trial_kitchen  # noqa: E402
-from kr_systems import NOT_KNOWN, Prepared
+from kr_systems import NOT_KNOWN, NotDescribed, Prepared
+from kr_systems.finding_out_actions import TellsActions
 
 pytest.importorskip("coraplex")
 pytest.importorskip("kr_systems.coordinator.cram")
@@ -243,3 +246,74 @@ def test_less_clearance_for_want_of_room_is_no_mistake(one, driven, counts_as):
     taking.follower.clearance = driven
     taking.step.reached(**taking.follower._numbers_of_drive())
     assert decision.reached_the_action is counts_as
+
+
+# %% what nobody has described
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class WeighInTheHandAction(PickUpAction):
+    """
+    Weigh the thing in the hand.
+    """
+
+
+class TakesEverythingForPlacing(TellsActions):
+    """
+    Understands every action as the same one.
+    """
+
+    def action_meant_by(self, *, words):
+        return "Placing"
+
+
+@pytest.mark.parametrize(
+    "system, topic",
+    [
+        ("flanagan", "how it goes"),
+        ("image schemas", "scenes"),
+        ("causes", "what could go wrong"),
+    ],
+)
+def test_of_an_action_that_is_like_none_a_system_says_why_it_says_nothing(
+    one, system, topic
+):
+    with pytest.raises(NotDescribed):
+        said(one(WeighInTheHandAction, "grasp_candidate", "milk"), system, topic)
+
+
+@pytest.mark.parametrize(
+    "system, topic",
+    [
+        ("flanagan", "how it goes"),
+        ("image schemas", "scenes"),
+        ("causes", "what could go wrong"),
+    ],
+)
+def test_what_is_taken_over_from_a_similar_action_is_a_guess(one, system, topic):
+    weigh = one(WeighInTheHandAction, "grasp_candidate", "milk")
+    expert = weigh.coordinator.expert_named(name=system)
+    expert.system.understands_words_by = TakesEverythingForPlacing()
+    guessed = expert.answer(topic=topic, step=weigh.step)
+    assert guessed and all(
+        each.is_guess and "taken for 'Placing'" in each.words for each in guessed
+    )
+
+
+def test_a_can_that_nobody_has_described_weighs_what_cans_usually_do():
+    kitchen = trial_kitchen.make("soup")
+    pick = OneAction(
+        action=PickUpAction,
+        things={"grasp_candidate": kitchen.made["soup"]},
+        coordinator=Coordinator(experts=all_five(kitchen.world, "kitchen")),
+        context=kitchen.context,
+        arm=kitchen.arm,
+        intention="Do it",
+    )
+    properties = pick.coordinator.expert_named(name="properties")
+    frames = pick.coordinator.expert_named(name="frames")
+    values = {each.property_name: each for each in properties.values(step=pick.step)}
+    usual = frames.system.find_out(thing="Can", property_name="weight")
+    low, high = usual.source.least, usual.source.most
+    assert values["weight"].value == pytest.approx((low + high) / 2)
+    assert values["weight"].source == "properties"

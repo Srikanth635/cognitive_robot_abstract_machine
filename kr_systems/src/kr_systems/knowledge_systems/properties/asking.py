@@ -18,7 +18,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import typing
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 from kr_systems import BasicFacts, Claim, Evidence, Finding, FindsOut, GoesByBasicFacts, InUse, KnowledgeSystem, Learned, Statement, Step
@@ -46,7 +46,7 @@ from kr_systems.knowledge_systems.properties.learning import (
 from kr_systems.knowledge_systems.properties.materials import FOLLOWS_FROM_MATERIAL, Material, materials
 from kr_systems.knowledge_systems.properties.property import Origin, Property
 from kr_systems.knowledge_systems.properties.telling import claims_of, usual_from
-from kr_systems.knowledge_systems.properties.things import LAID_OUT, Substance, Thing, kind_called, kinds, meant_by, plain
+from kr_systems.knowledge_systems.properties.things import LAID_OUT, Substance, Thing, kind_called, kinds, make_kind, meant_by, plain
 from kr_systems.knowledge_systems.properties.values import DOES_NOT_APPLY, NoSuchName, NotKnown, PropertyError
 
 
@@ -157,11 +157,12 @@ class Properties(KnowledgeSystem, GoesByBasicFacts, FindsOut):
 
     def _find(self, *, thing: typing.Any) -> Thing:
         """As :meth:`of`, outside of a query."""
-        found = self._look_up(thing)
+        found = self._look_up(thing=thing)
         return self._add_evidence(thing=found) if isinstance(found, Thing) and self._observed else found
 
-    def _look_up(self, thing: typing.Any) -> Thing:
-        if isinstance(thing, Thing):
+    def _look_up(self, *, thing: typing.Any) -> Thing | NotKnown:
+        """As :meth:`of`, without what was observed."""
+        if isinstance(thing, (Thing, NotKnown)):
             return thing
         if isinstance(thing, str):
             return self._of_kind(self._kind_named(thing) or self._learn(thing) or self._no_kind(thing))
@@ -386,12 +387,30 @@ class Properties(KnowledgeSystem, GoesByBasicFacts, FindsOut):
         name = self._kind_name_of(thing=thing)
         words = {material_word(each) for each in describing_words(name)}
         made_of = next((each for each in self._known_materials if each in words), None)
-        for each in dict.fromkeys((*more_general_names(name), *self.families_told_by_others(kind=name))):
-            if (kind := self._kind_named(each)) is not None:
+        names = tuple(dict.fromkeys((*more_general_names(name), *self.families_told_by_others(kind=name))))
+        own = {each: kind for each in names if (kind := self._kind_named(each)) is not None}
+        if self._kind_named(name) is None:
+            names = (name, *names)
+        for position, each in enumerate(names):
+            sort = next((own[wider] for wider in names[position:] if wider in own), Thing)
+            if (kind := own.get(each) or self._kind_told_by_others(names=names[position:], sort=sort)) is not None:
                 said = {} if made_of is None or issubclass(kind, Substance) else {"material": made_of}
                 yield kind(name=kind.__name__, further_materials=self._materials, **said)
         if not isinstance(thing, str) and (closest := self._known_or_none(thing=thing)) is not None:
             yield closest
+
+    def _kind_told_by_others(self, *, names: Sequence[str], sort: type[Thing]) -> type[Thing] | None:
+        """
+        :param names: What it is called, and then what it is a sort of, the closest first.
+        :param sort: The closest kind here that it is a sort of.
+        :return: A kind that only the other systems know, as they know it, or None if they know nothing of it either.
+        """
+        name, *wider = names
+        if not (told := usual_from(self.told_by_others(name))):
+            return None
+        for each in wider:
+            told = usual_from(self.told_by_others(each)) | told
+        return make_kind(name, sort, told, f"{name}, as the other systems know it.")
 
     @staticmethod
     def _is_of_unusual_material(*, known: Thing) -> bool:
