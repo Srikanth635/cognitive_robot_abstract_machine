@@ -33,6 +33,7 @@ from kr_systems.knowledge_systems.properties import (
 from kr_systems.knowledge_systems.properties.learning import AboutThing, ThingContract, thing_from
 from kr_systems.knowledge_systems.properties.materials import materials
 from kr_systems.knowledge_systems.properties.models import Question
+from kr_systems.knowledge_systems.properties.property import Usual
 from kr_systems.knowledge_systems.properties.digital_twin import Properties, SeenProperties
 
 
@@ -131,7 +132,7 @@ def test_only_what_can_be_seen_or_measured_is_asked_and_the_rest_follows():
     assert vase.details("width").origin == Origin.SUGGESTED and "prepared answers" in vase.why("width")
     assert vase.details("fragile").origin == Origin.DERIVED and vase.fragile is True and vase.fillable is True
     assert vase.details("fragile").said_by == "prepared answers", "it rests on what the model said"
-    assert vase.tippable is True and vase.details("height").confidence == 0.8
+    assert vase.tippable is True and vase.details("height").confidence == pytest.approx(Usual(confidence=0.8, said_by="prepared answers").reliance)
     assert properties.of("Mug").details("fragile").said_by is None
 
 
@@ -150,7 +151,7 @@ def test_nobody_is_asked_outside_of_it_or_about_what_is_known():
 def test_a_model_is_never_quite_sure():
     properties = Properties()
     with properties.asking(prepared()):
-        assert properties.of("SaltContainer").details("has_handle").confidence == 0.9
+        assert properties.of("SaltContainer").details("has_handle").confidence == pytest.approx(Usual(confidence=0.9, said_by="prepared answers").reliance)
 
 
 def test_a_material_that_nobody_knows_is_asked_about_as_well():

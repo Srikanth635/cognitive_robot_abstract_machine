@@ -31,7 +31,7 @@ entity(apple).where(
 | Places | table, countertop, floor, window |
 | Liquids, pastes and powders | 25 kinds, such as water, coffee, oil, honey, butter, dough, salt and flour |
 | Materials | ceramic, glass, steel, aluminium, plastic, cardboard, paper, wood, wicker, fabric, foam, stone, fruit, vegetable, bread |
-| Actions | `PickingUp`, `Placing`, `Pouring`, `Cutting`, `Wiping`, `Navigating`, `MovingAndPickingUp`, `MovingAndPlacing`; the names of CRAM work too, such as `PickUpAction` and `NavigateAction` |
+| Actions | `PickingUp`, `Placing`, `Pouring`, `Cutting`, `Wiping`, `Navigating`, `Carrying`, `MovingAndPickingUp`, `MovingAndPlacing`; the names of CRAM work too, such as `PickUpAction` and `NavigateAction` |
 
 Other things can be learned.
 
@@ -41,6 +41,9 @@ sticky or slippery, stains, melts or boils over is asked here. The two systems d
 
 Fourteen more, such as a loaf of bread, a book, a potato and a lid, were asked of Haiku 5.5 once, looked over and written into the same file. Nobody is asked
 again, so they are the same in every run. `details("weight").said_by` names the model for them.
+
+A value that was copied from the frames says so with `taken_from`, and names the model too if the frames have it from one. Models are sure of
+nearly everything, so what one of them said counts 0.7 times as much as it claims (`Usual.reliance`).
 
 Most of it follows by the rules. A vase is fragile because it is usually made of glass, and one that the world says is made of plastic is
 not. Only where the rules would be wrong is it said of the kind itself: a lamp breaks, although most of it is steel.
@@ -227,6 +230,7 @@ The actions and their roles have the same names as in the frame generator:
 | `Cutting` | `target`, `tool`, `base` | |
 | `Wiping` | `target`, `tool` | |
 | `Navigating` | `target`, what one goes to | `ground`, `obstacle`, and `item`, what is carried along |
+| `Carrying` | `target`, `destination` | `ground`, `obstacle` |
 | `MovingAndPickingUp`, `MovingAndPlacing` | not there: a step that is missing, such as going to the target, is filled in by the frames | `target`, `destination`, `ground`, `obstacle` |
 
 `hand` and `agent` stand for whoever acts, which is the `robot` there. The names from before still work: `MovingAround`, and `item` for the `target` of

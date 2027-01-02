@@ -306,6 +306,31 @@ class MovingAndPickingUp(Action):
         ]
 
 
+class Carrying(Action):
+    summary = "Somebody goes to another place with something in the hand, which stays there."
+    roles = (
+        Role(name="target", meaning="what is carried"),
+        Role(name="destination", meaning="what it is carried to"),
+        Role(name="ground", meaning="what one moves on"),
+        Role(name="obstacle", meaning="what stands in the way", optional=True),
+        HAND,
+        AGENT,
+    )
+    changes = (Navigating.changes[0], Change(role="target", what="the place", becomes="is another one"))
+
+    @property
+    def parts(self) -> list[tuple[type[Action], dict[str, str]]]:
+        """One goes to the destination, and has the target with one."""
+        moving = {
+            "target": "destination",
+            "item": "target",
+            "ground": "ground",
+            "obstacle": "obstacle",
+            "agent": "agent",
+        }
+        return [(Navigating, moving)]
+
+
 class MovingAndPlacing(Action):
     """The item is carried first and put down then, so both can do it harm."""
 
@@ -318,28 +343,17 @@ class MovingAndPlacing(Action):
         HAND,
         AGENT,
     )
-    changes = (
-        Navigating.changes[0],
-        Change(role="target", what="the place", becomes="is another one"),
-        *Placing.changes,
-    )
+    changes = (*Carrying.changes, *Placing.changes)
     called_before = {"item": "target"}
 
     @property
     def parts(self) -> list[tuple[type[Action], dict[str, str]]]:
-        """One goes to the destination, and carries what is the target of the whole."""
-        moving = {
-            "target": "destination",
-            "item": "target",
-            "ground": "ground",
-            "obstacle": "obstacle",
-            "agent": "agent",
-        }
-        return [(Navigating, moving), (Placing, {"target": "target", "destination": "destination", "hand": "hand"})]
+        """It is carried to the destination and put down there."""
+        return [*Carrying().parts, (Placing, {"target": "target", "destination": "destination", "hand": "hand"})]
 
 
 ACTIONS: tuple[type[Action], ...] = (
-    PickingUp, Placing, Pouring, Cutting, Wiping, Navigating, MovingAndPickingUp, MovingAndPlacing,
+    PickingUp, Placing, Pouring, Cutting, Wiping, Navigating, Carrying, MovingAndPickingUp, MovingAndPlacing,
 )  # fmt: skip
 
 MovingAround = Navigating
@@ -347,7 +361,7 @@ MovingAround = Navigating
 
 OTHER_NAMES = {
     "PickUp": PickingUp, "Pick": PickingUp, "Picking": PickingUp, "Place": Placing, "Pour": Pouring,
-    "Cut": Cutting, "Wipe": Wiping, "Moving": Navigating, "Navigate": Navigating, "MovingAround": Navigating,
+    "Cut": Cutting, "Wipe": Wiping, "Moving": Navigating, "Navigate": Navigating, "Carry": Carrying, "MovingAround": Navigating,
     "MoveAndPickUp": MovingAndPickingUp, "MoveAndPlace": MovingAndPlacing,
 }  # fmt: skip
 """What else they are called, among others by the actions of CRAM: PickUpAction, NavigateAction and so on."""

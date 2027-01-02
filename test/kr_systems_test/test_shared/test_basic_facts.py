@@ -19,6 +19,7 @@ from kr_systems import (
     SettledFact,
     Side,
     TellsBasicFacts,
+    Trust,
 )
 
 
@@ -130,3 +131,36 @@ def test_what_others_do_not_agree_on_is_still_asked():
     one = Asks()
     BasicFacts(systems=[one, Told([width(1, 2)]), Told([width(7, 9)])]).connect()
     assert not one.told_by_others("cup")
+
+
+# %% sources and rules of thumb
+
+
+def test_a_value_that_was_copied_has_one_source():
+    original, copied = width(7, 9), width(7, 9, taken_from="somebody")
+    other = width(8, 9, said_by="a model")
+    assert facts(original, copied).of("Cup", BasicFact.WIDTH).sources == {original.told_by}
+    assert facts(original, other).of("Cup", BasicFact.WIDTH).sources == {original.told_by, other.said_by}
+
+
+def test_a_guess_that_was_copied_does_not_agree_with_itself():
+    guess = {"rank": Rank.GUESSED, "said_by": "a model"}
+    found = facts(width(7, 9, **guess), width(7, 9, taken_from="somebody", **guess)).of("Cup", BasicFact.WIDTH)
+    assert found.trust is Trust.GUESSED
+
+
+def test_a_rule_of_thumb_gives_way_to_what_was_estimated():
+    rule = width(56, 98, typical=75)
+    estimated = width(60, 110, typical=80)
+    assert rule.is_rule_of_thumb and not estimated.is_rule_of_thumb
+    found = facts(rule, estimated).of("Cup", BasicFact.WIDTH)
+    assert found.value == estimated.value and not found.is_rule_of_thumb
+    assert facts(rule).of("Cup", BasicFact.WIDTH).is_rule_of_thumb
+
+
+def test_what_the_properties_took_from_the_frames_is_still_the_same_there():
+    frames, properties = pytest.importorskip("kr_systems.knowledge_systems.frames.asking.frames"), pytest.importorskip("kr_systems.knowledge_systems.properties")
+    place = BasicFacts(systems=[frames.Frames(), properties.Properties()])
+    copied = [each for each in place.settled if any(claim.taken_from for claim in each.claims)]
+    assert copied and all(each.sources <= {"frames", each.said_by} for each in copied)
+    assert all(len({claim.typical for claim in each.claims}) == 1 for each in copied)

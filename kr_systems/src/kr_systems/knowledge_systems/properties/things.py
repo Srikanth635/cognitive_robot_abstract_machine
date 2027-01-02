@@ -657,7 +657,7 @@ def make_kind(
 def _from_file(written: tuple[type[Thing], ...]) -> tuple[type[Thing], ...]:
     """
     The kinds in ``household.json``, each a special case of one that is written out here or stands before it.  Where a language model was
-    asked once and its answer looked over, the entry names it.
+    asked once and its answer looked over, the entry names it, and so does a single property that is of somebody else than the rest.
     """
     known = {kind.__name__: kind for kind in written}
     for name, entry in json.loads(Path(__file__).with_name("household.json").read_text(encoding="utf-8")).items():
@@ -666,7 +666,7 @@ def _from_file(written: tuple[type[Thing], ...]) -> tuple[type[Thing], ...]:
                 value=usual["value"], low=usual.get("low"), high=usual.get("high"), confidence=usual["sure"],
                 others=usual.get("others", {}),
                 by_material={word: tuple(numbers) for word, numbers in usual.get("by_material", {}).items()},
-                said_by=entry.get("said_by"),
+                said_by=usual.get("said_by", entry.get("said_by")), taken_from=usual.get("taken_from"),
             )
             for each, usual in entry["usual"].items()
         }  # fmt: skip

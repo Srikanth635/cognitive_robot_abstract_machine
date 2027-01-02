@@ -59,6 +59,15 @@ class Usual(Statement):
     applies: bool = True
     said_by: str | None = None
     """The language model that said so.  None if a person wrote it down here."""
+    taken_from: str | None = None
+    """The system that it was copied from.  None if it was written down for the properties."""
+    share_of_a_model: float = 0.7
+    """How much of its confidence counts if a language model said it, since models are sure of nearly everything."""
+
+    @property
+    def reliance(self) -> float:
+        """How sure one can be of it, from 0 to 1."""
+        return self.confidence if self.said_by is None else self.confidence * self.share_of_a_model
 
     @property
     def chances(self) -> dict[typing.Any, float]:

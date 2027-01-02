@@ -35,7 +35,8 @@ def claims_of(thing: Thing) -> typing.Iterator[Claim]:
         if found.is_known and found.origin in (Origin.ASSUMED, Origin.SUGGESTED):
             yield Claim(
                 kind=thing.kind, fact=fact, value=_value(found), rank=Rank.WRITTEN if found.said_by is None else Rank.GUESSED,
-                told_by="properties", said_by=found.said_by, evidence=found.evidence,
+                told_by="properties", said_by=found.said_by,
+                taken_from=type(thing).usual(name).taken_from, evidence=found.evidence,
                 typical=float(found.value) * found.value.IN_SI if isinstance(found.value, Quantity) else None,
             )  # fmt: skip
 

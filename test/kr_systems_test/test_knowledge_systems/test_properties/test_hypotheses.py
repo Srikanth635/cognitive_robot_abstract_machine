@@ -10,7 +10,7 @@ def test_what_a_model_said_and_what_follows_from_it_is_a_hypothesis():
     properties = Properties()
     said = variable(Property, properties.statements)
     found = entity(said).where(and_(IsHypothesis(statement=said), StandingOf(statement=said) == "open")).tolist()
-    assert found == properties.hypotheses == entity(said).where(SaidBy(statement=said) == "claude-haiku-5-5").tolist()
+    assert found == properties.hypotheses == entity(said).where(SaidBy(statement=said) != None).tolist()  # noqa: E711
     assert {"Book"} <= {each.thing.name for each in found} and "Mug" not in {each.thing.name for each in found}
     assert {"suggested", "derived"} <= {str(each.origin) for each in found}
 

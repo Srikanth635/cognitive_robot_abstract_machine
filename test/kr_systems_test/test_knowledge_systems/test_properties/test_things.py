@@ -1,5 +1,7 @@
 """What is usual, what follows from it, and what happens to both when the world says something else."""
 
+import dataclasses
+
 import pytest
 
 from kr_systems import Happening
@@ -25,8 +27,9 @@ from kr_systems.knowledge_systems.properties import (
     Table,
     Thing,
 )
-from kr_systems.knowledge_systems.properties.deriving import QUANTITIES
+from kr_systems.knowledge_systems.properties.deriving import QUANTITIES, WORDS
 from kr_systems.knowledge_systems.properties.materials import materials
+from kr_systems.knowledge_systems.properties.property import Usual
 from kr_systems.knowledge_systems.properties.things import LAID_OUT, kind_called, property_names
 
 
@@ -183,7 +186,7 @@ CAME_FROM_THE_FRAMES = {
         "heatproof",
         True,
     ): "Mug Pot Pan BakingTray CasseroleDish Kettle Teapot OvenMitt AluminiumFoil PotLid PanLid Cup Bowl",
-    ("fragile", False): "PaperCup WaterBottle SoapBottle SprayBottle MeasuringCup PouringCup",
+    ("fragile", False): "PaperCup WaterBottle SoapBottle SprayBottle MeasuringCup",
     ("heatproof", False): "PaperCup Glass",
     ("absorbent", True): "PaperTowel Napkin Cloth Towel",
     ("crushable", True): "Banana Tomato Avocado Peach Berry Strawberry",
@@ -272,3 +275,13 @@ def test_a_larger_plate_weighs_more_and_a_density_that_is_said_counts():
     larger = Plate(name="larger", length=2 * usual.length, width=2 * usual.width, height=usual.height)
     assert larger.weight == pytest.approx(4 * usual.weight)
     assert Apple(name="it", length=100, width=100, height=100, density=1.0).weight == pytest.approx(0.524)
+
+
+def test_the_usual_words_of_a_kind_are_never_more_than_all_of_them():
+    said = [kind.usual(name) for kind in LAID_OUT for name in (*WORDS, "material")]
+    assert all(sum(each.chances.values()) <= 1 + 1e-9 for each in said)
+
+
+def test_a_model_is_relied_on_less_than_what_was_written_here():
+    said = Usual(value=True, confidence=0.9)
+    assert dataclasses.replace(said, said_by="a model").reliance < said.reliance == said.confidence

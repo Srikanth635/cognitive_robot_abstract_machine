@@ -132,7 +132,7 @@ class _Working:
             origin = Origin.SUGGESTED if usual.said_by else Origin.ASSUMED
             because = f"{usual.said_by} says that it is {self.usually()}" if usual.said_by else self.usually()
             self.put(
-                name, self.usual_value(name, usual), origin, usual.confidence, because, (), usual.chances, usual.said_by
+                name, self.usual_value(name, usual), origin, usual.reliance, because, (), usual.chances, usual.said_by
             )
 
     def usual_value(self, name: str, usual: Usual) -> typing.Any:

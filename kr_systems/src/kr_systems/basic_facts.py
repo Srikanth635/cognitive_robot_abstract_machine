@@ -103,6 +103,37 @@ class Extent:
         return f"{self.low:.3g}" if self.low == self.high else f"{self.low:.3g} to {self.high:.3g}"
 
 
+@dataclass(frozen=True)
+class SharesOfTypical:
+    """How far a range reaches, in parts of the typical number."""
+
+    least: float
+    """The low end."""
+    most: float
+    """The high end."""
+
+
+class RuleOfThumb(SharesOfTypical, enum.Enum):
+    """The ranges that were laid down for whole groups of things, where nobody estimated how much things of that type differ."""
+
+    HORIZONTAL_SIZE = 0.75, 1.3
+    HEIGHT = 0.7, 1.4
+    MASS = 0.4, 2.0
+    UNSURE_SIZE = 0.6, 1.6
+    """Of things that come in very different sizes."""
+    UNSURE_MASS = 0.4, 2.5
+    """Of things that come in very different weights."""
+
+    def results_in(self, *, extent: Extent, typical: float) -> bool:
+        """
+        :param extent: A range in the same unit as the typical number.
+        :param typical: What the range was written down for.
+        :return: Whether it is what the rule comes to, in two digits.
+        """
+        ends = ((extent.low, self.least), (extent.high, self.most))
+        return all(math.isclose(end, float(f"{typical * share:.2g}")) for end, share in ends)
+
+
 @dataclass(frozen=True, kw_only=True)
 class OneOf:
     """The words that something can be, such as the materials that a cup is made of."""
@@ -138,9 +169,23 @@ class Claim(Statement):
     typical: float | None = None
     """The most usual number of a range, if the system says one."""
     said_by: str | None = None
+    taken_from: str | None = None
+    """The system that it was copied from, which is then the one source of both.  None if the system that tells it knows it itself."""
     evidence: tuple = ()
     things_seen: int = 0
     """For something observed: on how many things."""
+
+    @property
+    def source(self) -> str:
+        """Whose word it is: that of a model, or of the system that said it first."""
+        return self.said_by or self.taken_from or self.told_by
+
+    @property
+    def is_rule_of_thumb(self) -> bool:
+        """Whether the range is only a fixed part of the typical number, and not an estimate for that type."""
+        if self.typical is None or not isinstance(self.value, Extent):
+            return False
+        return any(rule.results_in(extent=self.value, typical=self.typical) for rule in RuleOfThumb)
 
     def __str__(self) -> str:
         whose = self.said_by or self.rank.name.lower()
@@ -155,7 +200,8 @@ class SettledFact:
     fact: BasicFact
     claims: tuple[Claim, ...]
     value: Extent | OneOf
-    """What the claims that count have in common, or everything that they say if they have nothing in common."""
+    """What the claims that count have in common, or everything that they say if they have nothing in common.  A range that is only a rule of
+    thumb gives way to one that was estimated."""
     rank: Rank
     is_disputed: bool
     """Whether two claims that count equally have nothing in common."""
@@ -164,6 +210,16 @@ class SettledFact:
     def counting(self) -> list[Claim]:
         """The claims of the highest rank."""
         return [each for each in self.claims if each.rank is self.rank]
+
+    @property
+    def sources(self) -> frozenset[str]:
+        """Who said what counts, each once, however many systems repeat it."""
+        return frozenset(each.source for each in self.counting)
+
+    @property
+    def is_rule_of_thumb(self) -> bool:
+        """Whether nobody estimated the range for that type, so that it is worth measuring."""
+        return all(each.is_rule_of_thumb for each in self.counting)
 
     @property
     def said_by(self) -> str | None:
@@ -394,11 +450,8 @@ class BasicFacts:
         single = [each for each in claims if each.thing is not None]
         if not single:
             return
-        value = single[0].value
-        for each in single[1:]:
-            value = value.together_with(each.value)
         yield Claim(
-            kind=single[0].kind, fact=single[0].fact, value=value, rank=Rank.OBSERVED, conditions=single[0].conditions,
+            kind=single[0].kind, fact=single[0].fact, value=self._everything(claims=single), rank=Rank.OBSERVED, conditions=single[0].conditions,
             told_by=", ".join(sorted({each.told_by for each in single})), things_seen=len({each.thing for each in single}),
         )  # fmt: skip
 
@@ -407,18 +460,29 @@ class BasicFacts:
         others = [each for each in claims if each not in few]
         rank = max(each.rank for each in others or few)
         counting = [each for each in others or few if each.rank is rank]
-        shared: Extent | OneOf | None = counting[0].value
-        everything = counting[0].value
-        for each in counting[1:]:
-            shared = shared.shared_with(each.value) if shared is not None else None
-            everything = everything.together_with(each.value)
-        value = everything if shared is None else shared
+        shared = self._in_common(claims=counting)
+        estimated = [each for each in counting if not each.is_rule_of_thumb]
+        value = self._in_common(claims=estimated or counting) if shared is not None else self._everything(claims=counting)
         if rank < Rank.OBSERVED:
             for each in few:
                 value = value.together_with(each.value)
         return SettledFact(
             kind=claims[0].kind, fact=claims[0].fact, claims=tuple(claims), value=value, rank=rank, is_disputed=shared is None
         )
+
+    def _in_common(self, *, claims: list[Claim]) -> Extent | OneOf | None:
+        """What all of them say, or None if there is nothing like that."""
+        shared: Extent | OneOf | None = claims[0].value
+        for each in claims[1:]:
+            shared = shared.shared_with(each.value) if shared is not None else None
+        return shared
+
+    def _everything(self, *, claims: list[Claim]) -> Extent | OneOf:
+        """What any of them says."""
+        value = claims[0].value
+        for each in claims[1:]:
+            value = value.together_with(each.value)
+        return value
 
     def _are_enough(self, observed: Claim) -> bool:
         return observed.things_seen >= self.enough_things

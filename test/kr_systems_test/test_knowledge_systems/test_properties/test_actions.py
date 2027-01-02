@@ -23,6 +23,7 @@ from kr_systems.knowledge_systems.properties import (
     Wiping,
     action_with,
 )
+from kr_systems.knowledge_systems.properties.actions import action_called
 from kr_systems.knowledge_systems.properties.advice import advise
 
 
@@ -245,3 +246,10 @@ def test_advice_says_when_nobody_knows_whether_something_breaks():
 
 def test_a_material_is_the_same_with_a_space_or_a_capital():
     assert Mug(name="it", material=" Stainless  Steel ").material == "steel"
+
+
+def test_what_is_carried_comes_to_the_same_harm_as_on_the_way_to_where_it_is_placed(properties):
+    carrying, placing = action_called("CarryAction"), action_called("MoveAndPlaceAction")
+    on_the_way = [(each.role, each.hazard) for each in placing.dangers if each.during == Navigating.__name__]
+    assert [(each.role, each.hazard) for each in carrying.dangers] == on_the_way
+    assert [each.hazard for each in carrying.dangers if each.role == "target"]
