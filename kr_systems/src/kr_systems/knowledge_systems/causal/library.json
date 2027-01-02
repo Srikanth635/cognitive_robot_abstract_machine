@@ -725,7 +725,7 @@
             "wanted": []
           },
           {
-            "name": "fragility",
+            "name": "object fragility",
             "about": "object",
             "role": "given",
             "values": [
@@ -931,7 +931,7 @@
               {
                 "when": [
                   {
-                    "variable": "fragility",
+                    "variable": "object fragility",
                     "is": [
                       "fragile"
                     ]
@@ -965,7 +965,7 @@
               {
                 "when": [
                   {
-                    "variable": "fragility",
+                    "variable": "object fragility",
                     "is": [
                       "fragile"
                     ]
@@ -1712,25 +1712,25 @@
             "wanted": []
           },
           {
-            "name": "grip slippery",
+            "name": "object surface",
             "about": "object",
             "role": "given",
             "values": [
-              "no",
-              "yes"
+              "grippy",
+              "slippery"
             ],
-            "usual": "no",
+            "usual": "grippy",
             "wanted": []
           },
           {
-            "name": "object fragile",
+            "name": "object fragility",
             "about": "object",
             "role": "given",
             "values": [
-              "no",
-              "yes"
+              "sturdy",
+              "fragile"
             ],
-            "usual": "no",
+            "usual": "sturdy",
             "wanted": []
           },
           {
@@ -1813,9 +1813,9 @@
                     ]
                   },
                   {
-                    "variable": "grip slippery",
+                    "variable": "object surface",
                     "is": [
-                      "yes"
+                      "slippery"
                     ]
                   }
                 ],
@@ -1864,9 +1864,9 @@
                     ]
                   },
                   {
-                    "variable": "grip slippery",
+                    "variable": "object surface",
                     "is": [
-                      "yes"
+                      "slippery"
                     ]
                   },
                   {
@@ -1888,9 +1888,9 @@
               {
                 "when": [
                   {
-                    "variable": "object fragile",
+                    "variable": "object fragility",
                     "is": [
-                      "yes"
+                      "fragile"
                     ]
                   },
                   {
@@ -1905,9 +1905,9 @@
               {
                 "when": [
                   {
-                    "variable": "object fragile",
+                    "variable": "object fragility",
                     "is": [
-                      "yes"
+                      "fragile"
                     ]
                   },
                   {
@@ -1922,9 +1922,9 @@
               {
                 "when": [
                   {
-                    "variable": "object fragile",
+                    "variable": "object fragility",
                     "is": [
-                      "yes"
+                      "fragile"
                     ]
                   },
                   {

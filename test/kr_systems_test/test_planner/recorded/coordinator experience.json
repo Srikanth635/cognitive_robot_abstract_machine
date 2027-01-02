@@ -1163,33 +1163,6 @@
         ]
       }
     },
-    "RuleOf 05c2dcd8f7": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "is": "RuleOf",
-        "when": [
-          {
-            "link": "VariableIs 8adb1bd558"
-          },
-          {
-            "link": "VariableIs 8384199974"
-          }
-        ],
-        "then": "damaged"
-      }
-    },
-    "VariableIs 8adb1bd558": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "is": "VariableIs",
-        "variable": "fragility",
-        "values": [
-          "fragile"
-        ]
-      }
-    },
     "VariableIs 8384199974": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
@@ -1199,22 +1172,6 @@
         "values": [
           "hard"
         ]
-      }
-    },
-    "RuleOf 8fe720a4a4": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-29T18:33:12+00:00",
-      "answer": {
-        "is": "RuleOf",
-        "when": [
-          {
-            "link": "VariableIs 8adb1bd558"
-          },
-          {
-            "link": "VariableIs 223b7c8978"
-          }
-        ],
-        "then": "damaged"
       }
     },
     "VariableIs 223b7c8978": {
@@ -3108,7 +3065,39 @@
         "then": "damaged"
       }
     },
-    "MechanismOf 30732ead42": {
+    "RuleOf 538794961f": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs 32ef62f591"
+          },
+          {
+            "link": "VariableIs 8384199974"
+          }
+        ],
+        "then": "damaged"
+      }
+    },
+    "RuleOf 82ced55ef5": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-29T18:33:12+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs 32ef62f591"
+          },
+          {
+            "link": "VariableIs 223b7c8978"
+          }
+        ],
+        "then": "damaged"
+      }
+    },
+    "MechanismOf 60db3820f1": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
       "answer": {
@@ -3120,13 +3109,13 @@
         ],
         "rules": [
           {
-            "link": "RuleOf 05c2dcd8f7"
+            "link": "RuleOf 538794961f"
           },
           {
             "link": "RuleOf 57335c1a9b"
           },
           {
-            "link": "RuleOf 8fe720a4a4"
+            "link": "RuleOf 82ced55ef5"
           }
         ],
         "otherwise": "none"
@@ -10525,7 +10514,7 @@
         "is_nature_worked_out": false
       }
     },
-    "6a2328533c76685d": {
+    "132a7f91b681953d": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
       "answer": {
@@ -10536,7 +10525,7 @@
           "link": "Situation 105d2bbc74"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -10549,7 +10538,7 @@
         "because": ""
       }
     },
-    "b6c5a5f85231a3d0": {
+    "81f71a0dab3ccf5a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
       "answer": {
@@ -10560,7 +10549,7 @@
           "link": "Situation 105d2bbc74"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -10573,7 +10562,7 @@
         "because": ""
       }
     },
-    "9dc622d33e848dd4": {
+    "ac50e5120c0f9901": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
       "answer": {
@@ -10584,7 +10573,7 @@
           "link": "Situation 105d2bbc74"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -10597,7 +10586,7 @@
         "because": ""
       }
     },
-    "75ff65e2ba29fc5c": {
+    "2ca2eb7f168f6dcb": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
       "answer": {
@@ -10608,7 +10597,7 @@
           "link": "Situation 105d2bbc74"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -10621,7 +10610,7 @@
         "because": ""
       }
     },
-    "9d459c08adcd8182": {
+    "b23494475a12623e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
       "answer": {
@@ -10632,7 +10621,7 @@
           "link": "Situation 105d2bbc74"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -10645,7 +10634,7 @@
         "because": ""
       }
     },
-    "c4089a400cd16970": {
+    "5d151707e807bd20": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T21:27:38+00:00",
       "answer": {
@@ -10656,7 +10645,7 @@
           "link": "Situation 105d2bbc74"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -10672,7 +10661,7 @@
         "because": "Too small a distance to others lets the held grasp candidate touch and knock against something when it slips, which can break a fragile object that cannot be repaired."
       }
     },
-    "1a6228620dc7cb83": {
+    "82332859bf1a903a": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-29T18:33:12+00:00",
       "answer": {
@@ -10683,7 +10672,7 @@
           "link": "Situation 105d2bbc74"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -10696,7 +10685,7 @@
         "because": ""
       }
     },
-    "3d6c2e4a1e5ab084": {
+    "d7d8af58664bb454": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T21:27:38+00:00",
       "answer": {
@@ -10707,7 +10696,7 @@
           "link": "Situation 105d2bbc74"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11718,7 +11707,7 @@
         "because": "Keeping the sharp part at the largest distance in range, 0.05 m, stops a hand or person from reaching the blade, which keeps s4."
       }
     },
-    "00d958456bf19f6b": {
+    "c799640a262b2ad4": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T21:27:38+00:00",
       "answer": {
@@ -11753,7 +11742,7 @@
             "link": "DispositionOf 365a83a19f"
           },
           {
-            "link": "MechanismOf 30732ead42"
+            "link": "MechanismOf 60db3820f1"
           },
           {
             "link": "PhaseOf 6566f2f6ff"

@@ -6,7 +6,7 @@
       "answer": {
         "links": [
           {
-            "effect": "carrying grip slippery",
+            "effect": "carrying object surface",
             "how": "Milk that runs over the rim or down the side during pouring wets the outside of the mug, so the gripper can slide on it.",
             "rules": [
               {
@@ -18,7 +18,7 @@
                     ]
                   }
                 ],
-                "then": "yes"
+                "then": "slippery"
               },
               {
                 "when": [
@@ -36,10 +36,10 @@
                     ]
                   }
                 ],
-                "then": "yes"
+                "then": "slippery"
               }
             ],
-            "otherwise": "no"
+            "otherwise": "grippy"
           }
         ]
       }

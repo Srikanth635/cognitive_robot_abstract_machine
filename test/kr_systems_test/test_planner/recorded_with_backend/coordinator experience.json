@@ -1319,33 +1319,6 @@
         ]
       }
     },
-    "RuleOf 05c2dcd8f7": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "is": "RuleOf",
-        "when": [
-          {
-            "link": "VariableIs 8adb1bd558"
-          },
-          {
-            "link": "VariableIs 8384199974"
-          }
-        ],
-        "then": "damaged"
-      }
-    },
-    "VariableIs 8adb1bd558": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "is": "VariableIs",
-        "variable": "fragility",
-        "values": [
-          "fragile"
-        ]
-      }
-    },
     "VariableIs 8384199974": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
@@ -1355,22 +1328,6 @@
         "values": [
           "hard"
         ]
-      }
-    },
-    "RuleOf 8fe720a4a4": {
-      "model": "claude-haiku-5-5",
-      "when": "2026-12-30T00:09:11+00:00",
-      "answer": {
-        "is": "RuleOf",
-        "when": [
-          {
-            "link": "VariableIs 8adb1bd558"
-          },
-          {
-            "link": "VariableIs 223b7c8978"
-          }
-        ],
-        "then": "damaged"
       }
     },
     "VariableIs 223b7c8978": {
@@ -3334,7 +3291,39 @@
         "then": "damaged"
       }
     },
-    "MechanismOf 30732ead42": {
+    "RuleOf 538794961f": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs 32ef62f591"
+          },
+          {
+            "link": "VariableIs 8384199974"
+          }
+        ],
+        "then": "damaged"
+      }
+    },
+    "RuleOf 82ced55ef5": {
+      "model": "claude-haiku-5-5",
+      "when": "2026-12-30T00:09:11+00:00",
+      "answer": {
+        "is": "RuleOf",
+        "when": [
+          {
+            "link": "VariableIs 32ef62f591"
+          },
+          {
+            "link": "VariableIs 223b7c8978"
+          }
+        ],
+        "then": "damaged"
+      }
+    },
+    "MechanismOf 60db3820f1": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -3346,13 +3335,13 @@
         ],
         "rules": [
           {
-            "link": "RuleOf 05c2dcd8f7"
+            "link": "RuleOf 538794961f"
           },
           {
             "link": "RuleOf 57335c1a9b"
           },
           {
-            "link": "RuleOf 8fe720a4a4"
+            "link": "RuleOf 82ced55ef5"
           }
         ],
         "otherwise": "none"
@@ -11512,7 +11501,7 @@
         "is_nature_worked_out": false
       }
     },
-    "850735df2c0753c6": {
+    "ae1ba9e6f55ab3fb": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11523,7 +11512,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11537,7 +11526,7 @@
         "because": ""
       }
     },
-    "239c78e3745f0cfa": {
+    "42402737a3254759": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11548,7 +11537,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11562,7 +11551,7 @@
         "because": ""
       }
     },
-    "e54e02ff3149e73a": {
+    "bdab017ecd4ffc43": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11573,7 +11562,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11587,7 +11576,7 @@
         "because": ""
       }
     },
-    "a3b2444c90b36d82": {
+    "468d8d01fe8b0999": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -11598,7 +11587,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11612,7 +11601,7 @@
         "because": "s3 warns that a fragile object breaks if it is squeezed too hard, and the closing speed of the fingers can drive how hard the squeeze comes on, so a value that is too high may break the grasp candidate if it is fragile, which would be damage that cannot be undone."
       }
     },
-    "f508531643a7082b": {
+    "f02cef2a757b8fff": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11623,7 +11612,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11637,7 +11626,7 @@
         "because": ""
       }
     },
-    "87b2c0bb5c269235": {
+    "d379190c7eaafbdb": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11648,7 +11637,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11662,7 +11651,7 @@
         "because": ""
       }
     },
-    "4ac62cb038cc0761": {
+    "1400d814827e42de": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11673,7 +11662,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11687,7 +11676,7 @@
         "because": ""
       }
     },
-    "f53f3f14812ee6d4": {
+    "6cef7466f231401e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11698,7 +11687,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11712,7 +11701,7 @@
         "because": ""
       }
     },
-    "7a9417fc17236588": {
+    "bd21ad8e5a7e8a2e": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:09:11+00:00",
       "answer": {
@@ -11723,7 +11712,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -11737,7 +11726,7 @@
         "because": ""
       }
     },
-    "c12f291ec7e17d75": {
+    "72090bec92863252": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -11748,7 +11737,7 @@
           "link": "Situation 35a1d79446"
         },
         "what": {
-          "link": "MechanismOf 30732ead42"
+          "link": "MechanismOf 60db3820f1"
         },
         "system": "causes",
         "target": {
@@ -12708,7 +12697,7 @@
         "because": "s8 asks to keep the sharp part of the graspable away from people and hands so nobody is hurt, and room for the graspable on the that one has been measured. The usual 0.05 m is within range and is available."
       }
     },
-    "2f36c90a25a4fdaf": {
+    "152d1c5bf0bb5430": {
       "model": "claude-haiku-5-5",
       "when": "2026-12-30T00:10:18+00:00",
       "answer": {
@@ -12727,7 +12716,7 @@
             "link": "MechanismOf ccc9556a42"
           },
           {
-            "link": "MechanismOf 30732ead42"
+            "link": "MechanismOf 60db3820f1"
           },
           {
             "link": "PhaseOf 59014520b1"

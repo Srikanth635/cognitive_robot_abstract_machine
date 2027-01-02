@@ -2,10 +2,13 @@
 How firm a grip is, and how fast a movement, depends on what the thing needs and bears.
 """
 
+import json
 import math
+from pathlib import Path
 
 import pytest
 
+from kr_systems.knowledge_systems import causal
 from kr_systems.knowledge_systems.causal import CausalSystem, Limits, Quantity
 
 CARTON = Limits(needed=10.3, borne=20.0)
@@ -121,3 +124,17 @@ def test_what_bears_any_speed_is_still_carried_fast_from_the_same_speed_on():
 
 def test_a_brimful_mug_spills_however_slowly_it_is_carried():
     assert carrying(borne=0.0, speed=0.01) == "yes"
+
+
+def test_what_breaks_and_what_slips_is_called_the_same_in_every_action():
+    scales = json.loads((Path(causal.__file__).parent / "scales.json").read_text())["scales"]
+    names = {
+        quantity: {
+            (name, *scale["from"])
+            for action in scales.values()
+            for name, scale in action["answer"].items()
+            if scale["quantity"] == quantity
+        }
+        for quantity in ("brittleness", "friction")
+    }
+    assert all(len(each) == 1 for each in names.values()), names

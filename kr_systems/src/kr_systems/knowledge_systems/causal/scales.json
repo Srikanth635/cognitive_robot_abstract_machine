@@ -19,7 +19,7 @@
             "grippy": 0.4
           }
         },
-        "fragility": {
+        "object fragility": {
           "quantity": "brittleness",
           "from": {
             "sturdy": 0,
@@ -170,18 +170,18 @@
             "fast": 0.5
           }
         },
-        "grip slippery": {
+        "object surface": {
           "quantity": "friction",
           "from": {
-            "yes": 0,
-            "no": 0.4
+            "slippery": 0,
+            "grippy": 0.4
           }
         },
-        "object fragile": {
+        "object fragility": {
           "quantity": "brittleness",
           "from": {
-            "no": 0,
-            "yes": 1
+            "sturdy": 0,
+            "fragile": 1
           }
         },
         "object in hand": {
