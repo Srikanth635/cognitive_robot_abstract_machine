@@ -15,6 +15,7 @@ import dataclasses
 import functools
 import itertools
 import json
+import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
@@ -57,7 +58,11 @@ from kr_systems.knowledge_systems.frames.digital_twin import (
     WorldReader,
     household_knowledge,
 )
-from kr_systems.knowledge_systems.physics.forecasts import CrushForecast, GripForecast
+from kr_systems.knowledge_systems.physics.forecasts import (
+    CrushForecast,
+    GripForecast,
+    SpillForecast,
+)
 from kr_systems.knowledge_systems.properties import About
 from kr_systems.knowledge_systems.properties.actions import action_with
 from kr_systems.knowledge_systems.properties.advice import Advice as PieceOfAdvice
@@ -1336,10 +1341,25 @@ class CausesExpert(Expert):
                     source=SourceOfNumber.PROPERTIES,
                     thing=step.given.thing,
                 )
-        if (limits := self._limits_of_the_press(step=step)) is not None:
-            model.fit_scales(quantity=WhatIsMeasured.FINGER_PRESS, limits=limits)
+        self.tell_limits(model=model, step=step)
         self._tell_decisions(model=model, step=step, shown_by=step.given.source)
         return model
+
+    def tell_limits(self, *, model: CausalModel, step: Step) -> None:
+        """
+        Tells a model what the physics worked out that the thing of a step needs and
+        bears, before any number is read with it.
+        """
+        if (limits := self._limits_of_the_press(step=step)) is not None:
+            model.fit_scales(quantity=WhatIsMeasured.FINGER_PRESS, limits=limits)
+        if (limits := self._limits_of_the_speed(step=step)) is not None:
+            model.fit_scales(quantity=WhatIsMeasured.CARRYING_SPEED, limits=limits)
+            model.tell(
+                quantity=WhatIsMeasured.LOOSE_CONTENTS,
+                number=float(math.isfinite(limits.borne)),
+                source=SourceOfNumber.PHYSICS,
+                thing=step.given.thing,
+            )
 
     @staticmethod
     def _limits_of_the_press(*, step: Step) -> Limits | None:
@@ -1364,6 +1384,27 @@ class CausesExpert(Expert):
         if isinstance(needed, NotKnown) or isinstance(borne, NotKnown):
             return None
         return Limits(needed=needed, borne=borne, said_by=grip.said_by or crush.said_by)
+
+    @staticmethod
+    def _limits_of_the_speed(*, step: Step) -> Limits | None:
+        """
+        :return: How fast an open thing may be carried until its contents could spill,
+            as the physics worked it out; none if it did not, or something is not known.
+        """
+        spill = next(
+            (
+                each.original
+                for each in step.bounds
+                if isinstance(each.original, SpillForecast)
+            ),
+            None,
+        )
+        if spill is None:
+            return None
+        borne = spill.careful_setting(wanted_margin=1.0)
+        if isinstance(borne, NotKnown):
+            return None
+        return Limits(borne=borne, said_by=spill.said_by)
 
     @staticmethod
     def _things(*, step: Step, roles: Mapping[str, str]) -> dict[str, HasRootBody]:

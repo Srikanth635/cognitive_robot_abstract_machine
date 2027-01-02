@@ -1,5 +1,7 @@
 """
-What the physics system works out for an action of Coraplex. No model is asked.
+What the physics system works out for an action of Coraplex.
+
+No model is asked.
 """
 
 import dataclasses
@@ -12,11 +14,13 @@ pytest.importorskip("kr_systems.knowledge_systems.physics.digital_twin")
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction  # noqa: E402
 from coraplex.robot_plans.actions.core.placing import PlaceAction  # noqa: E402
 from .. import trial_kitchen  # noqa: E402
+from kr_systems.knowledge_systems.causal import Quantity  # noqa: E402
 from kr_systems.knowledge_systems.physics.things import TraitName  # noqa: E402
 from kr_systems.knowledge_systems.physics.digital_twin import PhysicsInWorld  # noqa: E402
 
 from kr_systems.coordinator import By, Coordinator  # noqa: E402
-from kr_systems.coordinator.cram import (  # noqa: E402
+from kr_systems.coordinator.cram import (
+    CausesExpert,  # noqa: E402
     NumberName,
     OneAction,
     PhysicsGuard,
@@ -181,6 +185,23 @@ def test_a_full_mug_is_lifted_and_carried_slowly(one, guard, kitchen, fill):
     lift = one(PickUpAction, "mug").numbers_decided[SpeedField.LIFT]
     carry = one(PlaceAction, "mug").numbers_decided[SpeedField.CARRY]
     assert lift == carry and guard.slowest <= carry < 0.2
+
+
+@pytest.mark.parametrize(
+    "filled, speed, spills",
+    [(0.8, 0.4, "yes"), (0.8, 0.02, "no"), (1.0, 0.02, "yes"), (0.0, 0.4, "no")],
+)
+def test_the_causes_expect_a_spill_from_the_speed_that_the_physics_says(
+    one, guard, kitchen, fill, filled, speed, spills
+):
+    fill(filled)
+    seen(guard, kitchen, "mug", inner_radius=0.04, inner_height=0.1)
+    step = one(PlaceAction, "mug").step
+    causes = CausesExpert()
+    carrying = causes.system.model_of("Carrying")
+    causes.tell_limits(model=carrying, step=step)
+    carrying.tell(quantity=Quantity.CARRYING_SPEED, number=speed, source="a test")
+    assert carrying.what_if().value_of("contents spilled") == spills
 
 
 def test_a_brimful_mug_is_carried_at_the_lowest_speed_with_a_warning(

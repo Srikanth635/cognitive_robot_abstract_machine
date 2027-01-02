@@ -237,7 +237,7 @@ The outcomes of 500 other runs were predicted in 88 to 99% before and in 100% af
 * There are no probabilities. A mechanism always gives the same, and what hardly ever happens is left out or taken for certain.
 * Two answers can use different variables for the same action. Whoever builds on it should ask what there is, or say with `consider` what it can set and see.
 * For an event that nobody brings about on purpose, "chosen" is odd: for the bumped mug, the advice is to bump it more gently.
-* A sequence can only tie together what its steps have variables for. The model of carrying has none for how full a mug is, so that a full mug spills more easily is not found.
+* A sequence can only tie together what its steps have variables for. Pouring does not say how full the mug is afterwards, so that it then has to be carried more slowly is only known once the physics has been asked about that mug.
 * If a mechanism sometimes gives one thing and sometimes another, a revision looks for something that nobody has seen. It cannot say "by chance".
 * Nothing goes back and forth: a variable cannot act on itself later. Time is only in the order of causes.
 * A cause is looked for among at most three facts together, and so are remedies.

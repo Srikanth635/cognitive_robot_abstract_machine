@@ -39,6 +39,8 @@ class Quantity(enum.StrEnum):
     """1 for what is brittle, and 0 for what is not."""
     SOFTNESS = "softness", ""
     """1 for what a firm grip dents or crushes, and 0 for what it does not."""
+    LOOSE_CONTENTS = "loose contents", ""
+    """1 for what is open and has something in it that can spill, and 0 for what has not."""
     FINGER_PRESS = "finger press", "N"
     """How hard each finger presses."""
     TURNING_SPEED = "turning speed", "rad/s"
@@ -81,10 +83,10 @@ class Interval:
 class Limits:
     """Between which numbers it goes well with one thing, such as how hard it has to be pressed and how hard it may be."""
 
-    needed: float
-    """Less than that is too little."""
     borne: float
     """More than that does harm.  Infinity if nothing does."""
+    needed: float | None = None
+    """Less than that is too little.  None if nothing is."""
     said_by: str | None = None
     """The model whose word they rest on, or None if they rest on none."""
 
@@ -111,6 +113,14 @@ class Scale:
         ordered = sorted(self.starts.items(), key=lambda each: each[1])
         ends = [start for _, start in ordered[1:]] + [math.inf]
         return {value: Interval(least=start, below=end) for (value, start), end in zip(ordered, ends, strict=True)}
+
+    def capped(self, *, limits: Limits) -> Self:
+        """:return: The same words for this thing: the highest one from what it does not bear any more, and no later than before."""
+        highest = max(self.starts, key=self.starts.__getitem__)
+        above_the_lowest = math.nextafter(min(self.starts.values()), math.inf)  # so that the lowest word stays, even if nothing is borne
+        too_much = max(min(limits.borne, self.starts[highest]), above_the_lowest)
+        starts = {value: start for value, start in self.starts.items() if start < too_much}
+        return replace(self, starts=starts | {highest: too_much}, said_by=limits.said_by or self.said_by)
 
     def fitted(self, *, enough: str, limits: Limits) -> Self:
         """

@@ -197,6 +197,13 @@
             "firm": 0,
             "soft": 1
           }
+        },
+        "open contents": {
+          "quantity": "loose contents",
+          "from": {
+            "no": 0,
+            "yes": 1
+          }
         }
       }
     },

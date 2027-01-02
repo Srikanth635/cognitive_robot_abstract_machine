@@ -61,6 +61,8 @@ class SourceOfNumber(enum.StrEnum):
     PLAN = "what was decided"
     PROPERTIES = "the properties"
     """What is usual of such things, or noted of this one."""
+    PHYSICS = "the physics"
+    """What it worked out for this thing."""
 
 
 class Role(enum.StrEnum):

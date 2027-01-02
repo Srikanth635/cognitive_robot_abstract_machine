@@ -229,6 +229,9 @@ class CausalModel(Statement):
         for each in self.variables:
             if each.scale is None or each.scale.quantity is not quantity:
                 continue
+            if limits.needed is None:
+                each.scale = each.scale.capped(limits=limits)
+                continue
             words = [*each.scale.intervals]
             enough = (word for word in words[1:] if not self._is_lost(time=self.what_if(**{each.name: word})))
             each.scale = each.scale.fitted(enough=next(enough, words[1]), limits=limits)

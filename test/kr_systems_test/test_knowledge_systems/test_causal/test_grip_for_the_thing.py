@@ -1,4 +1,4 @@
-"""
+"""How firm a grip is, and how fast a movement, depends on what the thing needs and bears."""
 How firm a grip is depends on what the thing needs and bears.
 """
 
@@ -93,3 +93,31 @@ def test_a_broad_thing_let_go_from_high_ends_up_the_same_in_every_action():
             == alone.value_of("object ends up")
             == "in place"
         )
+
+
+# %% how fast a thing may be carried
+
+
+def carrying(*, borne, speed, is_open=1):
+    model = CausalSystem().model_of("Carrying")
+    model.fit_scales(quantity=Quantity.CARRYING_SPEED, limits=Limits(borne=borne))
+    model.tell(quantity=Quantity.LOOSE_CONTENTS, number=is_open, source="a test")
+    model.tell(quantity=Quantity.CARRYING_SPEED, number=speed, source="a test")
+    return model.what_if().value_of("contents spilled")
+
+
+@pytest.mark.parametrize(("speed", "spilled"), [(0.05, "no"), (0.2, "yes"), (0.4, "yes")])
+def test_an_open_mug_spills_from_the_speed_that_it_does_not_bear(speed, spilled):
+    assert carrying(borne=0.09, speed=speed) == spilled
+    assert carrying(borne=0.09, speed=speed, is_open=0) == "no"
+
+
+def test_what_bears_any_speed_is_still_carried_fast_from_the_same_speed_on():
+    model = CausalSystem().model_of("Carrying")
+    before = model.variable("move speed").scale
+    model.fit_scales(quantity=Quantity.CARRYING_SPEED, limits=Limits(borne=math.inf))
+    assert model.variable("move speed").scale.starts == before.starts
+
+
+def test_a_brimful_mug_spills_however_slowly_it_is_carried():
+    assert carrying(borne=0.0, speed=0.01) == "yes"
