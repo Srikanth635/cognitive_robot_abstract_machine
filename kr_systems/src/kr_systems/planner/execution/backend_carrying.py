@@ -12,6 +12,7 @@ from kr_systems.cram_interface.plans import PlanExecutor
 from kr_systems.cram_interface.statecharts import Sequence
 from krrood.entity_query_language.query.match import Match
 from kr_systems.language_model_backend import LanguageModelBackend, Stop
+from kr_systems.language_model_backend.held_by_forces import HeldByForces
 from kr_systems.careful_execution.when_there_is_no_way import CarefulChooser
 
 from kr_systems.planner.execution.carrying_out import CoraplexCarrier, Errand
@@ -82,6 +83,9 @@ class BackendCarrier(CoraplexCarrier):
         chooser = CarefulChooser.for_executor(
             executor, self.backend.shared.helpers.leeway, only_the_plan=True
         )
+        for each in executor.extensions:
+            if isinstance(each, HeldByForces):
+                chooser.trial = each.trial_like(trial=chooser.trial)
         stops_before = len(self.backend.memory.stops)
         statements = self._statements(errand=errand, executor=executor)
         self.backend.think_ahead(plan=Sequence(nodes=[*statements]))

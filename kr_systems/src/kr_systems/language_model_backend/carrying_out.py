@@ -27,6 +27,7 @@ from kr_systems.cram_interface.statecharts import (
     TickingExecutorExtension,
 )
 from kr_systems import Happening
+from kr_systems.language_model_backend.held_by_forces import HeldByForces
 from typing_extensions import TYPE_CHECKING, ClassVar, Self
 
 if TYPE_CHECKING:
@@ -257,6 +258,7 @@ def join(*, shared: SharedByCopies, executor: PlanExecutor) -> None:
             PressesAsThought(**seen),
             WatchedAsThought(**seen),
             WeighsAsThought(**seen),
+            HeldByForces(shared=shared),
         ]
     executor.extensions.append(Onlooker(shared=shared))
     for each in shared.coordinator.listeners:
