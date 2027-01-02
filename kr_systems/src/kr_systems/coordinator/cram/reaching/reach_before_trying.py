@@ -515,6 +515,19 @@ class ReachBeforeTrying(PlanTransformation[Action]):
         _, away, _ = trimesh.proximity.closest_point(shape, seen)
         return float(away.max())
 
+    def room_at_the_wrist(
+        self, *, stop: Stop, robot: AbstractRobot, held: Body
+    ) -> float:
+        """
+        :param held: What the hand holds then.
+        :return: How far the links right behind the hand are from the nearest thing, in
+            m. Infinite if nothing is close.
+        """
+        close = self._close_to_the_wrist(stop=stop, robot=robot)
+        return min(
+            (room for _, other, room in close if other is not held), default=np.inf
+        )
+
     def _make_room(
         self, *, stops: list[Stop], robot: AbstractRobot, is_tried: bool
     ) -> None:

@@ -24,7 +24,11 @@ from kr_systems.coordinator.cram import (  # noqa: E402
 from kr_systems.coordinator.cram.action.left_to_coraplex import SampledStanding  # noqa: E402
 from kr_systems.coordinator.cram.grasping.holding import WayOfHolding  # noqa: E402
 from kr_systems.coordinator.cram.grasping.next_place import NextPlace  # noqa: E402
-from kr_systems.world.world_agent import OpeningWidthOf  # noqa: E402
+from kr_systems.coordinator.cram.reaching.reach_before_trying import (  # noqa: E402
+    ReachBeforeTrying,
+    Stop,
+)
+from kr_systems.world.world_agent import CanReach, OpeningWidthOf  # noqa: E402
 from coraplex.plans.context_extensions import RobotAccess, StatementGrounding  # noqa: E402
 from coraplex.plans.executors import KinematicallySimulatedPlanExecutor  # noqa: E402
 from coraplex.plans.underspecified import ActionTrial  # noqa: E402
@@ -290,15 +294,22 @@ def test_the_hand_leans_only_as_far_as_the_arm_needs_it():
     assert leans[HSRB] == {np.pi / 4}
 
 
-def grasps_for(scene, *, yaw):
-    """:return: The grasps to try if the thing is put down turned like that."""
+def grasps_for(scene, *, yaw, along_the_table=0.0):
+    """
+    :param along_the_table: How far from where it is now the thing is put down, in m.
+    :return: The grasps to try if the thing is put down turned like that.
+    """
     ways = taking(scene).ways_of_holding
     way = next(each for each in WayOfHolding.all_of_them() if each.name == ABOVE)
     x, y, z = scene.thing.root.global_transform.to_np()[:3, 3]
     ways.next_place = NextPlace(
         thing=scene.thing.root,
         pose=Pose3Dimensional.from_xyz_rpy(
-            x=x, y=y, z=z, yaw=yaw, reference_frame=scene.world.root
+            x=x,
+            y=y + along_the_table,
+            z=z,
+            yaw=yaw,
+            reference_frame=scene.world.root,
         ),
         standing=SampledStanding(context=scene.context),
     )
@@ -318,6 +329,42 @@ def test_a_grasp_that_cannot_put_it_down_next_is_left_out():
         for found in (ahead, turned_around)
     ]
     assert poses[0] != poses[1], "which ones they are depends on how it lies there"
+
+
+def rooms_behind_the_hand(scene, *, grasps, along_the_table):
+    """:return: How far the wrist is from the nearest thing once it is put down, in m."""
+    (arm,) = scene.robot.all_arms
+    there = np.eye(4)
+    there[1, 3] = along_the_table
+    return [
+        ReachBeforeTrying().room_at_the_wrist(
+            stop=Stop(
+                node=None,
+                arm=arm,
+                world_T_hand=there @ CanReach(grasp=each, arm=arm).poses_of_tool[0],
+                world_T_standing=np.eye(4),
+            ),
+            robot=scene.robot,
+            held=scene.thing.root,
+        )
+        for each in grasps
+    ]
+
+
+@pytest.mark.parametrize("side", [-1, 1], ids=["glass on one side", "on the other"])
+def test_the_hand_does_not_lean_over_what_stands_beside_the_next_place(side):
+    knife, away = trimesh.creation.box((0.2, 0.02, 0.06)), 0.6
+    scene = room(Mug, knife, robot_type=HSRB)
+    spawn(
+        scene.world,
+        Mug,
+        BodySpecification.box(name="glass", scale=Scale(x=0.07, y=0.07, z=0.14)),
+        Pose.from_xyz_rpy(x=2.35, y=away + side * 0.09, z=TOP + 0.071),
+    )
+    possible, tried = grasps_for(scene, yaw=0.0, along_the_table=away)
+    about = {"along_the_table": away}
+    assert min(rooms_behind_the_hand(scene, grasps=possible, **about)) < 0.02
+    assert tried and min(rooms_behind_the_hand(scene, grasps=tried, **about)) >= 0.02
 
 
 def test_what_comes_next_is_part_of_the_step():

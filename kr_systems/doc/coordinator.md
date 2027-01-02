@@ -303,8 +303,9 @@ position is not looked for in this way when the thing is put down, nor by the st
 
 What is put down in one direction only, such as a fork beside a plate, turns the hand along with it. An HSR can take a fork with the hand leaning
 either way, but puts it down with only some of these grasps. `next_place.py` therefore keeps the grasps that
-work from most of the positions where the base is free, both where the thing is taken and at the next place of the plan. If there is none, all of
-them are tried.
+work from most of the positions where the base is free, both where the thing is taken and at the next place of the plan. Of these, it
+keeps the ones whose wrist is at least 2 cm from everything there, so that the hand does not lean over the glass beside a knife. If no grasp
+is left, all of them are tried.
 
 ### Lifting something out
 

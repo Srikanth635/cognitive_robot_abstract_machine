@@ -18,6 +18,10 @@ from kr_systems.cram_interface.world import Body
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 
 from kr_systems.coordinator.cram.action.left_to_coraplex import SampledStanding
+from kr_systems.coordinator.cram.reaching.reach_before_trying import (
+    ReachBeforeTrying,
+    Stop,
+)
 from kr_systems.world.world_agent.reach import CanReach
 from kr_systems.world.world_agent.reach_of_an_arm import ReachOfAnArm
 
@@ -62,6 +66,13 @@ class NextPlace:
     One that works from hardly any often fails once the robot is there.
     """
 
+    room_at_the_wrist: float = 0.02
+    """
+    How far the wrist is there from everything else, in m, if any good grasp allows it.
+
+    A hand that leans over a glass beside the place hardly gets the thing down.
+    """
+
     _known: dict[tuple, list[GraspCandidate]] = field(
         default_factory=dict, init=False, repr=False
     )
@@ -94,7 +105,7 @@ class NextPlace:
     ) -> list[GraspCandidate]:
         """
         :return: The grasps that work from the most positions, at the place where they
-            work from fewer.
+            work from fewer, and of these the ones with room for the wrist, if any.
         """
         world = self.thing._world
         world_T_thing = self.thing.global_transform.to_np()
@@ -110,11 +121,30 @@ class NextPlace:
             self._positions_that_work(target=self.pose, ways=ways_there, **about),
         )
         least = max(1, self.least_share * works_from.max())
-        return [
+        good = np.flatnonzero(works_from >= least)
+        roomy = [
             each
-            for each, number in zip(grasps, works_from, strict=True)
-            if number >= least
+            for each in good
+            if self._room_there(arm=arm, world_T_hand=ways_there[each][0])
+            >= self.room_at_the_wrist
         ]
+        return [grasps[each] for each in roomy or good]
+
+    def _room_there(self, *, arm: Arm, world_T_hand: np.ndarray) -> float:
+        """
+        :param world_T_hand: Where the frame of the tool is once the thing is put down.
+        :return: How far the wrist is from the nearest thing then, in m.
+        """
+        robot = arm._robot
+        stop = Stop(
+            node=None,
+            arm=arm,
+            world_T_hand=world_T_hand,
+            world_T_standing=robot.root.global_transform.to_np(),
+        )
+        return ReachBeforeTrying().room_at_the_wrist(
+            stop=stop, robot=robot, held=self.thing
+        )
 
     def _positions_that_work(
         self,

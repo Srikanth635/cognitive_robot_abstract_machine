@@ -9,11 +9,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from kr_systems.careful_execution.care_settings import HAND_AWAY, Applied, KeepAwayFromOthers, in_the_hand
+from kr_systems.careful_execution.care_settings import (
+    HAND_AWAY,
+    Applied,
+    KeepAwayFromOthers,
+    in_the_hand,
+)
 from kr_systems.cram_interface.actions import Action
 from kr_systems.cram_interface.things import HasRootBody, HasSupportingSurface
 from kr_systems.cram_interface.world import Body
 from kr_systems import Happening
+from kr_systems.coordinator.cram.reaching.reach_before_trying import (
+    links_behind_the_hand,
+)
 from krrood.entity_query_language.factories import entity, variable
 from krrood.entity_query_language.predicate import symbolic_function
 from kr_systems.careful_execution.what_happens import BOOK
@@ -29,24 +37,54 @@ def carries_things(body: Body) -> bool:
 
 
 @dataclass(kw_only=True)
-class KeepApart(KeepAwayFromOthers):
+class KeepAsFarAsTheGoalLeaves(KeepAwayFromOthers):
     """
-    Asks for the whole distance, or for as much of it as the goal leaves: beside a glass
-    on a set table there is less room for the knife.
-
-    Nothing is asked for of what the thing is put on, and of a vessel that something gets
-    into only that it is not touched. What is pressed or rubbed on purpose is left out.
+    Asks for a distance, or for as much of it as is left once something is at its goal.
     """
 
     just_not_touching: float = 0.002
     """
-    How far away the vessel stays that is poured into, in m.
+    What is asked for at least, in m.
     """
 
     to_spare: float = 0.005
     """
     How much less is asked for than the goal leaves, in m, since no goal is reached
     exactly.
+    """
+
+    def _kept(
+        self,
+        *,
+        action: Action,
+        thing: Body,
+        moved: list[Body],
+        others: list[Body],
+        asked: float,
+    ) -> dict[Body, float]:
+        """
+        :param thing: What is taken or put somewhere.
+        :param moved: What is to stay away: a part of the robot or what it holds.
+        :param asked: How far it is to stay away if there is room for that, in m.
+        :return: How far it is to stay away from each of the others, in m.
+        """
+        near = self._at_the_goals(action, thing, moved, others)
+        left = {other: room - self.to_spare for other, room, _ in near}
+        return {
+            other: max(min(asked, left.get(other, asked)), self.just_not_touching)
+            for other in others
+        }
+
+
+@dataclass(kw_only=True)
+class KeepApart(KeepAsFarAsTheGoalLeaves):
+    """
+    Asks for the whole distance, or for as much of it as the goal leaves: beside a glass
+    on a set table there is less room for the knife.
+
+    Nothing is asked for of what the thing is put on, and of a vessel that something
+    gets into only that it is not touched. What is pressed or rubbed on purpose is left
+    out.
     """
 
     def apply(self, *, plan_node: Action) -> None:
@@ -71,27 +109,18 @@ class KeepApart(KeepAwayFromOthers):
             for moved, asked in ((hand, min(distance, HAND_AWAY)), (held, distance)):
                 if not moved:
                     continue
-                left = self._left_at_the_goals(
-                    action=plan_node, thing=thing.root, moved=moved, others=others
+                kept = self._kept(
+                    action=plan_node,
+                    thing=thing.root,
+                    moved=moved,
+                    others=others,
+                    asked=asked,
                 )
-                for other in others:
-                    kept = min(asked, left.get(other, asked))
-                    kept = max(kept, self.just_not_touching)
-                    self._keep_apart(plan_node, moved, [other], kept)
-                    applied.settings[f"away from {other.name.name}"] = kept
+                for other, distance_kept in kept.items():
+                    self._keep_apart(plan_node, moved, [other], distance_kept)
+                    applied.settings[f"away from {other.name.name}"] = distance_kept
         if applied.settings:
             self.report.append(applied)
-
-    def _left_at_the_goals(
-        self, *, action: Action, thing: Body, moved: list[Body], others: list[Body]
-    ) -> dict[Body, float]:
-        """
-        :param thing: What is taken or put somewhere.
-        :param moved: What is to stay away: the hand or what it holds.
-        :return: How far it can stay away from each of the others that is near a goal.
-        """
-        near = self._at_the_goals(action, thing, moved, others)
-        return {other: room - self.to_spare for other, room, _ in near}
 
     @staticmethod
     def _bodies(*, action: Action, happenings: tuple[Happening, ...]) -> list[Body]:
@@ -129,13 +158,16 @@ class KeepApart(KeepAwayFromOthers):
 
 
 @dataclass(kw_only=True)
-class LetTheArmDown(KeepAwayFromOthers):
+class LetTheArmDown(KeepAsFarAsTheGoalLeaves):
     """
     Lets the arm behind the hand get closer to the table in putting something down.
 
-    By itself, Giskard keeps the forearm 5 cm away from everything. A forearm that is low
-    over a table then stops before what the hand holds stands on it. That is so for
+    By itself, Giskard keeps the forearm 5 cm away from everything. A forearm that is
+    low over a table then stops before what the hand holds stands on it. That is so for
     whatever is put down, whether or not somebody advises care.
+
+    Where a wrist is then is given by where the hand goes, so it is asked for no more
+    than that leaves.
     """
 
     arm_away: float = 0.02
@@ -160,3 +192,21 @@ class LetTheArmDown(KeepAwayFromOthers):
         hand = {held, *plan_node.arm.end_effector.bodies_with_collision}
         behind = [x for x in plan_node.arm.bodies_with_collision if x not in hand]
         self._keep_apart(plan_node, behind, around, self.arm_away)
+        wrist = self._fixed_to_the_hand(action=plan_node)
+        kept = self._kept(
+            action=plan_node,
+            thing=held,
+            moved=wrist,
+            others=around,
+            asked=self.arm_away,
+        )
+        for other, distance in kept.items():
+            if distance < self.arm_away:
+                self._keep_apart(plan_node, wrist, [other], distance)
+
+    @staticmethod
+    def _fixed_to_the_hand(*, action: Action) -> list[Body]:
+        """
+        :return: The links that always move together with the hand.
+        """
+        return links_behind_the_hand(arm=action.arm, robot=action.robot)

@@ -28,8 +28,7 @@ class Named(SimpleNamespace):
 )
 def test_no_more_distance_is_asked_for_than_the_goal_leaves(monkeypatch, room, kept):
     knife, glass, finger = (
-        Named(name=SimpleNamespace(name=each))
-        for each in ("knife", "glass", "finger")
+        Named(name=SimpleNamespace(name=each)) for each in ("knife", "glass", "finger")
     )
     asked = {}
 
@@ -37,7 +36,9 @@ def test_no_more_distance_is_asked_for_than_the_goal_leaves(monkeypatch, room, k
         def __init__(self):
             self.leeway, self.report = SimpleNamespace(changed=[]), []
 
-        _thing = staticmethod(lambda action: SimpleNamespace(root=knife, name=knife.name))
+        _thing = staticmethod(
+            lambda action: SimpleNamespace(root=knife, name=knife.name)
+        )
         _others = lambda self, **_: [([glass], ASKED)]  # noqa: E731
 
         def _at_the_goals(self, action, held, moved, others):
@@ -50,20 +51,25 @@ def test_no_more_distance_is_asked_for_than_the_goal_leaves(monkeypatch, room, k
 
     monkeypatch.setattr(keeping_away.BOOK, "things", lambda *_: [], raising=False)
     hand = SimpleNamespace(bodies_with_collision=[finger])
-    Alone().apply(
-        plan_node=SimpleNamespace(arm=SimpleNamespace(end_effector=hand))
-    )
+    Alone().apply(plan_node=SimpleNamespace(arm=SimpleNamespace(end_effector=hand)))
     assert asked["knife", "glass"] == pytest.approx(kept)
     assert asked["finger", "glass"] == pytest.approx(min(kept, 0.02))
 
 
-def test_the_arm_may_get_down_to_the_table():
+@pytest.mark.parametrize(
+    "room, asked_of_the_wrist",
+    [(0.2, []), (0.01, [0.005]), (0.001, [0.002])],
+    ids=["enough room", "less room", "hardly any room"],
+)
+def test_the_arm_may_get_down_to_the_table(room, asked_of_the_wrist):
     """
     The held thing hangs on the arm, and has to get to the table all the same.
+
+    The wrist goes where the hand goes, so it may get closer if it has to.
     """
-    cup, table, finger, forearm = (
+    cup, table, finger, wrist, forearm = (
         Named(name=SimpleNamespace(name=each))
-        for each in ("cup", "table", "finger", "forearm")
+        for each in ("cup", "table", "finger", "wrist", "forearm")
     )
     asked = []
 
@@ -72,19 +78,28 @@ def test_the_arm_may_get_down_to_the_table():
             pass
 
         _thing = staticmethod(lambda action: SimpleNamespace(root=cup))
+        _fixed_to_the_hand = staticmethod(lambda *, action: [wrist])
+
+        def _at_the_goals(self, action, held, moved, others):
+            return [(table, room, False)]
 
         @staticmethod
         def _keep_apart(action, these, those, distance):
             asked.append((these, those, distance))
 
+    of_the_arm = [forearm, wrist, finger]
     Alone().apply(
         plan_node=SimpleNamespace(
             arm=SimpleNamespace(
                 end_effector=SimpleNamespace(bodies_with_collision=[finger, cup]),
-                bodies_with_collision=[forearm, finger, cup],
+                bodies_with_collision=[*of_the_arm, cup],
             ),
-            world=SimpleNamespace(bodies_with_collision=[table, forearm, finger, cup]),
-            robot=SimpleNamespace(bodies=[forearm, finger]),
+            world=SimpleNamespace(bodies_with_collision=[table, *of_the_arm, cup]),
+            robot=SimpleNamespace(bodies=of_the_arm),
         )
     )
-    assert asked == [([forearm], [table], 0.02)]
+    everything_behind, *closer = asked
+    assert everything_behind == ([forearm, wrist], [table], 0.02)
+    assert closer == [
+        ([wrist], [table], pytest.approx(each)) for each in asked_of_the_wrist
+    ]
