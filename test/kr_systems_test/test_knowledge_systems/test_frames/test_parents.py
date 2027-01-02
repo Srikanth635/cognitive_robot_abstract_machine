@@ -19,7 +19,7 @@ from kr_systems.knowledge_systems.frames.knowledge.checks import check_actions, 
 from kr_systems.knowledge_systems.frames.knowledge.evidence import Evidence
 from kr_systems.knowledge_systems.frames.knowledge.kinship import Kinship
 
-FORK = {"width": 24.0, "height": 12.0, "has_handle": False, "weight": 0.06}
+FORK = {"width": 24.0, "height": 12.0, "has_handle": True, "weight": 0.06}
 CARTON = {"width": 70.0, "height": 195.0, "has_handle": False, "weight": 0.65}
 
 
