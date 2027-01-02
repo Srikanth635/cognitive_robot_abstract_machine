@@ -98,7 +98,7 @@ they are in. The hand touches nothing yet, unless the action says that something
 4. "phases": the phases in their order. For each:
    - "name": one word for the movement. Use these names where they fit: Reach ends when the fingers touch a thing. Lift ends when a held thing \
 leaves what it stood on. Transport ends when a held thing touches what it is put on. Release ends when the fingers leave it. Tilt ends when the contents \
-begin to run, and Pour when they stop. Give every phase another name.
+begin to run, and Straighten, which turns the vessel back, when they stop. Give every phase another name.
    - "needs": what has to be so before this phase can start. Name everything that it needs, both from the phases before it and from before the action. \
 Say it with "first", "relation" and "second". For the relation "is", write "none" as "second" and the state in "state", such as open or upright. For all \
 other relations leave "state" empty.

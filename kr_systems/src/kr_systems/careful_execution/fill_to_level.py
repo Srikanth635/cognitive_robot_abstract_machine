@@ -313,7 +313,7 @@ class PourUntilEnough(MovesToolCenterPoint, HasVariablePoses, HasArmParameter, S
         result.level = result.receiver.fill_level
         result.arrived = result.level - self._before
         # that nothing runs any more was predicted for when there is enough
-        predicted = {"Pour": (float("inf"), float("inf"))} if self.pourer.fell_short else {}
+        predicted = {"Straighten": (float("inf"), float("inf"))} if self.pourer.fell_short else {}
         needed = result.arrived > 0 or self.pourer.fell_short
         compare(result.pouring, self.pourer.stream.seen, is_over=needed, expected_between=predicted)
         self.system.learn_from(result.pouring)

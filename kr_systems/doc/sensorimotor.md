@@ -110,7 +110,7 @@ with system.asking(Claude(client=anthropic.Anthropic())) as asked:      # Haiku 
 | `Pouring` | Position | `GoalStateReached`: it is above the vessel | no |
 | | Tilt | `FlowBegins`: the contents run into it | no |
 | | Fill | `GoalStateReached`: enough is in it | no |
-| | Pour | `FlowEnds`: nothing runs any more | no |
+| | Straighten | `FlowEnds`: nothing runs any more | no |
 | `Carrying` | Transport | `GoalStateReached`: it is at the other place | no |
 
 Nobody is asked about the actions that CRAM joins from others. Their phases are those of their parts, and what one part needs an earlier one can bring about:
@@ -124,7 +124,7 @@ Nobody is asked about the actions that CRAM joins from others. Their phases are 
 
 In the last two the thing is taken from the `support` and put on the `other_support`. Two phases of the same name have the action in front, such as "Placing: Transport".
 
-The contact events and their order are those of the papers. The question suggests the names Reach, Lift, Transport, Release, Tilt and Pour for certain events, but not which phases an action has.
+The contact events and their order are those of the papers. The question suggests the names Reach, Lift, Transport, Release, Tilt and Straighten for certain events, but not which phases an action has.
 "Unload" is the word of the paper of 2009, although the question does not mention it.
 
 **Three kinds of events.** Contacts are the main one. *Goal states* are for a phase at whose end nothing is touched or left. The paper of 2009 has one of them, reaching the goal height. A *slip*

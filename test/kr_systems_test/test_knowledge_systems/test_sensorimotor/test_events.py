@@ -513,3 +513,8 @@ def test_a_sense_that_did_not_notice_it_speaks_against_it(picking_up):
     compare(picking_up, [made(MUG, HAND, 1.0, senses=frozenset({Sense.SIGHT})), GOOD[1]], is_over=True)
     grasped, lifted = (picking_up.event_of(each) for each in (GraspContact, LiftOff))
     assert (grasped.standing, lifted.standing) == (Standing.MIXED, Standing.AGREED)
+
+
+def test_the_phase_that_ends_the_pouring_is_called_after_what_the_hand_does():
+    *_, last = SensorimotorSystem().expect("Pouring").phases
+    assert last.name == "Straighten" and isinstance(last.ends_with, FlowEnds)
