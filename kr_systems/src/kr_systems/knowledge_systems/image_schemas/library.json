@@ -1810,7 +1810,7 @@
             ]
           },
           {
-            "words": "the contents pour into the goal",
+            "words": "as much of the contents as is wanted pours into the goal",
             "ends": [
               {
                 "schema": "Containment",

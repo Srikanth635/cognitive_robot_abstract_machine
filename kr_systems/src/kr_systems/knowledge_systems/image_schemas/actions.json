@@ -22,7 +22,7 @@
   {
     "name": "Pouring",
     "also_called": "PouringAction",
-    "asked_as": "a hand that already holds an object pours its contents into a goal, which is another vessel, and keeps holding the object",
+    "asked_as": "a hand that already holds an object pours as much of its contents as is wanted into a goal, which is another vessel, and keeps holding the object",
     "roles": [
       "hand",
       "object",
