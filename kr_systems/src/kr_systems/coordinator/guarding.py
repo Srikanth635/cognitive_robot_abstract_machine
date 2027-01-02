@@ -14,10 +14,11 @@ from dataclasses import dataclass, field
 from kr_systems import Evidence, KnowledgeSystem, Statement
 from typing_extensions import TYPE_CHECKING, Any, Sequence
 
-from kr_systems.coordinator.parts import Decision
+from kr_systems.coordinator.parts import Decision, Source
 from kr_systems.coordinator.words import By
 
 if TYPE_CHECKING:
+    from kr_systems.coordinator.judging import Ending
     from kr_systems.coordinator.step import Step
 
 
@@ -200,6 +201,12 @@ class Guard(ABC):
             system breaks. Without knowing better, that is everything.
         """
         return step.field_names
+
+    def learn(self, *, step: Step, ending: Ending, source: Source) -> list[str]:
+        """
+        As :meth:`~kr_systems.coordinator.experts.Expert.learn`.
+        """
+        return []
 
 
 def setting_of(*, bound: Bound, step: Step) -> Decision | None:

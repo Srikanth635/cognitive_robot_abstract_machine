@@ -219,6 +219,18 @@ def test_a_hollow_shape_may_be_as_heavy_as_a_full_one(small_world, physics_in_wo
     assert mass.value.upper == pytest.approx(1.0)
 
 
+def test_what_was_weighed_counts_more_than_the_density(small_world, physics_in_world):
+    vase = small_world.vase
+    vase.mass_density = MassDensity(
+        value=Quality.closed_range(lower=1000.0, upper=1000.0)
+    )
+    physics_in_world.observe(
+        thing=vase, trait_name=TraitName.MEASURED_MASS, observed=0.9, source="a scale"
+    )
+    mass = physics_in_world.look_up(thing=vase).mass
+    assert (mass.value.lower, mass.value.upper) == (0.9, 0.9)
+
+
 def test_friction_is_known_if_a_shape_states_it(small_world):
     vase = small_world.vase
     assert SlidingFrictionOf(thing=vase)() is NOT_KNOWN

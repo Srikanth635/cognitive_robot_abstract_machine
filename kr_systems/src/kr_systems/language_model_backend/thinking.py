@@ -148,7 +148,7 @@ class Thought:
         """
         vars(self.one).pop("follower", None)
         vars(self).pop("followers", None)
-        self.watch = None
+        self.watch = self.one.weighing = None
 
     def learn_from_try(
         self, *, worked: bool, source: Source, causes: Sequence[Cause] = ()

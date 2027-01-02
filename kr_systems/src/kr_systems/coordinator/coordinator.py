@@ -699,16 +699,16 @@ class Coordinator(KnowledgeSystem):
 
         That one of them breaks keeps no other from it.
         """
-        for expert in self.experts:
+        for system in (*self.experts, *self.guards):
             is_learned = True
             try:
-                learned = expert.learn(step=step, ending=step.ending, source=source)
+                learned = system.learn(step=step, ending=step.ending, source=source)
             except Exception as error:  # noqa: BLE001  whatever it is, it is that system's
                 is_learned = False
                 learned = [f"nothing, because of {type(error).__name__}: {error}"]
             self.lessons += [
                 Lesson(
-                    system=expert.name,
+                    system=system.name,
                     words=each,
                     source=source.name,
                     step_name=step.name,

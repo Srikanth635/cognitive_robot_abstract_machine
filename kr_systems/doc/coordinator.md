@@ -97,6 +97,8 @@ coordinator = Coordinator(experts=all_five(world, "kitchen", keep="memory"), gua
   none of the 300 decisions for the two tables changed, see the planner's README.
 - **A replaced decision says so**: it is settled by `By.BOUND`, names the bound, and keeps the one before as `earlier`. If the bound rests on a
   model's estimate, such as how hard a landing a mug bears, the value still counts as a hypothesis.
+- **It learns from every step.** `Coordinator.pass_on` hands what was measured (`Ending.measured`) to `Guard.learn`. So far that is the weight of
+  what was carried in MuJoCo, and the next bound goes by it instead of the estimate.
 - The coordinator remembers the number before the bound, so another thing or a better estimate gets its own bound.
 
 ```python

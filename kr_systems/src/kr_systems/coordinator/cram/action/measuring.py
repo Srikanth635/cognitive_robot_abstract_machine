@@ -71,6 +71,14 @@ def simulation_without_forces() -> Source:
     )
 
 
+def simulation_with_forces() -> Source:
+    """
+    :return: MuJoCo. It shows what slips, tips over or is in the way.
+    """
+    shown = {Observable.PLACE, Observable.POSTURE}
+    return Source(name="MuJoCo", shows=frozenset(shown), is_simulation=True)
+
+
 def hand_that_holds(*, thing: HasRootBody, world: WorldAgent) -> Arm | None:
     """
     :return: The arm of a robot in the world that has a thing in its gripper, if any.

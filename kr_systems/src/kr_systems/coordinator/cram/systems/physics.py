@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 
-from kr_systems.coordinator import Bound, Guard, OpenNumber, Step
+from kr_systems.coordinator import Bound, Ending, Guard, OpenNumber, Source, Step
 from kr_systems import Happening, NotKnown
 from kr_systems.knowledge_systems.physics.forecasts import (
     CrushForecast,
@@ -23,6 +23,7 @@ from kr_systems.knowledge_systems.physics.forecasts import (
     SpillForecast,
 )
 from kr_systems.knowledge_systems.physics.digital_twin import HasOpenTop, PhysicsInWorld
+from kr_systems.knowledge_systems.physics.things import TraitName
 from scipy.constants import g as standard_gravity
 from kr_systems.cram_interface.robots import Arm
 from kr_systems.cram_interface.things import HasRootBody
@@ -178,6 +179,24 @@ class PhysicsGuard(Guard):
         if Happening.TAKEN in step.given.happens:
             possible.add(SettingName.PRESS)
         return [each for each in names if each in possible]
+
+    def learn(self, *, step: Step, ending: Ending, source: Source) -> list[str]:
+        """
+        As :meth:`Guard.learn`. What was measured counts for this very thing from now on.
+        """
+        learned = []
+        for each in ending.measured:
+            self.system.observe(
+                thing=step.given.thing,
+                trait_name=each.property_name,
+                observed=each.value,
+                source=source.name,
+                is_simulation=source.is_simulation,
+                rests_on=source.rests_on,
+            )
+            name = TraitName.from_name(name=each.property_name)
+            learned.append(f"that the {name.value} of {each.thing} is {each.value:.3g}")
+        return learned
 
     # %% how hard it lands
 

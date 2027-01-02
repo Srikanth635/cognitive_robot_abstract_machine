@@ -39,6 +39,7 @@ from kr_systems.cram_interface.plans import (
     RobotAccess,
 )
 from kr_systems.cram_interface.robots import Arm
+from kr_systems.cram_interface.simulation import MujocoSim
 from kr_systems.cram_interface.statecharts import (
     LifeCycleValue,
     StatechartContext,
@@ -107,12 +108,14 @@ from kr_systems.coordinator.cram.action.left_to_coraplex import (
 )
 from kr_systems.coordinator.cram.action.measuring import (
     WorldBefore,
+    simulation_with_forces,
     simulation_without_forces,
 )
 from kr_systems.coordinator.cram.placing.places import PlacesFromCoordinator
 from kr_systems.coordinator.cram.grasping.pressing import PressesAsDecided
 from kr_systems.coordinator.cram.systems.sizes import sizes_of
 from kr_systems.coordinator.cram.placing.spots import SpotInWords
+from kr_systems.coordinator.cram.action.weighing import WeighsWhatIsCarried
 from kr_systems.coordinator.cram.action.ways import (
     Helpers,
     NumberName,
@@ -358,6 +361,11 @@ class OneAction:
     step: Step = field(init=False)
     """
     The step that decides.
+    """
+
+    weighing: WeighsWhatIsCarried | None = field(default=None, init=False, repr=False)
+    """
+    Whoever weighs the thing meanwhile; none if the simulation knows no forces.
     """
 
     places: PlacesFromCoordinator | None = field(default=None, init=False)
@@ -834,20 +842,34 @@ class OneAction:
         helpers.look_along_the_way.join(executor=executor)
         helpers.reach_before_trying.join(executor=executor)
         executor.extensions.append(self.follower)
-        self._press_as_decided(executor=executor)
+        self._use_forces(executor=executor)
         for each in self.coordinator.experts:
             if isinstance(each, FollowingExpert):
                 executor.extensions.append(each.follow(one=self))
         for each in self.coordinator.listeners:
             each.join(executor=executor)
 
-    def _press_as_decided(self, *, executor: PlanExecutor) -> None:
+    def weigh_in(self, *, simulation: MujocoSim) -> WeighsWhatIsCarried:
+        """
+        From now on what comes out is what this simulation shows.
+
+        :param simulation: The running simulation with forces.
+        :return: Whoever weighs the thing while the action runs.
+        """
+        self.source = simulation_with_forces()
+        self.weighing = WeighsWhatIsCarried(one=self, simulation=simulation)
+        return self.weighing
+
+    def _use_forces(self, *, executor: PlanExecutor) -> None:
         """
         Where the simulation knows forces, the hand closes as fast and presses as hard
-        as was decided.
+        as was decided, and what it carries is weighed.
         """
         has_forces = isinstance(executor, PhysicallySimulatedPlanExecutor)
-        if has_forces and Happening.TAKEN in self.happens:
+        if not has_forces:
+            return
+        executor.extensions.append(self.weigh_in(simulation=executor.simulation))
+        if Happening.TAKEN in self.happens:
             CloseToWidthAsFastAsDecided.take_over(executor=executor)
             executor.extensions.append(
                 PressesAsDecided(one=self, simulation=executor.simulation)
@@ -936,7 +958,12 @@ class OneAction:
             self.step.reached(**self.follower.ran)
         elif self.step.ending is None and done:
             done, failure = False, "the action never ran"
-        return self.step.finish(done=done, source=self.source, failure=failure)
+        return self.step.finish(
+            done=done,
+            source=self.source,
+            failure=failure,
+            measured=() if self.weighing is None else self.weighing.measured,
+        )
 
 
 @dataclass(kw_only=True)

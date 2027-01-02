@@ -41,20 +41,12 @@ from typing_extensions import TYPE_CHECKING, Any, Iterator, Self
 
 from kr_systems.coordinator import Cause, Decision, Open, OpenNumber, Rather, Source, Trouble
 from kr_systems.coordinator.structure import WentWrong
-from kr_systems.coordinator.cram.action.measuring import Observable
+from kr_systems.coordinator.cram.action.measuring import simulation_with_forces
 from kr_systems.coordinator.cram.systems.physics import SettingName
 from kr_systems.coordinator.cram.action.ways import NumberName
 
 if TYPE_CHECKING:
     from kr_systems.coordinator.cram.action.one_action import OneAction
-
-
-def simulation_with_forces() -> Source:
-    """
-    :return: MuJoCo. It shows what slips, tips over or is in the way.
-    """
-    shown = {Observable.PLACE, Observable.POSTURE}
-    return Source(name="MuJoCo", shows=frozenset(shown), is_simulation=True)
 
 
 @dataclass(frozen=True, kw_only=True)

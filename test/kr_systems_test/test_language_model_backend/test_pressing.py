@@ -19,7 +19,11 @@ from coraplex.robot_plans.actions.core.pick_up import PickUpAction
 from coraplex.robot_plans.actions.core.placing import PlaceAction
 from coraplex.robot_plans.plan_transformations import CloseFingersToObjectWidth
 from cramph.data_types import LifeCycleValue
-from kr_systems.language_model_backend.carrying_out import PressesAsThought, join
+from kr_systems.language_model_backend.carrying_out import (
+    PressesAsThought,
+    WeighsAsThought,
+    join,
+)
 from semantic_digital_twin.world import World
 from kr_systems.careful_execution.what_happens import BOOK
 
@@ -119,6 +123,10 @@ def test_joining_adds_it_only_where_there_are_forces(kind, has_forces):
     join(shared=shared_by(), executor=executor)
     added = [each for each in executor.extensions if isinstance(each, PressesAsThought)]
     assert [each.simulation for each in added] == ["the running one"] * has_forces
+    weighing = [
+        each for each in executor.extensions if isinstance(each, WeighsAsThought)
+    ]
+    assert [each.simulation for each in weighing] == ["the running one"] * has_forces
     gentle = [
         each
         for each in rewriting.transformations

@@ -42,6 +42,7 @@ from kr_systems.coordinator.parts import (
     Fact,
     LookedUp,
     Measure,
+    Measured,
     Open,
     OpenChoice,
     OpenNumber,
@@ -1835,6 +1836,7 @@ class Step:
         source: Source,
         failure: str = "",
         wrong_facts: Sequence[Fact] = (),
+        measured: Sequence[Measured] = (),
     ) -> Ending:
         """
         Holds the step against what was written down before it, finds out whose mistake
@@ -1844,6 +1846,7 @@ class Step:
             as success.
         :param failure: Why it is not done.
         :param wrong_facts: What turned out not to be so in the world.
+        :param measured: What was measured of the thing meanwhile.
         :raises StepIsOver: If it was finished before.
         """
         if self.ending is not None:
@@ -1856,6 +1859,7 @@ class Step:
             wrong_facts=wrong_facts,
         )
         self.ending = judging.judge()
+        self.ending.measured = tuple(measured)
         self.coordinator.learn(step=self)
         self.coordinator.pass_on(step=self, source=source)
         return self.ending

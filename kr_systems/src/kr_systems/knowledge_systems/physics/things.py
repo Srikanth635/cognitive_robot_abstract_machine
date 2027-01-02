@@ -176,13 +176,21 @@ class Trait(Statement):
             lower=lower, upper=upper, left=Bound.CLOSED, right=Bound.CLOSED
         )
 
-    def confront(self, *, observed: float, source: str, is_simulation: bool) -> Self:
+    def confront(
+        self,
+        *,
+        observed: float,
+        source: str,
+        is_simulation: bool,
+        rests_on: tuple[str, ...] = (),
+    ) -> Self:
         """
         Holds an observation of a thing of the same sort against the range.
 
         :param observed: What was seen.
         :param source: Who or what has seen it.
         :param is_simulation: Whether nothing real was looked at.
+        :param rests_on: The language models whose estimates went into it.
         :return: The trait with the evidence, and with a range that is wide enough for
             the observation. It never gets narrower, since one thing does not tell how
             much others of its sort differ.
@@ -192,6 +200,7 @@ class Trait(Statement):
             what=f"{self.trait_name} {observed:.3g}",
             source=source,
             is_simulation=is_simulation,
+            rests_on=rests_on,
         )
         widened = Trait.closed_range(
             lower=min(self.value.lower, observed), upper=max(self.value.upper, observed)

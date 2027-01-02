@@ -98,6 +98,7 @@ class ObservationField(StrEnum):
     OBSERVED = "observed"
     SOURCE = "source"
     IS_SIMULATION = "is_simulation"
+    RESTS_ON = "rests_on"
 
 
 # %% what a thing is
@@ -324,6 +325,7 @@ class PhysicsSystem(KnowledgeSystem, GoesByBasicFacts, FindsOut):
         observed: float,
         source: str,
         is_simulation: bool = True,
+        rests_on: tuple[str, ...] = (),
     ) -> None:
         """
         Takes in what was measured on a thing.
@@ -336,6 +338,7 @@ class PhysicsSystem(KnowledgeSystem, GoesByBasicFacts, FindsOut):
         :param observed: How much it is, in the units of the SI.
         :param source: Who or what measured it.
         :param is_simulation: Whether nothing real was looked at.
+        :param rests_on: The language models whose estimates went into it.
         :raises ImpossibleObservation: If nothing can have that.
         :raises StateOfNoSingleThing: If it says how one thing is now, but no single
             thing was given.
@@ -349,6 +352,7 @@ class PhysicsSystem(KnowledgeSystem, GoesByBasicFacts, FindsOut):
                 what=f"{trait_name} {observed:.3g}",
                 source=source,
                 is_simulation=is_simulation,
+                rests_on=rests_on,
             )
             seen = self._observed_traits.setdefault(described.key, {})
             seen[trait_name] = Trait.from_measurement(
@@ -370,6 +374,7 @@ class PhysicsSystem(KnowledgeSystem, GoesByBasicFacts, FindsOut):
                 ObservationField.OBSERVED: observed,
                 ObservationField.SOURCE: source,
                 ObservationField.IS_SIMULATION: is_simulation,
+                ObservationField.RESTS_ON: [*rests_on],
             },
             None,
         )
@@ -734,6 +739,7 @@ class PhysicsSystem(KnowledgeSystem, GoesByBasicFacts, FindsOut):
                 observed=observed,
                 source=seen[ObservationField.SOURCE],
                 is_simulation=seen.get(ObservationField.IS_SIMULATION, True),
+                rests_on=tuple(seen.get(ObservationField.RESTS_ON, ())),
             )
         return replace(known, **traits)
 

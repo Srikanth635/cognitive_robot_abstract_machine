@@ -17,6 +17,7 @@ from kr_systems.coordinator.parts import (
     CheckedValue,
     Expected,
     Fact,
+    Measured,
     OpenNumber,
     Reading,
     Said,
@@ -162,6 +163,12 @@ class Ending(Statement):
     checked: list[CheckedValue] = field(default_factory=list, repr=False)
     """
     The values that somebody went by and that were measured.
+    """
+
+    measured: Sequence[Measured] = ()
+    """
+    What was measured of the thing while the step was carried out, whether or not
+    somebody had said anything about it.
     """
 
     failure: Failure = field(

@@ -197,6 +197,34 @@ class WatchedAsThought(TickingExecutorExtension):
         thought.watch.after_tick(executor=executor)
 
 
+@dataclass(kw_only=True)
+class WeighsAsThought(TickingExecutorExtension):
+    """
+    Has whatever is carried weighed, for every statement that is not over.
+    """
+
+    shared: SharedByCopies = field(repr=False)
+    """
+    What the backend has decided so far.
+    """
+
+    simulation: MujocoSim
+    """
+    The running simulation.
+    """
+
+    def after_tick(self, *, executor: Executor) -> None:
+        """
+        Looks at the forces on the thing of each statement.
+        """
+        for thought in self.shared.thoughts:
+            if thought.is_over or not thought.is_at_home:
+                continue
+            one = thought.one
+            weighing = one.weighing or one.weigh_in(simulation=self.simulation)
+            weighing.after_tick(executor=executor)
+
+
 def join(*, shared: SharedByCopies, executor: PlanExecutor) -> None:
     """
     Has the plan of an executor, and everything that it tries in a copy of the world,
@@ -225,7 +253,11 @@ def join(*, shared: SharedByCopies, executor: PlanExecutor) -> None:
     if isinstance(executor, PhysicallySimulatedPlanExecutor):
         CloseToWidthAsFastAsDecided.take_over(executor=executor)
         seen = {"shared": shared, "simulation": executor.simulation}
-        executor.extensions += [PressesAsThought(**seen), WatchedAsThought(**seen)]
+        executor.extensions += [
+            PressesAsThought(**seen),
+            WatchedAsThought(**seen),
+            WeighsAsThought(**seen),
+        ]
     executor.extensions.append(Onlooker(shared=shared))
     for each in shared.coordinator.listeners:
         each.join(executor=executor)

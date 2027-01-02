@@ -18,7 +18,7 @@ from kr_systems.knowledge_systems.causal import Quantity  # noqa: E402
 from kr_systems.knowledge_systems.physics.things import TraitName  # noqa: E402
 from kr_systems.knowledge_systems.physics.digital_twin import PhysicsInWorld  # noqa: E402
 
-from kr_systems.coordinator import By, Coordinator  # noqa: E402
+from kr_systems.coordinator import By, Coordinator, Measured  # noqa: E402
 from kr_systems.coordinator.cram import (  # noqa: E402
     CausesExpert,
     NumberName,
@@ -29,6 +29,10 @@ from kr_systems.coordinator.cram import (  # noqa: E402
     SettingName,
     SpeedField,
     WayName,
+    simulation_without_forces,
+)
+from kr_systems.coordinator.cram.action.measuring import (  # noqa: E402
+    simulation_with_forces,
 )
 
 
@@ -293,6 +297,44 @@ def test_no_press_is_made_up_for_what_nobody_knows(one, guard):
 
 def test_putting_down_asks_for_no_press(one):
     assert SettingName.PRESS not in one(PlaceAction, "mug").step.settings
+
+
+# %% what it learns from a run
+
+
+def weighed(mass):
+    """
+    :return: What is measured when the mug is carried.
+    """
+    return Measured(
+        thing="mug",
+        property_name=TraitName.MEASURED_MASS,
+        value=mass,
+        how="by what the hand had to push up to carry it",
+    )
+
+
+def test_what_the_hand_carried_says_how_firmly_to_hold_it_next_time(one, guard, kitchen):
+    seen(guard, kitchen, "mug", friction_in_hand=0.6, bearable_press=50.0)
+    pick = one(PickUpAction, "mug")
+    pick.step.finish(
+        done=True, source=simulation_with_forces(), measured=[weighed(0.9)]
+    )
+    mass = guard.system.look_up(thing=kitchen.made["mug"]).mass
+    assert (mass.value.lower, mass.value.upper) == (0.9, 0.9)
+    assert mass.evidence[0].source == simulation_with_forces().name
+    assert mass.evidence[0].is_simulation
+    needed = 1.5 * 0.9 * 9.80665 / (2 * 0.6)
+    of_the_finger = guard._weight_of_a_finger(arm=kitchen.arm)
+    assert press_of(one).number == pytest.approx(needed + of_the_finger)
+    (lesson,) = pick.coordinator.lessons
+    assert lesson.system == guard.name and lesson.is_learned
+
+
+def test_nothing_is_learned_where_nothing_was_measured(one):
+    pick = one(PickUpAction, "mug")
+    pick.step.finish(done=True, source=simulation_without_forces())
+    assert pick.coordinator.lessons == []
 
 
 # %% if it breaks

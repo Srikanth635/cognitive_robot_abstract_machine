@@ -147,7 +147,8 @@ This system does not know the coordinator, and works alone as before.
 | How fast to lift and carry an open vessel | `SpillForecast`, with a margin of 2 | connected |
 | How strongly to grip | `GripForecast`, `CrushForecast` | connected. Coraplex has no parameter for a press in newtons, so it only has an effect in MuJoCo, as the limit of the hand's motor (`knowledge_systems/physics/mujoco/hand.py`). A hand that holds gently never quite reaches the width that Coraplex closes it to, so CRAM tells its motor to go further and further. It is kept from running ahead, since the hand could not open in time otherwise. `touch_with_pads` lets the simulated fingers touch with a small patch (5 mm, our estimate) instead of points, since points do not keep a thing from turning between them |
 | Whether to pick it up with one hand at all | the same two, in the best case | connected |
-| What was learned from a run in MuJoCo | `physics.observe`, `forecast.compare` | not yet |
+| What a thing weighs, after the robot has carried it | `physics.observe` | connected where forces are known, which is MuJoCo. `CarriedWeight` works the mass out from how hard the fingers push up while nothing else touches the thing, and it counts for this very thing until the program ends. CRAM's simulation without forces shows no weight, so nothing is learned there. `demos/physics/weigh_while_carrying.py` shows it with one can |
+| Whether it slipped or broke in a run | `forecast.compare` | not yet |
 
 ## Try it
 

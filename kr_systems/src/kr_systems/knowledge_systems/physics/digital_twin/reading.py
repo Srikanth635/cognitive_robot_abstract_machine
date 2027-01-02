@@ -4,7 +4,7 @@ What the digital twin says of a thing that matters for mechanics.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from kr_systems import NOT_KNOWN, NotKnown, ValueOf, WorldFacts, YesOrNo
@@ -176,9 +176,7 @@ class PhysicsInWorld(PhysicsSystem):
             if not isinstance(answer, NotKnown)
             and trait_name.possible_range.contains(item=answer)
         }
-        if TraitName.MEASURED_MASS not in measured_traits:
-            measured_traits |= self._mass_by_density(thing=thing)
-        return Description(
+        described = Description(
             thing_name=thing.root.name.name,
             sort=words,
             identity=str(thing.root.name),
@@ -186,6 +184,12 @@ class PhysicsInWorld(PhysicsSystem):
             material=None if material is NOT_KNOWN else str(material),
             measured_traits=measured_traits,
         )
+        weighed = measured_traits | self._observed_traits.get(described.key, {})
+        if TraitName.MEASURED_MASS in weighed:
+            return described
+        # A density only tells what it should weigh, so what was weighed counts more.
+        worked_out = self._mass_by_density(thing=thing)
+        return replace(described, measured_traits=measured_traits | worked_out)
 
     @staticmethod
     def _classes_of(*, annotation_type: type[HasRootBody]) -> tuple[str, ...]:
