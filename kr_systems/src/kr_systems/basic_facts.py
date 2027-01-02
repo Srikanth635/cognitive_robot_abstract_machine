@@ -1,5 +1,6 @@
 """
-What several systems need to know of the same thing: how large and heavy it is, what it is made of, and whether it is hollow.
+What several systems need to know of the same thing: how large and heavy it is, what it is made of, and whether it is hollow or
+has a handle.
 
 Nobody has to agree with anybody.  Every system tells its claims, and each keeps its source.  :class:`BasicFacts` holds them side by side,
 says which value to go by, and which of them do not go together.  It copies nothing: the claims stay with the systems that made them, so
@@ -44,6 +45,7 @@ class BasicFact(enum.StrEnum):
     """Of something that is a vessel, anything from empty to full."""
     MATERIAL = "material"
     HOLLOW = "hollow"
+    HAS_HANDLE = "has a handle"
 
 
 class Rank(enum.IntEnum):
@@ -87,6 +89,13 @@ class Extent:
     def together_with(self, other: Extent) -> Extent:
         return Extent(low=min(self.low, other.low), high=max(self.high, other.high))
 
+    def includes(self, *, number: float) -> bool:
+        """
+        :param number: In the same unit as the ends.
+        :return: Whether it lies in the range, whose ends belong to it.
+        """
+        return self.low <= number <= self.high or math.isclose(number, self.low) or math.isclose(number, self.high)
+
     def end(self, side: Side) -> float:
         return self.low if side is Side.LOW else self.high
 
@@ -126,6 +135,8 @@ class Claim(Statement):
     """The name of the very thing that it is about.  None if it is about the type."""
     conditions: frozenset[str] = frozenset()
     """What it only holds under, such as wet."""
+    typical: float | None = None
+    """The most usual number of a range, if the system says one."""
     said_by: str | None = None
     evidence: tuple = ()
     things_seen: int = 0
@@ -168,6 +179,13 @@ class SettledFact:
         if self.rank is Rank.GUESSED:
             return Trust.AGREED if len({each.said_by for each in self.counting}) > 1 else Trust.GUESSED
         return Trust.WRITTEN if self.rank is Rank.WRITTEN else Trust.SIMULATED
+
+    @property
+    def is_strained(self) -> bool:
+        """Whether what is typical in one of the claims that count is unusual according to another one, although their ranges meet."""
+        typical = [each.typical for each in self.counting if each.typical is not None]
+        ranges = [each.value for each in self.counting if isinstance(each.value, Extent)]
+        return any(not each.includes(number=number) for number in typical for each in ranges)
 
     @property
     def overruled(self) -> list[Claim]:
@@ -419,6 +437,20 @@ class IsDisputed(YesOrNo):
     @property
     def said(self) -> bool:
         return self.fact.is_disputed
+
+
+@dataclass(kw_only=True, eq=False)
+class IsStrained(YesOrNo):
+    """Whether claims that count equally meet, and yet what is typical for one of them is unusual for another."""
+
+    about: typing.ClassVar[str] = "fact"
+    """The field that says what is asked about."""
+    fact: SettledFact
+    """What the claims settled on."""
+
+    @property
+    def said(self) -> bool:
+        return self.fact.is_strained
 
 
 @dataclass(kw_only=True, eq=False)

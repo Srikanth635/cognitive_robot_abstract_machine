@@ -13,6 +13,7 @@ from kr_systems import (
     Extent,
     GoesByBasicFacts,
     IsDisputed,
+    IsStrained,
     OneOf,
     Rank,
     SettledFact,
@@ -55,6 +56,12 @@ def test_two_that_have_nothing_in_common_are_disputed_and_the_careful_end_depend
     assert [each.kind for each in entity(fact).where(IsDisputed(fact=fact)).tolist()] == ["Cup"]
 
 
+def test_two_that_meet_are_strained_if_what_is_typical_for_one_is_unusual_for_the_other():
+    place = facts(width(5, 12, typical=6), width(8, 11, typical=9), width(1, 3, kind="Egg", typical=2), width(1, 3, kind="Egg", typical=1))
+    fact = variable(SettledFact, place.settled)
+    assert [each.kind for each in entity(fact).where(IsStrained(fact=fact)).tolist()] == ["Cup"]
+
+
 def test_what_was_measured_on_a_thing_counts_for_it_and_only_widens_what_is_usual():
     place = facts(width(7, 9), width(9.4, 9.4, Rank.MEASURED, thing="cup_2"))
     assert place.of("Cup", BasicFact.WIDTH, thing="cup_2").value == Extent(low=9.4, high=9.4)
@@ -92,6 +99,14 @@ def test_the_three_systems_mean_the_same_by_it():
     assert not [str(each) for each in told_by_two if each.is_disputed]
     mug = place.of("Mug", BasicFact.WIDTH)
     assert 0.05 < mug.value.low < mug.value.high < 0.15 and mug.rank is Rank.WRITTEN
+
+
+@pytest.mark.parametrize("kind", ["Cup", "Glass", "Bowl", "Plate", "Apple", "Knife", "Spoon", "Fork"])
+def test_the_frames_tell_of_every_kind_whether_it_is_a_class_or_in_a_file(kind):
+    frames = pytest.importorskip("kr_systems.knowledge_systems.frames.asking.frames").Frames()
+    told = {each.fact: each.value for each in frames.basic_facts() if each.kind == kind}
+    assert {BasicFact.WIDTH, BasicFact.HEIGHT, BasicFact.MASS} <= told.keys()
+    assert told[BasicFact.HAS_HANDLE] == OneOf(words=frozenset({bool(frames.frame(kind).has_handle)}))
 
 
 def test_words_share_what_both_name():

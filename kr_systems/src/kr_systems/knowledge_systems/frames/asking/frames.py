@@ -39,7 +39,8 @@ from kr_systems.knowledge_systems.frames.frame_classes.values import DOES_NOT_AP
 from kr_systems.knowledge_systems.frames.knowledge.base import KnowledgeBase
 from kr_systems.knowledge_systems.frames.knowledge.defaults import OF_ITS_MATERIAL
 from kr_systems.knowledge_systems.frames.knowledge.describer import Describer
-from kr_systems.knowledge_systems.frames.knowledge.telling import claims_of
+from kr_systems.knowledge_systems.frames.frame_classes.entities import ENTITIES
+from kr_systems.knowledge_systems.frames.knowledge.telling import claims_of, description_of
 from kr_systems.knowledge_systems.frames.language.contracts import LanguageModel
 from kr_systems.knowledge_systems.frames.language.models import steady
 from kr_systems.knowledge_systems.frames.reading.instructions import read_instruction
@@ -100,9 +101,12 @@ class Frames(KnowledgeSystem, TellsBasicFacts, TellsFamilies, TellsActions, Find
         self.catalogue.recognise = self._recognise
 
     def basic_facts(self) -> list[Claim]:
-        """Size, weight and material of every kind that was described."""
-        told = self.knowledge.learned_kinds.values()
-        return [claim for each in told for claim in claims_of(each, self.knowledge.authors.get(each.name))]
+        """Size, weight, material and handle of every kind, whether a class was written for it or it is described in a file."""
+        learned = self.knowledge.learned_kinds
+        written = [description_of(kind=each) for each in ENTITIES if each.__name__ not in learned]
+        return [
+            claim for each in (*written, *learned.values()) for claim in claims_of(each, self.knowledge.authors.get(each.name))
+        ]
 
     def _household(self) -> KnowledgeBase:
         """What is known of an ordinary household, all of it taken in."""

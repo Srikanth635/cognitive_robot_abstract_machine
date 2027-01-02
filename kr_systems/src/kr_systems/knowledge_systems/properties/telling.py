@@ -1,4 +1,4 @@
-"""What the properties tell others of size, weight and material.  What follows from these, such as fragile, stays here."""
+"""What the properties tell others of size, weight, material and handles.  What follows from these, such as fragile, stays here."""
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ TOLD = {
     "weight": BasicFact.MASS,
     "material": BasicFact.MATERIAL,
     "hollow": BasicFact.HOLLOW,
+    "has_handle": BasicFact.HAS_HANDLE,
 }
 """By the name of the property, what it means for everybody."""
 
@@ -35,6 +36,7 @@ def claims_of(thing: Thing) -> typing.Iterator[Claim]:
             yield Claim(
                 kind=thing.kind, fact=fact, value=_value(found), rank=Rank.WRITTEN if found.said_by is None else Rank.GUESSED,
                 told_by="properties", said_by=found.said_by, evidence=found.evidence,
+                typical=float(found.value) * found.value.IN_SI if isinstance(found.value, Quantity) else None,
             )  # fmt: skip
 
 
