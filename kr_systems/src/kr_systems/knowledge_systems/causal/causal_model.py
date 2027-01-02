@@ -13,7 +13,7 @@ from kr_systems import Evidence, Statement
 
 from kr_systems.knowledge_systems.causal.equations import Equations, Rule, least_unusual
 from kr_systems.knowledge_systems.causal.runs import Run, Runs, Strategy, evidence_on, strategies_in
-from kr_systems.knowledge_systems.causal.scales import Quantity, Reading, Scale
+from kr_systems.knowledge_systems.causal.scales import Limits, Quantity, Reading, Scale
 from kr_systems.knowledge_systems.causal.words import CausalError, Mishap, Role
 
 if typing.TYPE_CHECKING:
@@ -218,6 +218,26 @@ class CausalModel(Statement):
         ]
         self.readings |= {each.variable.name: each for each in new}
         return new
+
+    def fit_scales(self, *, quantity: Quantity, limits: Limits) -> None:
+        """
+        Lets the words for a quantity say what it means for the thing of this time, since 6 N are firm for an egg and not for a full carton.  It has to come before
+        :meth:`tell` for that quantity.
+
+        :param limits: how much the thing needs and bears.
+        """
+        for each in self.variables:
+            if each.scale is None or each.scale.quantity is not quantity:
+                continue
+            words = [*each.scale.intervals]
+            enough = (word for word in words[1:] if not self._is_lost(time=self.what_if(**{each.name: word})))
+            each.scale = each.scale.fitted(enough=next(enough, words[1]), limits=limits)
+
+    def _is_lost(self, *, time: Situation) -> bool:
+        """
+        :return: Whether the thing is not in the hand any more, by what this model calls it.
+        """
+        return any(time.value_of(name) == value for name, value in self.signs.get(Mishap.LOST, {}).items())
 
     def completed(self, run: Run) -> Run:
         """The same run with what the readings say of its circumstances and choices, as far as nobody said that it was otherwise."""

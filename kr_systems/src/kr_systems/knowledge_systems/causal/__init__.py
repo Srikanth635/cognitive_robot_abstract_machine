@@ -22,7 +22,7 @@ from kr_systems.knowledge_systems.causal.predicates import (
     WentWell,
 )
 from kr_systems.knowledge_systems.causal.runs import Run, Strategy
-from kr_systems.knowledge_systems.causal.scales import Interval, Quantity, Reading, Scale
+from kr_systems.knowledge_systems.causal.scales import Interval, Limits, Quantity, Reading, Scale
 from kr_systems.knowledge_systems.causal.situations import ActualCause, Change, Fact, OpenQuestion, Situation
 from kr_systems.knowledge_systems.causal.system import CausalSystem
 from kr_systems.knowledge_systems.causal.words import (

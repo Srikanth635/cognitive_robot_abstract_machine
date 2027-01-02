@@ -527,7 +527,7 @@
     },
     "PickingUp": {
       "model": "claude-opus-5-6",
-      "when": "2027-01-01T00:00:00+00:00",
+      "when": "2027-01-02T00:00:00+00:00",
       "answer": {
         "found": "causes and effects",
         "participants": [
@@ -734,6 +734,17 @@
             ],
             "usual": "sturdy",
             "wanted": []
+          },
+          {
+            "name": "object softness",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "firm",
+              "soft"
+            ],
+            "usual": "firm",
+            "wanted": []
           }
         ],
         "mechanisms": [
@@ -915,7 +926,7 @@
           },
           {
             "effect": "object damage",
-            "how": "A fragile object breaks if it is squeezed too hard or if it slips from the hand and knocks down onto something.",
+            "how": "A fragile object breaks if it is squeezed harder than it bears or if it slips from the hand and knocks down onto something, and a soft one is crushed if it is squeezed too hard.",
             "rules": [
               {
                 "when": [
@@ -923,6 +934,23 @@
                     "variable": "fragility",
                     "is": [
                       "fragile"
+                    ]
+                  },
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "damaged"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object softness",
+                    "is": [
+                      "soft"
                     ]
                   },
                   {
@@ -1541,7 +1569,7 @@
     },
     "Carrying": {
       "model": "claude-opus-5-6",
-      "when": "2027-01-01T00:00:00+00:00",
+      "when": "2027-01-02T00:00:00+00:00",
       "answer": {
         "found": "causes and effects",
         "participants": [
@@ -1706,6 +1734,17 @@
             "wanted": []
           },
           {
+            "name": "object softness",
+            "about": "object",
+            "role": "given",
+            "values": [
+              "firm",
+              "soft"
+            ],
+            "usual": "firm",
+            "wanted": []
+          },
+          {
             "name": "open contents",
             "about": "object",
             "role": "given",
@@ -1844,7 +1883,7 @@
           },
           {
             "effect": "object damaged",
-            "how": "A fall, a knock or too much squeezing puts more force on a fragile object than it can bear.",
+            "how": "A fall, a knock or too much squeezing puts more force on a fragile object than it can bear, and too much squeezing crushes a soft one.",
             "rules": [
               {
                 "when": [
@@ -1886,6 +1925,23 @@
                     "variable": "object fragile",
                     "is": [
                       "yes"
+                    ]
+                  },
+                  {
+                    "variable": "grip force",
+                    "is": [
+                      "hard"
+                    ]
+                  }
+                ],
+                "then": "yes"
+              },
+              {
+                "when": [
+                  {
+                    "variable": "object softness",
+                    "is": [
+                      "soft"
                     ]
                   },
                   {
@@ -2003,372 +2059,6 @@
               }
             ],
             "otherwise": "no"
-          }
-        ]
-      }
-    },
-    "Transporting": {
-      "model": "claude-sonnet-5-6",
-      "when": "2026-12-27T08:55:18+00:00",
-      "answer": {
-        "found": "causes and effects",
-        "participants": [
-          "hand",
-          "object",
-          "support",
-          "other support"
-        ],
-        "variables": [
-          {
-            "name": "object arrives",
-            "about": "object",
-            "role": "follows",
-            "values": [
-              "no",
-              "yes"
-            ],
-            "usual": "yes",
-            "wanted": [
-              "yes"
-            ]
-          },
-          {
-            "name": "object standing",
-            "about": "object",
-            "role": "follows",
-            "values": [
-              "tipped",
-              "upright"
-            ],
-            "usual": "upright",
-            "wanted": [
-              "upright"
-            ]
-          },
-          {
-            "name": "object condition",
-            "about": "object",
-            "role": "follows",
-            "values": [
-              "broken",
-              "whole"
-            ],
-            "usual": "whole",
-            "wanted": [
-              "whole"
-            ]
-          },
-          {
-            "name": "object held",
-            "about": "object",
-            "role": "follows",
-            "values": [
-              "dropped",
-              "held"
-            ],
-            "usual": "held",
-            "wanted": []
-          },
-          {
-            "name": "grip force",
-            "about": "hand",
-            "role": "chosen",
-            "values": [
-              "weak",
-              "firm",
-              "crushing"
-            ],
-            "usual": "firm",
-            "wanted": []
-          },
-          {
-            "name": "object weight",
-            "about": "object",
-            "role": "given",
-            "values": [
-              "light",
-              "heavy"
-            ],
-            "usual": "light",
-            "wanted": []
-          },
-          {
-            "name": "object slippery",
-            "about": "object",
-            "role": "given",
-            "values": [
-              "no",
-              "yes"
-            ],
-            "usual": "no",
-            "wanted": []
-          },
-          {
-            "name": "release height",
-            "about": "hand",
-            "role": "chosen",
-            "values": [
-              "touching",
-              "just above",
-              "high"
-            ],
-            "usual": "touching",
-            "wanted": []
-          },
-          {
-            "name": "placement",
-            "about": "object",
-            "role": "chosen",
-            "values": [
-              "over edge",
-              "near edge",
-              "well inside"
-            ],
-            "usual": "well inside",
-            "wanted": []
-          },
-          {
-            "name": "object shape",
-            "about": "object",
-            "role": "given",
-            "values": [
-              "narrow",
-              "broad"
-            ],
-            "usual": "broad",
-            "wanted": []
-          },
-          {
-            "name": "surface level",
-            "about": "other support",
-            "role": "given",
-            "values": [
-              "tilted",
-              "level"
-            ],
-            "usual": "level",
-            "wanted": []
-          },
-          {
-            "name": "object fragile",
-            "about": "object",
-            "role": "given",
-            "values": [
-              "no",
-              "yes"
-            ],
-            "usual": "no",
-            "wanted": []
-          }
-        ],
-        "mechanisms": [
-          {
-            "effect": "object held",
-            "how": "Friction from the grip must carry the object's weight, or it slips out of the hand on the way.",
-            "rules": [
-              {
-                "when": [
-                  {
-                    "variable": "grip force",
-                    "is": [
-                      "weak"
-                    ]
-                  },
-                  {
-                    "variable": "object weight",
-                    "is": [
-                      "heavy"
-                    ]
-                  }
-                ],
-                "then": "dropped"
-              },
-              {
-                "when": [
-                  {
-                    "variable": "grip force",
-                    "is": [
-                      "weak"
-                    ]
-                  },
-                  {
-                    "variable": "object slippery",
-                    "is": [
-                      "yes"
-                    ]
-                  }
-                ],
-                "then": "dropped"
-              }
-            ],
-            "otherwise": "held"
-          },
-          {
-            "effect": "object arrives",
-            "how": "The object stays on the other support only if it gets there in the hand and is let go where the surface can hold it.",
-            "rules": [
-              {
-                "when": [
-                  {
-                    "variable": "object held",
-                    "is": [
-                      "dropped"
-                    ]
-                  }
-                ],
-                "then": "no"
-              },
-              {
-                "when": [
-                  {
-                    "variable": "placement",
-                    "is": [
-                      "over edge"
-                    ]
-                  }
-                ],
-                "then": "no"
-              },
-              {
-                "when": [
-                  {
-                    "variable": "placement",
-                    "is": [
-                      "near edge"
-                    ]
-                  },
-                  {
-                    "variable": "release height",
-                    "is": [
-                      "high"
-                    ]
-                  }
-                ],
-                "then": "no"
-              }
-            ],
-            "otherwise": "yes"
-          },
-          {
-            "effect": "object standing",
-            "how": "A fall, a hard landing or a slope can push the object's weight past its base so that it topples.",
-            "rules": [
-              {
-                "when": [
-                  {
-                    "variable": "object arrives",
-                    "is": [
-                      "no"
-                    ]
-                  }
-                ],
-                "then": "tipped"
-              },
-              {
-                "when": [
-                  {
-                    "variable": "release height",
-                    "is": [
-                      "high"
-                    ]
-                  }
-                ],
-                "then": "tipped"
-              },
-              {
-                "when": [
-                  {
-                    "variable": "object shape",
-                    "is": [
-                      "narrow"
-                    ]
-                  },
-                  {
-                    "variable": "release height",
-                    "is": [
-                      "just above"
-                    ]
-                  }
-                ],
-                "then": "tipped"
-              },
-              {
-                "when": [
-                  {
-                    "variable": "object shape",
-                    "is": [
-                      "narrow"
-                    ]
-                  },
-                  {
-                    "variable": "surface level",
-                    "is": [
-                      "tilted"
-                    ]
-                  }
-                ],
-                "then": "tipped"
-              }
-            ],
-            "otherwise": "upright"
-          },
-          {
-            "effect": "object condition",
-            "how": "A fragile object breaks when squeezed too hard or when it hits a surface after a fall.",
-            "rules": [
-              {
-                "when": [
-                  {
-                    "variable": "object fragile",
-                    "is": [
-                      "yes"
-                    ]
-                  },
-                  {
-                    "variable": "grip force",
-                    "is": [
-                      "crushing"
-                    ]
-                  }
-                ],
-                "then": "broken"
-              },
-              {
-                "when": [
-                  {
-                    "variable": "object fragile",
-                    "is": [
-                      "yes"
-                    ]
-                  },
-                  {
-                    "variable": "object arrives",
-                    "is": [
-                      "no"
-                    ]
-                  }
-                ],
-                "then": "broken"
-              },
-              {
-                "when": [
-                  {
-                    "variable": "object fragile",
-                    "is": [
-                      "yes"
-                    ]
-                  },
-                  {
-                    "variable": "release height",
-                    "is": [
-                      "high"
-                    ]
-                  }
-                ],
-                "then": "broken"
-              }
-            ],
-            "otherwise": "whole"
           }
         ]
       }

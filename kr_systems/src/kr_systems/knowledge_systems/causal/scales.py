@@ -9,7 +9,7 @@ from __future__ import annotations
 import enum
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from typing_extensions import TYPE_CHECKING, Any, Self
 
@@ -37,6 +37,8 @@ class Quantity(enum.StrEnum):
     OPENING_WIDTH = "opening width", "m"
     BRITTLENESS = "brittleness", ""
     """1 for what is brittle, and 0 for what is not."""
+    SOFTNESS = "softness", ""
+    """1 for what a firm grip dents or crushes, and 0 for what it does not."""
     FINGER_PRESS = "finger press", "N"
     """How hard each finger presses."""
     TURNING_SPEED = "turning speed", "rad/s"
@@ -76,6 +78,18 @@ class Interval:
 
 
 @dataclass(frozen=True, kw_only=True)
+class Limits:
+    """Between which numbers it goes well with one thing, such as how hard it has to be pressed and how hard it may be."""
+
+    needed: float
+    """Less than that is too little."""
+    borne: float
+    """More than that does harm.  Infinity if nothing does."""
+    said_by: str | None = None
+    """The model whose word they rest on, or None if they rest on none."""
+
+
+@dataclass(frozen=True, kw_only=True)
 class Scale:
     """What the values of one variable mean in numbers."""
 
@@ -97,6 +111,18 @@ class Scale:
         ordered = sorted(self.starts.items(), key=lambda each: each[1])
         ends = [start for _, start in ordered[1:]] + [math.inf]
         return {value: Interval(least=start, below=end) for (value, start), end in zip(ordered, ends, strict=True)}
+
+    def fitted(self, *, enough: str, limits: Limits) -> Self:
+        """
+        :param enough: The value from which on it is enough for the thing that it is about.
+        :return: The same words for this thing: that value from what it needs, and the highest one from what it does not bear any more.
+        """
+        highest = max(self.starts, key=self.starts.__getitem__)
+        too_much = limits.needed if enough == highest else limits.borne
+        starts = {value: start for value, start in self.starts.items() if start < min(limits.needed, too_much) and value != enough}
+        if limits.needed < too_much:
+            starts[enough] = limits.needed
+        return replace(self, starts=starts | {highest: too_much}, said_by=limits.said_by or self.said_by)
 
     def word_for(self, *, number: float) -> str:
         """What a number is called.  Below the lowest start it is the same as there."""

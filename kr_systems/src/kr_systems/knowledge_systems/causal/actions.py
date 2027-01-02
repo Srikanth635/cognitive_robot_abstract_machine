@@ -92,13 +92,6 @@ ACTIONS = (
         signs={Mishap.LOST: {"object dropped": "yes"}, Mishap.TOUCHED: {"object bumped": "yes"}},
     ),
     NamedAction(
-        name="Transporting",
-        also_called="TransportAction",
-        asked_as="a free hand takes an object from one support to another support, and lets go of it there",
-        roles=("hand", "object", "support", "other support"),
-        signs={Mishap.LOST: {"object held": "dropped"}},
-    ),
-    NamedAction(
         name="Opening",
         also_called="OpenAction",
         asked_as="a free hand opens a closed container by its door, and lets go of the door. The door is a part of the container",
@@ -122,6 +115,7 @@ JOINED = (
     JoinedAction(name="MovingAndPickingUp", also_called="MoveAndPickUpAction", parts=("Navigating", "PickingUp")),
     JoinedAction(name="MovingAndPlacing", also_called="MoveAndPlaceAction", parts=("Carrying", "Placing")),
     JoinedAction(name="PickingAndPlacing", also_called="PickAndPlaceAction", parts=("PickingUp", "Placing")),
+    JoinedAction(name="Transporting", also_called="TransportAction", parts=("PickingUp", "Carrying", "Placing")),
 )
 
 

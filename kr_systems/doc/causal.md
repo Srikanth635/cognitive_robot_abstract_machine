@@ -101,7 +101,7 @@ backend_for(lifting, outcomes=["lift_result"]).rank_causes(expression=tried)    
 `backend_for(lifting, lifting.how_often)` counts what the runs so far had.
 `backend_for(lifting, {"object_weight": {"light": 8, "medium": 2}})` takes that into account. `cause` can only stand at what is chosen or given, not at what follows.
 
-Eight actions can be asked for by name, as the other systems or CRAM call them: `PickingUp`, `Placing`, `Pouring`, `Carrying`, `Transporting`, `Opening`, `Closing` and `Navigating`, and the three joined ones. For something that nobody has
+Seven actions can be asked for by name, as the other systems or CRAM call them: `PickingUp`, `Placing`, `Pouring`, `Carrying`, `Opening`, `Closing` and `Navigating`, and the four joined ones. For something that nobody has
 described yet, a model is asked inside of `with system.asking(Claude(client=anthropic.Anthropic())):`, as in the other systems.
 `system.ask_again("Pouring", consider=("tilt angle", "distance to the rim"))` has it answer in terms of what a robot can set or see. It has to say of each whether it matters.
 

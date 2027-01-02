@@ -20,7 +20,14 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
-from kr_systems.knowledge_systems.causal import CausalModel, Change, Mishap, Role, Run
+from kr_systems.knowledge_systems.causal import (
+    CausalModel,
+    Change,
+    Limits,
+    Mishap,
+    Role,
+    Run,
+)
 from kr_systems.knowledge_systems.causal import Quantity as WhatIsMeasured
 from kr_systems.knowledge_systems.causal import SourceOfNumber
 from kr_systems.knowledge_systems.causal import action_called as causes_of
@@ -28,7 +35,14 @@ from kr_systems.knowledge_systems.causal import joined_called
 from kr_systems.knowledge_systems.causal.digital_twin import CausalSystem
 from kr_systems.knowledge_systems.image_schemas.actions import action_called
 from kr_systems.knowledge_systems.image_schemas.digital_twin import ImageSchemas
-from kr_systems import DOES_NOT_APPLY, NOT_KNOWN, Happening, Learned, Statement
+from kr_systems import (
+    DOES_NOT_APPLY,
+    NOT_KNOWN,
+    Happening,
+    Learned,
+    NotKnown,
+    Statement,
+)
 from kr_systems.learned import write_json
 from kr_systems.knowledge_systems.frames.coraplex import Advice, DesignatorAdvisor
 from kr_systems.knowledge_systems.frames import FrameGenerator, KnowledgeBase, household
@@ -43,6 +57,7 @@ from kr_systems.knowledge_systems.frames.digital_twin import (
     WorldReader,
     household_knowledge,
 )
+from kr_systems.knowledge_systems.physics.forecasts import CrushForecast, GripForecast
 from kr_systems.knowledge_systems.properties import About
 from kr_systems.knowledge_systems.properties.actions import action_with
 from kr_systems.knowledge_systems.properties.advice import Advice as PieceOfAdvice
@@ -1311,6 +1326,7 @@ class CausesExpert(Expert):
             ("weight", WhatIsMeasured.MASS),
             ("slenderness", WhatIsMeasured.SLENDERNESS),
             ("brittle", WhatIsMeasured.BRITTLENESS),
+            ("crushable", WhatIsMeasured.SOFTNESS),
         ):
             value = step.reliable_value(property_name=property_name)
             if value is not None:
@@ -1320,8 +1336,34 @@ class CausesExpert(Expert):
                     source=SourceOfNumber.PROPERTIES,
                     thing=step.given.thing,
                 )
+        if (limits := self._limits_of_the_press(step=step)) is not None:
+            model.fit_scales(quantity=WhatIsMeasured.FINGER_PRESS, limits=limits)
         self._tell_decisions(model=model, step=step, shown_by=step.given.source)
         return model
+
+    @staticmethod
+    def _limits_of_the_press(*, step: Step) -> Limits | None:
+        """
+        :return: How hard the thing has to be pressed and how hard it may be, as the
+            physics worked it out; none if it did not, or something is not known.
+        """
+        thing = next(
+            (
+                each.original.thing
+                for each in step.bounds
+                if isinstance(each.original, (GripForecast, CrushForecast))
+            ),
+            None,
+        )
+        if thing is None:
+            return None
+        grip = GripForecast(thing=thing, setting=1.0)
+        crush = CrushForecast(thing=thing, setting=1.0)
+        needed = grip.careful_setting(wanted_margin=1.0)
+        borne = crush.careful_setting(wanted_margin=1.0)
+        if isinstance(needed, NotKnown) or isinstance(borne, NotKnown):
+            return None
+        return Limits(needed=needed, borne=borne, said_by=grip.said_by or crush.said_by)
 
     @staticmethod
     def _things(*, step: Step, roles: Mapping[str, str]) -> dict[str, HasRootBody]:
