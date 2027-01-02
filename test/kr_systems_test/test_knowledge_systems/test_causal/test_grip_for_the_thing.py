@@ -1,5 +1,5 @@
-"""How firm a grip is, and how fast a movement, depends on what the thing needs and bears."""
-How firm a grip is depends on what the thing needs and bears.
+"""
+How firm a grip is, and how fast a movement, depends on what the thing needs and bears.
 """
 
 import math

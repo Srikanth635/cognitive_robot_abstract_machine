@@ -19,8 +19,8 @@ from kr_systems.knowledge_systems.physics.things import TraitName  # noqa: E402
 from kr_systems.knowledge_systems.physics.digital_twin import PhysicsInWorld  # noqa: E402
 
 from kr_systems.coordinator import By, Coordinator  # noqa: E402
-from kr_systems.coordinator.cram import (
-    CausesExpert,  # noqa: E402
+from kr_systems.coordinator.cram import (  # noqa: E402
+    CausesExpert,
     NumberName,
     OneAction,
     PhysicsGuard,
@@ -198,7 +198,7 @@ def test_the_causes_expect_a_spill_from_the_speed_that_the_physics_says(
     seen(guard, kitchen, "mug", inner_radius=0.04, inner_height=0.1)
     step = one(PlaceAction, "mug").step
     causes = CausesExpert()
-    carrying = causes.system.model_of("Carrying")
+    carrying = causes.system.model_of("Carrying", object=kitchen.made["mug"])
     causes.tell_limits(model=carrying, step=step)
     carrying.tell(quantity=Quantity.CARRYING_SPEED, number=speed, source="a test")
     assert carrying.what_if().value_of("contents spilled") == spills
