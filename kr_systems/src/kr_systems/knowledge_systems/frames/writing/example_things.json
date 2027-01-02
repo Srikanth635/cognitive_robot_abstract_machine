@@ -523,8 +523,8 @@
           "most": 20.0
         },
         "has_handle": {
-          "value": false,
-          "confidence": 0.8
+          "value": true,
+          "confidence": 0.9
         },
         "weight": {
           "value": 0.06,

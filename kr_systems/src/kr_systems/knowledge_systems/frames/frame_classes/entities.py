@@ -359,9 +359,9 @@ class Knife(Cutlery):
 
     serves: typing.ClassVar[tuple[str, ...]] = ("cutting",)
 
-    width: Length | None = slot(15, 0.6, unit="mm", span=(10, 22))
-    height: Length | None = slot(4, 0.5, unit="mm", span=(2, 8))
-    has_handle: bool | None = slot(False, 0.8)
+    width: Length | None = slot(20, 0.6, unit="mm", span=(16, 26))
+    height: Length | None = slot(8, 0.5, unit="mm", span=(4, 14))
+    has_handle: bool | None = slot(True, 0.9)
     weight: Mass | None = slot(0.07, 0.6, unit="kg", span=(0.04, 0.12), critical=True, varies=True)
 
 
@@ -371,9 +371,9 @@ class Spoon(Cutlery):
 
     serves: typing.ClassVar[tuple[str, ...]] = ("scooping",)
 
-    width: Length | None = slot(15, 0.6, unit="mm", span=(10, 19))
-    height: Length | None = slot(8, 0.5, unit="mm", span=(5, 12))
-    has_handle: bool | None = slot(False, 0.8)
+    width: Length | None = slot(42, 0.6, unit="mm", span=(28, 48))
+    height: Length | None = slot(20, 0.5, unit="mm", span=(12, 28))
+    has_handle: bool | None = slot(True, 0.9)
     weight: Mass | None = slot(0.05, 0.6, unit="kg", span=(0.02, 0.08), critical=True, varies=True)
     length: Length | None = slot(180, 0.6, unit="mm", span=(130, 220), is_background=True, aspect=SHAPE)
 

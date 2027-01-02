@@ -105,7 +105,7 @@ class PickingUp(Action):
             "target.held": "False",
         }
     )
-    after = Aspect.all({"robot.hand_empty": "False", "target.held": "True"})
+    after = Aspect.all({"robot.hand_empty": "False", "target.held": "True", "target.location": None})
 
     @expects
     def hand_is_empty(self) -> bool:

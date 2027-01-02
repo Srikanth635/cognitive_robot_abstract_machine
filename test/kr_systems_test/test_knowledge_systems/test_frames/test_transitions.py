@@ -121,3 +121,7 @@ def test_both_frames_are_saved(knowledge, tmp_path):
     knowledge.save(path)
     loaded = KnowledgeBase.load(path, ExampleDescriber())
     assert loaded.learned_actions == knowledge.learned_actions and loaded.learned_events == knowledge.learned_events
+
+
+def test_what_was_picked_up_is_not_on_its_surface_any_more():
+    assert PickingUp.transition().after.aspect("target.location").holds is None
