@@ -305,9 +305,9 @@
       ]
     }
   },
-  "65b083a1ebd2f97c401ae6ca214b13c6b1ef2524f1fb7c2dbf5821d4c2e051c5": {
+  "a0f799da3306599e170c86f4f10bb7e10a1094d21a24f1f35b4a350250fe4e33": {
     "subject": "StateContract: a room that is childproof",
-    "note": "Recorded for an earlier wording of this question, in which the facts about Knife, Spoon, Fork, Tomato, Cucumber, Fridge, Countertop, KitchenIsland, TrashCan and RecyclingBin were different. The model was not asked again.",
+    "note": "Recorded for an earlier wording of this question, in which the facts about Knife, Spoon, Fork, Tomato, Cucumber, Fridge, Countertop, KitchenIsland, TrashCan and RecyclingBin were different, and Pouring, Scooping and Transferring did not expect an open source. The model was not asked again.",
     "answer": {
       "word": "childproof",
       "parent": null,

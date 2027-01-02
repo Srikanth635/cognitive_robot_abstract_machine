@@ -150,6 +150,13 @@
       ],
       "new_slots": [
         {
+          "kind": "Item",
+          "name": "open",
+          "yes_or_no": true,
+          "unit": null,
+          "transient": false
+        },
+        {
           "kind": "Vessel",
           "name": "empty",
           "yes_or_no": true,
@@ -158,6 +165,14 @@
         }
       ],
       "expectations": [
+        {
+          "condition": "source.open == True",
+          "sentence": "the source is open",
+          "otherwise": {
+            "action": "Opening",
+            "target": "source"
+          }
+        },
         {
           "condition": "target.present == True",
           "sentence": "the target is where it is believed to be",

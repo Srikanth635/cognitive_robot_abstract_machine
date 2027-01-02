@@ -125,3 +125,20 @@ def test_both_frames_are_saved(knowledge, tmp_path):
 
 def test_what_was_picked_up_is_not_on_its_surface_any_more():
     assert PickingUp.transition().after.aspect("target.location").holds is None
+
+
+@pytest.mark.parametrize(
+    ("is_open", "verdict"), [(True, Verdict.SATISFIED), (False, Verdict.VIOLATED), (None, Verdict.UNKNOWN)]
+)
+@pytest.mark.parametrize("action", ["Pouring", "Scooping"])
+def test_what_something_is_taken_out_of_has_to_be_open(knowledge, action, is_open, verdict):
+    everything_learned(knowledge)
+    source = Cup()
+    if is_open is not None:
+        source.observe("open", is_open)
+    doing = knowledge.action(action)(
+        robot=Robot(), substance=knowledge.kind("Substance")(), source=source, target=Cup()
+    )
+    (expected,) = [each for each in knowledge.expectations(type(doing)) if each.condition == "source.open == True"]
+    assert expected.check(doing).verdict is verdict
+    assert expected.otherwise.action == "Opening"
